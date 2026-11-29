@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
 import {ORIGINAL} from 'model-data';
+import {dibujarPerimetro, vistasPerimetro} from 'perimetro';
 import {copyrightPanelsForSite} from 'copyright-layout';
 import {arquitecturaFotografica,letrasExplanadaBiblioteca,marcasCampoNorte,vistasFotograficas} from 'arquitectura-fotografica';
 
@@ -142,6 +143,7 @@ function generate(){
  for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas)slab(world,plaza.rect,'#b87861');
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
+ dibujarPerimetro(world,data,{THREE,X,Z,box,material,meshPoly});
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
@@ -173,8 +175,9 @@ function campusNorth(geo){
  if(Math.abs(det)<1e-18)return null;
  const x=-bx/det,z=ax/det,length=Math.hypot(x,z);return {x:x/length,z:z/length};
 }
+const vistasZona=[...vistasFotograficas,...vistasPerimetro];
 function view(mode){
- const vista=vistasFotograficas.find(v=>v.id===mode);
+ const vista=vistasZona.find(v=>v.id===mode);
  distanciaZona=vista?Math.hypot(...vista.offset):0;
  $('zonaFoto').value=vista?mode:'';
  perspective.fov=vista?.fov||42;controls.minDistance=vista?8:30;
@@ -191,7 +194,7 @@ function view(mode){
  }
  camera.lookAt(controls.target);camera.updateProjectionMatrix();controls.update();for(const id of ['approved','library','towerT','maps','top'])$(id).classList.toggle('active',id===mode);resize();}
 for(const mode of ['approved','library','towerT','maps','top'])$(mode).onclick=()=>view(mode);
-for(const vista of vistasFotograficas)$('zonaFoto').append(new Option(vista.title,vista.id));
+for(const vista of vistasZona)$('zonaFoto').append(new Option(vista.title,vista.id));
 $('zonaFoto').onchange=e=>view(e.target.value||'approved');
 $('spin').onclick=()=>{if(topMode)view('maps');controls.autoRotate=!controls.autoRotate;$('spin').classList.toggle('active',controls.autoRotate);};
 $('trees').onchange=()=>vegetation.visible=$('trees').checked;$('names').onchange=()=>labelLayer.hidden=!$('names').checked;$('grid').onchange=()=>grid.visible=$('grid').checked;
@@ -317,7 +320,7 @@ async function planoBlob(){
  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0,0);
  r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Vialidades_exteriores_referencia','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{r.render(scene,cam);return await watermarkedPlan(r.domElement);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();}

@@ -8,6 +8,7 @@ import {crearArbol,colocarVida,relieveParaDetalle} from 'vegetacion';
 import {construirAgora} from 'agora';
 import {Combinador,trazo} from 'geometria';
 import {construirPlazaTrasera,construirCostado,construirLetrero} from 'plaza-trasera';
+import {bordeOriente,construirPerimetro} from 'perimetro';
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -101,6 +102,23 @@ function materialCelosia(){
 }
 // Detalle interpretativo sobre la huella existente: las fotos no son un levantamiento.
 const CU_FRAME={x:863,z:423,angle:-Math.atan2(.553,.833)};
+function anilloLocal(){
+ const c=Math.cos(CU_FRAME.angle),s=Math.sin(CU_FRAME.angle),p=data.site.map(([x,z])=>{const u=X(x)-X(CU_FRAME.x),v=Z(z)-Z(CU_FRAME.z);return [c*u-s*v,s*u+c*v];});
+ if(p.length&&p.at(-1).some((n,i)=>n!==p[0][i]))p.push(p[0]);return p;
+}
+// Franja continua con uniones a inglete y cotas de acabado por estación.
+function pavimentoContinuo(parent,name,puntos,ancho,color){
+ const contorno=trazo(puntos.map(([x,z])=>[x,z]),ancho),n=puntos.length;
+ const v=(i,derecha)=>{const [x,z]=contorno[derecha?2*n-1-i:i];return [x,puntos[i][2],z];};
+ const m=new Combinador();
+ for(let i=1;i<n;i++){
+  const a=v(i-1,false),b=v(i,false),c=v(i,true),d=v(i-1,true),pie=p=>[p[0],p[1]-.12,p[2]];
+  m.cuadro(a,b,c,d).cuadro(a,pie(a),pie(b),b).cuadro(d,c,pie(c),pie(d));
+  if(i===1)m.cuadro(a,d,pie(d),pie(a));
+  if(i===n-1)m.cuadro(b,pie(b),pie(c),c);
+ }
+ return m.malla(parent,name,material(color),{sombra:false});
+}
 let roadCorridors=[];
 function nearRoad(x,z){return roadCorridors.some(([ax,az,bx,bz,r])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-ax-t*dx,z-az-t*dz)<r;});}
 function cuajimalpaEntrance(){
@@ -150,19 +168,75 @@ function cuajimalpaEntrance(){
  registerEditable('porteria_cuajimalpa','Portería · posición aproximada','landmark',g);
  if(g.parent)label('Acceso · aproximado',g.position.x,16,g.position.z,'place');
 }
-function cuajimalpaAccessPath(){
+function cuajimalpaAccessPath(anillo,cerros){
  // Orden contrastado con la referencia: Vasco de Quiroga → acceso → canchas → sede.
  // Andador esquemático junto a las canchas; no es una ruta accesible certificada.
  // Si se quita la portería desaparece el andador, pero los caminos vehiculares (y la calle frente a la sede) siguen.
  const entrance=editables.get('porteria_cuajimalpa');
  const route=new THREE.Group();route.name='Andador_acceso_lado_canchas';route.position.set(X(CU_FRAME.x),0,Z(CU_FRAME.z));route.rotation.y=CU_FRAME.angle;route.userData.approximate=true;world.add(route);
- const candidate=data.architecture?.accessPath,points=structuredClone(Array.isArray(candidate)&&candidate.length>=2&&candidate.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250))?candidate:[[-23,-167],[-43,-155],[-43,-72],[-20,-55],[0,-44]]);
- if(entrance){const start=entrance.node.localToWorld(new THREE.Vector3(0,0,-6)).sub(route.position).applyAxisAngle(new THREE.Vector3(0,1,0),-CU_FRAME.angle);points[0]=[start.x,start.z];
- for(let i=1;i<points.length;i++){const [ax,az]=points[i-1],[bx,bz]=points[i],dx=bx-ax,dz=bz-az;const m=box(route,'Andador_peatonal_aproximado',(ax+bx)/2,.25,(az+bz)/2,3,.24,Math.hypot(dx,dz),'#c0b9a6');m.rotation.y=Math.atan2(dx,dz);}}
+ const local=p=>route.worldToLocal(entrance.node.localToWorld(new THREE.Vector3(...p)));
+ const candidato=data.architecture?.accessPath;
+ const puntos=structuredClone(Array.isArray(candidato)&&candidato.length>=2&&candidato.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250))?candidato:[[-23,-167],[-43,-155],[-43,-72],[-20,-55],[0,-44]]);
+ const corredor=(pts,width)=>{for(let i=1;i<pts.length;i++){const wa=route.localToWorld(new THREE.Vector3(pts[i-1][0],0,pts[i-1][1])),wb=route.localToWorld(new THREE.Vector3(pts[i][0],0,pts[i][1]));roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}};
+ const porche=entrance?local([0,0,-6]):null, enSitio=porche&&porche.x>-29&&porche.x<-20&&porche.z<-172&&porche.z>-184;
+ const andadores=Array.isArray(data.architecture?.walkways)?data.architecture.walkways:[], caminos=Array.isArray(data.architecture?.roads)?data.architecture.roads:[];
+ const canchaCentral=andadores.find(w=>w?.id==='camino_en_medio'), lateral=andadores.find(w=>w?.id==='andador_lateral');
+ if(porche){
+  const paso=enSitio&&canchaCentral?[[porche.x,porche.z,.30],[-30,-171,.32],[-33.7,-160,.34],[-34.6,-151,.35],[-36.4,-140.5,.35],[-36.4,-94.5,.35],[-36.1,-82.65,.35],[-34.25,-82.65,.35]]:puntos.map(([x,z],i)=>i===0?[porche.x,porche.z,.30]:[x,z,.35]);
+  pavimentoContinuo(route,'Andador_peatonal_aproximado',paso,3,'#c0b9a6');corredor(paso,3);
+  // El ramal discurre por dentro, al sur del volumen auxiliar, y no crea
+  // aperturas de acceso. 0088 soporta su relación con la franja roja.
+  if(enSitio&&canchaCentral?.points?.[0]){
+   const [x,z]=canchaCentral.points[0],paso=[[-34.6,-151,.35],[-25.9,-152.7,.35],[x,-154.2,.35],[x,z+.15,.35]];
+   pavimentoContinuo(route,'Union_interior_porteria_camino_en_medio',paso,3.2,'#a15e58');corredor(paso,3.2);
+  }
+ }
+ const banqueta=andadores.find(w=>w?.id==='banqueta_frente_sede');
+ if(banqueta?.points?.at(-1)&&lateral?.points?.[0]){
+  const [u,v]=banqueta.points.at(-1),[x,z]=lateral.points[0];
+  const enlace=[[u-.35,v,.351],[35,-46.05,.352],[x,z,.35],[x+.3,z+.42,.35]];
+  pavimentoContinuo(route,'Union_banqueta_andador_lateral',enlace,3.7,'#c9c3b5');corredor(enlace,3.7);
+ }
+ const sede=data.buildings.find(b=>b.id==='TORRE_III');
+ if(lateral?.points?.length>=2&&sede&&Math.hypot(sede.offsetX||0,sede.offsetZ||0)<5){
+  const [x,z]=lateral.points.at(-1), remate=new THREE.Vector3(sede.offsetX||0,0,sede.offsetZ||0).applyAxisAngle(UP,-CU_FRAME.angle);
+  const enlace=[[x+.55,z-.38,.352],[x,z,.35],[35.6+remate.x,47.25+remate.z,.341]];
+  pavimentoContinuo(route,'Union_andador_lateral_plaza_trasera',enlace,3.5,'#c9c3b5');corredor(enlace,3.5);
+ }
+ const sur=andadores.find(w=>w?.id==='explanada_sur_canchas'), frente=caminos.find(r=>r?.id==='calle_frente_sede');
+ if(sur?.points?.[0]&&frente?.points?.[0]&&canchaCentral?.points?.at(-1)){
+  const [x]=canchaCentral.points.at(-1), borde=sur.points[0][1]+sur.width/2, calzada=frente.points[0][1]-frente.width/2;
+  if(calzada>borde&&calzada-borde<1)pavimentoContinuo(route,'Remate_a_ras_explanada_y_vialidad',[[x,borde-.02,.35],[x,calzada+.09,.31]],3.2,'#cdc6b8');
+ }
  // Caminos vehiculares trazados sobre imagen satelital (aproximados): architecture.roads = [{id,name,width,points:[[x,z],…]}] en el marco local.
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250);
- for(const road of Array.isArray(data.architecture?.roads)?data.architecture.roads:[]){const pts=road?.points;if(!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=Number.isFinite(road.width)&&road.width>=2&&road.width<=20?road.width:6;
-  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;const m=box(route,'Camino_vehicular_aproximado',(ax+bx)/2,.21,(az+bz)/2,width,.2,len+width*.5,'#8f918b');m.rotation.y=Math.atan2(dx,dz);m.castShadow=false;const wa=new THREE.Vector3(ax,0,az).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle).add(route.position),wb=new THREE.Vector3(bx,0,bz).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle).add(route.position);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+3]);}}
+ for(const road of caminos){const pts=road?.points;if(!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=Number.isFinite(road.width)&&road.width>=2&&road.width<=20?road.width:6;
+  // El trazo histórico de oriente queda bajo la losa y el montecito. No se
+  // representa como una calzada flotante ni se comunica con Vasco.
+  if(road.id==='camino_oriente'&&cerros.some(c=>c.id==='montecito_oriente'))continue;
+  if(road.id==='camino_poniente'&&enSitio&&pts.length>=3){
+   const referencia=new THREE.Group();referencia.name='Umbral_exterior_porteria_Vasco';referencia.userData.fueraDelPredio=true;route.add(referencia);
+   pavimentoContinuo(referencia,'Aproximacion_exterior_Vasco',[[-44.75,Math.min(pts[0][1],-190.3),.31],[-44.75,-181.8,.31]],6.1,'#8f918b');
+   const entrada=[[-44.75,-181.8,.31],[-44.75,-181,.31],[pts[1][0],pts[1][1],.31]];
+   const calzada=pts.slice(1).map(([x,z])=>[Math.max(x,-46.15),z,.31]);calzada.unshift([-44.75,-179,.31]);
+   // Mantener la huella anterior de la base del camino como hombro a
+   // ras del terreno, sin conservar la calzada ancha delante del filtro.
+   for(let i=1;i<pts.length;i++){
+    const [ax,az]=pts[i-1],[bx,bz]=pts[i],largo=Math.hypot(bx-ax,bz-az);if(largo<.1)continue;
+    const hombro=box(route,'Base_existente_del_camino_poniente',(ax+bx)/2,.08,(az+bz)/2,width,.1,largo+width*.5,'#a3a498');
+    hombro.rotation.y=Math.atan2(bx-ax,bz-az);hombro.castShadow=false;
+   }
+   // Bajo la aleta y la caseta solo se estrecha el tramo exterior. La
+   // explanada de la portería mantiene sus propios portones y torniquetes.
+   pavimentoContinuo(route,'Umbral_vehicular_Vasco_de_Quiroga',entrada,6.1,'#8f918b');corredor(entrada,6.1);
+   pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b');corredor(calzada,width);
+  }else{
+   const calzada=pts.map(([x,z])=>[x,z,.31]);pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b');corredor(calzada,width);
+  }
+ }
+ const contorno=new THREE.Group();contorno.name='Perimetro_Cuajimalpa';route.add(contorno);
+ const torre=entrance?local([-13.9,0,-.2]):null;
+ construirPerimetro(contorno,anillo,cerros,torre?[torre.x,torre.z]:null,material);
  const north=new THREE.Vector3(-23,0,-222).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle);label('Vasco de Quiroga',X(CU_FRAME.x)+north.x,2,Z(CU_FRAME.z)+north.z,'place');
 }
 // Parte de atrás y costado de la unidad (Práctica 3): Ágora de Daniela Nava Martínez (issue #37, PR #45), plaza trasera,
@@ -437,16 +511,16 @@ function hill(parent,name,stations,slope,plateau,rise,face='muro'){const secs=st
  for(const [arr,color,part] of [[wall,face==='pasto'?'#7c9b55':'#8e8f89',face==='pasto'?'Cara_talud_pasto':'Muro_contencion'],[earth,face==='pasto'?'#86a35e':'#93a873',face==='pasto'?'Ladera_talud':'Ladera_montecito']]){const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geom.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({color,roughness:.95,side:THREE.DoubleSide});if(part!=='Muro_contencion'){addDetail(mat,'pasto',9);relieveParaDetalle(mat,'pasto',9);}else{addDetail(mat,'muro',5);relieveParaDetalle(mat,'muro',5);}const m=new THREE.Mesh(geom,mat);m.name=part;m.userData.disposeMaterial=true;m.castShadow=true;m.receiveShadow=true;g.add(m);}
  // at(z): sección interpolada; y(x) da la altura del terreno en esa sección (0 fuera del montecito).
  return {g,at:z=>{const j=secs.findIndex(s=>s.z>=z),b=secs[j<1?(j<0?secs.length-1:1):j],a=secs[secs.indexOf(b)-1],t=Math.max(0,Math.min(1,(z-a.z)/((b.z-a.z)||1))),pts=a.pts.map((p,k)=>[p[0]+(b.pts[k][0]-p[0])*t,p[1]+(b.pts[k][1]-p[1])*t]);
-  return {h:pts[1][1],top:pts[1][0],plat:pts[2][0],y:x=>{for(let k=0;k<3;k++){const [x0,y0]=pts[k],[x1,y1]=pts[k+1];if(x>=x0&&x<=x1)return y0+(y1-y0)*(x-x0)/((x1-x0)||1);}return 0;}};}};}
+  return {h:pts[1][1],top:pts[1][0],plat:pts[2][0],y:x=>{for(let k=0;k<3;k++){const [x0,y0]=pts[k],[x1,y1]=pts[k+1];if(x>=x0-1e-6&&x<=x1+1e-6)return y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/((x1-x0)||1)));}return 0;}};}};}
 function courtLight(g,x,z,h,base,head){box(g,'Poste_luminaria',x,base+h/2,z,head>1?.26:.14,h,head>1?.26:.14,'#6f7671');box(g,'Lampara_luminaria',x,base+h+.2,z,head,.35,head>1?.7:.35,'#ecebdf');}
-function cuajimalpaCourts(){
+function cuajimalpaCourts(anillo){
  const arch=data.architecture||{},UP=new THREE.Vector3(0,1,0),list=v=>Array.isArray(v)?v:[],num=(n,min,max,fallback)=>Number.isFinite(n)&&n>=min&&n<=max?n:fallback;
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250),validId=id=>typeof id==='string'&&/^[a-z0-9_]{3,40}$/.test(id);
  const arc=(cx,cz,r,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+r*Math.cos(a),cz+r*Math.sin(a)];});
  const rrect=(hw,hl,r)=>(r=Math.min(r,hw,hl))>0?[...arc(hw-r,hl-r,r,0,Math.PI/2,6),...arc(-hw+r,hl-r,r,Math.PI/2,Math.PI,6),...arc(-hw+r,-hl+r,r,Math.PI,1.5*Math.PI,6),...arc(hw-r,-hl+r,r,1.5*Math.PI,2*Math.PI,6),[hw,hl-r]]:[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl],[-hw,-hl]];
  const sector=new THREE.Group();sector.name='Canchas_y_caminos_aproximados';sector.position.set(X(CU_FRAME.x),0,Z(CU_FRAME.z));sector.rotation.y=CU_FRAME.angle;sector.userData.approximate=true;world.add(sector);
  const toWorld=(x,z)=>new THREE.Vector3(x,0,z).applyAxisAngle(UP,CU_FRAME.angle).add(sector.position),toPx=(x,z)=>{const p=toWorld(x,z);return [+(p.x/S()+895).toFixed(2),+(p.z/S()+390).toFixed(2)];};
- const lamp=(x,z)=>courtLight(sector,x,z,7,.35,.8),center=pts=>toWorld(pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length);
+ const lamp=(x,z)=>courtLight(sector,x,z,7,.35,.8),center=pts=>toWorld(pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length),cerros=[];
  // Andadores y explanadas: polilíneas con ancho (como los caminos), un poco más altas que el asfalto.
  for(const w of list(arch.walkways)){const pts=w?.points;if(!validId(w?.id)||!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=num(w.width,1,30,4),storedColor=/^#[0-9a-f]{6}$/i.test(w.color)?w.color:'#c8c3b5';
   // 0088. Se conservan los acabados distintos que el equipo haya elegido en datos editados.
@@ -487,7 +561,15 @@ function cuajimalpaCourts(){
   for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i];if(Math.hypot(bx-ax,bz-az)<1)continue;canopy(sector,'Carpa_'+k.id.replace(/^carpa_/,''),ax,az,bx,bz,w,h,bay);const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,w/2]);}}
  // Montecito al oriente: muro de contención, andador elevado con lámparas tipo hongo y escaleras desde la cancha de básquetbol.
  for(const t of list(arch.terrain)){const st=list(t?.stations).filter(s=>Array.isArray(s)&&s.length===4&&s.every(n=>Number.isFinite(n)&&Math.abs(n)<250)&&s[1]<s[3]&&s[2]>=0&&s[2]<=20).sort((a,b)=>a[0]-b[0]);if(!validId(t?.id)||st.length<2)continue;
-  const hl=hill(sector,/^talud_/.test(t.id)?'Talud_'+t.id.replace(/^talud_/,''):'Montecito_'+t.id.replace(/^montecito_/,''),st,num(t.wallSlope,.2,3,.9),num(t.plateau,1,30,10),num(t.rise,0,2,.4),t.face==='pasto'?'pasto':'muro'),z0=st[0][0],z1=st[st.length-1][0];
+  const z1=st.at(-1)[0],z0=st[0][0];
+  const alza=num(t.rise,0,2,.4),estaciones=[...new Set([...st.map(s=>s[0]),...anillo.map(p=>p[1]).filter(z=>z>z0&&z<z1)])].sort((a,b)=>a-b);
+  const ajustadas=estaciones.map(z=>{const k=Math.max(1,st.findIndex(s=>s[0]>=z)),a=st[k-1],b=st[k],f=(z-a[0])/(b[0]-a[0]||1),pie=a[1]+(b[1]-a[1])*f,h=a[2]+(b[2]-a[2])*f,borde=bordeOriente(anillo,z);
+   // Conservar el borde anterior donde sobresale del predio. El nuevo
+   // ajuste solo rellena hacia el cerco, por dentro de la poligonal.
+   const previo=a[3]+(b[3]-a[3])*f;
+   return [z,pie,h,Number.isFinite(borde)&&borde>pie+5?Math.max(previo,borde-.13):previo];});
+  const hl=hill(sector,/^talud_/.test(t.id)?'Talud_'+t.id.replace(/^talud_/,''):'Montecito_'+t.id.replace(/^montecito_/,''),ajustadas,num(t.wallSlope,.2,3,.9),num(t.plateau,1,30,10),alza,t.face==='pasto'?'pasto':'muro');
+  cerros.push({id:t.id,estaciones:[z0-.35,...estaciones,z1+.35],cota:(x,z)=>z>=z0-1e-6&&z<=z1+1e-6?hl.at(z).y(x):0});
   for(let x=Math.min(...st.map(s=>s[1]));x<Math.max(...st.map(s=>s[3]));x+=8){const a=toWorld(x+4,z0),b=toWorld(x+4,z1);roadCorridors.push([a.x,a.z,b.x,b.z,6]);}
   const path=t.path,pw=num(path?.width,1,8,3),off=num(path?.offset,0,30,6);
   if(t.id==='montecito_oriente'){
@@ -511,13 +593,27 @@ function cuajimalpaCourts(){
    placas.malla(hl.g,'Placas_anclaje_muro_canchas',material('#b9b8a9'));
    metal.malla(hl.g,'Cerco_y_pernos_muro_canchas',material('#737b70'));
   }
-  if(path){let prev=null,i=0;for(let z=z0;z<=z1+.01;z+=4,i++){const s=hl.at(z),p=new THREE.Vector3(Math.min(s.top+off,s.plat-pw/2),s.h+.08,z);if(prev){const d=p.clone().sub(prev),m=box(sector,'Andador_montecito',0,0,0,pw,.12,d.length()+.3,'#cfc4ab');m.position.copy(prev).add(p).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize());}
-   if(i%3===1&&s.h>.5){box(sector,'Lampara_hongo',p.x+pw/2+.4,p.y+.45,p.z,.25,.9,.25,'#f3f2ec');box(sector,'Lampara_hongo_sombrero',p.x+pw/2+.4,p.y+.95,p.z,.6,.14,.6,'#f3f2ec');}prev=p;}
+  const puntoAlto=z=>{const s=hl.at(z);return [Math.min(s.top+off,s.plat-pw/2),z,Math.max(.35,s.h+.14)];};
+  if(path){
+   const muestras=[...new Set([...estaciones,...Array.from({length:Math.ceil((z1-z0)/4)},(_,i)=>z0+4*i)])].sort((a,b)=>a-b),paso=muestras.map(puntoAlto);
+   const lateral=list(arch.walkways).find(w=>w.id==='andador_lateral');
+   if(t.id==='montecito_oriente'&&validPoint(lateral?.points?.[1])){
+    const [x,z]=lateral.points[1];paso.push([x,z,.351]);
+   }
+   pavimentoContinuo(sector,'Andador_montecito',paso,pw,'#cfc4ab');
+   for(let z=z0+4;z<z1;z+=12){const [x,,y]=puntoAlto(z);if(y>.64){box(sector,'Lampara_hongo',x+pw/2+.4,y+.38,z,.25,.9,.25,'#f3f2ec');box(sector,'Lampara_hongo_sombrero',x+pw/2+.4,y+.88,z,.6,.14,.6,'#f3f2ec');}}
    if(typeof path.label==='string'){const c=toWorld(off+st[0][1],(z0+z1)/2);label(path.label.slice(0,40),c.x,8,c.z,'place');}}
   // Escaleras [x0,z0,x1,z1,ancho]: de (x0,z0) a nivel de cancha hasta (x1,z1) sobre el montecito.
   for(const s of list(t.stairs))if(Array.isArray(s)&&s.length===5&&s.every(n=>Number.isFinite(n)&&Math.abs(n)<250)){const [xa,za,xb,zb,w]=s,h=hl.at(zb).y(xb),len=Math.hypot(xb-xa,zb-za),n=Math.max(2,Math.ceil(h/.18)),rot=Math.atan2(xb-xa,zb-za);if(h<.3||len<1)continue;
    // Cada escalón queda por encima del muro en su borde alto, para que no se entierre donde el muro es más empinado.
-   for(let k=0;k<n;k++){const f=(k+.5)/n,e=(k+1)/n,top=Math.max((k+1)*h/n,hl.at(za+(zb-za)*e).y(xa+(xb-xa)*e)+.05)+(k===n-1?.04:0),m=box(sector,'Escalon_montecito',xa+(xb-xa)*f,top/2,za+(zb-za)*f,Math.min(6,Math.max(1,w)),top,len/n+.02,'#c8c4b8');m.rotation.y=rot;}}
+   const can=list(arch.sportsFields).find(f=>f.id==='cancha_basquetbol'),base=.35;
+   const topFinal=h+.14,ancho=Math.min(6,Math.max(1,w));
+   for(let k=0;k<n;k++){const f=(k+.5)/n,e=(k+1)/n,top=Math.max(base+(topFinal-base)*e,hl.at(za+(zb-za)*e).y(xa+(xb-xa)*e)+.07),m=box(sector,'Escalon_montecito',xa+(xb-xa)*f,top/2,za+(zb-za)*f,ancho,top,len/n+.02,'#c8c4b8');m.rotation.y=rot;}
+   if(path){const [x,z,y]=puntoAlto(zb);pavimentoContinuo(sector,'Descanso_superior_escalera_montecito',[[xb-.08,zb,topFinal],[x-.32,z,y+.003]],ancho,'#cfc4ab');}
+   if(t.id==='montecito_oriente'&&validPoint(can?.center)&&Number.isFinite(can.width)&&!(data.removedElements||[]).includes(can.id)&&!data.elementEdits?.[can.id]){
+    const borde=can.center[0]+can.width/2;
+    if(xa>borde&&xa-borde<4)pavimentoContinuo(sector,'Descanso_inferior_escalera_montecito',[[borde-.12,za,base+.003],[xa+.06,za,base]],ancho,'#c8c4b8');
+   }}
   const ts=num(t.treeSize,.4,1.6,.7);for(const p of list(t.trees))if(validPoint(p))tree(...toPx(...p),ts,false,hl.at(p[1]).y(p[0]));}
  // Jardineras: polígono con guarnición, arbustos, rótulo, árboles y luminarias opcionales.
  for(const p of list(arch.planters)){const pts=p?.points;if(!validId(p?.id)||!Array.isArray(pts)||pts.length<3||pts.length>64||!pts.every(validPoint))continue;
@@ -597,6 +693,7 @@ function cuajimalpaCourts(){
   for(const p of list(f.lights))if(validPoint(p))courtLight(g,p[0],p[1],basket?9:10,basket?.35:.1,basket?.9:2);
  }
  colocarVida(sector); // autos y personas del campus (marco local CU_FRAME)
+ return cerros;
 }
 
 // Marca que pertenece a la maqueta y viaja en GLB; bandera persistente en JSON.
@@ -649,8 +746,8 @@ function generate(){
  for(const b of data.buildings)building(b);
  cuajimalpaEntrance();
  roadCorridors=[];
- cuajimalpaCourts();
- cuajimalpaAccessPath();
+ const anillo=anilloLocal(),cerros=cuajimalpaCourts(anillo);
+ cuajimalpaAccessPath(anillo,cerros);
  cuajimalpaAgora();
  cuajimalpaPlazaTrasera();
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -844,7 +941,7 @@ async function planoBlob(){
  const w=(PLANO.xMax-PLANO.xMin)*PLANO.pxPorMetro,h=(PLANO.zMax-PLANO.zMin)*PLANO.pxPorMetro;
  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0,0);
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),sky,editHelper,highlight,...(()=>{const vida=[];world.traverse(o=>{if(o.name==='Vida_decorativa')vida.push(o);});return vida;})()].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),sky,editHelper,highlight,...(()=>{const contexto=[];world.traverse(o=>{if(o.name==='Vida_decorativa'||o.userData.fueraDelPredio)contexto.push(o);});return contexto;})()].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;verArboles(true);scene.fog=null;grid.visible=false;
  const salirPlano=efectos.modoPlano(); // luz original, sin cielo ni entorno: el plano no depende de la hora del visor
  try{r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;r.render(scene,cam);salirPlano();return await watermarkedPlan(r.domElement);}

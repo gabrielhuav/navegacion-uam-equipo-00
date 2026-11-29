@@ -6,6 +6,9 @@ import {copyrightPanelsForSite} from 'copyright-layout';
 import {xocArchitecture} from 'xoc-architecture';
 import {espaciosXoc,velaria,vistasXoc} from 'xoc-hitos';
 import {espacioSegundaXoc,reservaArboladoSegundaXoc} from 'xoc-segunda';
+import {agregarPerimetroXoc,vistasPerimetroXoc} from 'xoc-perimetro';
+
+const vistas={...vistasXoc,...vistasPerimetroXoc};
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -85,12 +88,13 @@ function generate(){
  for(const b of data.buildings)building(b);
  espaciosXoc(world,data,{X,Z,box,material});
  espacioSegundaXoc(world,{X,Z,box,material});
+ agregarPerimetroXoc(world,data,{X,Z,box,material,meshPoly});
  for(const p of data.jacarandas||[])tree(p[0],p[1],1.05);
  for(const plaza of data.plazas.filter(p=>p.name.startsWith('Jardín'))){const r=plaza.rect;for(let px=r[0]+8;px<r[2]-5;px+=14)for(let py=r[1]+8;py<r[3]-5;py+=14)tree(px,py,.8);}
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<350;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
- if(vistasXoc[$('hito').value])view($('hito').value);
+ if(vistas[$('hito').value])view($('hito').value);
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -110,10 +114,10 @@ function resize(){
  const w=mount.clientWidth,h=mount.clientHeight;renderer.setSize(w,h);perspective.aspect=w/h;perspective.updateProjectionMatrix();
  const span=Math.max((UNIT.plan.xMax-UNIT.plan.xMin)/2,(UNIT.plan.zMax-UNIT.plan.zMin)/2*w/h)*1.1;ortho.left=-span;ortho.right=span;ortho.top=span*h/w;ortho.bottom=-span*h/w;ortho.updateProjectionMatrix();
  if(!topMode){
-  if(vistasXoc[$('hito').value]){
+  if(vistas[$('hito').value]){
    // El desplazamiento se expresa en metros del modelo, igual que en el GLB.
    // Adaptar la distancia en paneles estrechos y conservar el encuadre al girar.
-   const vista=vistasXoc[$('hito').value],escala=Math.max(1,.92/perspective.aspect);
+   const vista=vistas[$('hito').value],escala=Math.max(1,.92/perspective.aspect);
    perspective.position.sub(controls.target).normalize().multiplyScalar(Math.hypot(...vista.desplazamiento)*escala).add(controls.target);
    controls.update();return;
   }
@@ -135,7 +139,7 @@ function campusNorth(geo){
  const x=-bx/det,z=ax/det,length=Math.hypot(x,z);return {x:x/length,z:z/length};
 }
 let focusBounds=null;
-function view(mode){const hito=vistasXoc[mode],ancla=hito&&world?.getObjectByName(mode);
+function view(mode){const hito=vistas[mode],ancla=hito&&world?.getObjectByName(mode);
  if(hito&&!ancla){$('hito').value='';message('Este espacio no figura en los datos abiertos.');return;}
  $('hito').value=hito?mode:'';
  topMode=mode==='top';focusMode=mode==='facades';camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);perspective.fov=hito?hito.fov:42;controls.minDistance=hito?8:30;const north=campusNorth(georeference)||{x:0,z:-1};
@@ -144,7 +148,7 @@ function view(mode){const hito=vistasXoc[mode],ancla=hito&&world?.getObjectByNam
  else if(topMode){camera.position.set(0,1000,0);camera.up.set(north.x,0,north.z);}else if(mode==='approved')camera.position.set(-630,600,120);else camera.position.set(-north.x*630,580,-north.z*630);
  camera.lookAt(controls.target);camera.updateProjectionMatrix();controls.update();for(const id of ['approved','maps','top','facades'])$(id).classList.toggle('active',id===mode);resize();}
 for(const mode of ['approved','maps','top','facades'])$(mode).onclick=()=>view(mode);
-for(const [id,vista] of Object.entries(vistasXoc)){
+for(const [id,vista] of Object.entries(vistas)){
  const option=document.createElement('option');option.value=id;option.textContent=vista.titulo;$('hito').append(option);
 }
 $('hito').onchange=e=>view(e.target.value||'approved');

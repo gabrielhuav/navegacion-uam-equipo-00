@@ -33,5 +33,15 @@ export const mejorasPorSector = [
     {"id":"p2-persiana","title":"P2 · Persiana roja del anexo","target":[1292.5,1.82,580.4],"offset":[-2.1,2.05,7.8],"fov":43},
     {"id":"p4-cancel","title":"P4 · Cancel del patio de estudio","target":[1338.58,2.05,459.32],"offset":[-5.8,1.28,2.75],"fov":43},
     {"id":"r-testero","title":"R · Concreto del testero del gimnasio","target":[1308,5.45,280.5],"offset":[-14.5,5.7,17.1],"fov":47}
+  ]},
+  {sector:"Perímetro y entradas",vistas:[
+    {"id":"perimetro-puerta-2","title":"Puerta 2 · Banqueta y paso al estacionamiento","target":[65,1.03,217],"offset":[-8,6.7,-4.3],"fov":47},
+    {"id":"perimetro-puerta-4","title":"Puerta 4 · Retornos y umbral","target":[64,1.1,482],"offset":[-7.3,4.6,-1.9],"fov":48},
+    {"id":"perimetro-puerta-5","title":"Puerta 5 · Encuentro con la banqueta","target":[64,1.1,574],"offset":[-9.6,4.8,3],"fov":49},
+    {"id":"perimetro-puerta-6","title":"Puerta 6 · Banqueta y llegada del Sendero 4","target":[1335,0.84,700],"offset":[-2,4.3,7],"fov":52},
+    {"id":"perimetro-puerta-7","title":"Puerta 7 · Vado y continuidad vehicular","target":[1487,0.74,221],"offset":[-5,8.1,-10],"fov":49},
+    {"id":"perimetro-cicte","title":"CICTE · Encuentro de travesaños con la reja","target":[60,0.92,332],"offset":[-5.5,2.2,-2.3],"fov":49},
+    {"id":"perimetro-futbol-7","title":"Fútbol 7 · Vuelta del cierre exterior","target":[1643,1.28,710],"offset":[11,17,15],"fov":49},
+    {"id":"perimetro-esquina-san-pablo","title":"San Pablo y Eje 5 · Cambio de frente","target":[61,0.88,699],"offset":[-5,4.35,5.5],"fov":48}
   ]}
 ];

@@ -6,6 +6,10 @@ La cámara «SOY uam · detalle» muestra las seis letras macizas, el zócalo vi
 
 La segunda pasada distingue la caseta de Las Garzas, el cerramiento de A2, las dos barras junto a las canchas, la cara inferior del arco, la marquesina de F y las transiciones de la galería y de la plaza de G. La tabla identifica las fotos, las aproximaciones y las puertas pendientes de ubicar. [Registro del 29 de noviembre](INVESTIGACION.md#segunda-pasada-ampliada-del-29-de-noviembre-de-2026)
 
+## Perímetro y acceso
+
+El predio se lee como un contorno continuo. Una rejilla aproximada acompaña el sector académico y una linde a ras de suelo marca el borde de Los Capulines. En Las Garzas se distinguen los pasos vehicular y peatonal, el cruce hacia la caseta y los andadores interiores. La portada actual, los materiales de los cercos y sus medidas quedan pendientes de comprobar. [Evidencia y decisiones](INVESTIGACION.md#perímetro-y-llegada-por-las-garzas)
+
 ## Ajuste fotográfico de octubre
 
 Las cuatro fotos aportadas por Gabriel el 18 octubre 2026 precisan el aspecto de F/G: concreto gris claro, ventanillas estrechas arriba, columnatas abajo, núcleos acristalados y pequeños volúmenes superiores lila desaturado. `buildings[F/G].architecture.roofAccents` describe esos remates; sus tamaños y posiciones son aproximados. No se tiñen de morado todas las fachadas ni se alteran los niveles del croquis.

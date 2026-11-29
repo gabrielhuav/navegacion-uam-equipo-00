@@ -9,6 +9,15 @@ const referencias = [
     pano: 'eHE0c5cqGgSA4rgjgE5WSw', fecha: '2025-01', rumbo: 194.57},
 ];
 const paso = 8;
+const suelo = .095; // La cara del predio está en .1; la cimentación se solapa sólo 5 mm.
+const alturasDeUnion = {
+  muro_R: 2.57, muro_F7: 2.46, reja_F7: 2.46,
+  reja_campo: 2.38, muro_Eje_5: 1.89, reja_Eje_5: 2.26,
+  reja_San_Pablo: 1.91, reja_CICTE: 1.91, 'paño_acanalado': 1.91,
+  cierre_esquematico: 1.75,
+};
+const aceroRojo = new Set(['reja_CICTE', 'reja_San_Pablo']);
+const muroPiedra = new Set(['muro_R', 'muro_F7', 'muro_Eje_5']);
 
 // Las transiciones que se pierden entre panoramas se aproximan sobre el eje
 // del croquis. Las secciones sin evidencia directa retienen un cierre liso.
@@ -55,8 +64,12 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
     }
   }
 
+  function desdeSuelo(nombre, color, x, techo, largo, fondo) {
+    caja(nombre, color, x, (suelo + techo) / 2, 0, largo, techo - suelo, fondo);
+  }
+
   function muro(ancho, alto) {
-    caja('Muro_piedra', '#54534f', ancho / 2, .17 + alto / 2, 0, ancho, alto, .25);
+    desdeSuelo('Muro_piedra', '#54534f', ancho / 2, .17 + alto, ancho, .25);
     const tonos = ['#676561', '#5c5b56', '#76716a', '#62615d'];
     const filas = Math.round(alto / .28), columnas = Math.ceil(ancho / .48);
     for (let fila = 0; fila < filas; fila++) {
@@ -133,9 +146,10 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
         }
       }
     } else if (perfil === 'poste_terminal') {
-      caja('Poste_terminal_de_reja', '#803c37', ancho / 2, 1.06, 0, ancho, 1.76, .23);
+      desdeSuelo('Poste_terminal_de_reja', '#803c37', ancho / 2, 1.94, ancho, .23);
+      caja('Tapa_del_poste_terminal', '#733b35', ancho / 2, 1.957, 0, ancho - .018, .035, .213);
     } else if (perfil === 'reja_San_Pablo' || perfil === 'reja_CICTE') {
-      caja('Zocalo_bajo_San_Pablo', '#64615a', ancho/2, .19, 0, ancho, .10, .29);
+      desdeSuelo('Zocalo_bajo_San_Pablo', '#64615a', ancho / 2, .24, ancho, .29);
       reja(ancho, .24, 1.91);
       caja('Montante_rojo_San_Pablo', '#803c37', .05, 1.07, 0, .105, 1.67, .12);
       if (perfil === 'reja_CICTE') {
@@ -144,13 +158,13 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
         }
       }
     } else if (perfil === 'paño_acanalado') {
-      caja('Paño_acanalado_San_Pablo', '#6b7474', ancho / 2, 1.025, 0, ancho, 1.71, .13);
+      desdeSuelo('Paño_acanalado_San_Pablo', '#6b7474', ancho / 2, 1.88, ancho, .13);
       for (let x = .06; x < ancho - .025; x += .14) {
         for (const cara of [-1, 1]) caja('Nervadura_de_lámina', '#838a88', x, 1.025, .076 * cara, .031, 1.69, .035);
       }
       caja('Remate_de_lámina', '#959b94', ancho / 2, 1.885, .018, ancho, .048, .18);
     } else {
-      caja('Cierre_sin_acabado_confirmado', '#777a71', ancho / 2, .94, 0, ancho, 1.62, .33);
+      desdeSuelo('Cierre_sin_acabado_confirmado', '#777a71', ancho / 2, 1.75, ancho, .33);
     }
 
     const piezas = Array.from(lotes.values(), ({nombre, color, posiciones}) => {
@@ -183,6 +197,22 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
   }
 
   const aModelo = ([x, z]) => [(x - 895) * escala, (z - 390) * escala];
+  const claveXZ = p => p.map(c => Math.round(c * 1e5)).join('/');
+  const sentidoInterior = Math.sign(data.site.reduce((suma, a, i) => {
+    const b = data.site[(i + 1) % data.site.length];
+    return suma + a[0] * b[1] - a[1] * b[0];
+  }, 0));
+  const encuentrosDePaños = new Map();
+
+  function anotarEncuentro(tramo, perfil, inicio, fin, esRetorno) {
+    const largo = Math.hypot(fin[0] - inicio[0], fin[1] - inicio[1]);
+    const direccion = [(fin[0] - inicio[0]) / largo, (fin[1] - inicio[1]) / largo];
+    for (const punto of [inicio, fin]) {
+      const key = claveXZ(punto);
+      if (!encuentrosDePaños.has(key)) encuentrosDePaños.set(key, {punto, lados: []});
+      encuentrosDePaños.get(key).lados.push({tramo, perfil, direccion, esRetorno});
+    }
+  }
 
   function agregarTramo(inicio, fin, perfil, nombre) {
     const [dx, dz] = [fin[0] - inicio[0], fin[1] - inicio[1]];
@@ -195,6 +225,7 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
     tramo.position.set(inicio[0], 0, inicio[1]);
     tramo.userData.extremosXZ = [inicio, fin];
     grupo.add(tramo);
+    if (perfil !== 'poste_terminal') anotarEncuentro(tramo, perfil, inicio, fin, nombre.startsWith('Encuentro_reja_'));
     for (const pieza of piezasPaño(perfil, longitud)) {
       const copia = pieza.clone();
       if (!materialesEnUso.has(copia.material)) {
@@ -278,6 +309,44 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
       if (observado) grupo.userData.panos.push(observado.referencia);
     }
   }
+  // Los paños coinciden por eje, pero no siempre se tocan en sus caras altas.
+  // Una única pieza arriostra cada quiebro o cambio de perfil. Se monta en
+  // uno de sus paños y no añade aristas al circuito ni piezas en los vanos.
+  const geomPilastra = new THREE.CylinderGeometry(1, 1, 1, 12);
+  const caps = new Map();
+  for (const {punto, lados} of encuentrosDePaños.values()) {
+    if (lados.length !== 2 || lados.some(lado => lado.esRetorno)) continue;
+    const [a, b] = lados;
+    const producto = a.direccion[0] * b.direccion[0] + a.direccion[1] * b.direccion[1];
+    const esquina = producto < .999;
+    if (producto < -.999 || !esquina && a.perfil === b.perfil) continue;
+    const piedra = muroPiedra.has(a.perfil) || muroPiedra.has(b.perfil);
+    const roja = aceroRojo.has(a.perfil) && aceroRojo.has(b.perfil);
+    const color = roja ? '#743c38' : piedra ? '#575651' : '#70736a';
+    if (!caps.has(color)) caps.set(color, new THREE.MeshStandardMaterial({color, roughness: .9}));
+    const radio = esquina ? .15 : .092;
+    const retiro = esquina ? .095 : .066;
+    const normales = [a, b].map(({direccion: [u, v]}) => [-v * sentidoInterior, u * sentidoInterior]);
+    const escalaRetiro = retiro / (1 + producto);
+    // Las direcciones conservan el sentido del anillo, incluidas las tres piezas de Fútbol 7.
+    const pos = punto.map((c, i) => c + escalaRetiro * (normales[0][i] + normales[1][i]));
+    const alto = Math.min(alturasDeUnion[a.perfil], alturasDeUnion[b.perfil]) + .025;
+    const poste = new THREE.Mesh(geomPilastra, caps.get(color));
+    poste.name = esquina ? 'Pilastra_de_esquina_perimetral' : 'Montante_de_transicion_perimetral';
+    poste.position.set(pos[0], (suelo + alto) / 2, pos[1]);
+    // El nodo conserva el eje auditado aunque se añada un remate hijo.
+    a.tramo.updateMatrixWorld(true);
+    a.tramo.worldToLocal(poste.position);
+    poste.scale.set(radio, alto - suelo, radio);
+    poste.receiveShadow = true;
+    poste.userData = {approximate: true, puntoXZ: punto, perfiles: [a.perfil, b.perfil]};
+    if (!materialesEnUso.has(poste.material)) {
+      materialesEnUso.add(poste.material);
+      poste.userData.disposeMaterial = true;
+    }
+    a.tramo.add(poste);
+  }
+  if (!caps.size) geomPilastra.dispose();
   unidad.dispose();
   return grupo;
 }

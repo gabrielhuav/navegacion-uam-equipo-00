@@ -1,5 +1,12 @@
 # UAM Iztapalapa · Croquis inicial de Práctica 3
 
+## Perímetro y andadores exteriores · 29 noviembre 2026
+
+El croquis incluye reja continua sobre zócalo bajo en los cinco frentes, con vanos esquemáticos de las casetas 4, 5 y 6 y el NAO. El eje peatonal visual enlaza las llegadas de las plazas de F, Cuicacalli G y Biblioteca L. El Gallito queda como aproximación vehicular separada. Son referencias exteriores, no rutas operativas. El acceso poniente futuro y el anexo IA no se habilitan.
+
+En **Cámara → Acercar a una zona** hay siete vistas del conjunto, tres frentes viales, El Gallito, las tres plazas y el lindero sur. Las calzadas exteriores se muestran en 3D y se excluyen del PNG. [Evidencia por frente y pendientes](FUENTES.md#perímetro-y-llegadas--29-de-noviembre-de-2026). La auditoría local se ejecuta con `node campus-iztapalapa/verificar-perimetro.mjs`.
+
+
 ## Ronda ampliada de arquitectura, arte y deporte · 29 noviembre 2026
 
 El menú **Cámara → Acercar a una zona** incorpora seis vistas nuevas. Permite ver el conjunto de Rectoría A con sus dos espejos de agua, la portada del Teatro del Fuego Nuevo en B, el muro poniente de E, la escultura naranja frente a G, las letras de la explanada de Biblioteca L y el marcaje del campo norte. La [tabla de 14 lugares revisados](FUENTES.md#ronda-ampliada-del-29-de-noviembre-de-2026) distingue los detalles incorporados de las referencias sin geometría o anclaje verificables. Conserva las huellas, la georreferencia y el encuadre de 1920 × 2000 px.

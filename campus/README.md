@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Perímetro y llegadas
+
+Ocho encuadres en **Sectores del campus → Perímetro y entradas** muestran los encuentros entre paños, los cuatro vanos peatonales y el vado de Puerta 7, sin mover el cierre ni la red. [Fuentes y alcance](PERIMETRO_Y_LLEGADAS_AZC.md).
+
 ## Ronda ampliada de acabados · 29 noviembre 2026
 
 Doce encuadres nuevos en **Sectores del campus** para comparar acabados de fachadas, escalones, jardineras y adoquines sin desplazar accesos ni destinos. [Evidencias, cambios y pendientes](RONDA_AMPLIADA_AZC_2026-11-28.md).

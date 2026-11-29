@@ -1,5 +1,11 @@
 # UAM Xochimilco · croquis editable
 
+## Perímetro y accesos · 29 de noviembre de 2026
+
+El cerramiento sigue el predio y separa seis vanos en Calzada del Hueso, Calzada de las Bombas y Hacienda de los Morales. **Acercar a un lugar** permite inspeccionar cada acceso. Los pavimentos unen visualmente los portales, estacionamientos, andadores y explanadas, incluidos los desembarcos ya modelados de la biblioteca y el gimnasio. La geometría orienta en la maqueta y no informa sobre puertas abiertas, horarios o recorridos accesibles.
+
+La [tabla de fuentes y medidas](FUENTES.md#perímetro-y-circulación-visible--29-de-noviembre-de-2026) distingue los rasgos observados de los tramos interpretados. Se mantienen los 37 edificios, el estado editable, la georreferencia y el encuadre de 800 × 2120 px.
+
 ## Ocho nuevas vistas · 28 de noviembre de 2026
 
 El menú **Acercar a un lugar** añade los frentes de la biblioteca y el gimnasio Z, el patio cubierto de la cafetería C, las galerías de D hacia Edén, la Ruta de la palabra junto a B, las bóvedas de los talleres S, el Espacio Sonoro y el Jardín Picnic. Las vistas anteriores siguen disponibles.

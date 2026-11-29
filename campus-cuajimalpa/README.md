@@ -6,6 +6,8 @@ Desde Vasco de Quiroga se distingue el filtro de la portería, la franja roja qu
 
 La segunda revisión detalla nueve vistas de la sede y las canchas. Distingue los tres paños vidriados de la Torre III, el costado de la subida, la estructura tras la celosía y los acabados del frente deportivo. El gimnasio en rehabilitación y la escalera de Puerta 2 quedan documentados sin presentar nuevas conexiones en el mapa. [Evidencia, orientación y pendientes de la segunda revisión](SEGUNDA_REVISION_POR_ZONAS_2026-11-28.md).
 
+La revisión de perímetro distingue la reja de Vasco de Quiroga, el muro poniente y el cerco que sigue el relieve oriental. Conserva la portería y su boca vehicular, y empata los pavimentos existentes entre acceso, canchas, lateral, plaza y Ágora. [Longitudes, fuentes, empalmes y pendientes](PERIMETRO_Y_CONEXIONES_2026-11-28.md).
+
 2 volúmenes aproximados; revisar huellas, nombres y niveles con el alumnado. No topográfico.
 Torre III es un conjunto integrado (ocho niveles según informe UAM). Auxiliar norte es de uso por confirmar. Los controles exteriores no son instalaciones del campus.
 

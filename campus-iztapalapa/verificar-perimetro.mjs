@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {trazarPerimetro,vistasPerimetro} from './perimetro.js';
+
+const d=JSON.parse(readFileSync(new URL('./campus_editado.json',import.meta.url))),t=trazarPerimetro(d);
+assert(t,'El perímetro debe reconocer el predio canónico');
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const at=(a,b,u)=>a.map((x,i)=>x+(b[i]-x)*u);
+const near=(a,b,e=1e-6)=>assert(dist(a,b)<e,`${a} no coincide con ${b}`);
+const dentro=(p,poly)=>poly.reduce((v,a,i)=>{
+  const b=poly.at(i-1);
+  return ((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])?!v:v;
+},false);
+const distContorno=(p,poly)=>Math.min(...poly.map((b,i)=>{
+  const a=poly.at(i-1),dx=b[0]-a[0],dz=b[1]-a[1];
+  const u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));
+  return dist(p,at(a,b,u));
+}));
+const longitud=points=>points.slice(1).reduce((sum,b,i)=>sum+dist(points[i],b),0);
+const vanos=Object.values(t.vanos),sendas=new Map(t.sendas.map(s=>[s.id,s]));
+assert.deepEqual(vanos.map(v=>v.id),['caseta_4','nao','caseta_6','caseta_5']);
+assert.equal(t.ejes.length,55);
+assert.equal(t.tramos.length,t.ejes.length+vanos.length);
+assert.equal(t.sendas.length,8);
+assert.equal(vistasPerimetro.length,7);
+let cierres=0,bandaMin=Infinity;
+for(let i=0;i<t.ejes.length;i++){
+  const puntos=t.tramos.filter(a=>a.edge===i);
+  const [primero]=puntos,ultimo=puntos.at(-1),a=t.ejes[i],b=t.ejes[(i+1)%t.ejes.length];
+  near(primero.a,a);
+  near(ultimo.b,b);
+  const v=vanos.find(x=>x.edge===i);
+  assert.equal(puntos.length,v?2:1);
+  if(v){
+    const [a,b]=v.extremos;
+    near(primero.b,a);
+    near(ultimo.a,b);
+    assert(Math.abs(dist(a,b)*d.metersPerPixel-v.width)<1e-6);
+    near(v.p,at(a,b,.5));
+  }
+  for(const tramo of puntos){
+    const n=Math.ceil(dist(tramo.a,tramo.b));
+    cierres+=dist(tramo.a,tramo.b);
+    for(let j=0;j<=n;j++){
+      const p=at(tramo.a,tramo.b,j/n);
+      assert(dentro(p,t.site),`Cierre fuera del predio, arista ${i}`);
+      bandaMin=Math.min(bandaMin,distContorno(p,t.site));
+    }
+  }
+}
+assert(Math.abs(cierres+vanos.reduce((sum,a)=>sum+a.width/d.metersPerPixel,0)-longitud([...t.ejes,t.ejes[0]]))<1e-6);
+
+const destinos={caseta_4:'caseta_4_a_campus',nao:'nao_a_explanada',caseta_6:'caseta_6_a_explanada',caseta_5:'caseta_5_distribuidor_vehicular'};
+for(const v of vanos){
+  const s=sendas.get(destinos[v.id]);
+  near(s.points[0],v.contacto);
+  assert(s.width<v.width);
+  if(v.id!=='caseta_5')assert(sendas.get('eje_de_explanadas').points.some(p=>p===s.points.at(-1)));
+  else assert.equal(s.kind,'vehicle');
+}
+const limites=d.buildings.flatMap(b=>b.polygons.map(p=>[b.id,p]));
+limites.push(...d.courts.map((p,i)=>[`cancha_${i}`,p]));
+let muestras=0;
+for(const senda of t.sendas){
+  if(senda.building)assert(sendas.get('eje_de_explanadas').points.some(p=>p===senda.points[0]));
+  for(let i=1;i<senda.points.length;i++){
+    const a=senda.points[i-1],b=senda.points[i],l=dist(a,b),n=Math.ceil(l*2),ux=-(b[1]-a[1])/l,uz=(b[0]-a[0])/l;
+    for(let j=0;j<=n;j++){
+      const [x,z]=at(a,b,j/n);
+      for(let f of [-.5,-.25,0,.25,.5]){
+        const r=f*senda.width/d.metersPerPixel,p=[x+ux*r,z+uz*r];
+        assert(dentro(p,t.site),`Andador ${senda.id} fuera del predio en ${p}`);
+        assert(!limites.some(([id,poly])=>dentro(p,poly)),`Andador ${senda.id} sobre huella en ${p}`);
+        muestras++;
+      }
+    }
+  }
+}
+const copia=structuredClone(d);copia.site[7][0]+=2;
+assert.equal(trazarPerimetro(copia),null,'No debe trasladar los accesos a otro lindero');
+console.log(`${t.tramos.length} tramos cerrados = ${cierres.toFixed(2)} m, más ${vanos.reduce((sum,a)=>sum+a.width,0).toFixed(2)} m en ${vanos.length} vanos`);
+console.log(`Separación mínima del eje de la reja al contorno: ${bandaMin.toFixed(3)} m`);
+console.log(`${muestras} comprobaciones del ancho de los andadores sin cruzar huellas de edificios/canchas o lindero`);
+for(const s of t.sendas)console.log(`${s.id}: ${longitud(s.points).toFixed(2)} m`);

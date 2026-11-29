@@ -25,6 +25,18 @@ function contornoDeAndador(eje, ancho) {
   return lados[0].concat(lados[1].reverse());
 }
 
+function cortarEnLimite(contorno, eje, valor, lado) {
+  return contorno.flatMap((a, i) => {
+    const b = contorno[(i + 1) % contorno.length];
+    const da = (a[eje] - valor) * lado, db = (b[eje] - valor) * lado;
+    const dentro = da >= -1e-8;
+    if (dentro === (db >= -1e-8)) return dentro ? [a] : [];
+    const q = da / (da - db);
+    const cruce = a.map((c, j) => c + q * (b[j] - c));
+    return dentro ? [a, cruce] : [cruce];
+  });
+}
+
 export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos }) {
   const grupo = new THREE.Group();
   grupo.name = 'Conexiones_peatonales_de_las_puertas';
@@ -55,6 +67,27 @@ export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, v
     pavimento.userData = { ancho, nodos, huellaXZ: huella };
     const delantal = meshPoly(grupo, exterior.map(aCroquis), .345, '#c5beb0', 'Banqueta_Puerta_' + puerta);
     delantal.userData.fueraDelPredio = true;
+
+    // Un solo acabado atraviesa el encuentro banqueta–andador. Se despieza
+    // en el límite del croquis para no ampliar la huella en el plano 2D.
+    const primero = eje[1];
+    const largoInicial = Math.hypot(primero[0] - x, primero[1] - z);
+    const direccion = largoInicial > .02
+      ? [(primero[0] - x) / largoInicial, (primero[1] - z) / largoInicial] : null;
+    const frente = [banqueta[0] + .65 * (x - banqueta[0]), banqueta[1] + .65 * (z - banqueta[1])];
+    if (direccion) {
+      const profundidad = Math.min(.45 * largoInicial, puerta === 'V1' ? 1.6 : .95);
+      const finDelUmbral = [x + profundidad * direccion[0], z + profundidad * direccion[1]];
+      const huellaUmbral = contornoDeAndador([frente, [x, z], finDelUmbral], ancho - .21);
+      for (const esExterior of [true, false]) {
+        const nombre = (esExterior ? 'Boca_banqueta_' : 'Transicion_enrasada_del_acceso_') + puerta;
+        const lado = esExterior === desdeEje5 ? 1 : -1;
+        const huella = cortarEnLimite(huellaUmbral, desdeEje5 ? 1 : 0, desdeEje5 ? z : x, lado);
+        if (huella.length < 3) continue;
+        const umbral = meshPoly(grupo, huella.map(aCroquis), .355, '#c8c1ae', nombre);
+        umbral.userData = {acceso: puerta, approximate: true, fueraDelPredio: esExterior};
+      }
+    }
 
     // La banqueta y el vano se distinguen mediante juntas superficiales.
     // Las juntas se acomodan en el ancho actual y quedan libres de resaltes.
@@ -98,4 +131,19 @@ export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, v
   const pavimento = meshPoly(grupo, contornoDeAndador([calle, umbral, carril, llegada], 5.3).map(aCroquis),
     .305, '#7c807b', 'Continuidad_vehicular_Puerta_7');
   pavimento.userData = { acceso: 'V3', modo: 'vehicle', approximate: true };
+
+  // El encuentro inmediato se lee como un vado, no como un andador nuevo.
+  // Las dos franjas quedan dentro del carril y no colocan resaltes.
+  const dx = carril[0] - umbral[0], dz = carril[1] - umbral[1];
+  const largo = Math.hypot(dx, dz);
+  if (largo < 3.55) return;
+  const u = dx / largo, v = dz / largo;
+  for (const lado of [-1, 1]) {
+    const paralelo = 2.24 * lado;
+    const [inicio, fin] = [.79, largo - 2.72].map(t =>
+      [umbral[0] + t * u - v * paralelo, umbral[1] + t * v + u * paralelo]);
+    meshPoly(grupo, contornoDeAndador([inicio, fin], .085).map(aCroquis),
+      .316, '#aaa89d', 'Encuentro_lateral_enrasado_vado_V3').userData =
+      {acceso: 'V3', modo: 'vehicle', approximate: true};
+  }
 }

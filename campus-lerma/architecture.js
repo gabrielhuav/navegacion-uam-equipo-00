@@ -302,17 +302,133 @@ export function createLermaArchitecture(ctx){
    signLetters(g);
   }else{const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.8,16),material('#9763a2'));ring.rotation.x=-Math.PI/2;ring.position.y=.32;ring.name='Referencia_esquematica';g.add(ring);label(m.name,g.position.x,2,g.position.z,'place');}
  }
+ // Geometría derivada del predio existente, no un nuevo deslinde. Las coordenadas
+ // aquí conservan el origen del editor. Todo el trazo se retira hacia dentro.
+ function insetSite(site,distance){
+  const winding=Math.sign(site.reduce((area,a,i)=>{const b=site[(i+1)%site.length];return area+a[0]*b[1]-b[0]*a[1];},0));
+  function normal(a,b){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return [-winding*dz/l,winding*dx/l];}
+  return site.map((p,i)=>{
+   const a=normal(site[(i+site.length-1)%site.length],p),b=normal(p,site[(i+1)%site.length]),scale=distance/(1+a[0]*b[0]+a[1]*b[1]);
+   return [p[0]+(a[0]+b[0])*scale,p[1]+(a[1]+b[1])*scale];
+  });
+ }
+ const interpolate=(a,b,t)=>a.map((u,i)=>u+(b[i]-u)*t);
+ function pavement(parent,centerline,y,color,name){
+  const sides=[];
+  for(const side of [-1,1])sides.push(centerline.map((p,i)=>{
+   const n=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz);return [-dz/m,dx/m];};
+   const a=i?n(centerline[i-1],p):n(p,centerline[i+1]),b=i+1<centerline.length?n(p,centerline[i+1]):a;
+   const k=side*p[2]/(2*(1+a[0]*b[0]+a[1]*b[1]));
+   return [p[0]+(a[0]+b[0])*k,p[1]+(a[1]+b[1])*k];
+  }));
+  meshPoly(parent,[...sides[0],...sides[1].reverse()],y,color,name);
+ }
+ function perimeterAndAccess(){
+  const border=insetSite(data.site,1.65),g=new THREE.Group();
+  g.name='Perimetro_Lerma_aproximado';
+  g.userData={approximate:true,source:'Predio OSM 374595630 y acceso occidental del mapa UAML',habitat:'Linde a ras de suelo, sin material de cerramiento confirmado'};
+  world.add(g);
+  const gate=data.gates.find(gate=>gate.id==='acceso_garzas');
+  const west=border[0],corner=border[1];
+  const point=z=>interpolate(west,corner,(z-west[1])/(corner[1]-west[1]));
+  // Mismo acceso existente, con dos pasos separados a una sola rasante.
+  // Los anchos y acabados no representan el proyecto de portada 2025/2026.
+  const z=gate?.point[1];
+  const veh=gate?[z-12.45,z-4.85].map(point):null,ped=gate?[z-2.53,z+1.67].map(point):null;
+  const east=interpolate(border[12],border[13],(256-border[12][1])/(border[13][1]-border[12][1]));
+  // Un suelo contrastado cierra el tramo natural sin simular una barrera física.
+  const linde=[border[6],...border.slice(7,13),east];
+  pavement(g,linde.map(p=>[...p,.8]),.188,'#81886c','Linde_natural_aproximada_sin_barrera');
+  label('Linde aproximada · Los Capulines',X(1017),.4,Z(577),'place');
+
+  // Una malla geométrica ligera por material, sin texturas ni cientos de nodos GLB.
+  const meshes=new Map(),unit=new THREE.BoxGeometry(1,1,1),unitPos=unit.getAttribute('position'),unitNormal=unit.getAttribute('normal');
+  function strip(name,color,a,b,width,depth){
+   const v=new THREE.Vector3().fromArray(b).sub(new THREE.Vector3().fromArray(a)),length=v.length();
+   if(length<1e-6)return;
+   const m=meshes.get(name)||{p:[],n:[],i:[],color};meshes.set(name,m);
+   const mid=new THREE.Vector3().fromArray(a).addScaledVector(v,.5),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()),offset=m.p.length/3;
+   for(let j=0;j<unitPos.count;j++){
+    const p=new THREE.Vector3(unitPos.getX(j)*width,unitPos.getY(j)*length,unitPos.getZ(j)*depth).applyQuaternion(q).add(mid);
+    const n=new THREE.Vector3().fromBufferAttribute(unitNormal,j).applyQuaternion(q);
+    m.p.push(...p);m.n.push(...n);
+   }
+   for(const k of unit.index.array)m.i.push(offset+k);
+  }
+  const w3=([px,pz],y)=>[X(px),y,Z(pz)];
+  const posts=new Map();
+  function post(p){posts.set(p.map(x=>x.toFixed(5)).join(','),p);}
+  function fence(a,b){
+   const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const bays=Math.max(1,Math.ceil(dist/3.6));
+   for(let j=0;j<=bays;j++)post(interpolate(a,b,j/bays));
+   strip('Zoclo_bajo_del_perimetro','#aaa89a',w3(a,.218),w3(b,.218),.33,.24);
+   for(const y of [.37,1.13,2.08])strip('Largueros_de_la_malla','#626c60',w3(a,y),w3(b,y),.045,.045);
+   const panels=Math.max(1,Math.ceil(dist/.34));
+   for(let j=0;j<panels;j++){
+    const p=interpolate(a,b,(j+.5)/panels);
+    strip('Rejilla_permeable_academica','#7f8878',w3(p,.36),w3(p,2.08),.028,.028);
+   }
+  }
+  if(veh&&ped){fence(west,veh[0]);fence(veh[1],ped[0]);fence(ped[1],corner);}else fence(west,corner);
+  for(let i=1;i<6;i++)fence(border[i],border[i+1]);
+  fence(east,border[13]);
+  for(let i=13;i<border.length;i++)fence(border[i],border[(i+1)%border.length]);
+  for(const p of posts.values())strip('Postes_galvanizados_del_perimetro','#737d70',w3(p,.13),w3(p,2.18),.105,.105);
+  unit.dispose();
+  for(const [name,m] of meshes){
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(m.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(m.n,3));geo.setIndex(m.i);
+   const o=new THREE.Mesh(geo,material(m.color));o.name=name;o.receiveShadow=true;g.add(o);
+  }
+
+  const access=new THREE.Group();access.name='Acceso_Las_Garzas';access.userData={approximate:true,gateId:gate?.id};world.add(access);
+  const road=data.roads.find(r=>r.id==='circuito_interior');
+  const north=data.roads.find(r=>r.id==='vialidad_norte');
+  const walk=data.roads.find(r=>r.id==='andador_F_G');
+  if(road){
+   const passage=veh&&interpolate(...veh,.5),entrance=passage?[[...passage,7.6],[512,231.93,8.1],[521,231.36,8.45],[528,229.45,8.7]]:[[...road.points[0],road.width]];
+   pavement(access,[...entrance,...road.points.slice(1).map(p=>[...p,road.width])],.275,road.color,'Calzada_continua_de_Las_Garzas');
+  }
+  if(north){
+   // Mantener la calzada de servicio dentro de la cerca, sin abrir otro portón.
+   const service=north.points.map(([x,y],i)=>i===0?[Math.max(x,505),Math.max(y,141),north.width]:[x,Math.max(y,i===1?143:y),north.width]);
+   pavement(access,service,.274,north.color,'Vialidad_norte_interior');
+   // Preservar el contorno alfa previo en la pequeña franja de contexto al norte.
+   line(access,north.points.map(p=>[X(p[0]),Z(p[1])]),'#bbc3b5',north.width,.065);
+  }
+  if(ped&&veh){
+   for(const p of [...veh,...ped]){
+    box(access,'Machon_del_paso',X(p[0]),1.065,Z(p[1]),.44,1.86,.43,'#9b9d90');
+    box(access,'Remate_del_machon',X(p[0]),2.024,Z(p[1]),.51,.09,.50,'#b6b4a4');
+   }
+   const passage=interpolate(...ped,.5);
+   pavement(access,[[...passage,4.2],[502,240.33,4.2],[512,241.11,5.254]],.307,'#d5cbb1','Andador_peatonal_de_Las_Garzas');
+   const booth=data.buildings.find(b=>b.id==='CASETA'),wall=booth?.polygons[0];
+   if(wall){
+    const landing=interpolate(wall[1],wall[2],.66);
+    const apron=[[landing[0],landing[1]+.8],[523.8,225.39],[525.8,224.71],[525.8,221.6],[532.5,216.74]];
+    pavement(access,apron.map(p=>[...p,2.4]),.306,'#c5c1ae','Umbral_caseta_y_andador_norte');
+    pavement(access,[[525.8,232.92,2.6],[525.8,241.05,2.6]],.271,'#d5cbb1','Union_peatonal_con_aulas');
+    for(let k=0;k<9;k++)box(access,'Cruce_peatonal_a_ras',X(525.8),.286,Z(226.23+k*.97),2.18,.022,.39,'#dedbd0');
+   }
+   label(gate.name+' · aprox.',X(passage[0]+2),4,Z(passage[1]),'pedestrian');
+  }
+  if(walk){
+   const end=walk.points.at(-1);
+   const continuation=ped?[[531.8,216.9,3.2],[772,217.25,walk.width],[915,219.572,walk.width],...walk.points.slice(1,-1).map(p=>[...p,walk.width]),[...end,walk.width]]:walk.points.map(p=>[...p,walk.width]);
+   pavement(access,continuation,.277,walk.color,'Andador_F_G');
+  }
+ }
  function environment(){
   losCapulines();
   for(const p of data.lawns)meshPoly(world,p,.24,'#9fb187','Jardin_explanada');
   plazaG();
-  for(const road of data.roads){const points=road.points.map(p=>[X(p[0]),Z(p[1])]);line(world,points,road.color,road.width,.25);}
+  perimeterAndAccess();
   // Sendero interpretativo esquemático. No se exporta como ruta navegable.
   line(world,data.nature.trail.map(p=>[X(p[0]),Z(p[1])]),'#c7ba91',2.2,.28);
   label('Los Capulines · zona natural',210,1,70,'place');
   courtDetails();curvedSportsRoof();for(const m of data.landmarks)marker(m);
-  for(const gate of data.gates){const x=X(gate.point[0]),z=Z(gate.point[1]);box(world,'Acceso_Las_Garzas',x,1.8,z,1.3,3.6,1.3,'#376f8e');label(gate.name,x,5,z,'pedestrian');}
-  for(const road of data.roads.slice(0,1))for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.floor(Math.hypot(dx,dz)/28));for(let k=0;k<n;k++)solarLamp(X(a[0]+dx*k/n),Z(a[1]+dz*k/n)+6);}
+  for(const road of data.roads.slice(0,1))for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.floor(Math.hypot(dx,dz)/28));for(let k=i===1?1:0;k<n;k++)solarLamp(X(a[0]+dx*k/n),Z(a[1]+dz*k/n)+6);}
  }
  return {renderBuilding,environment,isCapulinStand};
 }
