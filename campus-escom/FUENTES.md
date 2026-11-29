@@ -30,3 +30,31 @@ OSM agrega los dos cuerpos poniente bajo «Edificio 1» y los dos oriente bajo �
 - No hay interiores navegables, rutas por piso ni representación física del sótano de Edificio 5/estacionamiento subterráneo; su existencia está documentada pero no hay cotas fiables en las fuentes revisadas.
 - Revisar cambios posteriores a 2022 en servicios/aulas y la operación actual de la barra de café. Rótulo de acceso, mobiliario, asta, puentes, escaleras, colores y detalles son interpretaciones.
 - Integración en móvil por Claude. Ninguna app se modificó ni se instaló como parte de esta entrega.
+
+## Revisión por zonas · 28 de noviembre de 2026
+
+Se compararon las fotos de campo del corpus ESCOM (prefijos de ID en la tabla) con el corpus de Internet etiquetado (números de seis dígitos). El croquis ICPC permitió relacionar los lados que dan a la explanada y a los patios con el plano de cada edificio. El enlace de Google Maps del organizador resolvió a la ficha de ESCOM. No se pudo inspeccionar una panorámica de Street View ni localizar un recorrido interior de 360° de ESCOM con esos puntos de vista.
+
+| Zona | Cambio visible | Referencias contrastadas | Pendiente |
+| --- | --- | --- | --- |
+| Laboratorios, frente a la explanada | Portada rectangular con machones anchos, dintel y vano central acristalado rehundido. La galería superior conserva sus bandas hacia el patio. | Campo `fec83c3` (día), `cbf85a8` (noche) y `fa73940`. Se distinguen la plaza, los mástiles y el mismo vano. Internet `000049` identifica la fachada lateral. | Medir el retranqueo. El mural de la galería interior aparece en `2c5d3ec`, `cf73523` y `000026`; falta situar su pared en el plano. |
+| Gobierno, fachada de la explanada | Bandas horizontales, galería acristalada alta, canceles de PB y arranque de escalera central bajo la galería. | Campo `7200604`, `a4f958d` y `3374c44` desde el pavimento de la plaza. El plano de Gobierno sitúa el patio y la escalera. Internet `000109` muestra otro frente del mismo edificio. | Ancho, cota y desembarco interior de la escalera. Biblioteca, Gestión y Salud siguen compartiendo su llegada exterior. |
+| Explanada principal | Adoquín continuo entre Gobierno y LAB con cuatro alcorques de borde claro y copas columnares. Los árboles siguen siendo editables con el mismo ID. Tres centros se ajustaron entre 2,50 y 4,01 m para dejar libres las rutas. | Campo `fec83c3`, `f8a98b5`, `18492b9`, `5008cfa` y `7200604`. La referencia de Internet `000033` muestra explanada y mástiles. | Levantar posición, dimensiones y especies. Las fotos identifican la tipología del alcorque y el pavimento, pero no permiten medir el aparejo. |
+| Aulas 1 y 2, lados poniente y oriente | En P1/P2, los antepechos claros recorren las fachadas largas por delante de los huecos oscuros. | Campo `f8a98b5` y `65a8c4f` (1), `2a59b7b` y `f61ebbb` (2); Internet `000111`, planos de edificios 1 y 2 y croquis del conjunto. | Medidas de módulos y anchura de los corredores. |
+| Aulas 3 y 4, patios laterales | Las bandas continuas de las galerías altas permiten leer desde los patios la prolongación de cada ala. Los puentes siguen en P1/P2. | Campo `e14e38d6`, `12e5e2ee` (3), `069c0fd6`, `aba026fe` y `585eb1c9` (4). Plantas oficiales 3/4 e Internet `000049` contextualizan patios y bloque central. | Salidas interiores y posición de la carpintería de cada crujía. |
+| Cafetería, junto a las canchas | Pabellón rojo con ventanillas y cubierta gris de dos aguas; el comedor queda abierto bajo el alero con soportes ligeros. | Campo `2a57871` muestra el remate a dos aguas, fachada roja y césped. Las láminas 22, 23 y 24 del plan IPN de 2020 muestran cantos de cubierta, mostrador, comedor y aproximaciones. El croquis la distingue de la barra de café. | Ancho real de la terraza y emplazamiento exacto de las rampas. Falta una toma reciente para verificar apertura y configuración del servicio. |
+| Barra de café, frente a Gestión Escolar | Quiosco independiente con losa blanca volada, ventanillas verdes, antepecho de ladrillo y pilares blancos. | Internet `000100` y fotografía de la Memoria IPN 2023 identifican el quiosco frente al Departamento de Gestión Escolar. El plan 2020, lámina 18, documenta la reubicación. | El corpus de campo revisado no aportó una vista específica de la barra. Huella, reparto de postes y operación actual son aproximados o pendientes. |
+
+[Croquis y fotografía ICPC](https://finals2026.icpcmexico.org/sede) · [Plan integral ESCOM 2020, láminas 18 y 22–24](https://www.escom.ipn.mx/docs/slider/planIntegralRegresoClases_ESCOM2020.pdf#page=18) · [Memoria IPN 2023, p. 59 del PDF, p. 116 impresa](https://www.ipn.mx/assets/files/secgeneral/docs/memorias/m2023/ns/escom.pdf#page=59).
+
+Las cámaras emparejan posición, objetivo y campo visual entre la base `5d9c817` y la revisión. Se usaron los mismos límites X/Z y los mismos 1220 × 1420 píxeles de ambos PNG. El inventario de 10 edificios, los tres controles de georreferencia del PNG y la red de 173 nodos, 233 aristas y 19 destinos se mantienen.
+
+Para comprobar el paso se seccionaron los dos GLB sin marca a 1,00, 1,80 y 2,20 m de altura. En cada sección se contrastaron 229.779 muestras, separadas por un máximo de 12 cm a lo largo de las aristas y por 18 cm a lo ancho de una franja de 1,80 m. Ninguna muestra libre en la base pasó a estar ocupada. Las ocupaciones previas disminuyeron en 2.632, 2.016 y 2.440 muestras, respectivamente. Persisten intersecciones heredadas entre la red aproximada y partes de la maqueta. El canal alfa de cada PNG coincide píxel por píxel con su exportación anterior.
+
+### Antes y después
+
+- [Fachada de Laboratorios](../docs/capturas/escom-laboratorios-antes-despues.jpg)
+- [Fachada de Gobierno](../docs/capturas/escom-gobierno-antes-despues.jpg)
+- [Explanada y galerías laterales](../docs/capturas/escom-explanada-antes-despues.jpg)
+- [Pabellón de cafetería](../docs/capturas/escom-cafeteria-antes-despues.jpg)
+- [Barra de café](../docs/capturas/escom-barra-cafe-antes-despues.jpg)

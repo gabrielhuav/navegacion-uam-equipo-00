@@ -59,9 +59,22 @@ function building(b){
  escomArchitecture.renderBuilding(b,g);
  const r=b.rects[0];if(b.mapLabel!=='')label(b.mapLabel||b.id,X((r[0]+r[2])/2)+g.position.x,b.floors*data.storeyHeight+4,Z((r[1]+r[3])/2)+g.position.z);return g;
 }
-function tree(px,py,size=1,palm=false,elevation=0){
- const group=new THREE.Group();group.name=palm?'Palmera_editable':'Árbol_editable';group.position.set(X(px),0,Z(py));vegetation.add(group);
+function tree(px,py,size=1,palm=false,elevation=0,planterOffset){
+ const group=new THREE.Group();group.name=palm?'Palmera_editable':'Árbol_editable';group.position.set(X(px)+(planterOffset?.[0]||0),0,Z(py)+(planterOffset?.[1]||0));vegetation.add(group);
  registerEditable('tree_'+px+'_'+py,(palm?'Palmera':'Árbol')+' · '+Math.round(X(px))+', '+Math.round(Z(py))+' m','tree',group);
+ if(planterOffset){
+  const planter=new THREE.Group();planter.name='Alcorque_cuadrado';planter.rotation.y=data.campusYaw;group.add(planter);
+  box(planter,'Tierra_del_alcorque',0,.37,0,1.92,.08,1.92,'#6f7051');
+  for(const side of [-1,1]){
+   box(planter,'Borde_de_concreto',side*1.04,.42,0,.22,.35,2.3,'#d2cebc');
+   box(planter,'Borde_de_concreto',0,.42,side*1.04,1.88,.35,.22,'#d2cebc');
+  }
+  const trunk=new THREE.Mesh(cylinder,material('#75654c'));trunk.scale.set(.20,2.35,.20);trunk.position.y=1.4;group.add(trunk);
+  for(const [i,y,r,h] of [[0,3.6,.91,2.4],[1,5.55,.77,2.15],[2,7.0,.50,1.8]]){
+   const foliage=new THREE.Mesh(crown,material(['#405b45','#49664c','#527353'][i]));foliage.name='Copa_columnar';foliage.scale.set(r,h,r);foliage.position.y=y;foliage.rotation.y=i*.7;group.add(foliage);
+  }
+  return;
+ }
  const x=0,z=0,trunk=new THREE.Mesh(cylinder,material('#75654c'));trunk.name=palm?'Palmera_tronco':'Árbol_tronco';trunk.scale.set(palm?.3:.4,palm?12:4,.4);trunk.position.set(x,(palm?6:2)+elevation,z);trunk.castShadow=true;group.add(trunk);
  if(palm){for(let a=0;a<8;a++){const leaf=new THREE.Mesh(crown,material('#567d3d'));leaf.scale.set(3.5,.4,.8);leaf.rotation.y=a*Math.PI/4;leaf.position.set(x+1.2*Math.cos(a*Math.PI/4),12+elevation,z+1.2*Math.sin(a*Math.PI/4));group.add(leaf);}}
  else {const c=new THREE.Mesh(crown,material(['#47774e','#5b8557','#689460'][Math.floor(px+py)%3]));c.scale.set(2.9*size,3.3*size,2.9*size);c.position.set(x,5*size+elevation,z);c.castShadow=true;group.add(c);}

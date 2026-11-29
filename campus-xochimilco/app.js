@@ -4,6 +4,7 @@ import {GLTFExporter} from 'exporter';
 import {ORIGINAL} from 'model-data';
 import {copyrightPanelsForSite} from 'copyright-layout';
 import {xocArchitecture} from 'xoc-architecture';
+import {espaciosXoc,velaria,vistasXoc} from 'xoc-hitos';
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -56,9 +57,10 @@ function building(b){
  const polys=b.polygons||b.rects.map(r=>[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]]);
  for(const poly of polys){const shape=new THREE.Shape();poly.forEach((p,i)=>i?shape.lineTo(X(p[0]),-Z(p[1])):shape.moveTo(X(p[0]),-Z(p[1])));shape.closePath();
   function volume(name,y,h,color,outline=shape){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}),material(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.name=name;m.castShadow=true;m.receiveShadow=true;g.add(m);}
+  if(b.id==='VELARIA'){velaria(g,poly,height,{X,Z,box,meshPoly,material});continue;}
   volume('Cuerpo_aproximado',.25,height,'#c2c3ba');
   volume('Azotea',height+.25,.35,b.roof||'#b8c0b6');
-  xocArchitecture(g,b,poly,height,{box,X,Z,storey:data.storeyHeight});
+  xocArchitecture(g,b,poly,height,{box,X,Z,storey:data.storeyHeight,material});
  }
  const points=polys.flat(),cx=points.reduce((a,p)=>a+X(p[0]),0)/points.length,cz=points.reduce((a,p)=>a+Z(p[1]),0)/points.length;if(b.mapLabel!=='')label(b.mapLabel||b.id,cx+g.position.x,height+4,cz+g.position.z);return g;
 }
@@ -76,15 +78,17 @@ function generate(){
  clearEditSelection();labelLayer.replaceChildren();labels=[];buildingGroups.clear();editables.clear();world=new THREE.Group();world.name='UAM_'+UNIT.name;world.userData={units:'meters',approximate:true,reference:data.reference,unit:UNIT.name,dataLicense:data.license};scene.add(world);
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#90aa81','Predio_aproximado');
- for(const [i,poly]of(data.courts||[]).entries()){meshPoly(world,poly,.31,i===0?'#659651':'#468a78','Cancha_aproximada_'+i);const points=poly.map(p=>[X(p[0]),Z(p[1])]);line(world,[...points,points[0]],'#e4e6d2',.22,.34);if(points.length===4){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];line(world,[mid(points[0],points[3]),mid(points[1],points[2])],'#e4e6d2',.22,.34);}}
+ for(const [i,poly]of(data.courts||[]).entries()){meshPoly(world,poly,.31,i===0?'#659651':'#468a78','Cancha_aproximada_'+i);if(i<2&&poly.length===4)continue;const points=poly.map(p=>[X(p[0]),Z(p[1])]);line(world,[...points,points[0]],'#e4e6d2',.22,.34);if(points.length===4){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];line(world,[mid(points[0],points[3]),mid(points[1],points[2])],'#e4e6d2',.22,.34);}}
  for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
+ espaciosXoc(world,data,{X,Z,box,material});
  for(const p of data.jacarandas||[])tree(p[0],p[1],1.05);
  for(const plaza of data.plazas.filter(p=>p.name.startsWith('Jardín'))){const r=plaza.rect;for(let px=r[0]+8;px<r[2]-5;px+=14)for(let py=r[1]+8;py<r[3]-5;py+=14)tree(px,py,.8);}
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<350;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
+ if(vistasXoc[$('hito').value])view($('hito').value);
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -104,6 +108,13 @@ function resize(){
  const w=mount.clientWidth,h=mount.clientHeight;renderer.setSize(w,h);perspective.aspect=w/h;perspective.updateProjectionMatrix();
  const span=Math.max((UNIT.plan.xMax-UNIT.plan.xMin)/2,(UNIT.plan.zMax-UNIT.plan.zMin)/2*w/h)*1.1;ortho.left=-span;ortho.right=span;ortho.top=span*h/w;ortho.bottom=-span*h/w;ortho.updateProjectionMatrix();
  if(!topMode){
+  if(vistasXoc[$('hito').value]){
+   // El desplazamiento se expresa en metros del modelo, igual que en el GLB.
+   // Adaptar la distancia en paneles estrechos y conservar el encuadre al girar.
+   const vista=vistasXoc[$('hito').value],escala=Math.max(1,.92/perspective.aspect);
+   perspective.position.sub(controls.target).normalize().multiplyScalar(Math.hypot(...vista.desplazamiento)*escala).add(controls.target);
+   controls.update();return;
+  }
   // Ajustar las ocho esquinas, también para el predio alargado de Xochimilco.
   const inverse=perspective.quaternion.clone().invert(),tv=Math.tan(THREE.MathUtils.degToRad(perspective.fov/2)),th=tv*perspective.aspect,p=focusMode?focusBounds:UNIT.plan;let distance=0;
   for(const x of [p.xMin,p.xMax])for(const y of [0,focusMode?22:40])for(const z of [p.zMin,p.zMax]){const v=new THREE.Vector3(x,y,z).sub(controls.target).applyQuaternion(inverse);distance=Math.max(distance,Math.abs(v.x)/th+v.z,Math.abs(v.y)/tv+v.z);}
@@ -122,11 +133,19 @@ function campusNorth(geo){
  const x=-bx/det,z=ax/det,length=Math.hypot(x,z);return {x:x/length,z:z/length};
 }
 let focusBounds=null;
-function view(mode){topMode=mode==='top';focusMode=mode==='facades';camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);const north=campusNorth(georeference)||{x:0,z:-1};
- if(focusMode){const b=data.buildings.find(b=>b.id==='G'),r=b.rects[0],cx=X((r[0]+r[2])/2)+(b.offsetX||0),cz=Z((r[1]+r[3])/2)+(b.offsetZ||0);controls.target.set(cx,5,cz);focusBounds={xMin:cx-10,xMax:cx+10,zMin:cz-15,zMax:cz+15};camera.position.set(cx+60,32,cz+18);}
+function view(mode){const hito=vistasXoc[mode],ancla=hito&&world?.getObjectByName(mode);
+ if(hito&&!ancla){$('hito').value='';message('Este espacio no figura en los datos abiertos.');return;}
+ $('hito').value=hito?mode:'';
+ topMode=mode==='top';focusMode=mode==='facades';camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);perspective.fov=hito?hito.fov:42;controls.minDistance=hito?8:30;const north=campusNorth(georeference)||{x:0,z:-1};
+ if(hito){const [dx,dz]=hito.centro||[0,0];ancla.getWorldPosition(controls.target);controls.target.add(new THREE.Vector3(dx,hito.altura,dz));camera.position.copy(controls.target).add(new THREE.Vector3(...hito.desplazamiento));}
+ else if(focusMode){const b=data.buildings.find(b=>b.id==='G'),r=b.rects[0],cx=X((r[0]+r[2])/2)+(b.offsetX||0),cz=Z((r[1]+r[3])/2)+(b.offsetZ||0);controls.target.set(cx,5,cz);focusBounds={xMin:cx-10,xMax:cx+10,zMin:cz-15,zMax:cz+15};camera.position.set(cx+60,32,cz+18);}
  else if(topMode){camera.position.set(0,1000,0);camera.up.set(north.x,0,north.z);}else if(mode==='approved')camera.position.set(-630,600,120);else camera.position.set(-north.x*630,580,-north.z*630);
  camera.lookAt(controls.target);camera.updateProjectionMatrix();controls.update();for(const id of ['approved','maps','top','facades'])$(id).classList.toggle('active',id===mode);resize();}
 for(const mode of ['approved','maps','top','facades'])$(mode).onclick=()=>view(mode);
+for(const [id,vista] of Object.entries(vistasXoc)){
+ const option=document.createElement('option');option.value=id;option.textContent=vista.titulo;$('hito').append(option);
+}
+$('hito').onchange=e=>view(e.target.value||'approved');
 $('spin').onclick=()=>{if(topMode)view('maps');controls.autoRotate=!controls.autoRotate;$('spin').classList.toggle('active',controls.autoRotate);};
 $('trees').onchange=()=>vegetation.visible=$('trees').checked;$('names').onchange=()=>labelLayer.hidden=!$('names').checked;$('grid').onchange=()=>grid.visible=$('grid').checked;
 function message(text){$('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>$('status').textContent='',6500);}

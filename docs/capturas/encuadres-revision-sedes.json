@@ -1,0 +1,464 @@
+{
+  "base": "5d9c81728e9de985b33e37c630b4e8d2c18875ed",
+  "unidades": "Metros del GLB. Cámara = target + offset. fov vertical en grados.",
+  "cuajimalpa": [
+    {
+      "id": "porteria",
+      "title": "Cuajimalpa · Portería",
+      "target": [
+        46.2074,
+        2.4,
+        -141.2171
+      ],
+      "offset": [
+        0.1834,
+        3.6,
+        -19.8032
+      ],
+      "fov": 37
+    },
+    {
+      "id": "canasta",
+      "title": "Cuajimalpa · Canasta",
+      "target": [
+        82.5534,
+        2.5,
+        -105.9255
+      ],
+      "offset": [
+        -14.9704,
+        2.5,
+        3.385
+      ],
+      "fov": 37
+    },
+    {
+      "id": "muro",
+      "title": "Cuajimalpa · Anclajes del muro",
+      "target": [
+        59.0978,
+        3,
+        -44.5577
+      ],
+      "offset": [
+        -16.1374,
+        5,
+        -26.317
+      ],
+      "fov": 37
+    },
+    {
+      "id": "canchas",
+      "title": "Cuajimalpa · Piso de canchas y explanada",
+      "target": [
+        31.0305,
+        0,
+        -72.793
+      ],
+      "offset": [
+        -46.242,
+        65,
+        38.9189
+      ],
+      "fov": 37
+    },
+    {
+      "id": "fachada",
+      "title": "Cuajimalpa · Galería y acceso a la sede",
+      "target": [
+        -10.7098,
+        9,
+        -0.8781
+      ],
+      "offset": [
+        8.2332,
+        1,
+        -44.9468
+      ],
+      "fov": 37
+    },
+    {
+      "id": "cubierta",
+      "title": "Cuajimalpa · Cubierta principal",
+      "target": [
+        -36.4387,
+        27,
+        32.4539
+      ],
+      "offset": [
+        10.3966,
+        32,
+        69.3175
+      ],
+      "fov": 37
+    }
+  ],
+  "iztapalapa": [
+    {
+      "id": "cuicacalli",
+      "title": "Cuicacalli G · pórtico y parasoles",
+      "target": [
+        -31.55,
+        3,
+        33.73
+      ],
+      "offset": [
+        33.98,
+        10,
+        -25.03
+      ],
+      "fov": 41
+    },
+    {
+      "id": "cafeteria",
+      "title": "Cafetería M · cubierta y terraza",
+      "target": [
+        -17.41,
+        2.8,
+        -85.82
+      ],
+      "offset": [
+        16.98,
+        12,
+        42.16
+      ],
+      "fov": 45
+    },
+    {
+      "id": "galeria-b",
+      "title": "Aulas B · galería y escalera exterior",
+      "target": [
+        -0.4,
+        5,
+        47.85
+      ],
+      "offset": [
+        -11.52,
+        13,
+        -37.08
+      ],
+      "fov": 42
+    },
+    {
+      "id": "galeria-d",
+      "title": "Aulas D · esquina y galería",
+      "target": [
+        54.77,
+        4,
+        -10.06
+      ],
+      "offset": [
+        -36.31,
+        12,
+        19.06
+      ],
+      "fov": 45
+    },
+    {
+      "id": "edificio-e",
+      "title": "Aulas E · paños murales y escalera",
+      "target": [
+        -40.01,
+        5,
+        -41.55
+      ],
+      "offset": [
+        20.04,
+        14,
+        37.5
+      ],
+      "fov": 42
+    },
+    {
+      "id": "patio-f",
+      "title": "Edificio F · cubierta del patio",
+      "target": [
+        -83.5,
+        6,
+        -10.5
+      ],
+      "offset": [
+        13,
+        54,
+        31
+      ],
+      "fov": 50
+    },
+    {
+      "id": "plaza-f",
+      "title": "Edificio F · portada y escultura",
+      "target": [
+        -67.71,
+        5,
+        -3.53
+      ],
+      "offset": [
+        36.1,
+        12.0,
+        15.1
+      ],
+      "fov": 42
+    },
+    {
+      "id": "costados-l",
+      "title": "Biblioteca L · costados reforzados",
+      "target": [
+        -48.49,
+        7,
+        65.08
+      ],
+      "offset": [
+        41.28,
+        15,
+        -24.81
+      ],
+      "fov": 47
+    },
+    {
+      "id": "servicios-m",
+      "title": "Servicios M · frente norte",
+      "target": [
+        18.83,
+        3,
+        -179.08
+      ],
+      "offset": [
+        18.21,
+        9,
+        -18.48
+      ],
+      "fov": 44
+    },
+    {
+      "id": "jardin-t",
+      "title": "Carlos Graef T · fachada y jardín",
+      "target": [
+        -68.84,
+        5,
+        134.03
+      ],
+      "offset": [
+        29.16,
+        12,
+        18.41
+      ],
+      "fov": 44
+    }
+  ],
+  "lerma": [
+    {
+      "id": "lerma-plaza-g",
+      "title": "Lerma · Plaza y fachada de G",
+      "target": [
+        235,
+        4,
+        -209
+      ],
+      "offset": [
+        36,
+        20,
+        49
+      ],
+      "fov": 43
+    },
+    {
+      "id": "lerma-deporte",
+      "title": "Lerma · Cancha cubierta y campo",
+      "target": [
+        -153,
+        3,
+        -113
+      ],
+      "offset": [
+        58,
+        29,
+        62
+      ],
+      "fov": 47
+    },
+    {
+      "id": "lerma-capulines",
+      "title": "Lerma · Los Capulines",
+      "target": [
+        237,
+        0,
+        150
+      ],
+      "offset": [
+        -124,
+        145,
+        133
+      ],
+      "fov": 49
+    }
+  ],
+  "xochimilco": [
+    {
+      "id": "velaria",
+      "title": "Centro Cultural · velaria abierta",
+      "target": [
+        43.81,
+        3.8,
+        -230.478
+      ],
+      "offset": [
+        33,
+        12,
+        30
+      ],
+      "fov": 45
+    },
+    {
+      "id": "basquet",
+      "title": "Básquetbol junto al gimnasio Z",
+      "target": [
+        -100.506,
+        1,
+        -227.972
+      ],
+      "offset": [
+        33,
+        31,
+        35
+      ],
+      "fov": 46
+    },
+    {
+      "id": "campo-pista",
+      "title": "Campo de futbol y pista de trote",
+      "target": [
+        -9.549,
+        1,
+        -289.225
+      ],
+      "offset": [
+        45,
+        71,
+        -71
+      ],
+      "fov": 46
+    },
+    {
+      "id": "jardin-eden",
+      "title": "Jardín Edén · sendero y bancas",
+      "target": [
+        -43.747,
+        1,
+        76.882
+      ],
+      "offset": [
+        -1,
+        20,
+        -24
+      ],
+      "fov": 47
+    },
+    {
+      "id": "claustro",
+      "title": "Claustro de CyAD · plazoleta",
+      "target": [
+        -20.266,
+        1.3,
+        308.527
+      ],
+      "offset": [
+        -11,
+        26,
+        21
+      ],
+      "fov": 47
+    },
+    {
+      "id": "arbol-de-peces",
+      "title": "Fachada oriente de F · Árbol de peces",
+      "target": [
+        9.808,
+        6.4,
+        216.688
+      ],
+      "offset": [
+        13,
+        12,
+        -22
+      ],
+      "fov": 46
+    }
+  ],
+  "escom": [
+    {
+      "id": "laboratorios",
+      "title": "ESCOM · Laboratorios desde la explanada",
+      "target": [
+        -6.4,
+        5.2,
+        -5.5
+      ],
+      "camera": [
+        1.5,
+        5.5,
+        -30.2
+      ],
+      "fov": 55
+    },
+    {
+      "id": "gobierno",
+      "title": "ESCOM · Gobierno frente a la explanada",
+      "target": [
+        9.4,
+        3.2,
+        -39
+      ],
+      "camera": [
+        -1.2,
+        5.4,
+        -14
+      ],
+      "fov": 58
+    },
+    {
+      "id": "explanada",
+      "title": "ESCOM · Explanada y galerías de aulas",
+      "target": [
+        0.2,
+        1.7,
+        -24
+      ],
+      "camera": [
+        22,
+        28,
+        -17
+      ],
+      "fov": 57
+    },
+    {
+      "id": "cafeteria",
+      "title": "ESCOM · Cafetería y terraza",
+      "target": [
+        -124.6,
+        2.1,
+        72.7
+      ],
+      "camera": [
+        -111.7,
+        4.8,
+        95.4
+      ],
+      "fov": 53
+    },
+    {
+      "id": "barra-cafe",
+      "title": "ESCOM · Barra de café junto a las mesas de estudio",
+      "target": [
+        -34.0,
+        1.7,
+        -86.4
+      ],
+      "camera": [
+        -26.9,
+        6.3,
+        -72.4
+      ],
+      "fov": 57
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 # UAM Xochimilco · croquis editable
 
+## Acercamientos a seis lugares · 29 de noviembre de 2026
+
+En **Acercar a un lugar**, elige la velaria del Centro Cultural, el básquetbol junto al gimnasio Z, el campo con pista de trote, las bancas del Jardín Edén, la plazoleta del claustro de CyAD o el bajorrelieve *Árbol de peces* del edificio F. Las vistas del Centro Cultural y de F siguen al edificio cuando se modifica su desplazamiento en el editor.
+
+Se puede reconocer la velaria por el espacio libre bajo la membrana blanca, y F por el árbol sobre los paños de concreto de la fachada oriente. Los andadores y el mobiliario del jardín sirven como referencias visuales. Para revisar qué se observó y qué medidas se estimaron, consulta la tabla por lugar en [FUENTES.md](FUENTES.md).
+
+El visor servido y el autónomo utilizan `hitos-xochimilco.js`. Las dos variantes del GLB y del PNG contienen los mismos seis lugares. El modelo mantiene los 37 IDs de edificios, sus huellas y niveles, las tres esquinas de la georreferencia y el plano de 800 × 2120 píxeles. El estado editable conserva su esquema anterior.
+
 ## Fachadas y vista aérea · 18 octubre 2026
 
 Las dos fotos aportadas por Gabriel se usan como referencias de aspecto desde ángulos diferentes. `architecture.js` añade concreto gris, aletas, alfeizares, paños acristalados y marcos azules. Las azoteas rojas se conservan; el volumen central A incorpora una interpretación del lucernario curvo visible en la toma aérea. No se asigna la torre con gráfico azul de la foto cercana a un edificio concreto sin confirmar su identidad.

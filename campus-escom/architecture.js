@@ -7,17 +7,127 @@ export function createEscomArchitecture({data,world,X,Z,box,material,meshPoly,li
   const s=new THREE.Shape();poly.forEach((p,i)=>i?s.lineTo(X(p[0]),-Z(p[1])):s.moveTo(X(p[0]),-Z(p[1])));s.closePath();
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false}),material(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
  }
+ // El eje X local sigue la arista a–b. Los pabellones se construyen dentro de su huella editable.
+ function facadeFrame(parent,name,a,b){
+  const dx=X(b[0])-X(a[0]),dz=Z(b[1])-Z(a[1]);
+  const frame=new THREE.Group();frame.name=name;frame.position.set(X(a[0]),0,Z(a[1]));
+  frame.rotation.y=-Math.atan2(dz,dx);parent.add(frame);
+  return {frame,width:Math.hypot(dx,dz)};
+ }
+ function cafeteria(b,g,h){
+  const p=b.polygons[0],{frame,width}=facadeFrame(g,'Pabellon_cafeteria',p[0],p[1]);
+  const depth=Math.hypot(X(p[5][0])-X(p[0][0]),Z(p[5][1])-Z(p[0][1]));
+  const closed=width*.57,eave=h+.1,rise=1.05;
+  box(frame,'Piso_terraza',width/2,.23,depth/2,width,.12,depth,'#aeaa99');
+  box(frame,'Cocina_y_mostrador',closed/2,h/2,depth/2,closed,h,depth,'#983f46');
+  for(const z of [.04,depth-.04])box(frame,'Ventana_taller_cafeteria',closed/2,h*.6,z,closed*.73,h*.31,.12,'#afb5a4');
+  for(const z of [depth*.25,depth*.74]){
+   box(frame,'Ventanilla_de_servicio',closed,h*.60,z,.09,h*.34,depth*.34,'#aab8aa');
+   box(frame,'Repisa_de_servicio',closed+.18,h*.41,z,.44,.11,depth*.35,'#d2ccba');
+  }
+  for(const z of [.25,depth*.34,depth*.66,depth-.25])box(frame,'Columna_del_comedor',width-.26,eave/2,z,.20,eave,.20,'#c3c5bb');
+  for(const [from,to,ya,yb] of [[0,closed,eave,eave+rise],[closed,width,eave+rise,eave]]){
+   const panel=box(frame,'Cubierta_de_lamina', (from+to)/2,(ya+yb)/2,depth/2,Math.hypot(to-from,yb-ya),.16,depth,'#afb4ac');
+   panel.rotation.z=Math.atan2(yb-ya,to-from);
+   for(let k=1;k<=6;k++){
+    const t=k/7;box(frame,'Nervio_de_lamina',from+(to-from)*t,ya+(yb-ya)*t+.10,depth/2,.08,.07,depth,'#bdc2ba');
+   }
+  }
+  // Los bordes de lámina conservan el contorno exterior del pabellón que ya fija el PNG.
+  for(let i=0;i<p.length;i++){
+   const a=p[i],b=p[(i+1)%p.length],dx=X(b[0])-X(a[0]),dz=Z(b[1])-Z(a[1]),length=Math.hypot(dx,dz);
+   const edge=new THREE.Group();edge.name='Remate_de_alero';edge.position.set((X(a[0])+X(b[0]))/2,eave,(Z(a[1])+Z(b[1]))/2);edge.rotation.y=Math.atan2(dx,dz);g.add(edge);
+   box(edge,'Borde_de_cubierta',.28,.06,0,.70,.13,length,'#a9afa8');
+   const bays=Math.max(1,Math.round(length/4.6));
+   for(let k=0;k<=bays;k++)box(edge,'Cabeza_de_correa',.36,.04,-length/2+k*length/bays,.55,.16,.50,'#aeb2a9');
+  }
+ }
+ function coffeeKiosk(b,g,h){
+  const p=b.polygons[0],{frame,width}=facadeFrame(g,'Barra_frente_a_Gestion',p[0],p[3]);
+  const depth=Math.hypot(X(p[1][0])-X(p[0][0]),Z(p[1][1])-Z(p[0][1]));
+  const left=width*.12,right=width*.88,front=depth*.79,back=depth*.22;
+  box(frame,'Plataforma_barra',width/2,.23,depth/2,width,.12,depth,'#b6b6a7');
+  box(frame,'Antepecho_ladrillo',width/2,h*.20,depth/2,right-left,h*.40,front-back,'#a96b52');
+  box(frame,'Ventanales_verdes',width/2,h*.57,depth/2,right-left,h*.37,front-back,'#77978d');
+  for(const z of [front,back]){
+   box(frame,'Mostrador_continuo',width/2,h*.39,z,right-left,.12,.26,'#dad7c6');
+   for(let k=0;k<=4;k++)box(frame,'Marco_ventanilla',left+(right-left)*k/4,h*.57,z,.10,h*.38,.11,'#edf0e5');
+  }
+  box(frame,'Friso_sobre_ventanillas',width/2,h*.81,depth/2,right-left,h*.13,front-back,'#d4d7c8');
+  for(const x of [.26,width-.26])for(const z of [.26,depth-.26])box(frame,'Pilar_blanco_del_quiosco',x,h/2,z,.21,h,.21,'#e7e9df');
+  box(frame,'Losa_blanca_en_voladizo',width/2,h,depth/2,width,.34,depth,'#ecebdb');
+ }
+ function publicFront(b,g,p,h){
+  const lab=b.id==='LAB';
+  const edge=lab?[p[0],p[6]]:[p[0],p[1]];
+  const {frame,width}=facadeFrame(g,lab?'Portada_Laboratorios':'Frente_Gobierno_explanada',...edge);
+  const depth=lab?1.9:1.35,base=.25;
+  if(lab){
+   const inset=.42;
+   for(const x of [width*.15+inset/2,width*.85-inset/2])box(frame,'Machon_claro_portada',x,base+h/2,depth/2,width*.30-inset,h,depth,'#cdd0c9');
+   box(frame,'Dintel_sobre_vano',width/2,base+h*.87,depth/2,width*.40,h*.26,depth,'#cdd0c9');
+   box(frame,'Cristal_rehundido_del_atrio',width/2,base+h*.375,depth-.08,width*.40,h*.75,.12,'#435b5e');
+   for(const y of [.25+h*.31,.25+h*.61])box(frame,'Antepecho_al_fondo_del_vano',width/2,y,depth-.18,width*.40,.54,.12,'#bdc1b9');
+   for(const x of [width*.35,width*.45,width*.55,width*.65])box(frame,'Montante_del_atrio',x,base+h*.375,depth-.20,.12,h*.75,.12,'#b8c3be');
+   for(const x of [width*.105,width*.20,width*.80,width*.895]){
+    for(const y of [h*.23,h*.48,h*.72])box(frame,'Junta_en_panel',x,y,-.012,width*.19,.045,.03,'#a2aaa7');
+    box(frame,'Despiece_vertical_portada',x,base+h*.62,-.012,.045,h*.76,.03,'#a2aaa7');
+   }
+  }else{
+   for(const y of [base+h*.52,base+h*.90])box(frame,'Banda_de_concreto_frente_plaza',width/2,y,depth/2,width,h*.19,depth,'#d2d2c8');
+   box(frame,'Galeria_acristalada_alta',width/2,base+h*.72,depth-.12,width,h*.22,.20,'#607371');
+   const landing=width*.49,stairWidth=Math.min(4,width*.15);
+   for(const x of [landing/2,(landing+width)/2]){
+    const w=(x<landing?landing:width-landing)-stairWidth/2;
+    box(frame,'Paño_claro_planta_baja',x+(x<landing?-1:1)*stairWidth/4,base+h*.20,depth-.10,w,h*.4,.2,'#d8d5c8');
+   }
+   for(const x of [width*.16,width*.79]){
+    box(frame,'Cancel_de_planta_baja',x,base+h*.16,depth-.23,2.4,h*.32,.06,'#596f6e');
+    box(frame,'Travesaño_del_cancel',x,base+h*.23,depth-.27,2.4,.085,.06,'#c3c8be');
+    box(frame,'Parteluz_de_la_puerta',x,base+h*.16,depth-.27,.08,h*.32,.06,'#c3c8be');
+   }
+   for(let k=1;k<13;k++)box(frame,'Parteluz_del_piso_alto',width*k/13,base+h*.72,depth-.24,.10,h*.22,.08,'#c4c8be');
+   for(let i=0;i<7;i++)box(frame,'Arranque_escalera_explanada',landing,base+.07+i*.063,.11+i*.18,stairWidth,.14+i*.126,.19,'#bcb9aa');
+  }
+ }
  function renderBuilding(b,g){
   const h=b.floors*H,academic=['academic','government'].includes(b.detail);
+  if(b.id==='CAF'){cafeteria(b,g,h);return;}
+  if(b.id==='CAFE'){coffeeKiosk(b,g,h);return;}
   for(const [pi,p]of b.polygons.entries()){
-   volume(g,p,.25,h,b.detail==='cafeteria'?'#8a383d':academic?'#687b7d':'#c9c8bd',b.id+'_cuerpo_'+pi);
+   const front=b.id==='LAB'?6:b.id==='GOB'&&pi===2?0:-1;
+   let body=p;
+   if(front>=0){
+    const a=p[front],c=p[(front+1)%p.length],length=Math.hypot(c[0]-a[0],c[1]-a[1]);
+    const setback=b.id==='LAB'?2.12:1.55;
+    body=p.map((v,i)=>{
+     if(i!==front&&i!==(front+1)%p.length)return v;
+     const neighbor=p[(i+(i===front?-1:1)+p.length)%p.length];
+     const dx=neighbor[0]-v[0],dz=neighbor[1]-v[1];
+     const normalDistance=Math.abs((c[0]-a[0])*dz-(c[1]-a[1])*dx)/length;
+     return [v[0]+dx*setback/normalDistance,v[1]+dz*setback/normalDistance];
+    });
+   }
+   volume(g,body,.25,h,academic?'#687b7d':'#c9c8bd',b.id+'_cuerpo_'+pi);
    volume(g,p,h+.25,.18,b.roof,b.id+'_cubierta');
+   if(front>=0)publicFront(b,g,p,h);
    const area=p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1];},0),winding=Math.sign(area);
    for(let i=0;i<p.length;i++){
+    if(i===front)continue;
     const a=p[i],bq=p[(i+1)%p.length],dx=X(bq[0])-X(a[0]),dz=Z(bq[1])-Z(a[1]),len=Math.hypot(dx,dz);if(len<1)continue;
     const f=new THREE.Group();f.position.set((X(a[0])+X(bq[0]))/2,0,(Z(a[1])+Z(bq[1]))/2);f.rotation.y=Math.atan2(dx,dz)+(winding<0?Math.PI:0);f.name=b.id+'_fachada_'+pi+'_'+i;g.add(f);
     const bays=Math.max(1,Math.round(len/4.6)),bay=len/bays;
-    for(let level=0;level<b.floors;level++){
+    const gallery=['1','2','3','4','LAB'].includes(b.id)&&len>15;
+    if(gallery){
+     for(let floor=1;floor<b.floors;floor++){
+      const y=.25+H*floor;
+      box(f,'Antepecho_corrido',.22,y+H*.24,0,.52,H*.48,len,'#d7d9d0');
+      box(f,'Banda_retranqueada',.05,y+H*.68,0,.16,H*.40,len,'#364747');
+      box(f,'Canto_claro_de_losa',.23,y+H*.94,0,.55,H*.12,len,'#e5e5db');
+      for(let j=1;j<bays;j++)box(f,'Marco_de_la_galeria',.15,y+H*.68,-len/2+j*bay,.12,H*.40,.10,'#82918b');
+     }
+    }
+    for(let level=0;level<(gallery?1:b.floors);level++){
      const y=.25+H*level;
      box(f,'Franja_horizontal_concreto',.17,y+.65,0,.4,1.3,len,'#deded4');
      box(f,'Losa_de_entrepiso',.28,y+H-.16,0,.7,.32,len,'#e9e7da');
@@ -27,12 +137,13 @@ export function createEscomArchitecture({data,world,X,Z,box,material,meshPoly,li
       for(const offset of [-.28,.28])box(f,'Parteluz_ventanal',.34,y+2.2,z+bay*offset,.07,1.48,.065,'#a4b0ab');
      }
     }
-    for(let j=0;j<=bays;j++)box(f,'Columna_estructural',.36,h/2+.25,-len/2+j*bay,.55,h,.5,'#e4e3d7');
+    const columnHeight=gallery?H:h;
+    for(let j=0;j<=bays;j++)box(f,'Columna_estructural',.36,columnHeight/2+.25,-len/2+j*bay,.55,columnHeight,.5,'#e4e3d7');
     box(f,'Pretil_continuo',.2,h+.38,0,.45,.36,len,'#d9d6c9');
    }
   }
   // Núcleo de escalera en la posición de referencia de cada plano; el cuerpo queda dentro de la huella.
-  if(b.entry){const x=X(b.entry[0]),z=Z(b.entry[1]);
+  if(b.entry&&b.id!=='GOB'&&b.id!=='LAB'){const x=X(b.entry[0]),z=Z(b.entry[1]);
    const e=new THREE.Group();e.name='Entrada_'+b.id;e.position.set(x,0,z);e.rotation.y=data.campusYaw;g.add(e);
    box(e,'Puertas_de_acceso',0,1.45,0,3,2.4,.12,'#294c60');
    for(let floor=1;floor<b.floors;floor++){
@@ -75,9 +186,31 @@ export function createEscomArchitecture({data,world,X,Z,box,material,meshPoly,li
   }
  }
  function pointInsideRaw(x,z,p){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])inside=!inside;return inside;}
+ function plazaPaving(plaza){
+  const p=plaza.polygon,{frame,width}=facadeFrame(world,'Adoquin_explanada',p[0],p[1]);
+  const depth=Math.min(Math.hypot(X(p[3][0])-X(p[0][0]),Z(p[3][1])-Z(p[0][1])),Math.hypot(X(p[2][0])-X(p[1][0]),Z(p[2][1])-Z(p[1][1])));
+  const columns=Math.floor(width/.80),rows=Math.floor(depth/.59),dx=(width-.4)/columns,dz=(depth-.4)/rows;
+  const positions=[],colors=[],index=[];
+  const palette=['#ada894','#a4a08f','#aaa694','#afab9a','#a9a48f'].map(c=>new THREE.Color(c));
+  for(let row=0;row<rows;row++)for(let col=0;col<=columns;col++){
+   const x0=Math.max(0,col-(row%2)*.5),x1=Math.min(columns,col+1-(row%2)*.5);
+   if(x1<=x0)continue;
+   const left=.2+x0*dx+.018,right=.2+x1*dx-.018,z=.2+row*dz+.014,start=positions.length/3;
+   positions.push(left,.33,z,left,.33,z+dz-.028,right,.33,z+dz-.028,right,.33,z);
+   const c=palette[(row*37+col*23+row*col)%palette.length];for(let i=0;i<4;i++)colors.push(c.r,c.g,c.b);
+   index.push(start,start+1,start+2,start,start+2,start+3);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(index);geo.computeVertexNormals();
+  const paving=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));paving.receiveShadow=true;paving.name='Aparejo_adoquin_explanada';paving.userData.disposeMaterial=true;frame.add(paving);
+ }
  function environment(){
   for(const p of data.lawns)meshPoly(world,p,.29,'#83a768','Jardín');
-  for(const p of data.explicitTrees)tree(...p,.85);
+  const plaza=data.plazas.find(p=>p.id==='EXPLANADA');
+  if(plaza)plazaPaving(plaza);
+  const planters=new Map([
+   ['892.589,354.003',[0,0]],['909.022,366.939',[-.25,4]],['890.491,374.941',[1.5,2]],['873.514,361.184',[.5,-3]]
+  ]);
+  for(const p of data.explicitTrees)tree(...p,.85,false,0,planters.get(p.join(',')));
   for(const area of data.studyAreas)studyArea(area);
   for(const [i,p]of data.courts.entries()){
    meshPoly(world,p,.3,i<2?'#5b99ad':'#629376','Cancha_'+i);

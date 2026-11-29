@@ -48,3 +48,11 @@ Recalcular/verificar: `node calibracion/recalcular.mjs --write` o sin `--write`.
 - `codex-clipboard-8a190740-52d4-4a56-bb40-103789bfbd63.png`: acercamiento al remate superior lila.
 
 Complementan las 13 referencias web de la investigación previa. Se aplican a materiales y proporciones de fachada, sin recalibrar por perspectiva. Los tres remates añadidos a F/G son aproximaciones de aspecto; no constituyen un inventario medido de equipos de azotea ni confirman su uso.
+
+## Fuentes comprobadas el 28 de noviembre de 2026
+
+- El PDF institucional de septiembre se abrió desde el respaldo de octubre `mapaUAML_2026.pdf`. Su SHA-256 es `ADB642AC0B9519612A4D152504478CC723CB72B8EBE6126E55EF1FE755E1C4B7`. Se leyeron ambos diagramas de la hoja. [Publicación de la Unidad](https://www.ler.uam.mx/UAML/wp-content/uploads/2026/09/mapaUAML.pdf)
+- Dos vistas del conjunto muestran la franja de césped al pie de G, los atrios y las superficies de acceso. [Explanada](https://www.ler.uam.mx/UAML/wp-content/uploads/2024/10/AJG_1470.JPG-1.jpg) · [Acceso acristalado](https://www.ler.uam.mx/UAML_Comunidad/wp-content/uploads/2024/11/IMG_0420-scaled-min-1024x682.jpg)
+- La noticia está fechada el 13 de febrero de 2025. La fotografía enlazada al consultarla muestra los tableros suspendidos y la celosía blanca. Su URL incluye el directorio `2025/11`, por lo que la fecha de la noticia no fija la fecha de la cubierta. [Artículo](https://www.ler.uam.mx/UAML_Comunicacion/nueva-cancha-nueva-energia/) · [Fotografía enlazada](https://www.ler.uam.mx/UAML_Comunicacion/wp-content/uploads/2025/11/Inauguracion-Canchas_21-1024x683.jpg)
+- H. Zarza, R. List y J. F. González-Maya, «Biodiversidad en la UAM Lerma: áreas verdes y relictos de humedal» (2025). La figura 1 da el contexto del predio y la figura 2 sitúa el manchón de capulines en su porción sur. [Texto y mapas](https://scme.mx/wp-content/uploads/2025/02/8_C04_Zarza-et-al_UAM-Lerma_SCME_1_Febrero_2025.pdf)
+- El Directorio de Espacios de la Unidad ofrece las equivalencias vigentes para los interiores de A2. La página de investigación de la UAM enlaza el recorrido del Bioterio. [Directorio](https://www.ler.uam.mx/DirectorioUAML/directorioservicios/) · [Recorridos de laboratorios](https://investigacion.uam.mx/index.php/laboratorios-unidad-lerma)

@@ -74,3 +74,30 @@ Los Capulines se representa con cobertura vegetal irregular, un sendero esquemá
 Para perfeccionar: fotos actuales de C/D/E y portada, niveles/secciones F/G, ubicación exacta de SOY uam, levantamiento de accesos y controles al sur del predio. El usuario puede acomodar hitos, árboles y estacionamientos, y guardar los cambios con el mismo editor de las otras unidades.
 
 Actualización fotográfica del usuario (18 octubre): las cuatro imágenes nuevas afinan F/G con concreto más gris, vanos superiores estrechos y pequeños remates lila suaves. Se mantiene SOY uam blanco sobre base morada. No modifican la evidencia de alturas ni la calibración; las posiciones y dimensiones de remates y rótulo siguen siendo aproximadas. Archivos de referencia y decisiones en FUENTES.md y `architecture.photoReference` del JSON.
+
+## Revisión por zonas del 28 de noviembre de 2026
+
+Se cotejaron las dos orientaciones de la hoja oficial de septiembre con las 30 entradas de Lerma del corpus web original y las 13 de la edición etiquetada del 16 de noviembre. Las 13 corresponden a tomas presentes también en el original. En la colección etiquetada, dos muestran el monumento, una el laboratorio de Sistemas Digitales y diez el Bioterio. Para situar cada puerta hace falta otro anclaje además del nombre de la sala.
+
+| Zona | Cambio o decisión | Evidencia de ubicación y aspecto | Pendiente |
+| --- | --- | --- | --- |
+| Ala larga de G frente a la plaza | Dos atrios altos con jambas, canceles, entrepisos y paños en sombra bajo el pórtico. El corte del ala larga de F y G sigue la inclinación de su huella y mantiene las alturas del retorno. | Las letras, el césped y la plaza sitúan las fotos 000252 y 000254 frente a G. En 000251 se distingue la secuencia de atrios y columnas. Galería oficial AJG_1470 y acceso IMG_0420. | Medir separación, profundidad real de los vanos y cambios en planta baja. |
+| SOY uam y jardín | Seis letras con frente, canto y reverso sobre un zócalo violeta. Pavimento al pie del pórtico, plataforma de las letras y dos encuentros oblicuos que dejan ver el jardín. | 000252 muestra el espesor y la base. 000254 mira desde el reverso y sitúa el césped junto al canto de la plataforma. En 000256 y 000260 se distinguen franjas duras y bordes de césped. | Las esquinas, medidas y posición del anclaje son aproximadas. |
+| Canchas bajo el arco | Borde verde, pista ocre, líneas de voleibol, tableros suspendidos, zócalos oscuros en los fustes y celosías laterales blancas. Debajo de cada tablero queda libre el suelo. | El plano separa las pistas cubiertas del campo. La foto enlazada actualmente desde la noticia de la renovación muestra el suelo bicolor, los tirantes y las celosías. | Levantar las dos pistas por separado. El patrón de la toma se aplica a las dos superficies existentes. Fecha de instalación del arco pendiente. |
+| Campo de fútbol | Césped diferenciado de la pista cubierta y recuadros frente a ambas porterías dentro de la huella previa. | La hoja oficial, la vista panorámica de Zarza y colaboradores (fig. 1) y la ficha de la foto IMG_1139 de la galería sitúan el campo al costado del arco. | Los anchos de las áreas son simbólicos. Falta una toma cenital reciente para medir la pintura. |
+| Los Capulines | Cobertura irregular de capulines en la parte sur, con tonos y copas diferentes del resto del arbolado. El hábitat acaba en la linde sur. La franja del encuadre anterior que rebasa la linde aparece como terreno de contexto de tono neutro. | La figura 2 del estudio de Zarza, List y González-Maya delimita el manchón. El croquis de 2026 sitúa el sendero respecto a G y al observatorio. | Delimitación interpretada. Falta deslinde en campo, inventario de pies y ancho del sendero. |
+| Módulo A2 | El selector muestra A2-05 Sistemas Digitales y A2-10 Bioterio con sus números históricos. | 000061 documenta la sala identificada como G12. 000510–000519 documentan el recorrido del Bioterio. El directorio asigna G12 a A2-05 y G17 a A2-10. La etiqueta A2-09 del corpus corresponde en el directorio a Bioquímica e Histología. | Ubicar cada acceso en la fachada y cada sala en una planta antes de trazar interiores. |
+| Biblioteca B2 | Se mantiene dentro de su volumen actual. | El directorio asocia la antigua biblioteca M7, M8, M10 y M11 al conjunto de B2. La colección institucional registra una toma interior. | Falta la pareja puerta exterior–letrero y un plano interior acotado. |
+| CIFE, acceso Las Garzas y observatorio | Se conservan los volúmenes y las referencias del visor. | El croquis sitúa los usos, las entradas y la referencia del sendero. Las fotos del conjunto F/G y los interiores de A2 no sitúan por sí solas estos umbrales. | Fotos de accesos actuales, secciones de C/D/E y geometría del observatorio. |
+
+Dentro de esta maqueta de Lerma, el zócalo del rótulo queda a 0,71 m del borde del andador F–G y la esquina más próxima del campo de fútbol dista 21,9 m del contorno del predio. Estas distancias proceden de la geometría del modelo. Los árboles generados en el sector natural respetan una exclusión de 5 m desde el eje del sendero, que tiene 2,2 m de ancho. El radio horizontal máximo de las nuevas copas es de 3,8 m.
+
+El enlace de Google Maps que publica la Unidad no entregó una panorámica de Street View verificable durante esta revisión. La relación entre puertas, fachadas y pavimento procede de las fotografías indicadas y del plano local. Los encuadres reproducibles de plaza G, deporte y Los Capulines están en [encuadres-2026-11-28.json](investigacion/encuadres-2026-11-28.json).
+
+### Antes y después
+
+- [Plaza y fachada de G](../docs/capturas/lerma-plaza-g-antes-despues.jpg)
+- [Cancha cubierta y campo](../docs/capturas/lerma-deporte-antes-despues.jpg)
+- [Los Capulines](../docs/capturas/lerma-capulines-antes-despues.jpg)
+
+La exportación conserva los 1800 × 1240 píxeles y la máscara alfa original. El terreno de contexto conserva todos los vértices X/Z de la superficie sur anterior. El sendero no se agrega al buscador ni se considera verificado.

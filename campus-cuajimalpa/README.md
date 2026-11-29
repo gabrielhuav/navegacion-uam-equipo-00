@@ -1,5 +1,9 @@
 # UAM Cuajimalpa · Croquis inicial de Práctica 3
 
+## Revisión por zonas de noviembre de 2026
+
+Desde Vasco de Quiroga se distingue el filtro de la portería, la franja roja que une las canchas con la explanada y el frente de vidrio que recibe al peatón. La cancha de básquetbol, el muro de contención y las dos cubiertas longitudinales tienen detalles nuevos referidos a sus propias huellas. [Comparativas, fuentes y pendientes de las seis zonas](REVISION_POR_ZONAS.md).
+
 2 volúmenes aproximados; revisar huellas, nombres y niveles con el alumnado. No topográfico.
 Torre III es un conjunto integrado (ocho niveles según informe UAM). Auxiliar norte es de uso por confirmar. Los controles exteriores no son instalaciones del campus.
 

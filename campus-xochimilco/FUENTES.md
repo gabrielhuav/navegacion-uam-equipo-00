@@ -39,3 +39,35 @@ Las tres esquinas geográficas se calculan de ese ajuste para el encuadre comple
 `codex-clipboard-f0624919-165e-4c97-bdac-40640a3acd5b.png`: vista aérea con cubiertas rojas, lucernario curvo central y jacarandas en torno a estacionamientos. Se interpreta el detalle sobre las huellas ya existentes, sin usar el ángulo de la fotografía para girar el plano. Dimensiones del lucernario y posición/especie individual de árboles aproximadas. Las fotos no sustituyen los controles geográficos ni permiten deducir nuevos niveles.
 
 Estos límites forman parte de la entrega; mejorar el croquis no debe convertir las aproximaciones en mediciones declaradas.
+
+## Hitos para orientarse · 28 de noviembre de 2026
+
+Se filtró el manifiesto privado de la entrega del 16 de noviembre por `campus=xochimilco` (175 registros). Se cotejaron visualmente las vistas indicadas abajo con la nomenclatura institucional y con los contornos del modelo. Los números de la tabla son el sufijo de `internet_000000`. Los archivos derivados del recorrido incluyen panoramas equirectangulares, fotografías convencionales y vistas aéreas. Las proporciones se interpretaron sobre el croquis, sin medir distancias ni ángulos en las panorámicas.
+
+| Hito | Evidencia observada | Interpretación en el modelo y límites |
+|---|---|---|
+| Centro Cultural, `VELARIA` | En 144 (`CENTROCULTURAL1`) se ve la explanada por debajo de la cubierta blanca, con arcos sucesivos, apoyos inclinados y bordes festoneados. Cauce confirma el carácter abierto del pabellón. | La membrana se eleva sobre la huella existente. La altura, la sección, el número de tramos y la inclinación de los apoyos son aproximados. Falta comprobar el montaje del escenario. |
+| Básquetbol junto a Z | En 131 (`UAM-360-aerial-004`) se observan varias superficies azules, zonas rojas y tableros junto al gimnasio redondeado. En 147 (`basquetygym`) se confirman los colores desde el suelo. El plano diferencia básquetbol, voleibol y futbol rápido. | Se dibujan dos canchas representativas dentro del segundo polígono deportivo del croquis. Quedan pendientes el número total y el deslinde individual de las canchas del sector. |
+| Campo de futbol y pista | Las vistas 128–130 relacionan el campo con el gimnasio, las canchas y la velaria. Las tomas 295–296 permiten distinguir la pista oscura de borde claro, las porterías y el césped. El centro del campo oriental también coincide aproximadamente con la cancha OSM 317606980. | Se sitúan el campo y la pista dentro de la franja oriental del polígono deportivo mayor. El trazado, las marcas y el ancho de la pista son orientativos. |
+| Jardín Edén | En 116–118 (`UAM-360-024` a `026`) se distinguen los pasos entre árboles. En 140–141 (`eden` y `eden1`) se ven senderos de piso claro, bancas rectas sobre el césped y asientos circulares alrededor de troncos. El mapa institucional identifica el jardín entre los edificios académicos. | El sendero y las bancas se anclan al rectángulo de jardín y al arbolado existente. Se dibujan asientos, pues la imagen 140 por sí sola no permite reconocer como mesas las piezas circulares mencionadas en su etiqueta. Falta situar cada pieza en campo. |
+| Claustro de CyAD, conjunto O/P/Q | En 145 (`claustro1`) se aprecia una plazoleta circular pavimentada, con murete bajo interrumpido y un árbol joven en el centro. Las vistas 63, 124–126 y 146 sitúan el espacio entre cuerpos escalonados de concreto. Arquitectura identifica el claustro en la galería de P y Q. | Se interpola el centro en el espacio libre entre los entrantes de O/P/Q. La orientación de los cortes, el diámetro y la vegetación son aproximados. La etiqueta de O en 29 y el pie de P en 70 no permiten adjudicar todos los paños o torres visibles a una misma letra. |
+| Árbol de peces, F | La Galería del Sur identifica el bajorrelieve de Pablo Quintero (1998) en la fachada oriente de F. En 176, 307, 308 y 313 se distingue el árbol de relieves sobre paños ciegos de concreto, con juntas visibles. | Sobre la arista oriental de F se dibujan juntas y una silueta de árbol formada por peces esquemáticos. Es una señal de reconocimiento a distancia. El dibujo, la cantidad de peces y la profundidad del relieve son aproximados. |
+
+Referencias institucionales y cartográficas:
+
+- [Mapa de ubicación de la Unidad](https://www.xoc.uam.mx/wp-content/uploads/2024/06/MAPA.pdf) y [planta de conjunto de Protección Civil](https://proteccioncivil.xoc.uam.mx/archivos/UAM-PUNTOS-DE-REUNION.pdf).
+- [Recorrido virtual de Xochimilco](https://recorrido360.xoc.uam.mx/) y [galería de Arquitectura, CyAD](https://cyad.xoc.uam.mx/es/arquitectura). Las imágenes se examinaron desde las copias indexadas del recorrido.
+- [Cauce, inauguración del Centro Cultural](https://cauce.xoc.uam.mx/2021/11/25/el-centro-cultural-uam-xochimilco-espacio-para-reunirnos-y-reencontrarnos/).
+- [Galería del Sur, patrimonio artístico](https://galeriadelsur.xoc.uam.mx/patrimonio-artistico-de-la-uam-x/) y [Cauce, recorrido por el acervo](https://cauce.xoc.uam.mx/2022/08/08/un-recorrido-por-el-acervo-cultural-de-la-uam-xochimilco/).
+- [Mapa digital del arbolado y del Jardín Edén](https://gestionambiental.xoc.uam.mx/evaluacion-y-servicios-ecosistemicos-del-arbolado-urbano-en-la-universidad-autonoma-metropolitana-unidad-xochimilco/) y [cancha de futbol, OpenStreetMap](https://www.openstreetmap.org/way/317606980).
+
+Las fachadas, andadores y explanadas son referencias visuales. Esta revisión no certifica pasos públicos, horarios ni accesibilidad. Las ambigüedades A/J, AC y W/WBIS documentadas en octubre siguen pendientes. El repositorio incorpora geometría propia y referencias, sin las fotografías del corpus.
+
+### Antes y después
+
+- [Centro Cultural · velaria abierta](../docs/capturas/xochimilco-velaria-antes-despues.jpg)
+- [Básquetbol junto al gimnasio Z](../docs/capturas/xochimilco-basquet-antes-despues.jpg)
+- [Campo de futbol y pista de trote](../docs/capturas/xochimilco-campo-pista-antes-despues.jpg)
+- [Jardín Edén · sendero y bancas](../docs/capturas/xochimilco-jardin-eden-antes-despues.jpg)
+- [Claustro de CyAD · plazoleta](../docs/capturas/xochimilco-claustro-antes-despues.jpg)
+- [Fachada oriente de F · Árbol de peces](../docs/capturas/xochimilco-arbol-de-peces-antes-despues.jpg)

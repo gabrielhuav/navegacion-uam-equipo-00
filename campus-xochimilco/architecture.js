@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {muralF} from 'xoc-hitos';
 
 // Interpretación de las fotos de Gabriel. Las huellas y alturas pertenecen al JSON;
 // aquí sólo se añade el lenguaje de fachada, sin girar ni recolocar edificios.
@@ -6,11 +7,18 @@ export function xocArchitecture(g,b,poly,height,{box,X,Z,storey,material}){
  const academic=b.floors>=3;
  const facade=new THREE.Group();facade.name='Fachada_concreto_marcos_azules';g.add(facade);
  const area=poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+p[0]*q[1]-q[0]*p[1];},0);
+ const frenteOriente=b.id==='F'?poly.reduce((mejor,a,i)=>{
+   const q=poly[(i+1)%poly.length],dz=q[1]-a[1],l=Math.hypot(q[0]-a[0],dz);
+   const exteriorEste=Math.sign(area)*dz/l;
+   const centro=(a[0]+q[0])/2;
+   return l>6&&exteriorEste>.85&&centro>mejor.centro?{i,centro}:mejor;
+ },{i:-1,centro:-Infinity}).i:-1;
  for(let i=0;i<poly.length;i++){
   const a=poly[i],q=poly[(i+1)%poly.length],dx=X(q[0])-X(a[0]),dz=Z(q[1])-Z(a[1]),length=Math.hypot(dx,dz);
   if(length<2)continue;
   const edge=new THREE.Group();edge.position.set((X(a[0])+X(q[0]))/2,0,(Z(a[1])+Z(q[1]))/2);
   edge.rotation.y=Math.atan2(dx,dz)+(area<0?Math.PI:0);facade.add(edge);
+  if(i===frenteOriente){muralF(edge,length,height,{box,material});continue;}
   // +X local apunta al exterior, también en polígonos de sentido inverso.
   const bays=Math.max(1,Math.floor(length/(academic?4.7:6))),pitch=length/bays;
   for(let f=0;f<b.floors;f++){

@@ -62,7 +62,13 @@ function tree(px,py,size=1,palm=false,elevation=0){
  registerEditable('tree_'+px+'_'+py,(palm?'Palmera':'Árbol')+' · '+Math.round(X(px))+', '+Math.round(Z(py))+' m','tree',group);
  const x=0,z=0,trunk=new THREE.Mesh(cylinder,material('#75654c'));trunk.name=palm?'Palmera_tronco':'Árbol_tronco';trunk.scale.set(palm?.3:.4,palm?12:4,.4);trunk.position.set(x,(palm?6:2)+elevation,z);trunk.castShadow=true;group.add(trunk);
  if(palm){for(let a=0;a<8;a++){const leaf=new THREE.Mesh(crown,material('#567d3d'));leaf.scale.set(3.5,.4,.8);leaf.rotation.y=a*Math.PI/4;leaf.position.set(x+1.2*Math.cos(a*Math.PI/4),12+elevation,z+1.2*Math.sin(a*Math.PI/4));group.add(leaf);}}
- else {const c=new THREE.Mesh(crown,material(['#47774e','#5b8557','#689460'][Math.floor(px+py)%3]));c.scale.set(2.9*size,3.3*size,2.9*size);c.position.set(x,5*size+elevation,z);c.castShadow=true;group.add(c);}
+ else {
+  const grove=lermaArchitecture.isCapulinStand(px,py),index=Math.floor(px+py)%3;
+  const colors=grove?['#495e46','#596d49','#617654']:['#577650','#698153','#7a8d60'];
+  const c=new THREE.Mesh(crown,material(colors[index]));
+  c.scale.set(Math.min(3.8,(grove?3.7:2.65)*size),(grove?3.15:2.95)*size,Math.min(3.8,(grove?3.45:2.55)*size));
+  c.position.set(x,(grove?5:4.6)*size+elevation,z);c.castShadow=true;group.add(c);
+ }
 }
 function inside(px,py,poly){let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a[1]>py)!=(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;}
 function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if((data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
@@ -91,7 +97,8 @@ let highlight;
 function selectBuilding(id){selected=id||'';$('building').value=selected;if(highlight){scene.remove(highlight);highlight.geometry.dispose();highlight.material.dispose();highlight=null;}
  const b=data.buildings.find(b=>b.id===selected);$('editor').hidden=!b;
  if(!b){$('info').textContent='Haz clic en un edificio o selecciónalo en la lista.';return;}
- $('info').textContent=(b.name||b.id)+' · '+b.floors+' niveles aproximados · Validar con observación del alumnado.';
+ const note=b.id==='A2'?'A2-05 Sistemas Digitales (antes G12). A2-10 Bioterio (antes G17). La puerta de cada sala está pendiente de ubicar.':'';
+ $('info').textContent=(b.name||b.id)+' · '+b.floors+' niveles aproximados · '+(note||'Validar con observación del alumnado.');
  for(const key of ['floors','offsetX','offsetZ'])$(key).value=b[key]||0;
  highlight=new THREE.BoxHelper(buildingGroups.get(b.id),'#ffb02e');scene.add(highlight);
 }
