@@ -1,4 +1,4 @@
-# Integración continua de las apps, el entrenamiento y el mapa de AZC.
+# Integración continua de las apps, el entrenamiento y los mapas UAM.
 # Corre en cada Pull Request y en cada push a main. Si un trabajo falla, el PR no está listo.
 name: CI
 
@@ -61,6 +61,12 @@ jobs:
         run: python campus/validacion/auditar_entorno_corpus.py campus --strict
       - name: Comprobar que el invernadero queda fuera de los edificios
         run: python campus/validacion/auditar_invernadero_glb.py campus --strict
+      - name: Comprobar perímetros y empalmes en las demás unidades UAM
+        run: |
+          node campus-cuajimalpa/verificar-empalmes.mjs
+          node campus-iztapalapa/verificar-perimetro.mjs
+          node campus-lerma/verificar-perimetro.mjs
+          node campus-xochimilco/verificar-perimetro.mjs
 
   flutter:
     name: Flutter · análisis, pruebas y APK de Android

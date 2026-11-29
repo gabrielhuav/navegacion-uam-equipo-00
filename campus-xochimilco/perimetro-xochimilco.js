@@ -19,7 +19,7 @@ const ACCESOS=[
   {id:'Hueso_salida',p:[975,854],w:7,kind:'auto',to:[[975,839],[972,817]],look:[19,26,37],title:'Calzada del Hueso · salida vehicular'},
   {id:'Bombas_peatonal',p:[1019,61],w:10.6,kind:'peaton',to:[[1021,82],[1020,121],[1010,135],[984,136],[977,148],[973,179],[973,188],[928,193]],look:[21,25,-29],title:'Calzada de las Bombas · acceso peatonal'},
   {id:'Bombas_vehicular',p:[1035,68],w:8.8,kind:'auto',to:[[1038,100],[1030,204],[1021,302]],look:[30,26,-31],title:'Calzada de las Bombas · acceso vehicular'},
-  {id:'Hacienda_servicio',p:[783,540],w:7.8,kind:'servicio',to:[[788.1,544],[788.3,553],[790,566],[794,578]],look:[-29,22,17],title:'Hacienda de los Morales · acceso de servicio'}
+  {id:'Hacienda_servicio',p:[783,540],w:7.8,kind:'servicio',inicioFirme:4.8,to:[[788.1,544],[788.3,553],[790,566],[794,578]],look:[-29,22,17],title:'Hacienda de los Morales · acceso de servicio'}
 ];
 
 export const vistasPerimetroXoc=Object.fromEntries(ACCESOS.map(a=>[
@@ -188,7 +188,8 @@ function entrance(root,g,h,S){
   const y=FLOOR+(ped?.021:0);
   const edgePoints=[p(-g.w*.51,-.50),p(g.w*.51,-.50),p(g.w*.51,6.0),p(-g.w*.51,6.0)];
   meshPoly(root,edgePoints,y+.003,ped?'#c4bcae':'#848986','Umbral_'+g.id);
-  const run=[p(0,5.6),...g.to];
+  // Hacienda solapa su umbral antes de estrecharse, sin tocar la huella de U.
+  const run=[p(0,g.inicioFirme??5.6),...g.to];
   paving(root,run,ped?4.15:kind==='servicio'?4.3:5.8,kind,h,S,g.id);
   const blue='#345975',pale='#dedbd1',glass='#687f87',stone='#a09b91';
   if(ped){

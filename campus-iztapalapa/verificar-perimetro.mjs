@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {trazarPerimetro,vistasPerimetro} from './perimetro.js';
+import {dibujarPerimetro,trazarPerimetro,vistasPerimetro} from './perimetro.js';
+import * as THREE from './vendor/three.module.js';
 
 const d=JSON.parse(readFileSync(new URL('./campus_editado.json',import.meta.url))),t=trazarPerimetro(d);
 assert(t,'El perímetro debe reconocer el predio canónico');
@@ -17,6 +18,16 @@ const distContorno=(p,poly)=>Math.min(...poly.map((b,i)=>{
   return dist(p,at(a,b,u));
 }));
 const longitud=points=>points.slice(1).reduce((sum,b,i)=>sum+dist(points[i],b),0);
+const aristas=poly=>poly.map((p,i)=>[p,poly[(i+1)%poly.length]]);
+const giro=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+const ladosOpuestos=(a,b,c,e)=>{
+  const u=giro(a,b,c),v=giro(a,b,e),eps=1e-8;
+  return (u>eps&&v<-eps)||(v>eps&&u<-eps);
+};
+const cruceReal=([a,b],[c,e])=>ladosOpuestos(a,b,c,e)&&ladosOpuestos(c,e,a,b);
+const cruza=(a,b)=>aristas(a).some(m=>aristas(b).some(n=>cruceReal(m,n)));
+const interiorEstricto=(p,poly)=>dentro(p,poly)&&distContorno(p,poly)>1e-8;
+const solapan=(a,b)=>cruza(a,b)||a.some(p=>interiorEstricto(p,b))||b.some(p=>interiorEstricto(p,a));
 const vanos=Object.values(t.vanos),sendas=new Map(t.sendas.map(s=>[s.id,s]));
 assert.deepEqual(vanos.map(v=>v.id),['caseta_4','nao','caseta_6','caseta_5']);
 assert.equal(t.ejes.length,55);
@@ -76,9 +87,46 @@ for(const senda of t.sendas){
     }
   }
 }
+
+// La coincidencia de dos puntos del eje no descarta una junta abierta ni giros
+// que saquen las orillas del predio. Revisar los polígonos entregados al visor.
+const superficies=new Map();
+const modelo=new THREE.Group();
+dibujarPerimetro(modelo,d,{
+  THREE,X:x=>x,Z:z=>z,material:()=>null,box:()=>new THREE.Object3D(),
+  meshPoly:(grupo,poly,y,color,id)=>{superficies.set(id,poly);return {userData:{}};},
+});
+const superficie=id=>{
+  const poly=superficies.get(id);
+  assert(poly,`Falta la superficie ${id}`);
+  return poly;
+};
+const pavimento=id=>superficie(`Pavimento_${id}`);
+const eje=pavimento('eje_de_explanadas');
+for(const v of vanos){
+  const name=destinos[v.id],umbral=superficie(`Encuentro_con_banqueta_${v.id}`);
+  const frente={caseta_4:'Michoacan',nao:'La_Purisima',caseta_6:'San_Rafael_Atlixco',caseta_5:'San_Rafael_Atlixco'}[v.id];
+  assert(solapan(umbral,superficie(`Banqueta_${frente}`)),`El umbral ${v.id} no toca su banqueta`);
+  assert(solapan(umbral,pavimento(name)),`Junta abierta entre el umbral ${v.id} y su pavimento`);
+  if(v.kind==='peatonal_controlado')assert(solapan(eje,pavimento(name)),`Junta abierta entre ${name} y el eje de explanadas`);
+}
+const gallito=superficie('Orilla_caseta_5_distribuidor_vehicular');
+for(const s of t.sendas){
+  if(s.kind!=='vehicle')assert(!solapan(gallito,superficie(`Orilla_${s.id}`)),`El Gallito invade el andador ${s.id}`);
+  if(s.building)assert(solapan(eje,pavimento(s.id)),`Junta abierta entre el eje de explanadas y ${s.id}`);
+  for(const id of [`Pavimento_${s.id}`,`Orilla_${s.id}`]){
+    const poly=superficie(id),edges=aristas(poly);
+    assert(!edges.some((a,i)=>edges.slice(i+1).some(b=>cruceReal(a,b))),`${id} se cruza consigo mismo`);
+    assert(poly.every(p=>dentro(p,t.site))&&!cruza(poly,t.site),`${id} fuera del predio`);
+    for(const [lindero,huella] of limites)assert(!solapan(poly,huella),`${id} invade ${lindero}`);
+  }
+}
+modelo.traverse(o=>o.geometry?.dispose());
+
 const copia=structuredClone(d);copia.site[7][0]+=2;
 assert.equal(trazarPerimetro(copia),null,'No debe trasladar los accesos a otro lindero');
 console.log(`${t.tramos.length} tramos cerrados = ${cierres.toFixed(2)} m, más ${vanos.reduce((sum,a)=>sum+a.width,0).toFixed(2)} m en ${vanos.length} vanos`);
 console.log(`Separación mínima del eje de la reja al contorno: ${bandaMin.toFixed(3)} m`);
 console.log(`${muestras} comprobaciones del ancho de los andadores sin cruzar huellas de edificios/canchas o lindero`);
+console.log('Polígonos del visor: cuatro encuentros banqueta–umbral–pavimento, seis enlaces peatonales y El Gallito separado');
 for(const s of t.sendas)console.log(`${s.id}: ${longitud(s.points).toFixed(2)} m`);

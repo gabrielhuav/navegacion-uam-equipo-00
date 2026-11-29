@@ -48,6 +48,8 @@ Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<
 
 El editor de cada unidad se abre desde su carpeta con `node server.mjs`; la terminal muestra la dirección. Los croquis y la red de caminos son aproximados: no son levantamientos topográficos. Los datos derivados de OpenStreetMap están bajo ODbL; ver `FUENTES.md` de cada carpeta. Los verificadores están en la raíz (`node verificar-rutas.mjs`, `node verificar-campus-unidades.mjs`, …).
 
+La [revisión de bardas, accesos y andadores](docs/REVISION_PERIMETROS_UAM_2026-11-28.md) permite comparar las cinco unidades con la misma cámara antes y después de los cambios. Los enlaces de pavimento fuera de Azcapotzalco son parte de la maqueta y no añaden rutas al buscador.
+
 ## Cómo ejecutarlo desde un clon limpio
 
 Requisitos: los de la Tarea 2 (Android Studio con su SDK y un emulador; Flutter si usas `app-flutter/`). Clona en una carpeta sin acentos, por ejemplo `C:\dev`: Gradle falla con rutas como `...\OneDrive\Imágenes\...`.

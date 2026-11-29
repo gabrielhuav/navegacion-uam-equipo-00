@@ -19,6 +19,22 @@ Ronda de perímetros sobre el avance de 52 mejoras ya publicado en el PR #23 (`0
 - Fuera de AZC, los enlaces que no tienen una red validada se representan como pavimentos y transiciones de la maqueta, no como rutas del buscador. Las cotas, la accesibilidad y los materiales inciertos se registran por sede.
 - Las láminas son renders originales del modelo. Las fotos, panorámicas y planos de terceros se usaron como referencia y no forman parte de los archivos entregados.
 
+## Segunda pasada · empalmes y controles de regresión
+
+Sobre el primer commit de perímetros (`0bafd82`) se revisó qué ocurre cuando una banqueta, un vano o un andador llega al siguiente elemento, no sólo si ambos aparecen en el visor. Las 30 láminas de abajo documentan la primera intervención.
+
+| Unidad | Empalme comprobado | Verificador |
+|---|---|---|
+| Azcapotzalco | Los cuatro pasos peatonales conectan con la red. Puerta 7 conserva su vado vehicular. Los apoyos no ocupan los corredores ni las canchas. | [Pruebas sobre los dos GLB](../campus/validacion/test_perimetro_exportado.py) |
+| Cuajimalpa | La portería se enlaza con las superficies de llegada, el arranque hacia canchas y el desembarco del lateral hacia la plaza. | [Pruebas de empalmes](../campus-cuajimalpa/verificar-empalmes.mjs) |
+| Iztapalapa | Los pavimentos se solapan en los cuatro vanos y los enlaces peatonales se unen al eje de explanadas. El Gallito conserva su circulación separada. | [Pruebas de perímetro y bandas](../campus-iztapalapa/verificar-perimetro.mjs) |
+| Lerma | Se comprobaron los dos vanos de Las Garzas y el enlace con la losa existente. Los Capulines conserva su linde a ras de suelo. | [Pruebas sobre los dos GLB](../campus-lerma/verificar-perimetro.mjs) |
+| Xochimilco | Se ajustó el arranque del firme de servicio de Hacienda. El firme y su bordillo quedan fuera de la huella de U y el firme conserva el solape con el umbral. Los seis vanos no se movieron. | [Pruebas de perímetro](../campus-xochimilco/verificar-perimetro.mjs) |
+
+En Hacienda, la intersección del firme con la huella de U pasó de 0,010 m² a cero y la del bordillo de 0,084 m² a cero. El solape del firme con el umbral pasó de 14,66 a 15,41 m². Son medidas de la maqueta, no de campo.
+
+Los controles se ejecutan en la integración continua. Comprueban el modelo, no si un acceso funciona en campo ni si cumple criterios de accesibilidad.
+
 ## 30 comparativas con cámara fija
 
 ### Azcapotzalco
