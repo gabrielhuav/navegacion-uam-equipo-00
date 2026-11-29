@@ -50,6 +50,7 @@ import {mejorarOriente50} from 'revision-50-oriente';
 import {refinarPoniente} from 'refinar-poniente';
 import {refinarCentro} from 'refinar-centro';
 import {refinarOriente} from 'refinar-oriente';
+import {ampliarRevisionAZC} from 'ampliar-revision-azc';
 import {mejorasPorSector} from 'mejoras-por-sector';
 import {zonasAzc} from 'zonas-azc';
 import {construirEdificioO,construirGaleriaSTalleres,reconstruirCubiertasTalleres} from 'sector-talleres-deportes';
@@ -1437,6 +1438,7 @@ function generate(){
  refinarPoniente(contextoRevision);
  refinarCentro(contextoRevision);
  refinarOriente(contextoRevision);
+ ampliarRevisionAZC(contextoRevision);
  vegetation.visible=$('trees').checked;syncLabels();
  addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();routeEditor?.refresh();
 }

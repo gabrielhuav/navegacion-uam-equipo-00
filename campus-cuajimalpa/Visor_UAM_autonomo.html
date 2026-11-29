@@ -88,6 +88,29 @@ function textPanel(parent,name,text,width,height,x,y,z,vertical=false){
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshStandardMaterial({map:texture,transparent:true,side:THREE.DoubleSide,roughness:.8}));
  mesh.name=name;mesh.userData.disposeMaterial=true;mesh.position.set(x,y,z);if(vertical)mesh.rotation.z=Math.PI/2;parent.add(mesh);return mesh;
 }
+// Tipografía lineal propia para la cabecera de la portería. Solo geometría, sin mapas nuevos.
+function rotuloLineal(parent, nombre, texto, x, y, z, ancho, alto) {
+ const trazos={
+  A:[[0,0,.5,1],[.5,1,1,0],[.22,.42,.78,.42]],B:[[0,0,0,1],[0,1,.75,1],[.75,1,1,.76],[1,.76,.75,.53],[.75,.53,0,.53],[.75,.53,1,.29],[1,.29,.75,0],[.75,0,0,0]],
+  C:[[1,.86,.78,1],[.78,1,.25,1],[.25,1,0,.76],[0,.76,0,.24],[0,.24,.25,0],[.25,0,.78,0],[.78,0,1,.14]],
+  D:[[0,0,0,1],[0,1,.68,1],[.68,1,1,.72],[1,.72,1,.28],[1,.28,.68,0],[.68,0,0,0]],
+  E:[[0,0,0,1],[0,1,1,1],[0,.53,.82,.53],[0,0,1,0]], I:[[.17,1,.83,1],[.5,1,.5,0],[.17,0,.83,0]],
+  L:[[0,1,0,0],[0,0,1,0]],M:[[0,0,0,1],[0,1,.5,.45],[.5,.45,1,1],[1,1,1,0]],N:[[0,0,0,1],[0,1,1,0],[1,0,1,1]],
+  O:[[.23,0,.77,0],[.77,0,1,.22],[1,.22,1,.78],[1,.78,.77,1],[.77,1,.23,1],[.23,1,0,.78],[0,.78,0,.22],[0,.22,.23,0]],
+  P:[[0,0,0,1],[0,1,.77,1],[.77,1,1,.8],[1,.8,1,.62],[1,.62,.77,.45],[.77,.45,0,.45]],
+  R:[[0,0,0,1],[0,1,.77,1],[.77,1,1,.8],[1,.8,1,.62],[1,.62,.77,.45],[.77,.45,0,.45],[.53,.45,1,0]],
+  S:[[1,.86,.78,1],[.78,1,.25,1],[.25,1,0,.76],[0,.76,.2,.53],[.2,.53,.78,.46],[.78,.46,1,.24],[1,.24,.78,0],[.78,0,.22,0],[.22,0,0,.16]],
+  T:[[0,1,1,1],[.5,1,.5,0]],U:[[0,1,0,.22],[0,.22,.22,0],[.22,0,.78,0],[.78,0,1,.22],[1,.22,1,1]],V:[[0,1,.5,0],[.5,0,1,1]],
+ };
+ const lote=new Combinador(),paso=ancho/texto.length;
+ for(let i=0;i<texto.length;i++){
+  const original=texto[i], letra=original.normalize('NFD')[0];
+  const ox=x-ancho/2+paso*(i+.15),oy=y-alto/2;
+  for(const [a,b,c,d] of trazos[letra]||[])lote.viga([ox+a*paso*.7,oy+b*alto,z],[ox+c*paso*.7,oy+d*alto,z],Math.min(paso*.17,alto*.12),.028);
+  if(original==='Ó')lote.viga([ox+paso*.33,oy+alto*1.08,z],[ox+paso*.51,oy+alto*1.22,z],paso*.12,.028);
+ }
+ lote.malla(parent,nombre,material('#c2ccc9'),{sombra:false});
+}
 // Celosía de la foto 1: retícula de rombos negros (barras diagonales en dos sentidos) con columnas de cadenas blancas de eslabones.
 // Un mosaico de 1.6 × 1.5 m (una cadena cada 1.6 m) que se repite; los huecos son transparentes y dejan ver el vidrio oscuro de atrás.
 const CELOSIA={ancho:1.6,alto:1.5,material:null};
@@ -120,8 +143,16 @@ function cuajimalpaEntrance(){
  box(g,'Torre_porteria_terracota',-11,7,0,2.3,14,1.7,'#a47c66');
  box(g,'Ala_gris_porteria_izquierda',-13,5.7,-.2,1.7,11.4,1.6,'#93958f');
  box(g,'Ala_gris_porteria_derecha',-9.1,5.2,-.2,1.5,10.4,1.6,'#93958f');
- textPanel(g,'Rotulo_Unidad_Cuajimalpa','Unidad Cuajimalpa',9.4,1.3,-11,6.1,.87,true);
- textPanel(g,'Rotulo_UAM_porteria','UAM',2.05,.72,-11,12.1,.87);
+ // 0014, 0018 y 0171: letras metálicas separadas de la piedra, sobre la cara hacia Vasco de Quiroga.
+ const rotulo=textPanel(g,'Rotulo_Unidad_Cuajimalpa','Unidad Cuajimalpa',9.4,1.3,-11,6.1,.915,true);
+ // La capa del canto reutiliza exactamente la misma silueta y textura del rótulo principal.
+ const canto=rotulo.clone();canto.name='Canto_rotulo_Unidad_Cuajimalpa';canto.position.add(new THREE.Vector3(-.027,-.025,-.031));
+ canto.geometry=rotulo.geometry.clone();canto.material=rotulo.material.clone();canto.material.color.set('#454c51');g.add(canto);
+ textPanel(g,'Rotulo_UAM_porteria','UAM',1.97,.73,-11,12.6,.91);
+ rotuloLineal(g,'Lema_porteria','CASA ABIERTA AL TIEMPO',-11,12.12,.91,1.83,.115);
+ rotuloLineal(g,'Nombre_institucional_porteria','UNIVERSIDAD AUTÓNOMA',-11,11.92,.91,1.83,.115);
+ rotuloLineal(g,'Nombre_institucional_base_porteria','METROPOLITANA',-11,11.71,.91,1.79,.14);
+ for(const x of [-13,-9.1])for(let y=1.55;y<10.3;y+=1.55)box(g,'Junta_ala_gris_torre',x,y,.607,x< -11?1.68:1.47,.026,.014,'#727a76');
  box(g,'Marquesina_porteria',-1,4.5,0,18,.55,7,'#92958f');
  function beam(name,a,b,width,color){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);const m=box(g,name,0,0,0,width,delta.length(),width,color);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());}
  beam('Tirante_marquesina_superior',[-9,11,-1],[7,4.85,-1],.12,'#c8cac1');
@@ -205,25 +236,52 @@ function cuajimalpaFacades(parent,height){
    {const z=side<0?-39.85:x<-16.5?40.95:x>15.3?41.44:null;if(z!==null)box(g,'Junta_panel_terracota',x,y,z,.045,3.2,.035,seam);}
   for(let y=3.3;y<height;y+=3.3){if(side<0)box(g,'Junta_horizontal',-2,y,-39.85,70,.045,.035,seam);else{box(g,'Junta_horizontal',-27.7,y,40.95,22.3,.045,.035,seam);box(g,'Junta_horizontal',23.9,y,41.44,17.1,.045,.035,seam);}}
  }
- // Fachada acristalada opuesta: bandas de corredores retranqueados y atrio central.
- for(let f=0;f<data.buildings.find(b=>b.id==='TORRE_III').floors;f++){
-  const y=f*data.storeyHeight;
-  box(g,'Corredor_acristalado_nivel_'+f,-2,y+1.7,-40,47,2.15,.2,dark);
-  box(g,'Vidrio_corredores_nivel_'+f,-2,y+1.8,-40.15,43,1.55,.12,glass);
-  box(g,'Borde_losa_nivel_'+f,-2,y+.45,-40.45,47,.42,.9,concrete);
-  for(let x=-24;x<23;x+=3.8)box(g,'Barandal_montante',x,y+1,-40.6,.055,1.1,.06,'#c3cdca');
-  box(g,'Barandal_horizontal',-2,y+1.45,-40.6,47,.065,.06,'#c3cdca');
+ const floors=data.buildings.find(b=>b.id==='TORRE_III').floors,piso=data.storeyHeight;
+ // 0163 y 0013: tres campos vidriados, no una columna azul maciza. Las bandas azul verdoso siguen las losas.
+ // La capa exterior es un relieve de fachada. No dibuja un atrio ni un recorrido transitable.
+ const bandas=new Combinador(),paños=new Combinador(),marcoFrente=new Combinador(),reflejo=new Combinador();
+ for(let f=3;f<floors;f++){
+  const y=f*piso,alto=Math.min(piso-.09,height-y-.3);
+  for(const [a,b,z] of [[-25.8,-14.8,-40.17],[-14.8,8.2,-40.54],[8.2,18.5,-40.17]]){
+   const w=b-a,cx=(a+b)/2,n=Math.ceil(w/2.6);
+   paños.caja(cx,y+alto/2,z,w,alto,.06);
+   bandas.caja(cx,y+.41,z-.05,w,.78,.085);
+   reflejo.caja(cx,y+1.02,z-.06,w,.035,.03);
+   for(let i=0;i<=n;i++)marcoFrente.caja(a+w*i/n,y+alto/2,z-.078,.035,alto,.045);
+   marcoFrente.caja(cx,y+alto-.05,z-.078,w,.04,.04);
+  }
+  for(const [x,color] of [[-14.35,'#618080'],[-3.5,'#567977'],[7.75,'#648887']])
+   box(g,'Columna_visible_tras_vidrio',x,y+1.47,-40.608,.26,Math.min(1.26,alto-.85),.025,f<5?'#a97058':f===5?'#77717c':color);
+  // Siluetas de los tramos blancos reconocibles en 0163, aplicadas al relieve y no abiertas al interior.
+  if(f<floors-1)reflejo.viga([-7.5,y+1.14,-40.62],[2.7,y+Math.min(2.88,alto-.06),-40.62],.25,.028);
  }
- box(g,'Atrio_central_vidrio',-2,height/2,-40.8,15,height-.6,.16,'#6b939b');
- for(let x=-9.5;x<6;x+=2.5)box(g,'Montante_atrio',x,height/2,-40.94,.09,height,.1,'#bccbc8');
- for(let y=0;y<height;y+=1.65)box(g,'Travesano_atrio',-2,y,-40.94,15,.09,.1,'#bac7c3');
+ paños.malla(g,'Vidrio_modulado_superior',material('#4c656b'));
+ bandas.malla(g,'Bandas_verdigris_losas_frente',material('#a1c4c1'));
+ marcoFrente.malla(g,'Montantes_cristal_Torre_III',material('#465659'));
+ reflejo.malla(g,'Reflejos_y_silueta_circulacion',material('#aabdbb'));
  // 0013, 0086, 0163: galerías abiertas, pasamanos rojos y visera transparente sobre la banqueta.
- const piso=data.storeyHeight,galerias=new Combinador(),perfiles=new Combinador();
+ const galerias=new Combinador(),perfiles=new Combinador();
  const galeriaH=Math.min(height-.25,piso*2.4);
  if(galeriaH>piso){
-  for(const x of [-23,-12.5,-2,8.5,19]){
-   box(g,'Pilar_galeria_frente',x,galeriaH/2,-41.12,.42,galeriaH,.48,x===-2?'#d4a537':'#a3a9a4');
+  const planta=new Combinador(),pilares=new Combinador(),arriostres=new Combinador();
+  const z=-40.35, alto=Math.min(piso-.22,2.96);
+  planta.caja(-3.1,alto/2,z,45.8,alto,.10);
+  planta.caja(-30.2,alto/2,z,7.4,alto,.10);
+  for(let x=-25.9;x<=20.1;x+=2.3)perfiles.caja(x,alto/2,z-.076,.065,alto,.05);
+  for(const y of [.11,1.08,2.16,alto-.07])perfiles.caja(-3.05,y,z-.076,45.9,.073,.055);
+  for(let f=1;f<=2&&f<floors;f++){
+   const y=f*piso;
+   planta.caja(-7.1,y+1.4,z,54.5,2.32,.10);
+   perfiles.caja(-7.1,y+.29,-40.78,54.5,.32,.68);
+   arriostres.viga([-33.6,y+.45,-40.72],[-28.9,y+2.91,-40.72],.36,.17);
   }
+  for(const x of [-34,-25.9,-16.2,-5.7,5.5,15.6,20.1]){
+   if(x===-5.7)box(g,'Columna_amarilla_acceso',x,galeriaH/2,-40.92,.37,galeriaH,.46,'#d4a537');
+   else pilares.cilindro([x,0,-40.87],[x,galeriaH,-40.87],.24,10);
+  }
+  planta.malla(g,'Canceleria_y_fondo_galerias',material('#435453'));
+  pilares.malla(g,'Columnas_redondas_galerias_frente',material(concrete));
+  arriostres.malla(g,'Diagonales_estructura_visible_frente',material('#bfc9c8'));
   for(const y of [piso+.7,piso*2+.55]){
    if(y+.45>height)continue;
    for(const dy of [0,.33])galerias.caja(-2,y+dy,-41.48,47,.13,.13);
@@ -240,26 +298,55 @@ function cuajimalpaFacades(parent,height){
  }
  galerias.malla(g,'Pasamanos_rojos_galerias_frente',material('#9b453a'));
  perfiles.malla(g,'Perfiles_y_tirantes_visera',material('#a8ada6'));
- for(let f=0;f<data.buildings.find(b=>b.id==='TORRE_III').floors;f++){
-  const y=f*data.storeyHeight+1.85;
-  // La toma aérea muestra huecos separados, no franjas continuas en estos lados.
-  for(let z=-23;z<29;z+=5.3){box(g,'Ventana_modular_lateral_nivel_'+f,-38.9,y,z,.12,1.3,2.7,glass);box(g,'Parteluz_lateral',-39,y,z,.13,1.3,.07,'#d0c4b2');}
+ // 0165: costado -u del lado de la subida, con vanos separados y remate de concreto hacia la plaza.
+ // Interpolar el canto oblicuo de la huella, para que los marcos no floten.
+ const canto=z=>-37.29+(z+25.16)*(-38.62+37.29)/(31.39+25.16);
+ const huecosPoniente=new Combinador(),ventanasPoniente=new Combinador(),marcosPoniente=new Combinador(),galeriaPoniente=new Combinador();
+ for(let f=0;f<floors;f++){
+  const y=f*piso+1.85;
+  for(let i=0;i<12;i++){
+   const z=-28+i*5.15,x=canto(z);
+   if(f<2){
+    huecosPoniente.caja(x-.085,y,z,.12,1.88,4.92);
+    galeriaPoniente.caja(x-.27,y-.81,z,.29,.1,5.14);
+    galeriaPoniente.caja(x-.37,y-.53,z,.06,.07,5.14);
+   }else{
+    const w=i===7&&f<5?1.55:3.36;
+    huecosPoniente.caja(x-.085,y,z,.17,1.52,w);
+    ventanasPoniente.caja(x-.19,y-.045,z,.045,1.26,w-.26);
+    for(const d of [-w/2,0,w/2])marcosPoniente.caja(x-.225,y,z+d,.09,1.47,.067);
+    marcosPoniente.caja(x-.225,y-.72,z,.16,.1,w);
+   }
+  }
   for(const x of [-30,-24,21,27])box(g,'Ventana_modular_extremo_nivel_'+f,x,y,x<0?41.06:41.55,2.8,1.3,.12,glass);
  }
+ huecosPoniente.malla(g,'Vanos_y_galerias_costado_poniente',material(dark));
+ ventanasPoniente.malla(g,'Vidrios_retranqueados_costado_poniente',material(glass));
+ marcosPoniente.malla(g,'Marcos_costado_poniente',material('#b0aea1'));
+ galeriaPoniente.malla(g,'Pasamanos_galeria_costado_poniente',material('#9c554c'));
  // Celosía en el remetimiento trasero, frente a la plaza del Ágora y las letras «soy uam» (fotos de campo 1 y 5, 23 oct 2026).
  // Antes estaba en la cara +u, donde las fotos muestran vidrio con parasoles y las torres de escaleras. Paño oscuro con pliegues claros.
  // Baja hasta la plaza (foto 1: la retícula y las cadenas llegan al piso, con un marco delgado a ras); el grupo ya está a +0.25.
  const screenBottom=.18,screenHeight=Math.max(.8,height-screenBottom-1.6),cx=(-16.53+15.32)/2,span=31.35,zc=34.05;
- box(g,'Celosia_fondo_oscuro',cx,screenBottom+screenHeight/2,zc,span,screenHeight,.18,'#3b474b');
+ box(g,'Celosia_fondo_oscuro',cx,screenBottom+screenHeight/2,33.675,span,screenHeight,.12,'#3a4447');
+ const vidrioTrasero=new Combinador(),soportesTraseros=new Combinador();
+ for(let y=screenBottom+.95;y<screenHeight+screenBottom-.75;y+=1.95){
+  vidrioTrasero.caja(cx,y,33.77,span-.1,1.83,.035);
+  soportesTraseros.caja(cx,y-.945,33.83,span,.05,.09);
+ }
+ for(let i=0;i<=20;i++)soportesTraseros.caja(cx-span/2+i*span/20,screenBottom+screenHeight/2,33.83,.052,screenHeight,.09);
+ vidrioTrasero.malla(g,'Vidrio_detras_celosia',material('#5c6d70'));
+ soportesTraseros.malla(g,'Bastidor_retranqueado_celosia',material('#384044'));
  // Pliegues claros: textura de repetición (foto 1) sobre un plano; las UV van escaladas en la geometría (sin KHR_texture_transform).
  const pliegues=new THREE.Mesh(new THREE.PlaneGeometry(span,screenHeight),materialCelosia());const uv=pliegues.geometry.attributes.uv;
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*span/CELOSIA.ancho,uv.getY(i)*screenHeight/CELOSIA.alto);
  pliegues.name='Celosia_pliegues_claros';pliegues.position.set(cx,screenBottom+screenHeight/2,zc+.17);pliegues.castShadow=true;g.add(pliegues);
  const marco=new Combinador();for(let x=cx-span/2;x<=cx+span/2+.01;x+=span/10)marco.caja(x,screenBottom+screenHeight/2,zc+.22,.12,screenHeight,.1);
  for(const y of [screenBottom,screenBottom+screenHeight])marco.caja(cx,y,zc+.22,span,.16,.12);marco.malla(g,'Marco_celosia',material('#2b2f2f'));
+ box(g,'Perfil_inferior_celosia_plaza',cx,.133,zc+.215,span,.087,.19,'#7c8380');
  // Cara +u entre las torres de escaleras (foto 4): niveles bajos de terracota con ventanas verticales angostas,
  // niveles altos de vidrio con parasoles horizontales grises que salen más arriba, y un volado de parasoles sobre la azotea.
- const floors=data.buildings.find(b=>b.id==='TORRE_III').floors,ventanas=new Combinador(),vidrioU=new Combinador(),parasoles=new Combinador();
+ const ventanas=new Combinador(),vidrioU=new Combinador(),parasoles=new Combinador();
  for(let f=0;f<floors;f++){const y0=f*data.storeyHeight;
   if(f<Math.ceil(floors/2))for(let z=-22;z<=22.01;z+=4.4){ventanas.caja(35.06,y0+1.75,z-.6,.1,2.1,.45);ventanas.caja(35.06,y0+1.75,z+.6,.1,2.1,.45);}
   else{vidrioU.caja(35.06,y0+1.75,0,.1,2.5,47);const fondo=.9+(f-Math.ceil(floors/2))*.35;for(const dy of [2.35,3.05])parasoles.caja(35.1+fondo/2,y0+dy,0,fondo,.07,47.4);}
@@ -347,9 +434,26 @@ function canopy(parent,name,ax,az,bx,bz,w,h,bay){const dx=bx-ax,dz=bz-az,L=Math.
 function assemblyMark(g,x,z,y){box(g,'Punto_de_reunion',x,y-.035,z,3,.03,3,'#2f8a55');const marks=[arc2(x,z,.12)];for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const t=[x+.42*sx,z+.42*sz];marks.push([[x+1.2*sx,z+1.2*sz],t],[[t[0]+.42*sx,t[1]],t,[t[0],t[1]+.42*sz]]);}courtLines(g,'Flechas_punto_de_reunion',marks,y,.2);}
 function arc2(cx,cz,r){return Array.from({length:11},(_,i)=>[cx+r*Math.cos(i*Math.PI/5),cz+r*Math.sin(i*Math.PI/5)]);}
 // Techumbre ligera: losa de cubierta sobre columnas, con muro opcional en un lado (frontón o banca techada).
-function shelter(parent,name,x,z,w,l,h,wall,bench){const g=new THREE.Group();g.name=name;g.position.set(x,0,z);parent.add(g);box(g,'Cubierta_techumbre',0,h,0,w+.4,.22,l+.4,'#e9e8e2');
+function shelter(parent,name,x,z,w,l,h,wall,bench){const g=new THREE.Group();g.name=name;g.position.set(x,0,z);parent.add(g);
+ const frente=name==='Techumbre_sur_futbol';
+ box(g,'Cubierta_techumbre',0,h,0,w+.4,.22,l+.4,frente?'#984e48':'#e9e8e2');
  const nx=Math.max(1,Math.ceil(w/6)),nz=Math.max(1,Math.ceil(l/6));for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++)if(i===0||i===nx||k===0||k===nz)box(g,'Columna_techumbre',-w/2+w*i/nx,h/2,-l/2+l*k/nz,.18,h,.18,'#8f9692');
- const walls={n:[0,-l/2,w,.25],s:[0,l/2,w,.25],e:[w/2,0,.25,l],o:[-w/2,0,.25,l]};if(walls[wall]){const [wx,wz,ww,wd]=walls[wall];box(g,'Muro_techumbre',wx,h/2,wz,ww,h,wd,'#8a8d8a');}
+ const walls={n:[0,-l/2,w,.25],s:[0,l/2,w,.25],e:[w/2,0,.25,l],o:[-w/2,0,.25,l]};if(walls[wall]){const [wx,wz,ww,wd]=walls[wall];box(g,'Muro_techumbre',wx,h/2,wz,ww,h,wd,frente?'#aa8878':'#8a8d8a');}
+ if(frente){
+  // 0088, paño color vino y lucecillas rectangulares sobre el mismo frontón al pie de la Torre.
+  const peto=new Combinador(),lucernas=new Combinador();
+  for(const s of [-1,1]){
+   peto.caja(0,h+.18,s*l/2,w+.36,.21,.13);
+   peto.caja(s*w/2,h+.18,0,.13,.21,l+.36);
+   for(const v of [-.26,0,.26]){
+    const x=s*w*.19,z=v*l;
+    peto.caja(x,h+.17,z,w*.145,.12,l*.145);
+    lucernas.caja(x,h+.255,z,w*.13,.05,l*.13);
+   }
+  }
+  peto.malla(g,'Pretil_y_zocalos_fronton',material('#78453f'));
+  lucernas.malla(g,'Lucernas_claras_fronton',material('#bfc6c2'));
+ }
  if(bench)box(g,'Banca_techada',0,.45,0,Math.min(w,.5),.45,l-.6,'#b9b4a8');return g;}
 // Gradas de tres escalones; la fila alta queda del lado contrario a la cancha.
 function grada(g,x,z,len,rot){const s=new THREE.Group();s.name='Gradas';s.position.set(x,0,z);s.rotation.y=rot;g.add(s);for(let k=0;k<3;k++){const y=.45+k*.4;box(s,'Asiento_grada',0,y,(k-1)*.7,len,.06,.6,'#e9e9e3');box(s,'Base_grada',0,y/2,(k-1)*.7-.25,len,y-.03,.08,'#a7aca7');}}
@@ -391,6 +495,18 @@ function cuajimalpaCourts(){
     const fondo=width*.28,zCabeza=-width/2+fondo;
     box(borde,'Pavimento_rojo_cabecera',0,.352,-width/2+fondo/2,largo,.004,fondo,'#a15e58');
     box(borde,'Borde_pintado_explanada',0,.369,zCabeza,largo,.014,.18,'#d8ae52');
+    // 0088: retícula en el pavimento claro entre la banda roja y la calle. No identifica cajones actuales.
+    const a=-largo/2+4.65,b=largo/2-5.4,c=zCabeza+.31,d=Math.min(width/2-1.1,c+5.3);
+    if(a<b&&c<d){
+     box(borde,'Paño_claro_reticular_explanada',(a+b)/2,.354,(c+d)/2,b-a,.004,d-c,'#b8b8a8');
+     const juntas=new Combinador(),rayas=new Combinador();
+     for(let x=a+.26;x<b-.12;x+=.38)juntas.caja(x,.36,(c+d)/2,.032,.01,d-c);
+     for(let z=c+.2;z<d-.12;z+=.33)juntas.caja((a+b)/2,.36,z,b-a,.01,.03);
+     for(const z of [c,d])rayas.caja((a+b)/2,.372,z,b-a,.014,.068);
+     for(let i=0;i<=7;i++)rayas.caja(a+(b-a)*i/7,.372,(c+d)/2,.07,.014,d-c);
+     juntas.malla(borde,'Juntas_menudas_explanada',material('#969c8e'),{sombra:false});
+     rayas.malla(borde,'Lineas_ocres_explanada',material('#c6a552'),{sombra:false});
+    }
    }
   }
   for(const t of list(w.trees))if(validPoint(t))tree(...toPx(...t),.55);for(const l of list(w.lamps))if(validPoint(l))lamp(...l);for(const a of list(w.assemblyPoints))if(validPoint(a))assemblyMark(sector,a[0],a[1],.38);
@@ -473,10 +589,40 @@ function cuajimalpaCourts(){
    courtLines(g,'Lineas_cancha',paths,.47,.25);
    const goal=Array.isArray(f.goal)&&f.goal.length===2&&f.goal.every(n=>Number.isFinite(n)&&n>=1&&n<=8)?f.goal:big?[6,2]:[5,2.1],boards=num(f.boards,0,3.5,0),net=num(f.netHeight,0,12,0);for(const s of [-1,1])courtGoal(g,s,s*hl,goal[0],goal[1],big?1.2:boards?.45:1,.42);
    // Muro blanco de tableros alrededor del pasto (fútbol rápido) y red sobre postes altos, siguiendo las esquinas redondeadas.
-   if(boards){const ring=rrect(W/2+.08,L/2+.08,r?r+.08:0);let run=0;for(let i=1;i<ring.length;i++){const [ax,az]=ring[i-1],[bx,bz]=ring[i],len=Math.hypot(bx-ax,bz-az);if(len<.01)continue;const rot=Math.atan2(bx-ax,bz-az),m=box(g,'Muro_tableros',(ax+bx)/2,.42+boards/2,(az+bz)/2,.12,boards,len+.1,'#efeee8');m.rotation.y=rot;
-     if(net>boards){const p=courtPiece(g,'Red_perimetral',courtNetMat,(ax+bx)/2,.42+(boards+net)/2,(az+bz)/2,.03,net-boards,len+.05);p.rotation.y=rot;if((run+=len)>=6||i===1){run=0;box(g,'Poste_red',ax,.42+net/2,az,.12,net,.12,'#8f9692');}}}}
+   if(boards){
+    const ring=rrect(W/2+.08,L/2+.08,r?r+.08:0);
+    // 0088. En los tramos rectos se leen las juntas y costillas exteriores bajo la malla.
+    const travesaños=new Combinador(),costillas=new Combinador();
+    for(let i=1;i<ring.length;i++){
+     const [ax,az]=ring[i-1],[bx,bz]=ring[i],len=Math.hypot(bx-ax,bz-az);if(len<.01)continue;
+     const rot=Math.atan2(bx-ax,bz-az),m=box(g,'Muro_tableros',(ax+bx)/2,.42+boards/2,(az+bz)/2,.12,boards,len+.06,'#e2e8e1');m.rotation.y=rot;
+     if(net>boards){const p=courtPiece(g,'Red_perimetral',courtNetMat,(ax+bx)/2,.42+(boards+net)/2,(az+bz)/2,.03,net-boards,len+.05);p.rotation.y=rot;}
+     const ex=(bz-az)/len*.068,ez=-(bx-ax)/len*.068;
+     for(const y of [.53,.42+boards])travesaños.viga([ax+ex,y,az+ez],[bx+ex,y,bz+ez],.065);
+     const n=len>2?Math.ceil(len/2.7):1;
+     for(let k=0;k<n;k++){
+      const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;
+      costillas.caja(x+ex,.42+boards/2,z+ez,.075,boards,.075);
+      if(net>boards&&len>2&&k%2===0)costillas.caja(x,.42+net/2,z,.095,net,.095);
+     }
+    }
+    travesaños.malla(g,'Perfiles_muro_futbol_rapido',material('#a8b5ab'));
+    costillas.malla(g,'Montantes_muro_y_red_futbol_rapido',material('#8c9d99'));
+   }
    // Red alta detrás de la portería (fútbol grande: lado de la cancha de básquetbol).
    if(!boards&&net)for(const s of list(f.endNets))if(s===1||s===-1){const z=s*(L/2+.4),k=Math.ceil(W/6);courtPiece(g,'Red_fondo',courtNetMat,0,.42+net/2,z,W,net,.03);for(let i=0;i<=k;i++)box(g,'Poste_red',-W/2+W*i/k,.42+net/2,z,.12,net,.12,'#8f9692');}
+   if(big){
+    // 0088, frente a la explanada se ve otro cierre. Añadir postes y dos perfiles bajos
+    // dentro del margen de la cancha, sin barrer los andadores contiguos.
+    const marcos=new Combinador(),z=L/2-.08,span=W-.4,h=2.5,k=Math.ceil(span/4.15);
+    for(let i=0;i<=k;i++){
+     const x=-span/2+span*i/k;
+     marcos.caja(x,.42+h/2,z,.072,h,.072);
+    }
+    for(const y of [.52,1.38,2.86])marcos.caja(0,y,z,span,.052,.052);
+    courtPiece(g,'Malla_cabecera_junto_explanada',courtNetMat,0,.42+h/2,z,span,h,.03);
+    marcos.malla(g,'Montantes_y_perfiles_cabecera_cancha_grande',material('#aeb9b1'));
+   }
   }
   for(const b of list(f.bleachers))if(Array.isArray(b)&&b.length===3&&validPoint(b.slice(0,2))&&b[2]>=1&&b[2]<=30)grada(g,b[0],b[1],b[2],Math.abs(b[0])/W>Math.abs(b[1])/L?Math.sign(b[0])*Math.PI/2:b[1]>0?0:Math.PI);
   for(const p of list(f.lights))if(validPoint(p))courtLight(g,p[0],p[1],basket?9:10,basket?.35:.1,basket?.9:2);

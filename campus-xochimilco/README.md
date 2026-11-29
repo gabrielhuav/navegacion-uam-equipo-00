@@ -1,6 +1,12 @@
 # UAM Xochimilco · croquis editable
 
-## Acercamientos a seis lugares · 29 de noviembre de 2026
+## Ocho nuevas vistas · 28 de noviembre de 2026
+
+El menú **Acercar a un lugar** añade los frentes de la biblioteca y el gimnasio Z, el patio cubierto de la cafetería C, las galerías de D hacia Edén, la Ruta de la palabra junto a B, las bóvedas de los talleres S, el Espacio Sonoro y el Jardín Picnic. Las vistas anteriores siguen disponibles.
+
+La [revisión por zonas](FUENTES.md#segunda-revisión-por-zonas--29-de-noviembre-de-2026) explica qué se vio en cada fuente y dónde la posición sigue siendo aproximada. Esta pasada no modifica las huellas, los niveles ni el encuadre de 800 × 2120 px.
+
+## Acercamientos a seis lugares · 28 de noviembre de 2026
 
 En **Acercar a un lugar**, elige la velaria del Centro Cultural, el básquetbol junto al gimnasio Z, el campo con pista de trote, las bancas del Jardín Edén, la plazoleta del claustro de CyAD o el bajorrelieve *Árbol de peces* del edificio F. Las vistas del Centro Cultural y de F siguen al edificio cuando se modifica su desplazamiento en el editor.
 

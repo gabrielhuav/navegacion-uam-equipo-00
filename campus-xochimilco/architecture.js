@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {muralF} from 'xoc-hitos';
+import {edificioSegundaXoc,fachadaSegundaXoc} from 'xoc-segunda';
 
 // Interpretación de las fotos de Gabriel. Las huellas y alturas pertenecen al JSON;
 // aquí sólo se añade el lenguaje de fachada, sin girar ni recolocar edificios.
@@ -19,6 +20,7 @@ export function xocArchitecture(g,b,poly,height,{box,X,Z,storey,material}){
   const edge=new THREE.Group();edge.position.set((X(a[0])+X(q[0]))/2,0,(Z(a[1])+Z(q[1]))/2);
   edge.rotation.y=Math.atan2(dx,dz)+(area<0?Math.PI:0);facade.add(edge);
   if(i===frenteOriente){muralF(edge,length,height,{box,material});continue;}
+  if(fachadaSegundaXoc(edge,b,poly,i,length,height,{box,X,Z,storey,material}))continue;
   // +X local apunta al exterior, también en polígonos de sentido inverso.
   const bays=Math.max(1,Math.floor(length/(academic?4.7:6))),pitch=length/bays;
   for(let f=0;f<b.floors;f++){
@@ -36,6 +38,7 @@ export function xocArchitecture(g,b,poly,height,{box,X,Z,storey,material}){
   // Juntas de los paños, sin textura fotográfica ni archivos remotos.
   box(edge,'Pretil_concreto',.09,height+.62,0,.26,.48,length,'#c5c4bb');
  }
+ edificioSegundaXoc(g,b,poly,height,{box,X,Z,storey,material});
  if(b.id==='A'){
   const points=poly.map(p=>[X(p[0]),Z(p[1])]),cx=points.reduce((s,p)=>s+p[0],0)/points.length,cz=points.reduce((s,p)=>s+p[1],0)/points.length;
   const roof=new THREE.Group();roof.name='Lucernario_curvo_central';roof.position.set(cx,height+.62,cz);roof.rotation.y=-Math.atan2(points[1][1]-points[0][1],points[1][0]-points[0][0]);g.add(roof);

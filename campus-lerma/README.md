@@ -4,7 +4,7 @@
 
 La cámara «SOY uam · detalle» muestra las seis letras macizas, el zócalo violeta, el borde de la plaza y los atrios de vidrio de la fachada larga. En las canchas bajo el arco se distinguen los tableros suspendidos y las marcas de voleibol. Al sur, el suelo y las copas distinguen el manchón de capulines del arbolado más abierto. El selector de A2 incluye la equivalencia de los laboratorios G12 y G17.
 
-La tabla de la revisión identifica por zona las fotos utilizadas, los detalles aproximados y las puertas pendientes de ubicar. [Registro del 29 de noviembre](INVESTIGACION.md#revisión-por-zonas-del-29-de-noviembre-de-2026)
+La segunda pasada distingue la caseta de Las Garzas, el cerramiento de A2, las dos barras junto a las canchas, la cara inferior del arco, la marquesina de F y las transiciones de la galería y de la plaza de G. La tabla identifica las fotos, las aproximaciones y las puertas pendientes de ubicar. [Registro del 29 de noviembre](INVESTIGACION.md#segunda-pasada-ampliada-del-29-de-noviembre-de-2026)
 
 ## Ajuste fotográfico de octubre
 

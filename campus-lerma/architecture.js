@@ -33,8 +33,58 @@ export function createLermaArchitecture(ctx){
   for(let j=0;j<bays;j++){
    const z=-length/2+(j+.5)*bay;
    if(centers.some(c=>Math.abs(c-z)<bay))continue;
-   box(face,'Zocalo_sombreado_del_portico',.31,.25+baseHeight/2,z,.18,baseHeight,bay-.78,'#777778');
-   box(face,'Ventana_bajo_el_portico',.44,2.42,z,.11,.76,bay*.52,'#71838a');
+   box(face,'Zocalo_sombreado_del_portico',-.62,.25+baseHeight/2,z,.16,baseHeight,bay-.78,'#8b8885');
+   box(face,'Ventana_bajo_el_portico',-.51,2.42,z,.11,.76,bay*.52,'#71838a');
+  }
+  // Columnas delante del cancel, no tabiques entre las columnas (000173/000250/000253).
+  box(face,'Pavimento_dentro_del_portico_G',-.27,.28,0,1.72,.07,length-.8,'#bdb8ac');
+  box(face,'Plafon_continuo_del_portico_G',-.32,level+.23,0,1.75,.09,length-.8,'#e0ddd0');
+  for(let j=0;j<bays;j++){
+   const z=-length/2+(j+.5)*bay;
+   if(centers.some(c=>Math.abs(c-z)<bay))continue;
+   box(face,'Luminaria_lineal_bajo_portico_G',-.06,level+.17,z,.14,.055,1.0,'#f1e7d4');
+  }
+ }
+ function canopyF(face,length){
+  // Lámina a un agua al pie del retorno, dentro de la franja anterior al andador.
+  const center=length*.15,half=7.2,inner=.15,outer=2.45,h0=3.01,h1=2.63;
+  const vertices=[inner,h0,center-half,outer,h1,center-half,inner,h0,center+half,outer,h1,center+half];
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex([0,2,1,2,3,1]);geometry.computeVertexNormals();
+  const sheet=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#66665d',side:THREE.DoubleSide,roughness:.85}));
+  sheet.name='Marquesina_a_un_agua_del_retorno_F';sheet.castShadow=true;sheet.userData.disposeMaterial=true;face.add(sheet);
+  box(face,'Fascia_de_la_marquesina_F',outer,h1-.04,center,.12,.19,2*half,'#4a4e49');
+  for(const z of [center-half+.35,center,center+half-.35]){
+   box(face,'Pie_de_la_marquesina_F',outer-.17,h1/2+.1,z,.12,h1-.20,.12,'#6a6d61');
+   beam(face,'Perfil_inferior_de_la_marquesina_F',[inner,h0-.1,z],[outer,h1-.1,z],.085,'#595e58');
+  }
+  box(face,'Zoclo_bajo_del_retorno_F',.12,.41,center,.15,.29,half*2,'#aaa79b');
+ }
+ function casetaFront(face,length,height,index){
+  const wall='#e1e2d7', trim='#788578';
+  // IMG_1132/1134: caseta baja; no modelar la nueva portada con una foto anterior.
+  if(index===1){
+   box(face,'Puerta_de_la_caseta',.11,1.52,-1,.17,2.52,1.22,'#aeb6aa');
+   box(face,'Vidrio_de_la_puerta_de_caseta',.22,1.99,-1,.06,1.22,.91,'#5c7172');
+   box(face,'Ventana_de_vigilancia',.12,1.92,1.02,.17,1.27,1.84,'#607777');
+   box(face,'Alfeizar_caseta',.22,1.27,1.02,.28,.09,2.0,trim);
+   box(face,'Tejadillo_de_la_caseta',.57,height-.43,0,1.28,.14,length-.1,wall);
+   box(face,'Pavimento_al_pie_de_la_caseta',.64,.18,0,1.18,.25,length-.1,'#c5c1ae');
+  }else{
+   box(face,'Ventana_lateral_de_vigilancia',.13,1.93,0,.19,1.09,Math.min(2.1,length-.7),'#677d7d');
+   box(face,'Antepecho_de_la_caseta',.07,.46,0,.16,.42,length,'#9da798');
+  }
+  box(face,'Remate_de_caseta',.12,height+.30,0,.34,.18,length,trim);
+ }
+ function moduloCorrugadoA2(face,length,height,first){
+  // El revestimiento se identifica en la panorámica exterior 000510. El vano no se localiza.
+  const top=first?1.10:Math.min(1.60,height-.75),count=Math.floor((length-.2)/.43);
+  box(face,'Zoclo_de_la_barra_ligera_A2',.15,.44,0,.19,.38,length-.12,'#8e9788');
+  box(face,'Banda_clara_acanalada_A2',.062,.68+top/2,0,.124,top,length-.17,'#dbddd0');
+  for(let j=0;j<count;j++){
+   const z=(j+.5-count/2)*.43;
+   box(face,'Relieve_de_chapa_A2',.122,.68+top/2,z,.032,top,.079,j%3?'#c9cdc0':'#bfc5b7');
   }
  }
  function facade(parent,poly,height,b,permanent){
@@ -42,8 +92,11 @@ export function createLermaArchitecture(ctx){
   for(let i=0;i<poly.length;i++){
    const a=poly[i],q=poly[(i+1)%poly.length],dx=X(q[0])-X(a[0]),dz=Z(q[1])-Z(a[1]),length=Math.hypot(dx,dz);if(length<2)continue;
    const face=new THREE.Group();face.name=b.id+'_fachada_'+i;face.position.set((X(a[0])+X(q[0]))/2,0,(Z(a[1])+Z(q[1]))/2);face.rotation.y=Math.atan2(dx,dz)+(winding<0?Math.PI:0);parent.add(face);
+   if(b.id==='CASETA'){casetaFront(face,length,height,i);continue;}
    const n=Math.max(1,Math.round(length/(permanent?5:4))),bay=length/n,levels=Math.max(1,Math.round(height/H)),floorHeight=height/levels;
+   const galleryG=b.id==='G'&&Math.abs(dx)>65&&-dx*winding>0&&height>H*2;
    for(let f=0;f<levels;f++){
+    if(galleryG&&f===0)continue;
     const y=.25+f*floorHeight+(permanent?2:1.9);
     for(let j=0;j<n;j++){
      const upper=permanent&&levels>=3&&f>=levels-2;
@@ -57,7 +110,7 @@ export function createLermaArchitecture(ctx){
    const columnHeight=permanent&&levels>=3?height-2*floorHeight:height;
    for(let j=0;j<=n;j++)box(face,permanent?'Columna_de_concreto':'Poste_modulo',permanent?.38:.15,columnHeight/2+.25,-length/2+j*bay,permanent?.75:.18,columnHeight,permanent?.65:.18,permanent?'#dddfd8':'#648077');
    box(face,'Pretil',.1,height+.48,0,.34,.45,length,permanent?'#d7d9d2':'#b9c7bb');
-   if(b.id==='G'&&Math.abs(dx)>65&&-dx*winding>0&&height>H*2){
+   if(galleryG){
     glazedPortico(face,b,height,length,n);
    }else if(permanent&&Math.abs(dx)>65&&height>H*2){
     // Núcleo vertical visible en las fotos; posición/reparto aproximados.
@@ -65,12 +118,19 @@ export function createLermaArchitecture(ctx){
     for(let z=-2.9;z<=2.91;z+=1.45)box(face,'Montante_nucleo',.96,.25+hh/2,z,.1,hh,.09,'#b7c8c3');
     for(let y=.25;y<height;y+=floorHeight/2)box(face,'Travesano_nucleo',.96,y,0,.1,.1,5.8,'#b7c8c3');
    }
+   if(b.id==='F'&&height<=H*1.1&&dx>23&&dz< -19)canopyF(face,length);
+   if(b.id==='A2')moduloCorrugadoA2(face,length,height,length>18);
+   // Lado de las canchas, donde las barras de servicios se leen como un borde bajo continuo.
+   if((b.id==='B6'&&-dx*winding>8)||(b.id==='B7'&&-dx*winding< -8)){
+    box(face,'Faldon_claro_hacia_las_canchas_'+b.id,.16,height+.19,0,.32,.30,length,'#dfe2d6');
+    box(face,'Zoclo_hacia_las_canchas_'+b.id,.10,.48,0,.22,.45,length,'#a5ada1');
+   }
   }
  }
  function lightRoof(parent,b,poly,height){
   volume(parent,poly,height+.25,.16,b.roof,'Cubierta_ligera_clara');
   const xs=poly.map(p=>X(p[0])),zs=poly.map(p=>Z(p[1])),xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs);
-  if(poly.length===4){
+  if(poly.length===4&&b.id!=='CASETA'){
    const alongX=(xmax-xmin)>(zmax-zmin),verts=alongX?[[xmin,height+.4,zmin],[xmax,height+.4,zmin],[xmin,height+.95,(zmin+zmax)/2],[xmax,height+.95,(zmin+zmax)/2],[xmin,height+.4,zmax],[xmax,height+.4,zmax]]:[[xmin,height+.4,zmin],[xmin,height+.4,zmax],[(xmin+xmax)/2,height+.95,zmin],[(xmin+xmax)/2,height+.95,zmax],[xmax,height+.4,zmin],[xmax,height+.4,zmax]];
    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts.flat(),3));geometry.setIndex([0,1,2,1,3,2,2,3,4,3,5,4]);geometry.computeVertexNormals();const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#e4e7da',side:THREE.DoubleSide,roughness:.8}));m.name='Techo_suave_dos_aguas';m.userData.disposeMaterial=true;parent.add(m);
   }
@@ -115,6 +175,16 @@ export function createLermaArchitecture(ctx){
     const za=-d/2+j*d/20,zb=za+d/20;
     beam(g,'Diagonal_de_celosia',[xx,cfg.eaves-(j%2),za],[xx,cfg.eaves-(1-j%2),zb],.10,'#dde0d9');
    }
+  }
+  // Correas bajo la lámina y empalme de las dos bahías deportivas. No añaden apoyos en el piso.
+  for(let j=1;j<8;j++){
+   const t=j/8, xx=-w/2+w*t,yy=cfg.eaves+cfg.rise*Math.sin(Math.PI*t)-.12;
+   box(g,'Correa_longitudinal_del_arco',xx,yy,0,.12,.15,d,'#a6afa7');
+  }
+  for(const zz of [-d/2+.18,d/2-.18]){
+   const curve=new THREE.CatmullRomCurve3(Array.from({length:segments+1},(_,i)=>new THREE.Vector3(-w/2+w*i/segments,cfg.eaves+cfg.rise*Math.sin(Math.PI*i/segments)-.03,zz)));
+   const edge=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.12,5,false),material('#828f87'));
+   edge.name='Remate_curvo_de_testero';g.add(edge);
   }
  }
  function beam(group,name,a,b,thickness,color){
@@ -186,6 +256,25 @@ export function createLermaArchitecture(ctx){
   meshPoly(plaza,[[1094,177.5],[1104,177.5],[1120,187],[1113,189]],.277,'#c4bdae','Enlace_oblicuo_de_la_explanada');
   meshPoly(plaza,[[1110,186.4],[1140,185.5],[1153,194.4],[1123,198.7],[1110,194.6]],.28,'#c4bdae','Plataforma_de_las_letras');
   meshPoly(plaza,[[1144,186],[1153,186.1],[1175,179],[1164,178.5]],.277,'#c4bdae','Retorno_del_jardin');
+  // 000252/000254: franjas anchas de concreto, juntas y borde curvo junto a las letras.
+  const edge=[[1110,194.6],[1114.0,196.14],[1118.5,197.63],[1123,198.7],[1128.8,198.34],[1134.7,197.67],[1141.5,196.63],[1148.2,195.46],[1153,194.4]];
+  const dressed=[[1110,186.4],[1140,185.5],...edge.slice().reverse()];
+  meshPoly(plaza,dressed,.289,'#c8c1b4','Solado_con_borde_curvo_junto_a_SOY_uam');
+  for(const [a,b]of [
+   [[1114.3,186.41],[1114.4,195.93]],
+   [[1120.9,186.23],[1121.1,197.85]],
+   [[1127.4,186.05],[1127.8,198.16]],
+   [[1134.8,185.87],[1135.3,197.34]],
+   [[1141.4,186.67],[1141.8,196.41]],
+   [[1147.3,190.6],[1147.6,195.4]],
+   [[1110.4,192.6],[1149.7,192.2]]
+  ]) line(plaza,[a,b].map(p=>[X(p[0]),Z(p[1])]),'#a9a294',.10,.29);
+  // Bordes al ras, sin rebasar el jardín preexistente ni dibujar pasajes nuevos.
+  meshPoly(plaza,[[1088,181.35],[1093,181.35],[1106.6,189.05],[1106.15,189.58]],.265,'#b9b4a3','Canto_al_ras_oeste_del_jardin');
+  meshPoly(plaza,[[1156,186.2],[1163.7,183.4],[1163.7,184.15],[1156.2,187]],.265,'#b9b4a3','Canto_al_ras_este_del_jardin');
+  meshPoly(plaza,[[1137,201.1],[1154,198.6],[1163.6,195.3],[1163.6,196.2],[1154.24,199.37],[1137.13,201.85]],.255,'#8d9d79','Perfil_vegetal_bajo_del_jardin');
+  meshPoly(plaza,[[1055,201.1],[1086.8,180.8],[1095,180.8],[1096.8,182.4],[1087.4,182.4],[1056.25,202.4]],.261,'#c6bfae','Banda_de_concreto_al_borde_poniente');
+  meshPoly(plaza,[[1162.5,184.4],[1163.95,183.8],[1163.95,211.8],[1162.5,211.8]],.263,'#bcb6a6','Banda_de_concreto_al_borde_oriente');
  }
  // Relative outline of the southern capulín stand from Figure 2 (Zarza et al., 2025).
  // Keep individual trees editable; the figure does not locate individual stems.

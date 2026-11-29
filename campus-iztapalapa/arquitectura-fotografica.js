@@ -70,7 +70,8 @@ const trazos = {
   C:['24 14 03 01 10 20'], D:['00 04 14 23 21 10 00'], E:['24 04 00 20','02 12'],
   F:['00 04 24','02 12'], G:['24 14 03 01 10 20 22 12'], I:['04 24','14 10','00 20'],
   L:['04 00 20'], M:['00 04 12 24 20'], O:['10 21 23 14 03 01 10'],
-  T:['04 24','14 10'], U:['04 01 10 21 24'],
+  N:['00 04 20 24'], R:['00 04 14 23 22 12 02','12 20'], S:['24 04 02 22 20 00'],
+  T:['04 24','14 10'], U:['04 01 10 21 24'], V:['04 10 24'], Y:['04 12 24','12 10'],
 };
 function rotulo(c,text,pos,size,color,yaw=0) {
   const holder = new c.THREE.Group();
@@ -357,8 +358,142 @@ function frenteT(c) {
   for(const offset of [-.19,.03,.25]) cilindro(c,'loseta_circular_jardin',x+7.0,.123,c.d*offset,.92,.04,'#aaa79a');
 }
 
+// Ronda ampliada. Soportes interpretativos propios sin reproducir imágenes ni
+// motivos de las obras. Las piezas siguen al edificio; no añaden destinos.
+function planoMural(c,id,x,y,z,width,height,yaw,background,colors) {
+  const g=new c.THREE.Group();
+  g.name=c.id+'_'+id;
+  g.position.set(x,y,z);g.rotation.y=yaw;
+  g.userData={approximate:true,notOriginalArtwork:true,source:'FUENTES.md'};
+  c.g.add(g);
+  const local={...c,g};
+  pieza(local,'soporte_mural',0,0,0,width,height,.22,background);
+  const stripes=colors.length;
+  for(let i=0;i<stripes;i++){
+    const o=pieza(local,'color_abstracto',width*((i+.5)/stripes-.5),height*.07*(i%3-1),.135,width*.67/stripes,height*(i%2?.73:.52),.055,colors[i]);
+    o.rotation.z=i%2?.10:-.10;
+  }
+}
+
+function teatroFuegoNuevo(c) {
+  const north=-c.d/2, west=-c.w/2;
+  const hues=['#ae7a5a','#9f5147','#c38965','#a1997e','#8f7d99','#c78b6d','#8c546a','#bb8d64','#b87949','#9e5249','#7e8690'];
+  planoMural(c,'Teatro_Imágenes_de_nuestros_días_norte',west+16.4,1.52,north-.12,27.8,2.75,Math.PI,'#967c6a',hues);
+  planoMural(c,'Teatro_Imágenes_de_nuestros_días_poniente',west-.12,1.52,north+6.6,10.6,2.75,-Math.PI/2,'#967c6a',hues.slice(1,8));
+  pieza(c,'Teatro_dintel_concreto',west+15.25,3.02,north-.10,30.5,.49,.75,concreto);
+  pieza(c,'Teatro_hoja_amarilla',west+32.13,1.30,north-.16,2.12,2.25,.22,'#c99c33');
+  rotulo(c,'TEATRO FUEGO NUEVO',[west+15.1,2.88,north-.50],.30,'#39716d',Math.PI);
+}
+
+function marcoPoniente(c) {
+  const ext=c.poly.filter(p=>p[0]<-c.w*.4).sort((a,b)=>a[1]-b[1]);
+  if(ext.length<2)return null;
+  const a=ext[0],b=ext.at(-1),dx=b[0]-a[0],dz=b[1]-a[1];
+  const g=new c.THREE.Group();
+  g.name=c.id+'_marco_poniente';
+  g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);
+  g.rotation.y=Math.atan2(dx,dz);c.g.add(g);
+  return {...c,g,w:0,d:Math.hypot(dx,dz)};
+}
+
+function muralPonienteE(c) {
+  // El paño de Jazzamoart es otro muro, no parte del díptico de Belkin.
+  const face=marcoPoniente(c);
+  if(!face||face.d<6)return;
+  planoMural(face,'Oda_Jazzamoart_poniente',-.16,c.h*.52,0,Math.min(23.69,face.d-.5),c.h*.92,-Math.PI/2,'#b4a368',
+    ['#a59851','#557790','#875f4b','#986548','#627480','#805a66','#967a4e','#9e8763','#586f7a']);
+}
+
+function hitoNaranjaCuicacalli(c) {
+  const x=c.w/2+8.7,z=-.4;
+  pieza(c,'escultura_naranja_base_granular',x,.43,z,1.15,.86,.91,'#9a907c');
+  const contours=[
+    {color:'#d37e25',z:.19,outline:[[-.16,.8],[.22,.8],[.25,1.6],[.48,2.83],[.42,3.19],[.26,3.31],[-.04,3.29],[-.18,3.09],[-.14,2.77],[-.26,2.28],[-.15,1.67]]},
+    {color:'#b84c32',z:.30,outline:[[-.04,.83],[.17,.83],[.21,1.56],[.32,2.58],[.22,2.84],[.07,2.79],[-.10,2.36],[-.21,1.61],[-.13,1.37]]},
+  ];
+  for(const plate of contours) {
+    const s=new c.THREE.Shape();
+    plate.outline.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));s.closePath();
+    const o=new c.THREE.Mesh(new c.THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:false}),c.material(plate.color));
+    o.name='G_escultura_naranja_perfil_interpretado';o.position.set(x,0,z+plate.z);o.castShadow=true;
+    o.userData={approximate:true,notOriginalArtwork:true,source:'internet_000286'};c.g.add(o);
+  }
+  const circle=cilindro(c,'escultura_naranja_disco_claro',x+.17,2.70,z+.50,.17,.11,'#e2d3b7');
+  circle.rotation.x=Math.PI/2;
+}
+
+function rectoria(c) {
+  // Fachada larga poniente, que mira a la explanada. Medidas de la banda
+  // tomadas del Semanario UAM. Orden y paneles son representaciones gráficas.
+  c=marcoPoniente(c);
+  if(!c||c.d<35)return;
+  const x=-.20, width=34, base=c.h*.57, strip=1.70;
+  const louver='#a8adab', shadow='#666d6c';
+  for(const side of [-1,1]){
+    const z=side*10.2;
+    pieza(c,'Rectoria_subestructura_persiana',x,base*.58,z,.40,base,15.7,shadow);
+    for(let i=0;i<15;i++) pieza(c,'Rectoria_lama_galvanizada',x-.29,.30+i*(base-.27)/15,z,.53,.12,15.7,i%2?louver:'#c1c3bc');
+    pieza(c,'Rectoria_espejo_borde',x-4.0,.12,z,5.85,.24,12.2,'#c1beb0');
+    pieza(c,'Rectoria_superficie_agua',x-4.0,.255,z,5.37,.036,11.72,'#5b8e8d');
+    pieza(c,'Rectoria_basamento_Guardian',x-4.0,.38,z,2.85,.24,1.28,'#989e88');
+    const guardian=new c.THREE.Group();guardian.name=side<0?'A_Guardian_bronce_norte':'A_Guardian_bronce_sur';
+    guardian.position.set(x-4,0,z);guardian.rotation.y=side<0?.40:-.52;
+    guardian.userData={approximate:true,notOriginalArtwork:true,source:'Semanario UAM 8 de octubre de 2007'};c.g.add(guardian);
+    const bronze=side<0?'#4c6253':'#5b715f', local={...c,g:guardian};
+    const torso=pieza(local,'torso_reclinado',-.25,.76,0,1.0,.45,.56,bronze);torso.rotation.z=-.26;
+    pieza(local,'cabeza',-.68,1.08,.03,.43,.40,.43,bronze);
+    for(const zz of [-.19,.19]){
+      barra(local,'pierna_plegada',[.16,.54,zz],[.60,.89,zz],.25,.19,bronze);
+      barra(local,'pierna_plegada',[.60,.89,zz],[.90,.52,zz],.23,.19,bronze);
+    }
+  }
+  pieza(c,'Rectoria_pano_entrada',x-.05,1.44,0,.30,2.90,4.34,'#486668');
+  for(const z of [-2.3,0,2.3]) pieza(c,'Rectoria_marco_entrada',x-.33,1.51,z,.40,2.92,.18,louver);
+  pieza(c,'Archivo_de_la_memoria_soporte',x-.34,base+strip/2,0,.46,strip,width,'#c1c1b5');
+  const tones=['#565a56','#80837c','#a8aaa0','#d4d4ca','#a2a39a','#676b67'];
+  for(let j=0;j<5;j++)for(let i=0;i<56;i++){
+    pieza(c,'Archivo_de_la_memoria_loseta_abstracta',x-.584,base+(j+.5)*strip/5,((i+.5)/56-.5)*width,.04,strip/5-.035,width/56-.045,tones[(i*3+j+Math.floor(i/5))%tones.length]);
+  }
+}
+
+// La inscripción observada es volumétrica y está sobre un zócalo verde.
+// Se añade al mismo marco y plano de la plaza histórica del edificio L.
+export function letrasExplanadaBiblioteca(parent,api) {
+  const letters=new api.THREE.Group();
+  letters.name='L_explanada_letras_SOY_UAM';letters.position.set(-4,.15,34);
+  letters.userData={approximate:true,source:'internet_000038 e internet_000290'};
+  parent.add(letters);
+  const c={...api,g:letters,id:'L'};
+  pieza(c,'SOY_UAM_base_verde',0,.15,0,10.4,.30,.91,'#538c29');
+  rotulo(c,'SOY UAM',[0,.27,.06],1.65,'#e6e7df');
+}
+
+export function marcasCampoNorte(parent,poly,api){
+  // Sólo para el cuadrilátero norte registrado en el croquis. No presupone
+  // la disciplina de los otros dos espacios ni dimensiones reglamentarias.
+  if(poly?.length!==4 || Math.hypot(poly[0][0]-872.69,poly[0][1]-28.212)>1)return;
+  const {THREE,X,Z}=api;
+  const g=new THREE.Group();g.name='Campo_norte_marcaje_esquematico';g.userData={approximate:true,source:'FUENTES.md'};parent.add(g);
+  const c={...api,g,id:'campo_norte'}, corners=poly.map(([x,z])=>[X(x),Z(z)]);
+  const at=(u,v)=>[corners[0][0]*(1-u)*(1-v)+corners[1][0]*u*(1-v)+corners[2][0]*u*v+corners[3][0]*(1-u)*v,
+    .355,corners[0][1]*(1-u)*(1-v)+corners[1][1]*u*(1-v)+corners[2][1]*u*v+corners[3][1]*(1-u)*v];
+  const trace=(name,pts)=>pts.slice(1).forEach(([u,v],i)=>{
+    const a=at(...pts[i]), b=at(u,v), dx=b[0]-a[0], dz=b[2]-a[2];
+    const o=pieza(c,name,(a[0]+b[0])/2,a[1],(a[2]+b[2])/2,.24,.028,Math.hypot(dx,dz)+.09,'#e5ead9');
+    o.rotation.y=Math.atan2(dx,dz);
+  });
+  trace('límites',[[.07,.07],[.93,.07],[.93,.93],[.07,.93],[.07,.07]]);
+  trace('media_cancha',[[.07,.50],[.93,.50]]);
+  for(const v of [.07,.93]){
+    const inside=v<.5?1:-1;
+    trace('área',[[.28,v],[.28,v+.14*inside],[.72,v+.14*inside],[.72,v]]);
+    trace('área_chica',[[.40,v],[.40,v+.06*inside],[.60,v+.06*inside],[.60,v]]);
+  }
+  trace('círculo_central',Array.from({length:33},(_,i)=>[.5+.128*Math.cos(i*Math.PI/16),.5+.106*Math.sin(i*Math.PI/16)]));
+}
+
 const sustituciones={B:galeriaAulas,D:galeriaAulas,E:edificioE,F:patioF,G:cuicacalli,M_CAF:cafeteria};
-const suplementos={L:biblioteca2026,M:serviciosM,T:frenteT};
+const suplementos={A:rectoria,B:teatroFuegoNuevo,E:muralPonienteE,G:hitoNaranjaCuicacalli,L:biblioteca2026,M:serviciosM,T:frenteT};
 
 export function arquitecturaFotografica(parent,b,poly,api,suplemento=false) {
   const draw=(suplemento?suplementos:sustituciones)[b.id];
@@ -384,4 +519,10 @@ export const vistasFotograficas = [
   {"id": "costados-l","title": "Biblioteca L · costados reforzados","target": [-48.49,7,65.08],"offset": [41.28,15,-24.81],"fov": 47,"building": "L"},
   {"id": "servicios-m","title": "Servicios M · frente norte","target": [18.83,3,-179.08],"offset": [18.21,9,-18.48],"fov": 44,"building": "M"},
   {"id": "jardin-t","title": "Carlos Graef T · fachada y jardín","target": [-68.84,5,134.03],"offset": [29.16,12,18.41],"fov": 44,"building": "T"},
+  {"id": "rectoria-archivo","title": "Rectoría A · Archivo de la memoria y Guardianes","target": [60.5,3.2,118.4],"offset": [-43,15,-9],"fov": 45,"building": "A"},
+  {"id": "teatro-fuego-nuevo","title": "Aulas B · Teatro del Fuego Nuevo","target": [10.0,2.6,42.0],"offset": [-16,10,-30],"fov": 46,"building": "B"},
+  {"id": "mural-poniente-e","title": "Aulas E · mural poniente de Jazzamoart","target": [-65.5,6.0,-52.0],"offset": [-26,11,-15],"fov": 42,"building": "E"},
+  {"id": "escultura-plaza-g","title": "Plaza de Cuicacalli · escultura naranja","target": [-17,2.2,40.5],"offset": [0,9,22],"fov": 41,"building": "G"},
+  {"id": "letras-explanada-l","title": "Biblioteca L · letras en la explanada","target": [-73,1.6,105.3],"offset": [9,5.8,12],"fov": 46,"building": "L"},
+  {"id": "campo-deportivo-norte","title": "Zona deportiva norte · campo","target": [0,0,-319],"offset": [-18,103,59],"fov": 44},
 ];

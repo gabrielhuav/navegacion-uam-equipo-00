@@ -3,7 +3,7 @@ import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
 import {ORIGINAL} from 'model-data';
 import {copyrightPanelsForSite} from 'copyright-layout';
-import {arquitecturaFotografica,vistasFotograficas} from 'arquitectura-fotografica';
+import {arquitecturaFotografica,letrasExplanadaBiblioteca,marcasCampoNorte,vistasFotograficas} from 'arquitectura-fotografica';
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -80,6 +80,7 @@ function libraryDetails(parent,height){
  for(let x=-30;x<=30;x+=6)box(g,'Biblioteca_junta_plaza',x,.18,37,.06,.035,26,'#d0c9ae');
  for(let z=25;z<=49;z+=6)box(g,'Biblioteca_junta_plaza',0,.18,z,63,.035,.06,'#d0c9ae');
  for(const x of [-23,-9,28]){box(g,'Biblioteca_jardinera',x,.42,25,9,.7,2.6,'#8f8a76');box(g,'Biblioteca_seto',x,.95,25,8.8,.8,2.4,'#4d6b43');box(g,'Biblioteca_banca',x,.65,27.3,5,.4,.9,'#b8b6a9');}
+ letrasExplanadaBiblioteca(g,{THREE,box});
  for(let y=height*.72;y<height;y+=1.5)box(g,'Biblioteca_junta_muro',-8,y,22.63,33,.035,.035,'#8e8776');
 }
 
@@ -137,6 +138,7 @@ function generate(){
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#90aa81','Predio_aproximado');
  for(const [i,poly]of(data.courts||[]).entries())meshPoly(world,poly,.31,'#4f906c','Cancha_aproximada_'+i);
+ marcasCampoNorte(world,data.courts?.[0],{THREE,X,Z,box,material});
  for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas)slab(world,plaza.rect,'#b87861');
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
@@ -181,10 +183,10 @@ function view(mode){
  if(mode==='library'){const b=data.buildings.find(b=>b.id==='L');controls.target.set(X(LIBRARY.x)+(b.offsetX||0),5,Z(LIBRARY.z)+(b.offsetZ||0));const delta=new THREE.Vector3(30,24,115).applyAxisAngle(new THREE.Vector3(0,1,0),LIBRARY.angle);camera.position.copy(controls.target).add(delta);}
  if(mode==='towerT'){const b=data.buildings.find(b=>b.id==='T'),r=b.rects[0];controls.target.set(X((r[0]+r[2])/2)+(b.offsetX||0),5,Z((r[1]+r[3])/2)+(b.offsetZ||0));camera.position.copy(controls.target).add(new THREE.Vector3(-75,40,-100));}
  if(vista){
-  const b=data.buildings.find(b=>b.id===vista.building);
-  if(!b){view('approved');message('El edificio no aparece en los datos cargados.');return;}
+  const b=vista.building?data.buildings.find(b=>b.id===vista.building):null;
+  if(vista.building&&!b){view('approved');message('El edificio no aparece en los datos cargados.');return;}
   controls.target.fromArray(vista.target);
-  controls.target.x+=b.offsetX||0;controls.target.z+=b.offsetZ||0;
+  controls.target.x+=b?.offsetX||0;controls.target.z+=b?.offsetZ||0;
   camera.position.fromArray(vista.offset).add(controls.target);
  }
  camera.lookAt(controls.target);camera.updateProjectionMatrix();controls.update();for(const id of ['approved','library','towerT','maps','top'])$(id).classList.toggle('active',id===mode);resize();}

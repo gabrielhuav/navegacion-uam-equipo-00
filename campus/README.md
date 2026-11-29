@@ -1,5 +1,10 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Ronda ampliada de acabados · 29 noviembre 2026
+
+Doce encuadres nuevos en **Sectores del campus** para comparar acabados de fachadas, escalones, jardineras y adoquines sin desplazar accesos ni destinos. [Evidencias, cambios y pendientes](RONDA_AMPLIADA_AZC_2026-11-28.md).
+
+
 ## Refinamiento por sectores
 
 El selector **Sectores del campus** ofrece diez detalles nuevos de poniente, centro y oriente. [Comparativas de cámara fija, evidencia por zona y pruebas](REVISION_POR_SECTORES_AZC_2026-11-28.md).

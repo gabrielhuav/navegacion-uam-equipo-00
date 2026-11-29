@@ -5,6 +5,7 @@ import {ORIGINAL} from 'model-data';
 import {copyrightPanelsForSite} from 'copyright-layout';
 import {xocArchitecture} from 'xoc-architecture';
 import {espaciosXoc,velaria,vistasXoc} from 'xoc-hitos';
+import {espacioSegundaXoc,reservaArboladoSegundaXoc} from 'xoc-segunda';
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -72,7 +73,7 @@ function tree(px,py,size=1,palm=false,elevation=0){
  else {const nearParking=data.parking.some(r=>px>r[0]-25&&px<r[2]+25&&py>r[1]-25&&py<r[3]+25);const flowering=nearParking||Math.floor(px+py)%4===0;group.userData.species=flowering?'Jacaranda (ubicación aproximada)':'Arbolado mixto';const c=new THREE.Mesh(crown,material((flowering?['#8b79c3','#a28ad0','#7864ae']:['#47774e','#5b8557','#689460'])[Math.abs(Math.floor(px+py))%3]));c.name=flowering?'Copa_jacaranda':'Copa_verde';c.scale.set(2.9*size,3.3*size,2.9*size);c.position.set(x,5*size+elevation,z);c.castShadow=true;group.add(c);}
 }
 function inside(px,py,poly){let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a[1]>py)!=(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;}
-function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if((data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
+function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if(reservaArboladoSegundaXoc(x,y)||(data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
 function generate(){
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&![cube,cylinder,crown].includes(o.geometry))o.geometry.dispose();if(o.userData.disposeCopyrightMaterial){o.material.map?.dispose();o.material.dispose();}if(o.userData.disposeMaterial){o.material.map?.dispose();o.material.dispose();}});}
  clearEditSelection();labelLayer.replaceChildren();labels=[];buildingGroups.clear();editables.clear();world=new THREE.Group();world.name='UAM_'+UNIT.name;world.userData={units:'meters',approximate:true,reference:data.reference,unit:UNIT.name,dataLicense:data.license};scene.add(world);
@@ -83,6 +84,7 @@ function generate(){
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
  espaciosXoc(world,data,{X,Z,box,material});
+ espacioSegundaXoc(world,{X,Z,box,material});
  for(const p of data.jacarandas||[])tree(p[0],p[1],1.05);
  for(const plaza of data.plazas.filter(p=>p.name.startsWith('Jardín'))){const r=plaza.rect;for(let px=r[0]+8;px<r[2]-5;px+=14)for(let py=r[1]+8;py<r[3]-5;py+=14)tree(px,py,.8);}
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};

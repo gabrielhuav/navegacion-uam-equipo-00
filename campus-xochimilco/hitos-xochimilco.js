@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {vistasSegundaXoc} from 'xoc-segunda';
 
 // El recorrido 360 identifica los espacios. Las medidas sirven para dibujar el
 // croquis dentro de las huellas existentes. Ver FUENTES.md para cada decisión.
@@ -9,6 +10,7 @@ export const vistasXoc = {
   Estancias_jardin_Eden: {titulo:'Sendero y bancas del Edén', altura:1, centro:[-9,-10], desplazamiento:[-1,20,-24], fov:47},
   Plazoleta_claustro_CyAD: {titulo:'Plazoleta del claustro de CyAD', altura:1.3, desplazamiento:[-11,26,21], fov:47},
   Arbol_de_peces_F: {titulo:'Árbol de peces · fachada oriente de F', altura:6.4, desplazamiento:[13,12,-22], fov:46},
+  ...vistasSegundaXoc,
 };
 
 function grupo(parent,nombre,x,z) {

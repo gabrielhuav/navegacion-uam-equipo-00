@@ -15,5 +15,23 @@ export const mejorasPorSector = [
     {"id":"campo-natural","title":"Campo natural · Transición de hierba y tierra","target":[1499,0.36,551],"offset":[-18,56,39],"fov":55},
     {"id":"multicanchas","title":"Multicanchas · Pintura azul y terracota","target":[1517,0.5,445],"offset":[-11,17,16],"fov":57},
     {"id":"gradas-f7","title":"Fútbol 7 · Armazón posterior de las gradas","target":[1600,3.1,670],"offset":[-10,3.7,7],"fov":58}
+  ]},
+  {sector:"Ronda ampliada · Poniente",vistas:[
+    {"id":"f-antepechos","title":"F · Antepechos altos hacia Plaza Roja","target":[566,8.42,564.4],"offset":[-4,3.2,-15.4],"fov":46},
+    {"id":"g-refuerzos","title":"G · Placas de los refuerzos","target":[648.1,8.3,480],"offset":[-20.4,5.35,-4.4],"fov":44}
+  ]},
+  {sector:"Ronda ampliada · Centro",vistas:[
+    {"id":"ho-revestimiento","title":"HO · Paños rojos del frente curvo","target":[718,6.15,337],"offset":[-15.3,3.7,-15.4],"fov":44},
+    {"id":"i-testero","title":"Biblioteca I · Testero hacia COSEI","target":[867.9,4.18,578],"offset":[-4.3,3.6,-13.1],"fov":42},
+    {"id":"j-caracol-adoquin","title":"Cafetería J · Adoquín del Caracol","target":[894,0.5,462],"offset":[8,10,-12],"fov":40},
+    {"id":"t-escalera","title":"T · Escalera exterior del patio","target":[947.1,1.65,608.5],"offset":[-4.2,3.1,-11.2],"fov":49},
+    {"id":"t-jardineras","title":"T · Jardineras circulares del patio","target":[955,0.47,587],"offset":[-3.5,2,-5.4],"fov":42}
+  ]},
+  {sector:"Ronda ampliada · Oriente",vistas:[
+    {"id":"m-esquina","title":"M · Remate terracota de la esquina","target":[1325.5,5.38,621.4],"offset":[10.8,3,-10.8],"fov":44},
+    {"id":"w-descansos","title":"W · Descansos curvos del atrio","target":[1195.8,3.75,284.4],"offset":[-8.6,2.9,-7.65],"fov":46},
+    {"id":"p2-persiana","title":"P2 · Persiana roja del anexo","target":[1292.5,1.82,580.4],"offset":[-2.1,2.05,7.8],"fov":43},
+    {"id":"p4-cancel","title":"P4 · Cancel del patio de estudio","target":[1338.58,2.05,459.32],"offset":[-5.8,1.28,2.75],"fov":43},
+    {"id":"r-testero","title":"R · Concreto del testero del gimnasio","target":[1308,5.45,280.5],"offset":[-14.5,5.7,17.1],"fov":47}
   ]}
 ];
