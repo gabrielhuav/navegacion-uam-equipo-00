@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Refinamiento por sectores
+
+El selector **Sectores del campus** ofrece diez detalles nuevos de poniente, centro y oriente. [Comparativas de cámara fija, evidencia por zona y pruebas](REVISION_POR_SECTORES_AZC_2026-11-28.md).
+
 ## Detalles del recorrido de 360° · 22 de noviembre de 2026
 
 **Interiores** incluye los cortes de la escalera y galería alta de C y del paso alto de G hacia H. También se detallaron Incalli, los pasillos de CyAD y W, y los exteriores de Plaza Roja, H, J, T y K. [Minutos revisados, comparativas y decisiones](RECORRIDO_360_AZC_2026-11-22.md).

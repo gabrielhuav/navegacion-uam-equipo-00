@@ -47,6 +47,10 @@ import {detallarCuartaPasadaOriente,detallarCortesCuartaPasadaOriente} from 'cua
 import {mejorarPoniente50} from 'revision-50-poniente';
 import {mejorarCentro50} from 'revision-50-centro';
 import {mejorarOriente50} from 'revision-50-oriente';
+import {refinarPoniente} from 'refinar-poniente';
+import {refinarCentro} from 'refinar-centro';
+import {refinarOriente} from 'refinar-oriente';
+import {mejorasPorSector} from 'mejoras-por-sector';
 import {zonasAzc} from 'zonas-azc';
 import {construirEdificioO,construirGaleriaSTalleres,reconstruirCubiertasTalleres} from 'sector-talleres-deportes';
 import {construirPlazaRoja,construirCuerpoConGaleriaF,construirPorticoV1} from 'sector-acceso-plaza';
@@ -1430,6 +1434,9 @@ function generate(){
  mejorarPoniente50(contextoRevision);
  mejorarCentro50(contextoRevision);
  mejorarOriente50(contextoRevision);
+ refinarPoniente(contextoRevision);
+ refinarCentro(contextoRevision);
+ refinarOriente(contextoRevision);
  vegetation.visible=$('trees').checked;syncLabels();
  addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();routeEditor?.refresh();
 }
@@ -1462,7 +1469,11 @@ function campusNorth(geo){
 const sculptureViews={habitaciones:'sculpture_habitaciones_luz',universitas:'sculpture_universitas',casaAbierta:'sculpture_casa_abierta',vidrioCosei:'sculpture_vidrio_COSEI',pergola:'sculpture_G',tresGracias:'sculpture_tres_gracias_HP'};
 const artworkViews={uroboros:'T_escultura_acero_patio',primeraLetra:'W_escultura_negra_acceso'};
 const zonaViews=new Map(zonasAzc.map(zona=>['zona-'+zona.id,zona]));
+const encuadresDeMejoras = Object.fromEntries(
+ mejorasPorSector.flatMap(({vistas})=>vistas.map(vista=>['detalle-'+vista.id,vista])),
+);
 const sectorViews={
+ ...encuadresDeMejoras,
  accesoSanPablo:{target:[66,2.6,220],offset:[-24,8,8]},
  jardinBD:{target:[351,.7,362],offset:[-28,69,25]},
  dosSoluciones:{target:[174,2.2,535],offset:[-11,5,-6]},
@@ -1586,8 +1597,9 @@ function openInterior(id){
 }
 function view(mode){
  const zona=zonaViews.get(mode);
- closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
- if(zona)controls.autoRotate=false;
+ const mejora=encuadresDeMejoras[mode];
+ closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
+ if(zona||mejora)controls.autoRotate=false;
  if(corpusViews[mode]){
   const node=world.getObjectByName(corpusViews[mode]);
   if(node){world.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(node),size=bounds.getSize(new THREE.Vector3());bounds.getCenter(controls.target);controls.target.y=mode==='p4patio'?1.35:Math.max(1.5,controls.target.y-1);const angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect));const distance=mode!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));const direction=(mode==='p4patio'?new THREE.Vector3(-.08,.10,-1):mode==='p4acero'?new THREE.Vector3(-.65,.3,-1):new THREE.Vector3(-1,.35,.45)).normalize();camera.position.copy(controls.target).addScaledVector(direction,distance);}
@@ -1975,6 +1987,12 @@ async function startCampus(){
  let routes=structuredClone(BASE_ROUTES);if(location.protocol==='http:'){try{const response=await fetch('./rutas.json',{cache:'no-store'});if(response.ok)routes=await response.json();}catch{notice+=' Se usa la red incorporada al visor.';}}
  data.version=8;savedData=JSON.stringify(data);generate();
  routeEditor=createRouteEditor({scene,canvas:renderer.domElement,getCamera:()=>camera,getData:()=>data,getGeo:()=>georeference,initial:routes,onDirty:updateSaveState,message,viewTop:()=>view('top'),busy:()=>isSaving,onEnable:()=>{if(editMode)setEditing(false);}});
+ for(const {sector,vistas} of mejorasPorSector){
+  const group=document.createElement('optgroup');
+  group.label=sector;
+  for(const {id,title} of vistas)group.append(new Option(title,'detalle-'+id));
+  $('sectorDetalle').append(group);
+ }
  for(const [label,first,last] of [['Poniente',1,17],['Centro',18,34],['Oriente',35,50]]){
   const group=document.createElement('optgroup');
   group.label=label;
