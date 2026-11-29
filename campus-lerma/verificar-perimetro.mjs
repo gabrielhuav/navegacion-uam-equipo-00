@@ -67,7 +67,11 @@ const linde = 'Linde_natural_aproximada_sin_barrera';
 const plinth = 'Zoclo_bajo_del_perimetro';
 const fence = [plinth, 'Largueros_de_la_malla', 'Rejilla_permeable_academica', 'Postes_galvanizados_del_perimetro'];
 const obstacles = [...fence, 'Machon_del_paso', 'Remate_del_machon'];
-const wanted = new Set([road, serviceRoad, walk, crossing, link, apron, fg, linde, 'Superficie', ...obstacles]);
+const plaza = 'Pavimento_continuo_de_la_explanada_G';
+const soladoF = 'Solado_del_retorno_F_y_entrega_a_G';
+const jardin = 'Jardin_explanada';
+const wanted = new Set([road, serviceRoad, walk, crossing, link, apron, fg, linde, 'Superficie', plaza, soladoF, jardin,
+  'Encuentro_del_solado_con_B3', 'Enlace_de_calzada_y_terreno', 'Canto_bajo_de_las_plataformas_A_B', ...obstacles]);
 const probeMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
 
 for (const [file, marked] of [[data.unit.glb, true], [data.unit.glb.replace('.glb', '_sin_marca.glb'), false]]) {
@@ -101,6 +105,13 @@ for (const [file, marked] of [[data.unit.glb, true], [data.unit.glb.replace('.gl
   assert(coverage([505, 240.6], [walk]).length && coverage([505, 240.6], ['Superficie']).length);
   corridor([[498, 240.15], [502, 240.33], [512, 241.11], [525.8, 241.05], [525.8, 221.6], [532.5, 216.9], [772, 217.25], [915, 219.572], [951.738, 219.572], [984.309, 188.051]], [walk, 'Superficie', link, road, apron, fg]);
   for (const z of [226.23, 230.11, 233.99]) assert(coverage([525.8, z], [crossing]).length, `${file}: falta señal del cruce`);
+  // Plataformas y atrios se apoyan en el mismo suelo sin cubrir el jardín.
+  corridor([[643, 241], [643, 245.55]], ['Superficie', 'Encuentro_del_solado_con_B3']);
+  corridor([[951.738, 219.572], [984.309, 188.051], [990, 190], [1059, 188], [1060, 176], [1180, 175]], [fg, soladoF, plaza]);
+  assert(coverage([1126, 182.4], [jardin]).length && !coverage([1126, 182.4], [plaza]).length,
+    `${file}: el patio verde debe quedar visible entre el solado y las letras`);
+  // El suelo que une las áreas no corta el interior de la caseta.
+  assert.equal(coverage([517.4, 222], [apron]).length, 0, `${file}: el umbral invade la huella de la caseta`);
 
   // En los dos extremos, zócalo y linde comparten el punto de transición.
   const ribbon = meshes.get(linde)[0].geometry.getAttribute('position');
@@ -125,5 +136,5 @@ for (const [file, marked] of [[data.unit.glb, true], [data.unit.glb.replace('.gl
       if (surface === linde) assert.equal(coverage(p, fence).length, 0, `${file}: cerramiento no acreditado en Los Capulines en ${p}`);
     });
   }
-  console.log(`${file}: pasos separados, enlaces y linde natural comprobados.`);
+  console.log(`${file}: pasos separados, encuentros de pavimento y linde natural comprobados.`);
 }

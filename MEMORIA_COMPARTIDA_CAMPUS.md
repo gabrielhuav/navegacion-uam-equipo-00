@@ -620,3 +620,10 @@ El usuario autorizó commit y push al PR #23 existente; no autorizó aprobación
 - Se priorizó la continuidad de paños y postes y la llegada de aceras, vanos y andadores a las plazas o distribuidores existentes. Se conservaron los datos editables, sus IDs, las georreferencias y las máscaras alfa de los planos. La red AZC sigue en 129 nodos, 136 aristas y 109 destinos.
 - La segunda pasada dejó controles automáticos de empalmes en las cinco unidades. Sólo requirió retocar la geometría de Xochimilco. El firme y el bordillo de Hacienda ya no intersectan la huella de U y siguen unidos al umbral de servicio. Los seis vanos permanecen en su lugar.
 - Los pavimentos nuevos de otras unidades son conexiones visuales de la maqueta. Sin comprobación en campo no se afirma que un acceso esté habilitado, que un lindero tenga determinada barda ni que una llegada cumpla requisitos de accesibilidad.
+
+## 2026-11-28 · integración del suelo y los estacionamientos
+
+- La [revisión del suelo de las cinco unidades](docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md) parte de `2e01b12`. Se corrigieron discontinuidades que las pruebas anteriores de vanos no veían, como capas de rodadura superpuestas, aceras sin remate y explanadas aisladas del suelo inmediato.
+- En AZC se unificó el pavimento de los estacionamientos y sus colectores, se despejaron las reservas de los andadores y jardines, y se suprimieron las cebras genéricas sin desembarco peatonal. Se conservaron las llegadas modeladas y las dos canchas. El visor tiene ocho cámaras del conjunto y sus encuentros.
+- En Cuajimalpa el trabajo principal enlaza el patio norte, los taludes y la Torre III. Iztapalapa enlaza sus vanos con el eje de explanadas. Lerma une las llegadas de Las Garzas con la caseta y la secuencia F–G, sin bardear Los Capulines. Xochimilco une las llegadas de Hueso y Bombas con las plazas y estacionamientos, sin cambiar el acceso de servicio de Hacienda.
+- La revisión visual compara cada encuadre con la misma cámara. Las cinco unidades conservan sus datos, georreferencias, encuadres del plano y máscaras alfa. No cambia la red de AZC ni se registra una red nueva en las demás unidades.

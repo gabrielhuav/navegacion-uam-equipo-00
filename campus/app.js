@@ -1392,7 +1392,8 @@ function generate(){
   .map(nodo=>[nodo.userData.existingGate,nodo.userData.encuentrosReja]));
  const detallesPonente=crearDetallesMapsPonente(THREE,data,encuentrosReja,vueltaCampo);
  world.add(detallesAccesos,crearDetallesMapsPlazas(THREE,data),detallesPonente,corredorCultural);
- construirCaminosDePuertas({THREE,world,data,net:routeEditor?.getNet()||BASE_ROUTES,meshPoly,vanos:detallesPonente.userData.vanos});
+ construirCaminosDePuertas({THREE,world,data,net:routeEditor?.getNet()||BASE_ROUTES,meshPoly,vanos:detallesPonente.userData.vanos,
+  acabadoVehicular:{color:parkingAsphalt,y:parkingAsphaltY}});
  // El trazado se calcula después de las geometrías reales y de sus transformaciones editadas.
  parkingObstaclesCache=null;
  for(const [i,r] of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));
@@ -1673,8 +1674,11 @@ function registerEditable(id,title,kind,node,size){
 }
 // Las reservas son visuales/conservadoras: no son un levantamiento ni certifican accesibilidad.
 let parkingObstaclesCache=null;
-const parkingCrossings=[[234,202],[541,202],[746,202],[904,202],[391,627],[1298,233]];
-const parkingRoadRects=[[1114,193,1134,242],[1120,224,1488,242],[1289,240,1307,366],[48,618,640,636]];
+// V2 no abre en el cierre modelado: el carril meridional remata dentro del
+// paño existente, no continúa por la lámina hasta San Pablo.
+const parkingRoadRects=[[1114,193,1134,242],[1120,224,1488,242],[1289,240,1307,366],[80,618,640,636]];
+const parkingAsphalt='#565c59', parkingAsphaltY=.306;
+const parkingWR=[1187,338,1427,370];
 const llegadaVehicularV1=[
  [[48,211],[72,211],[72,229],[48,229]],
  [[72,211],[100,193],[100,211],[72,229]],
@@ -1697,7 +1701,7 @@ function parkingObstacles(){
   ...[andadorHHP,andadorAcademico].map(r=>parkingWorldRect(r)),
   ...(world.getObjectByName('Detalles_Maps_accesos_y_jardin_B_D')?.userData.reservasAparcamiento||[]),
  ];
- const hard=[...gardens,...pavimentosPeatonales],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
+ const hard=[...gardens,...pavimentosPeatonales,...data.paths.map(r=>parkingWorldRect(r))],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
  const roads=[...(data.driveAisles||[]),...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(entradaV1);
  for(const b of data.buildings){
   const node=buildingGroups.get(b.id),own=[];if(!node)continue;
@@ -1724,10 +1728,13 @@ function parkingObstacles(){
  for(const r of data.paths)pedestrian.push(parkingWorldRect(r,.12));
  const net=routeEditor?.getNet()||BASE_ROUTES,nodes=new Map(net.nodos.map(n=>[n.id,n]));
  for(const edge of net.aristas){const a=nodes.get(edge.de),b=nodes.get(edge.a);if(a&&b&&Math.hypot(b.x-a.x,b.z-a.z)>.01)pedestrian.push(segmentPolygon(a,b,1.8));}
- const crossings=parkingCrossings.map(([x,z])=>rectanglePolygon(X(x),Z(z),3.8,9));
- // Sólo los seis cruces ya dibujados permiten la superposición gráfica vial/peatonal.
- const pedestrianOutsideCrossings=pedestrian.flatMap(p=>subtractObstacles(p,crossings));
- return parkingObstaclesCache={hard,pedestrian,roads,entradaV1,crossings,pedestrianOutsideCrossings,gardens,pavimentosPeatonales};
+ const accesos=world.getObjectByName('Detalles_Maps_accesos_y_jardin_B_D');
+ const vado=world.getObjectByName('Continuidad_vehicular_Puerta_7')?.userData.superficieEstacionamiento||[];
+ // No reservar cebras genéricas en mitad del césped. Se conservan las
+ // llegadas peatonales observadas dibujadas por los módulos de accesos.
+ return parkingObstaclesCache={hard,pedestrian,roads,entradaV1,pedestrianOutsideCrossings:pedestrian,
+  gardens,pavimentosPeatonales,paved:[...vado],
+  panosPuerta2:accesos?.userData.panosVehiculares||[],reservaPuerta2:accesos?.userData.reservaTrazadoPuerta2};
 }
 function parkingPainter(parent,bounds=null){
  parent.updateWorldMatrix(true,false);const inverse=parent.matrixWorld.clone().invert();
@@ -1735,6 +1742,22 @@ function parkingPainter(parent,bounds=null){
  const local=p=>{const v=new THREE.Vector3(p.x,0,p.z).applyMatrix4(inverse);return {x:v.x,z:v.z};};
  const footprint=(x,z,w,d)=>rectanglePolygon(x,z,w,d).map(transform);
  const boundary=bounds?footprint(0,0,bounds.width,bounds.depth):null;
+ function pavement(name,polygon,site,blocked){
+  const subject=boundary?intersectConvex(polygon,boundary):polygon;
+  if(subject.length<3)return;
+  // Orden de ejecución: paños, prolongaciones y vados. Dibujar sólo la
+  // porción no ocupada arriba mantiene una sola rasante, sin caras coplanares.
+  const parts=subtractObstacles(subject,[...blocked,...site.paved],.002);
+  for(const part of parts){
+   const shape=new THREE.Shape();
+   part.map(local).forEach(({x,z},i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));
+   shape.closePath();
+   const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material(parkingAsphalt));
+   mesh.name=name;mesh.rotation.x=-Math.PI/2;mesh.position.y=parkingAsphaltY;
+   mesh.receiveShadow=true;parent.add(mesh);
+  }
+  site.paved.push(...parts);
+ }
  function draw(name,x,y,z,w,h,d,color,obstacles=[]){
   const original=footprint(x,z,w,d),subject=boundary?intersectConvex(original,boundary):original,parts=subject.length?subtractObstacles(subject,obstacles):[];
   if(parts.length===1&&Math.abs(polygonArea(parts[0])-polygonArea(original))<1e-7){return [box(parent,name,x,y,z,w,h,d,color)];}
@@ -1742,15 +1765,14 @@ function parkingPainter(parent,bounds=null){
   for(const polygon of parts){const points=polygon.map(local),shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(p.x,-p.z):shape.moveTo(p.x,-p.z));shape.closePath();const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),material(color));mesh.name=name;mesh.rotation.x=-Math.PI/2;mesh.position.y=y-h/2;mesh.receiveShadow=true;mesh.castShadow=h>1;mesh.userData={clippedParkingGeometry:true};parent.add(mesh);result.push(mesh);}
   return result;
  }
- return {draw,footprint,clear:(x,z,w,d,obstacles)=>{const p=footprint(x,z,w,d);return (!boundary||Math.abs(polygonArea(p)-polygonArea(intersectConvex(p,boundary)))<1e-7)&&!obstacles.some(o=>polygonsOverlap(p,o));}};
+ return {draw,pavement,footprint,clear:(x,z,w,d,obstacles)=>{const p=footprint(x,z,w,d);return (!boundary||Math.abs(polygonArea(p)-polygonArea(intersectConvex(p,boundary)))<1e-7)&&!obstacles.some(o=>polygonsOverlap(p,o));}};
 }
 function parkingArea(r,id,title){
  const baseW=(r[2]-r[0])*S(),baseD=(r[3]-r[1])*S(),group=new THREE.Group();group.name='Estacionamiento_editable_'+id;group.position.set(X((r[0]+r[2])/2),0,Z((r[1]+r[3])/2));world.add(group);registerEditable(id,title,'parking',group,{width:baseW,depth:baseD});if(!group.parent)return;
  const site=parkingObstacles();
- parkingPainter(group).draw('Asfalto',0,.15,0,baseW,.24,baseD,'#58605d',[...site.gardens,...site.pavimentosPeatonales]);
  // Redimensionar reticula el trazado en metros, sin estirar el grosor ni el paso de los cajones.
  const w=baseW*group.scale.x,d=baseD*group.scale.z,layout=new THREE.Group();layout.name='Trazado_en_metros_'+id;layout.scale.set(1/group.scale.x,1,1/group.scale.z);group.add(layout);
- const draw=parkingPainter(layout,{width:w,depth:d}),curb='#d4d2c4',lineCol='#f4eed8',stopper='#e3bd3b',laneCol='#4a514f',dashCol='#efd055';
+ const draw=parkingPainter(layout,{width:w,depth:d}),curb='#c8c5b5',lineCol='#e8e3d3',stopper='#b4a271';
  const laneRects=[],rows=[],medians=[],filasObservadas=[];let vertical=null;
  const trazado=trazadosHHP[id];
  if(trazado){
@@ -1767,84 +1789,133 @@ function parkingArea(r,id,title){
   if(zEnd>zStart)for(const x of [-w*.28,w*.22])laneRects.push({x,z:vertical.zMid,w:5.4,d:zEnd-zStart});
  }
  const laneBlocks=laneRects.map(r=>draw.footprint(r.x,r.z,r.w,r.d));
- const physical=[...site.hard,...site.pedestrian],reserved=[...physical,...site.roads,...laneBlocks],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
+ const recintoObservado=id==='parking_0'&&site.reservaPuerta2?[site.reservaPuerta2]:[];
+ if(recintoObservado.length){
+  // Mantener la franja de tierra junto al andador entre los paños observados.
+  // Sólo los pasillos ya modelados pueden abrirse paso por ese recorte.
+  const superficies=site.panosPuerta2.filter(p=>p.length>=3);
+  site.hard.push(...subtractObstacles(recintoObservado[0],[...superficies,...laneBlocks],.002));
+ }
+ const base=parkingPainter(group);
+ base.pavement('Asfalto',base.footprint(0,0,baseW,baseD),site,site.hard);
+ const physical=[...site.hard,...site.pedestrian],reserved=[...physical,...site.roads,...laneBlocks];
  for(const side of [-1,1]){
   draw.draw('Guarnicion_estacionamiento',0,.32,side*(d/2-.24),w,.14,.48,curb,reserved);
   if(id!=='parking_5')draw.draw('Guarnicion_estacionamiento',side*(w/2-.24),.32,0,.48,.14,d,curb,reserved);
  }
  function median(x,z,mw,md){
-  draw.draw('Camellon_estacionamiento',x,.33,z,mw,.16,md,curb,reserved);
-  draw.draw('Area_verde_camellon',x,.39,z,Math.max(.1,mw-.4),.06,Math.max(.1,md-.4),'#587f4e',reserved);
+  const margen=[...reserved,...recintoObservado];
+  draw.draw('Camellon_estacionamiento',x,.33,z,mw,.16,md,curb,margen);
+  draw.draw('Area_verde_camellon',x,.39,z,Math.max(.1,mw-.4),.06,Math.max(.1,md-.4),'#587f4e',margen);
   const horizontal=mw>=md,len=Math.max(mw,md);
   for(let t=-len/2+8;t<=len/2-8;t+=22){const lx=x+(horizontal?t:0),lz=z+(horizontal?0:t);
    // También se reserva la huella completa de la luminaria, no sólo su poste.
-   if(draw.clear(lx,lz,1.6,1.6,reserved)){box(layout,'Poste_luz_estacionamiento',lx,3.2,lz,.16,6,.16,'#464c4e');box(layout,'Luminaria_estacionamiento',lx,6.2,lz,horizontal?.35:1.3,.18,horizontal?1.3:.35,'#eef0ec');}
+   if(draw.clear(lx,lz,1.6,1.6,margen)){box(layout,'Poste_luz_estacionamiento',lx,3.2,lz,.16,6,.16,'#464c4e');box(layout,'Luminaria_estacionamiento',lx,6.2,lz,horizontal?.35:1.3,.18,horizontal?1.3:.35,'#eef0ec');}
   }
  }
  for(const z of medians)if(w>26)median(0,z,w-14,1.35);
  if(vertical&&vertical.zEnd-vertical.zStart>12)median(-2.2,vertical.zMid,1.35,vertical.zEnd-vertical.zStart-8);
- for(const lane of laneRects){
-  draw.draw('Carril_circulacion_interna',lane.x,.285,lane.z,lane.w,.025,lane.d,laneCol,laneExcluded);
-  const horizontal=lane.w>=lane.d,len=Math.max(lane.w,lane.d);
-  for(let t=-len/2+3;t<=len/2-3;t+=4.8)draw.draw('Linea_carril_vial',lane.x+(horizontal?t:0),.315,lane.z+(horizontal?0:t),horizontal?2.1:.28,.03,horizontal?.28:2.1,dashCol,[...laneExcluded,...site.crossings]);
- }
  const stallW=2.7,stallD=4.6,medianBlocks=medians.map(z=>draw.footprint(0,z,Math.max(.1,w-14),1.65));
  if(vertical)medianBlocks.push(draw.footprint(-2.2,vertical.zMid,1.65,Math.max(.1,vertical.zEnd-vertical.zStart-8)));
- const stallsExcluded=[...reserved,...medianBlocks],paintedLines=new Set();
- function stall(x,z,dir,horizontal=true,depth=stallD){
-  // Toda la plaza (incluido el saliente de pintura), cabecera y tope debe quedar libre.
-  if(!draw.clear(x,z,horizontal?stallW+.32:depth+.08,horizontal?depth+.08:stallW+.32,stallsExcluded))return;
+ const stallsExcluded=[...reserved,...medianBlocks],paintedLines=new Set(),accessExcluded=[...physical,...medianBlocks];
+ function stall(x,z,dir,horizontal,depth){
   for(const side of [-1,1]){const lx=x+(horizontal?side*stallW/2:0),lz=z+(horizontal?0:side*stallW/2),key=lx.toFixed(6)+'|'+lz.toFixed(6)+'|'+horizontal+'|'+depth;if(!paintedLines.has(key)){paintedLines.add(key);box(layout,'Cajón',lx,.325,lz,horizontal?.28:depth,.04,horizontal?depth:.28,lineCol);}}
-  box(layout,'Linea_cabecera_bateria',x+(horizontal?0:-dir*(depth/2-.14)),.325,z+(horizontal?-dir*(depth/2-.14):0),horizontal?stallW-.28:.28,.04,horizontal?.28:stallW-.28,lineCol);
-  box(layout,'Tope_cajon',x+(horizontal?0:-dir*(depth/2-.78)),.35,z+(horizontal?-dir*(depth/2-.78):0),horizontal?1.55:.28,.08,horizontal?.28:1.55,stopper);
+  box(layout,'Linea_cabecera_bateria',x+(horizontal?0:-dir*(depth/2-.09)),.318,z+(horizontal?-dir*(depth/2-.09):0),horizontal?stallW-.28:.18,.016,horizontal?.18:stallW-.28,lineCol);
+  box(layout,'Tope_cajon',x+(horizontal?0:-dir*(depth/2-.78)),.356,z+(horizontal?-dir*(depth/2-.78):0),horizontal?1.46:.24,.10,horizontal?.24:1.46,stopper);
  }
- if(trazado)for(const [x,dir,inicio,fin] of filasObservadas)for(let z=inicio;z<=fin;z+=stallW)stall(x,z,dir,false);
- else if(w>=d)for(const [z,dir] of rows)for(let x=-w/2+3.2;x<=w/2-3.2;x+=stallW)stall(x,z,dir);
- else if(vertical)for(const [x,dir] of [[-w/2+3,1],[-5.25,-1],[.85,1],[w/2-3,-1]])for(let z=-d/2+3.5;z<=d/2-3.5;z+=stallW)stall(x,z,dir,false);
- else for(let x=-w/2+1.8;x<=w/2-1.8;x+=stallW)stall(x,d/2-2.8,-1,true,4.2);
+ function battery(axis,dir,inicio,fin,horizontal=true,depth=stallD,panel=null){
+  const run=[];
+  function flush(){
+   const minimo=id.startsWith('parking_new_')?1:id==='parking_6'?2:3;
+   if(run.length>=minimo)for(const [x,z] of run)stall(x,z,dir,horizontal,depth);
+   run.length=0;
+  }
+  for(let t=inicio;t<=fin;t+=stallW){
+   const [x,z]=horizontal?[t,axis]:[axis,t], pw=horizontal?stallW+.32:depth+.08,pd=horizontal?depth+.08:stallW+.32;
+   const footprint=draw.footprint(x,z,pw,pd);
+   const delta=dir*(depth/2+1.45), ax=x+(horizontal?0:delta),az=z+(horizontal?delta:0);
+   const supported=panel&&polygonArea(intersectConvex(footprint,panel))>=polygonArea(footprint)-1e-5;
+   if((panel?!supported:recintoObservado.some(o=>polygonsOverlap(footprint,o))) ||
+      !draw.clear(x,z,pw,pd,panel?[...physical,...site.roads]:stallsExcluded) ||
+      !draw.clear(ax,az,horizontal?stallW-.35:2.88,horizontal?2.88:stallW-.35,accessExcluded) ||
+      subtractObstacles(footprint,site.paved,.002).length){flush();continue;}
+   run.push([x,z]);
+  }
+  flush();
+ }
+ if(trazado)for(const [x,dir,inicio,fin] of filasObservadas){
+  if(id==='parking_6'&&!data.elementEdits?.[id]){
+   // Volver a arrancar la modulación en cada borde del colector existente.
+   // Una sola cuadrícula atravesaba el eje y dejaba cajas aisladas a sus lados.
+   const dz=z=>(z-(r[1]+r[3])/2)*S(), margen=1.53;
+   battery(x,dir,Math.max(inicio,dz(r[1])+margen),Math.min(fin,dz(193)-margen),false);
+   battery(x,dir,Math.max(inicio,dz(211)+margen),Math.min(fin,dz(r[3])-margen),false);
+  }else battery(x,dir,inicio,fin,false);
+ }
+ else if(id==='parking_5'){/* La garganta entre paños pertenece al carril, no a otra batería. */}
+ else if(w>=d)for(const [z,dir] of rows)battery(z,dir,-w/2+3.2,w/2-3.2);
+ else if(vertical){
+  for(const [x,dir] of [[-w/2+3,1],[-5.25,-1],[.85,1],[w/2-3,-1]])battery(x,dir,-d/2+3.5,d/2-3.5,false);
+  const dx=x=>((x-r[0])/(r[2]-r[0])-.5)*w,dz=z=>((z-r[1])/(r[3]-r[1])-.5)*d;
+  for(const [i,panel] of site.panosPuerta2.entries())if(panel.length>=3){
+   const rows=i===0?[[97.5,1],[153,-1]]:[[190,1],[219.5,-1]];
+   for(const [x,dir] of rows)battery(dx(x),dir,dz(242),dz(i===0?288:302),false,4.4,panel);
+  }
+ }else battery(d/2-2.8,-1,-w/2+1.8,w/2-1.8,true,4.2);
  group.userData.parkingLayout={completeFootprintChecks:true,followsEditedTransforms:true,stallPitchMeters:2.7,lineWidthMeters:.28,illustrative:true,accessibleStallLocationsVerified:false};
  // No se asignan automáticamente cajones azules: el corpus no confirma esas ubicaciones.
 }
 function vialidadEstacionamientos(){
  const g=new THREE.Group();g.name='Vialidad_y_accesos_estacionamiento';g.userData={approximate:true,physicalAccessNotVerified:true};world.add(g);const draw=parkingPainter(g),site=parkingObstacles();
- const laneCol='#4a514f',dashCol='#efd055',curb='#d4d2c4',lineCol='#f4eed8',stopper='#e3bd3b',physical=[...site.hard,...site.pedestrian],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
+ const dashCol='#d8bc62',curb='#c8c5b5',lineCol='#e8e3d3',stopper='#b4a271',physical=[...site.hard,...site.pedestrian],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
  const rect=(name,r,y,h,color,blocked=physical)=>draw.draw(name,X((r[0]+r[2])/2),y,Z((r[1]+r[3])/2),(r[2]-r[0])*S(),h,(r[3]-r[1])*S(),color,blocked);
- for(const r of data.driveAisles||[])rect('Carril_estacionamientos_conectados',r,.295,.03,laneCol,laneExcluded);
- for(const r of parkingRoadRects)rect('Carril_vial_conexion',r,.295,.03,laneCol,laneExcluded);
- for(const tramo of site.entradaV1){
-  const libre=subtractObstacles(tramo,laneExcluded);
-  for(const poly of libre){
-   const shape=new THREE.Shape();
-   poly.forEach(({x,z},i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));
-   shape.closePath();
-   const pavement=new THREE.Mesh(new THREE.ShapeGeometry(shape),material(laneCol));
-   pavement.name='Carril_vial_conexion_V1';
-   pavement.rotation.x=-Math.PI/2;
-   pavement.position.y=.312;
-   pavement.receiveShadow=true;
-   g.add(pavement);
-  }
+ for(const r of data.driveAisles||[])draw.pavement('Carril_estacionamientos_conectados',parkingWorldRect(r),site,site.hard);
+ for(const r of parkingRoadRects)draw.pavement('Carril_vial_conexion',parkingWorldRect(r),site,site.hard);
+ for(const tramo of site.entradaV1)draw.pavement('Carril_vial_conexion_V1',tramo,site,site.hard);
+ // Rematar el puente de asfalto entre los dos paños sur. Los labios cierran
+ // las guarniciones existentes, no abren una ruta sobre las isletas verdes.
+ for(const [x,z,interior] of [[383,618,1],[400,618,1],[383,636,-1],[400,636,-1]]){
+  const cx=X(x)+(x===383?.35:-.35);
+  draw.draw('Retorno_guarnicion_empalme_sur',cx,.316,Z(z)+interior*.22,1.07,.13,.43,curb,physical);
  }
- for(const [x0,x1,z] of [[108,1110,201.8],[1136,1476,232.8],[70,632,626.8]])for(let x=x0;x<=x1;x+=14)rect('Linea_carril_vial',[x,z-.14/S(),x+6,z+.14/S()],.32,.03,dashCol,[...laneExcluded,...site.crossings]);
- const wr=[1187,338,1427,370],vehicleReserved=[...physical,...site.roads],paintedLines=new Set();
- rect('Estacionamiento_W_R',wr,.15,.24,'#58605d',site.hard);
- rect('Guarnicion_amarilla_W_R',[wr[0],wr[1],wr[2],wr[1]+1.3],.32,.14,'#deb838',vehicleReserved);
+ for(const [z,interior] of [[618,1],[636,-1]]){
+  draw.draw('Guarnicion_empalme_sur',(X(383)+X(400))/2,.316,Z(z)+interior*.20,
+   X(400)-X(383)-1.18,.13,.40,curb,physical);
+ }
+ // Marcar únicamente los colectores. Dejar abiertas las intersecciones;
+ // los pasillos de maniobra no son carreteras con eje propio.
+ for(const [x0,x1,z] of [[108,1110,201.8],[1136,1474,232.8],[97,626,626.8]])for(let x=x0;x+6<=x1;x+=18){
+  if([1289,1307].some(px=>z===232.8&&Math.abs(x+3-px)<14))continue;
+  const key=[x,z-.10/S(),x+6,z+.10/S()];
+  const poly=parkingWorldRect(key);
+  if(!laneExcluded.some(mask=>polygonsOverlap(poly,mask)))rect('Linea_carril_vial',key,.314,.012,dashCol,[]);
+ }
+ const wr=parkingWR,vehicleReserved=[...physical,...site.roads],paintedLines=new Set();
+ draw.pavement('Estacionamiento_W_R',parkingWorldRect(wr),site,site.hard);
+ rect('Guarnicion_amarilla_W_R',[wr[0],wr[1],wr[2],wr[1]+1.3],.32,.14,'#b9a872',vehicleReserved);
+ rect('Pintura_guarnicion_W_R',[wr[0],wr[1]+.72,wr[2],wr[1]+1.16],.394,.008,'#ceae50',vehicleReserved);
  rect('Guarnicion_W_R',[wr[0],wr[3]-1.3,wr[2],wr[3]],.32,.14,curb,vehicleReserved);
  for(let x=X(wr[0])+3;x<X(wr[2])-2;x+=2.7){const z=Z(wr[3])-3.3;
-  if(!draw.clear(x,z,3.02,4.68,vehicleReserved))continue;
+  if(!draw.clear(x,z,3.02,4.68,vehicleReserved)||!draw.clear(x,z-3.79,2.35,2.88,physical))continue;
   for(const side of [-1,1]){const lx=x+side*1.35,key=lx.toFixed(6)+'|'+z.toFixed(6);if(!paintedLines.has(key)){paintedLines.add(key);box(g,'Cajón',lx,.325,z,.28,.04,4.6,lineCol);}}
-  box(g,'Linea_cabecera_bateria',x,.325,z+2.16,2.42,.04,.28,lineCol);box(g,'Tope_cajon',x,.35,z+1.55,1.55,.08,.28,stopper);
+  box(g,'Linea_cabecera_bateria',x,.318,z+2.21,2.42,.016,.18,lineCol);box(g,'Tope_cajon',x,.356,z+1.55,1.46,.10,.24,stopper);
  }
  for(const px of [1316,1332,1348,1364]){const x=X(px),z=Z(344);if(!draw.clear(x,z,.8,.8,physical))continue;const barrel=new THREE.Mesh(cylinder,material('#d95b26'));barrel.name='Tambo_vial_naranja_R';barrel.position.set(x,.45,z);barrel.scale.set(.28,.75,.28);g.add(barrel);}
- for(const [px,pz] of parkingCrossings){
-  // Cruzar el carril es la única excepción visual; nunca se pinta dentro de edificios o esculturas.
-  for(let k=-2;k<=2;k++)draw.draw('Paso_peatonal_estacionamiento',X(px)+k*.75,.325,Z(pz),.42,.035,8.8,'#f4f3ea',site.hard);
- }
  for(const gate of data.gates.filter(gt=>gt.id==='V3')){
   const x=X(gate.x)-3.5,z=Z(gate.y)-3.2;
   // Cabina completa y brazo de pluma deben quedar fuera de la reserva peatonal.
   if(!draw.clear(x,z,2.9,3,physical)||!draw.clear(x,z+4,.5,4.6,physical))continue;
-  box(g,'Caseta_vigilancia_'+gate.id,x,1.35,z,2.4,2.5,2.2,'#c8c9c0');box(g,'Techo_caseta_'+gate.id,x,2.68,z,2.8,.24,2.6,'#b8292f');box(g,'Ventana_caseta_'+gate.id,x,1.5,z+1.12,1.8,.95,.08,'#2c3e44');box(g,'Base_pluma_'+gate.id,x,.65,z+2.1,.35,1.1,.35,'#d94b2b');box(g,'Pluma_vehicular_'+gate.id,x,1.05,z+4.2,.12,.12,3.8,'#f4f3ea');
+  box(g,'Plinto_caseta_'+gate.id,x,.206,z,2.68,.212,2.42,'#a09f91');
+  box(g,'Caseta_vigilancia_'+gate.id,x,1.45,z,2.4,2.28,2.2,'#b8b7aa');
+  box(g,'Anillo_de_alero_'+gate.id,x,2.60,z,2.64,.13,2.44,'#414340');
+  box(g,'Techo_caseta_'+gate.id,x,2.71,z,2.8,.13,2.6,'#a13332');
+  box(g,'Ventana_caseta_'+gate.id,x,1.53,z+1.114,1.82,.88,.036,'#344950');
+  box(g,'Ventana_lateral_caseta_'+gate.id,x+1.214,1.53,z,.036,.88,1.62,'#344950');
+  box(g,'Antepecho_caseta_'+gate.id,x,1.08,z+1.145,1.93,.09,.13,'#8b8d84');
+  box(g,'Montante_caseta_'+gate.id,x,1.53,z+1.14,.078,.88,.05,'#6b6e66');
+  box(g,'Base_pluma_'+gate.id,x,.65,z+2.1,.35,1.1,.35,'#be5f42');
+  box(g,'Pluma_vehicular_'+gate.id,x,1.05,z+4.2,.12,.12,3.8,'#e9e6d8');
+  for(const dz of [3.05,3.95,4.85,5.75])box(g,'Banda_pluma_'+gate.id,x,1.05,z+dz,.13,.125,.26,'#aa4337');
  }
  const a=data.buildings.find(b=>b.id==='A');if(a?.construction){
   const r=a.rects[0],ax=X((r[0]+r[2])/2)+(a.offsetX||0),az=Z((r[1]+r[3])/2)+(a.offsetZ||0),aw=(r[2]-r[0])*S()+1.8,ad=(r[3]-r[1])*S()+1.8;

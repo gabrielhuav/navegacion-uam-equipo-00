@@ -1,5 +1,11 @@
 # UAM Xochimilco · croquis editable
 
+## Llegadas como conjunto
+
+En la vista 3D, Calzada del Hueso y Calzada de las Bombas tienen continuidad entre el borde de calzada, la guarnición, la banqueta y los pórticos. Los remansos de pavimento llevan la llegada sur hacia el Jardín Picnic y la norte al corredor cubierto y a la explanada del Centro Cultural. Tres empalmes se leen como parte del estacionamiento, con el mismo asfalto y sin pintar cajones encima de la boca de maniobra.
+
+El borde de las dos calzadas es contexto aproximado, no una nueva calle, un cruce oficial ni un levantamiento. Solo se muestra en 3D: el PNG transparente se superpone a las calles reales del mapa de fondo. Los seis vanos, Hacienda de servicio, las cámaras existentes y el encuadre no cambian. Véanse el razonamiento y las comprobaciones en [FUENTES.md](FUENTES.md#continuidad-de-llegadas).
+
 ## Perímetro y accesos · 29 de noviembre de 2026
 
 El cerramiento sigue el predio y separa seis vanos en Calzada del Hueso, Calzada de las Bombas y Hacienda de los Morales. **Acercar a un lugar** permite inspeccionar cada acceso. Los pavimentos unen visualmente los portales, estacionamientos, andadores y explanadas, incluidos los desembarcos ya modelados de la biblioteca y el gimnasio. La geometría orienta en la maqueta y no informa sobre puertas abiertas, horarios o recorridos accesibles.

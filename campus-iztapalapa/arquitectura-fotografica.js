@@ -1,3 +1,5 @@
+import {sueloIzt} from 'perimetro';
+
 // Coordenadas locales en metros. Cada detalle sigue el desplazamiento de su edificio.
 const piedra = '#aaa99f', concreto = '#d2d1c9', vidrio = '#587276';
 const naranja = '#e77d29', verde = '#21704d', oscuro = '#535a59', blanco = '#e4e4d9';
@@ -161,8 +163,8 @@ function cuicacalli(c) {
   rotulo(c,'CUICACALLI',[0,h-.20,face-.45],.8,verde,Math.PI);
   rotulo(c,'G',[flank-.5,h*.33,face-.48],1.48,verde,Math.PI);
   rotulo(c,'CUICACALLI',[flank+.87,h*.91,.4],.79,verde,Math.PI/2);
-  pieza(c,'plaza_acceso',flank+3,.02,-1,6.4,.16,d+3,'#aaa89d');
-  for(let z=-d/2;z<d/2;z+=4) pieza(c,'junta_plaza',flank+3,.11,z,6.35,.025,.1,'#d2cbb8');
+  pieza(c,'plaza_acceso',flank+3,-.103,-1,6.4,.10,d+3,sueloIzt.losa);
+  for(let z=-d/2;z<d/2;z+=4) pieza(c,'junta_plaza',flank+3,-.052,z,6.35,.012,.075,sueloIzt.junta);
 }
 
 function cafeteria(c) {
@@ -265,7 +267,8 @@ function patioF(c) {
   pieza(c,'dintel_portada',end-.33,storey+.48,puertaZ,1.33,1.06,d*.16,concreto);
   rotulo(c,'EDIFICIO F',[end+.38,storey+.19,puertaZ],.50,oscuro,Math.PI/2);
   for(let i=-3;i<=3;i++) pieza(c,'parteluz_portada',retiro+.28,h*.63,i*d*.124,.21,h*.57,.18,concreto);
-  pieza(c,'plaza_escultura',end+4,.02,4,9.4,.18,16.0,'#b8aea1');
+  pieza(c,'plaza_escultura',end+4,-.105,4,9.4,.10,16.0,sueloIzt.losa);
+  for(const z of [-3,2,7,11])pieza(c,'junta_plaza_F',end+4,-.052,z,9.36,.012,.065,sueloIzt.junta);
   const sx=end+5.3,sz=4;
   cilindro(c,'basamento_circular',sx,.51,sz,1.94,.96,'#857f75',24);
   // Abstracción de las láminas rojas inclinadas. Sin atribuir título, medidas o autoría.

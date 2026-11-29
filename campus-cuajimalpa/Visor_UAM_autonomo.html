@@ -37,7 +37,7 @@ import {copyrightPanelsForSite} from 'copyright-layout';
 import {createEfectos,formatoHora} from 'efectos';
 import {crearArbol,colocarVida,relieveParaDetalle} from 'vegetacion';
 import {construirAgora} from 'agora';
-import {Combinador,trazo} from 'geometria';
+import {Combinador,meseta,trazo} from 'geometria';
 import {construirPlazaTrasera,construirCostado,construirLetrero} from 'plaza-trasera';
 import {bordeOriente,construirPerimetro} from 'perimetro';
 
@@ -67,6 +67,8 @@ const detailCache={},white=new THREE.DataTexture(new Uint8Array([255,255,255,255
 function detail(name){if(detailCache[name])return detailCache[name];const e=detailCache[name]={u:{tex:{value:white},avg:{value:new THREE.Vector3(1,1,1)},k:{value:0}}};
  new THREE.TextureLoader().load(globalThis.TEXTURAS_EMBEBIDAS?.[name]||'./texturas/'+name+'.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(t.image,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}const n=d.length/4*255;e.u.avg.value.set(...[r,g,b].map(v=>Math.pow(v/n,2.2)));e.u.tex.value=t;e.u.k.value=.8;},undefined,()=>{});return e;}
 const DETAIL={'#90aa81':['pasto',9],'#7c9b55':['pasto',6],'#86a35e':['pasto',6],'#8f918b':['asfalto',7],'#c8c3b5':['concreto',6],'#cdc6b8':['concreto',6],'#c9c8bf':['concreto',6],'#c0b9a6':['concreto',6],'#d5cbb1':['concreto',6],'#3f8048':['pasto',3.5],'#6a9a46':['pasto',3.5],'#b47e63':['concreto',3],'#777f78':['asfalto2',6],'#a5a69b':['concreto',6],'#b87861':['ladrillo',2],'#d6d3c5':['concreto',5],'#d3cfc4':['concreto',3],'#45484a':['asfalto',7],'#7f5747':['concreto',3],'#a8695e':['concreto',3],'#8f8e86':['concreto',2.5],'#6b6e6e':['asfalto',7]};
+Object.assign(DETAIL,{'#b2aea0':['concreto',5],'#96968e':['asfalto',5],'#a4a59a':['concreto',5],
+ '#c7c3b7':['concreto',6],'#d2cfc4':['concreto',5],'#ddd2ae':['concreto',3]});
 function addDetail(m,name,scale){const e=detail(name);m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{dTex:e.u.tex,dAvg:e.u.avg,dK:e.u.k,dS:{value:scale}});
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
  // Proyección triplanar: la misma textura sirve en suelos y en paredes, sin estirarse.
@@ -150,6 +152,78 @@ function pavimentoContinuo(parent,name,puntos,ancho,color){
  }
  return m.malla(parent,name,material(color),{sombra:false});
 }
+// Tratamiento del suelo sobre las trazas existentes, no una red de recorridos.
+// Los paños llevan su canto hasta el predio para que no se lean como láminas suspendidas.
+const COTA_PATIO_NORTE=.317;
+function firmeLocal(parent,name,poligono,y,color){
+ const {tapa,muro}=meseta(poligono,y,{base:.095,muros:poligono.map((_,i)=>i)});
+ tapa.malla(parent,name,material(color),{sombra:false});
+ muro.malla(parent,'Canto_'+name,material('#98988c'),{sombra:false});
+}
+function acabarPatioNorte(parent,anillo,calzada,camino){
+ const aux=data.buildings.find(b=>b.id==='AUX_N');
+ if(!aux||Math.hypot(aux.offsetX||0,aux.offsetZ||0)>.6||!Array.isArray(calzada?.points)||
+   !calzada.points.some(p=>Array.isArray(p)&&Math.hypot(p[0]+41.6,p[1]+157.8)<1)||
+   !Array.isArray(camino?.points?.[0])||!(Math.hypot(camino.points[0][0]+8.58,camino.points[0][1]+152.8)<.8))return;
+ const patio=[[-38.6,-160.1],[-36.9,-165.0],[-27.9,-163.9],[-20.12,-162.9],[-19.29,-158.37],[8.04,-164.12],
+  [10.25,-164.12],[10.25,-151.9],[-5.34,-151.9],[-8.58,-152.55],[-12.05,-152.15],[-32.65,-151.0],[-36.6,-154]];
+ if(patio.some(([x,z])=>!inside(x,z,anillo)))return;
+ const g=new THREE.Group();g.name='Firme_estacionamiento_tras_auxiliar';
+ g.userData={approximate:true,reference:'0088: plano mineral detrás de las canchas. Fila de autos y trazas del modelo previo.'};parent.add(g);
+ firmeLocal(g,'Patio_norte_concreto',patio,COTA_PATIO_NORTE,'#b2aea0');
+ // Rodadura sin un nuevo portón ni cajones oficiales. El pavimento rojo existente
+ // cubre el borde sur y conserva su hueco entre los autos decorativos.
+ firmeLocal(g,'Junta_de_calzada_y_patio_norte',[[-38.5,-159.9],[-37.45,-163.25],[-33.5,-162.8],[-31.4,-160.7],[-34.2,-157.4],[-37.0,-157.8]],.321,'#96968e');
+ firmeLocal(g,'Pano_norte_este',[[-5.34,-163.0],[8.04,-164.05],[10.25,-164.05],[10.25,-151.97],[-5.34,-151.97]],.322,'#a4a59a');
+ firmeLocal(g,'Pano_norte_sur_auxiliar',[[-19.29,-158.4],[8.0,-164.06],[8.0,-163.0],[-19.29,-157.34]],.327,'#c9c3b5');
+ const juntas=new Combinador();
+ for(const x of [-30,-26,-22,-18,-14])juntas.caja(x,.321,-156.35,.045,.006,4.2);
+ for(const x of [-2.7,1.1,4.9,8.7])juntas.caja(x,.326,-157.55,.05,.006,9.85);
+ juntas.malla(g,'Juntas_patio_norte',material('#898b81'),{sombra:false});
+ return g;
+}
+function acabarLlegadaTorre(parent,banqueta,andador,calzada,sede,cerros){
+ if(!sede||Math.hypot(sede.offsetX||0,sede.offsetZ||0)>.6||!Array.isArray(calzada?.points)||
+   ![banqueta?.points?.[0],banqueta?.points?.[1],andador?.points?.[0],...calzada.points].every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||
+   !(Math.abs(calzada.points.at(-2)?.[1]+56.3)<.6))return;
+ const [u,v]=banqueta.points[0], [fin]=banqueta.points[1], [x,z]=andador.points[0];
+ if(Math.abs(u+38)>.6||Math.abs(fin-18)>.6||Math.abs(v+46.05)>.6||Math.hypot(x-44,z+45)>.8)return;
+ const g=new THREE.Group();g.name='Llegada_construida_Torre_III';
+ g.userData={approximate:true,reference:'0013, 0086, 0163: banqueta frente a la fachada y vuelta con guarnición. Sin vano nuevo.'};parent.add(g);
+ // En planta, la losa deja de terminar como un rectángulo frente al vidrio:
+ // sigue el pie de las dos fachadas y se abre en el giro ya trazado al costado.
+ firmeLocal(g,'Atrio_exterior_Torre_III',[[-38,-50.87],[7.9,-50.87],[14.3,-50.66],[22.8,-49.78],[30.0,-48.8],[36.5,-47.3],
+   [43.7,-46.62],[44.25,-43.82],[39.9,-41.94],[31.1,-37.13],[29.95,-37.16],[29.95,-39.64],
+   [16.15,-40.04],[9.35,-39.7],[-23.4,-39.65],[-36.68,-39.83],[-38,-42]],.357,'#c7c3b7');
+ // Franja de concreto al pie de la cancelería, bajo la visera existente.
+ firmeLocal(g,'Faldon_al_pie_de_la_canceleria',[[-36.68,-39.82],[-23.4,-39.63],[9.35,-39.69],[16.15,-40.01],
+  [29.96,-39.68],[29.94,-42.75],[16.1,-42.9],[-23.4,-42.64],[-36.87,-42.83]],.365,'#d2cfc4');
+ const guarnicion=[[-37.95,-51.12,.385],[7.85,-51.12,.385],[13.62,-50.94,.385],[21.65,-50.13,.385],
+  [28.6,-49.10,.385],[34.8,-47.93,.385],[40.6,-47.25,.38],[43.85,-46.73,.357]];
+ pavimentoContinuo(g,'Guarnicion_continua_del_fronte',guarnicion,.52,'#ddd2ae');
+ pavimentoContinuo(g,'Cuneta_a_ras_del_retorno',[[-37.95,-51.49,.319],[7.85,-51.49,.319],[13.62,-51.31,.31]],.43,'#a19d90');
+ const juntas=new Combinador();
+ for(let x=u+1.6;x<27;x+=3.6){
+  const z0=x<8?-50.43:-50.43+(x-8)*.102,z1=x<16?-42.89:-43.0;
+  juntas.caja(x,.362,(z0+z1)/2,.055,.006,z1-z0);
+ }
+ juntas.malla(g,'Juntas_losas_vestibulo_exterior',material('#aaa497'),{sombra:false});
+ // Camellón de pie del montecito. El primer borde toma el exterior de la
+ // curva existente. El último se pierde bajo el talud, sin emparejarlo ni
+ // prolongar ahí la calzada o el andador.
+ const monte=cerros.find(c=>c.id==='montecito_oriente');
+ if(monte&&calzada.points.length===9&&calzada.width===10){
+  const curva=trazo(calzada.points,calzada.width).slice(11,17).reverse();
+  const estaciones=[...curva.map(([x,z],i)=>[x,z,[30,30,30,30,32,35][i],i===0?.1:.52]),[21.8,-49.65,35.0,.33],[31.4,-47.7,37.0,.105]];
+  const filas=estaciones.map(([x,z,pie,alza])=>[[x-.15,.26,z],[x+.55,.29,z],[(x+pie)*.5,alza,z],[pie,Math.max(alza,Math.min(.85,monte.cota(pie,z))),z]]);
+  const grava=new Combinador(),pasto=new Combinador();
+  for(let i=1;i<filas.length;i++)for(let j=1;j<filas[i].length;j++){
+   const a=filas[i-1],b=filas[i];(j===1?grava:pasto).cuadro(a[j-1],b[j-1],b[j],a[j]);
+  }
+  grava.malla(g,'Hombro_mineral_del_retorno',material('#a5a69b'),{sombra:false});
+  pasto.malla(g,'Pie_ajardinado_entre_retorno_y_montecito',material('#86a35e'),{sombra:false});
+ }
+}
 let roadCorridors=[];
 function nearRoad(x,z){return roadCorridors.some(([ax,az,bx,bz,r])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-ax-t*dx,z-az-t*dz)<r;});}
 function cuajimalpaEntrance(){
@@ -212,6 +286,10 @@ function cuajimalpaAccessPath(anillo,cerros){
  const porche=entrance?local([0,0,-6]):null, enSitio=porche&&porche.x>-29&&porche.x<-20&&porche.z<-172&&porche.z>-184;
  const andadores=Array.isArray(data.architecture?.walkways)?data.architecture.walkways:[], caminos=Array.isArray(data.architecture?.roads)?data.architecture.roads:[];
  const canchaCentral=andadores.find(w=>w?.id==='camino_en_medio'), lateral=andadores.find(w=>w?.id==='andador_lateral');
+ const firmeNorte=acabarPatioNorte(route,anillo,caminos.find(r=>r?.id==='camino_poniente'),canchaCentral);
+ if(firmeNorte)for(const auto of world.getObjectByName('Canchas_y_caminos_aproximados').getObjectByName('Vida_decorativa').children){
+  if(auto.name==='Auto_decorativo'&&Math.abs(auto.position.z+155.6)<.25)auto.position.y=auto.position.x>=-5.34?.322:COTA_PATIO_NORTE;
+ }
  if(porche){
   const paso=enSitio&&canchaCentral?[[porche.x,porche.z,.30],[-30,-171,.32],[-33.7,-160,.34],[-34.6,-151,.35],[-36.4,-140.5,.35],[-36.4,-94.5,.35],[-36.1,-82.65,.35],[-34.25,-82.65,.35]]:puntos.map(([x,z],i)=>i===0?[porche.x,porche.z,.30]:[x,z,.35]);
   pavimentoContinuo(route,'Andador_peatonal_aproximado',paso,3,'#c0b9a6');corredor(paso,3);
@@ -235,6 +313,7 @@ function cuajimalpaAccessPath(anillo,cerros){
   pavimentoContinuo(route,'Union_andador_lateral_plaza_trasera',enlace,3.5,'#c9c3b5');corredor(enlace,3.5);
  }
  const sur=andadores.find(w=>w?.id==='explanada_sur_canchas'), frente=caminos.find(r=>r?.id==='calle_frente_sede');
+ acabarLlegadaTorre(route,banqueta,lateral,frente,sede,cerros);
  if(sur?.points?.[0]&&frente?.points?.[0]&&canchaCentral?.points?.at(-1)){
   const [x]=canchaCentral.points.at(-1), borde=sur.points[0][1]+sur.width/2, calzada=frente.points[0][1]-frente.width/2;
   if(calzada>borde&&calzada-borde<1)pavimentoContinuo(route,'Remate_a_ras_explanada_y_vialidad',[[x,borde-.02,.35],[x,calzada+.09,.31]],3.2,'#cdc6b8');

@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Estacionamientos y llegadas
+
+El conjunto usa paños de pavimento enrasados, con los andadores y jardines como bordes visibles. La entrada desde San Pablo, el entorno de H y HP, los paños del sur y el vado de Puerta 7 se pueden recorrer desde **Sectores del campus → Estacionamientos y llegadas**. [Comparativas de cámara fija y alcance](../docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md).
+
 ## Perímetro y llegadas
 
 Ocho encuadres en **Sectores del campus → Perímetro y entradas** muestran los encuentros entre paños, los cuatro vanos peatonales y el vado de Puerta 7, sin mover el cierre ni la red. [Fuentes y alcance](PERIMETRO_Y_LLEGADAS_AZC.md).

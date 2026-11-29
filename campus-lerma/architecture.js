@@ -4,8 +4,13 @@ import * as THREE from 'three';
 export function createLermaArchitecture(ctx){
  const {data,world,X,Z,box,material,meshPoly,line,label,tree,registerEditable}=ctx;
  const H=data.storeyHeight;
- function volume(parent,poly,y,height,color,name){
+ // Cemento cálido y áridos discretos, sin atribuir especificaciones de obra.
+ const paving={concrete:'#c8c1ae',edge:'#ab9f89',base:'#aba58b',joint:'#b3aa96',apron:'#bcb6a3',fill:'#a9b491'};
+ function volume(parent,poly,y,height,color,name,holes=[]){
   const shape=new THREE.Shape();poly.forEach((p,i)=>i?shape.lineTo(X(p[0]),-Z(p[1])):shape.moveTo(X(p[0]),-Z(p[1])));shape.closePath();
+  for(const outline of holes){
+   const hole=new THREE.Path();outline.forEach((p,i)=>i?hole.lineTo(X(p[0]),-Z(p[1])):hole.moveTo(X(p[0]),-Z(p[1])));hole.closePath();shape.holes.push(hole);
+  }
   const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false}),material(color));mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
  }
  function clip(poly,cut,less){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=(less?-1:1)*cut(a),db=(less?-1:1)*cut(b);if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}return out;}
@@ -37,7 +42,7 @@ export function createLermaArchitecture(ctx){
    box(face,'Ventana_bajo_el_portico',-.51,2.42,z,.11,.76,bay*.52,'#71838a');
   }
   // Columnas delante del cancel, no tabiques entre las columnas (000173/000250/000253).
-  box(face,'Pavimento_dentro_del_portico_G',-.27,.28,0,1.72,.07,length-.8,'#bdb8ac');
+  box(face,'Pavimento_dentro_del_portico_G',-.27,.271,0,1.72,.048,length-.8,paving.concrete);
   box(face,'Plafon_continuo_del_portico_G',-.32,level+.23,0,1.75,.09,length-.8,'#e0ddd0');
   for(let j=0;j<bays;j++){
    const z=-length/2+(j+.5)*bay;
@@ -70,7 +75,7 @@ export function createLermaArchitecture(ctx){
    box(face,'Ventana_de_vigilancia',.12,1.92,1.02,.17,1.27,1.84,'#607777');
    box(face,'Alfeizar_caseta',.22,1.27,1.02,.28,.09,2.0,trim);
    box(face,'Tejadillo_de_la_caseta',.57,height-.43,0,1.28,.14,length-.1,wall);
-   box(face,'Pavimento_al_pie_de_la_caseta',.64,.18,0,1.18,.25,length-.1,'#c5c1ae');
+   box(face,'Pavimento_al_pie_de_la_caseta',.64,.18,0,1.18,.25,length-.1,paving.concrete);
   }else{
    box(face,'Ventana_lateral_de_vigilancia',.13,1.93,0,.19,1.09,Math.min(2.1,length-.7),'#677d7d');
    box(face,'Antepecho_de_la_caseta',.07,.46,0,.16,.42,length,'#9da798');
@@ -252,14 +257,28 @@ export function createLermaArchitecture(ctx){
  }
  function plazaG(){
   const plaza=new THREE.Group();plaza.name='Explanada_G';world.add(plaza);
-  meshPoly(plaza,[[1063,170.6],[1193,172],[1193,180],[1062,178.5]],.275,'#c4bdae','Banda_al_pie_del_portico');
-  meshPoly(plaza,[[1094,177.5],[1104,177.5],[1120,187],[1113,189]],.277,'#c4bdae','Enlace_oblicuo_de_la_explanada');
-  meshPoly(plaza,[[1110,186.4],[1140,185.5],[1153,194.4],[1123,198.7],[1110,194.6]],.28,'#c4bdae','Plataforma_de_las_letras');
-  meshPoly(plaza,[[1144,186],[1153,186.1],[1175,179],[1164,178.5]],.277,'#c4bdae','Retorno_del_jardin');
-  // 000252/000254: franjas anchas de concreto, juntas y borde curvo junto a las letras.
+  // 000173/000251/000252/000254: un solado continuo al pie de la galería,
+  // con los atrios, el jardín y el rótulo como partes de la misma explanada.
+  // La banda llega al paramento real de G, sin crecer la huella del edificio.
+  const facadeWest=[1058.667,169.831],facadeEast=[1195.194,171.356];
+  const alongFront=x=>facadeWest[1]+(facadeEast[1]-facadeWest[1])*(x-facadeWest[0])/(facadeEast[0]-facadeWest[0]);
+  const portico=[facadeWest,facadeEast,[1195.14,176.38],[1180.27,188.75],[1163.98,188.75],[1152.6,194.5],
+   [1134.7,197.67],[1119.9,197.98],[1110,194.6],[1093,181.35],[1086.752,180.696],[1065.36,194.63],[1058.667,189.32]];
+  const garden=[[1098.65,180.696],[1161.6,180.696],[1148.6,187.08],[1140,185.5],[1110,186.4],[1108.6,187.45]];
+  surface(plaza,portico,.291,paving.concrete,'Pavimento_continuo_de_la_explanada_G',.1,[garden]);
+  // Andador existente bajo el retorno de F y llegada al pórtico. Los dos
+  // quiebros se apoyan en el mismo plano duro en vez de acabar en el césped.
+  const returnF=[[954.942,218.267],[982.817,192.763],[983.02,186.04],[1058.667,185.44],[1065.36,194.63],
+   [988.4,193.65],[955.9,222.1],[951.738,221.57]];
+  surface(plaza,returnF,.282,paving.concrete,'Solado_del_retorno_F_y_entrega_a_G',.1);
+  // La junta longitudinal sigue el pie de los pilares oblicuos.
+  seam(plaza,[1060,alongFront(1060)+2.64],[1194.8,alongFront(1194.8)+2.64],.293);
+  for(let x=1063;x<1194;x+=5.45)seam(plaza,[x,alongFront(x)+.15],[x,alongFront(x)+5.9],.293);
+  for(const x of [995,1010,1025,1040,1055])seam(plaza,[x,186.04-(x-983.02)*.008],[x,193.65+(x-988.4)*.012],.283);
+  // 000252/000254: losas y canto curvo junto a las letras conservadas.
   const edge=[[1110,194.6],[1114.0,196.14],[1118.5,197.63],[1123,198.7],[1128.8,198.34],[1134.7,197.67],[1141.5,196.63],[1148.2,195.46],[1153,194.4]];
   const dressed=[[1110,186.4],[1140,185.5],...edge.slice().reverse()];
-  meshPoly(plaza,dressed,.289,'#c8c1b4','Solado_con_borde_curvo_junto_a_SOY_uam');
+  surface(plaza,dressed,.32,'#cdc5b4','Solado_con_borde_curvo_junto_a_SOY_uam',.239);
   for(const [a,b]of [
    [[1114.3,186.41],[1114.4,195.93]],
    [[1120.9,186.23],[1121.1,197.85]],
@@ -268,10 +287,11 @@ export function createLermaArchitecture(ctx){
    [[1141.4,186.67],[1141.8,196.41]],
    [[1147.3,190.6],[1147.6,195.4]],
    [[1110.4,192.6],[1149.7,192.2]]
-  ]) line(plaza,[a,b].map(p=>[X(p[0]),Z(p[1])]),'#a9a294',.10,.29);
+  ]) seam(plaza,a,b,.322);
+  gradedBorder(plaza,garden.slice(0,3),.293,.241,.66,'Borde_bajo_del_jardin_entre_portico_y_letras');
   // Bordes al ras, sin rebasar el jardín preexistente ni dibujar pasajes nuevos.
-  meshPoly(plaza,[[1088,181.35],[1093,181.35],[1106.6,189.05],[1106.15,189.58]],.265,'#b9b4a3','Canto_al_ras_oeste_del_jardin');
-  meshPoly(plaza,[[1156,186.2],[1163.7,183.4],[1163.7,184.15],[1156.2,187]],.265,'#b9b4a3','Canto_al_ras_este_del_jardin');
+  gradedBorder(plaza,[[1058.667,194.38],[1065.36,194.63],[1086.752,180.696],[1093,181.35],[1110,194.6]],.291,.24,.72,'Borde_de_concreto_y_cesped_al_poniente_de_G');
+  gradedBorder(plaza,[[1152.6,194.5],[1163.98,188.75],[1180.27,188.75]],.291,.24,.72,'Borde_de_concreto_y_cesped_al_oriente_de_G');
   meshPoly(plaza,[[1137,201.1],[1154,198.6],[1163.6,195.3],[1163.6,196.2],[1154.24,199.37],[1137.13,201.85]],.255,'#8d9d79','Perfil_vegetal_bajo_del_jardin');
   meshPoly(plaza,[[1055,201.1],[1086.8,180.8],[1095,180.8],[1096.8,182.4],[1087.4,182.4],[1056.25,202.4]],.261,'#c6bfae','Banda_de_concreto_al_borde_poniente');
   meshPoly(plaza,[[1162.5,184.4],[1163.95,183.8],[1163.95,211.8],[1162.5,211.8]],.263,'#bcb6a6','Banda_de_concreto_al_borde_oriente');
@@ -313,7 +333,7 @@ export function createLermaArchitecture(ctx){
   });
  }
  const interpolate=(a,b,t)=>a.map((u,i)=>u+(b[i]-u)*t);
- function pavement(parent,centerline,y,color,name){
+ function stripSides(centerline){
   const sides=[];
   for(const side of [-1,1])sides.push(centerline.map((p,i)=>{
    const n=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz);return [-dz/m,dx/m];};
@@ -321,7 +341,76 @@ export function createLermaArchitecture(ctx){
    const k=side*p[2]/(2*(1+a[0]*b[0]+a[1]*b[1]));
    return [p[0]+(a[0]+b[0])*k,p[1]+(a[1]+b[1])*k];
   }));
-  meshPoly(parent,[...sides[0],...sides[1].reverse()],y,color,name);
+  return sides;
+ }
+ // Tops and vertical faces share vertices. The underside stops below the
+ // substrate so surfaces never look like isolated layers above the terrain.
+ function surface(parent,polygon,y,color,name,bottom=.09,holes=[]){
+  if(bottom>=y)return meshPoly(parent,polygon,y,color,name);
+  volume(parent,polygon,bottom,y-bottom,color,name,holes);
+ }
+ function pavement(parent,centerline,y,color,name,bottom=y){
+  const [left,right]=stripSides(centerline);
+  surface(parent,[...left,...right.slice().reverse()],y,color,name,bottom);
+ }
+ function jointMesh(parent,name,segments,y,width,color){
+  const p=[],indices=[];
+  for(const [a,b] of segments){
+   const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const dx=width*(b[1]-a[1])/(2*len),dz=-width*(b[0]-a[0])/(2*len),n=p.length/3;
+   for(const [x,z] of [[a[0]+dx,a[1]+dz],[b[0]+dx,b[1]+dz],[b[0]-dx,b[1]-dz],[a[0]-dx,a[1]-dz]])p.push(X(x),y,Z(z));
+   indices.push(n,n+2,n+1,n,n+3,n+2);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(indices);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,material(color));mesh.name=name;mesh.receiveShadow=true;parent.add(mesh);
+ }
+ function seam(parent,a,b,y){
+  jointMesh(parent,'Junta_de_losas',[[a,b]],y,.105,paving.joint);
+ }
+ function grade(parent,name,inner,outer,y,low,color){
+  const vertices=[],faces=[];
+  for(let i=0;i<inner.length;i++){
+   vertices.push(X(inner[i][0]),y,Z(inner[i][1]),X(outer[i][0]),low,Z(outer[i][1]));
+   const n=i*2;
+   if(i)faces.push(n-2,n,n-1,n-1,n,n+1);
+  }
+  // Consistent upward winding independent of which side of the pavement.
+  const ax=vertices[3]-vertices[0],az=vertices[5]-vertices[2],bx=vertices[6]-vertices[0],bz=vertices[8]-vertices[2];
+  if(bz*ax-bx*az<0)for(let i=0;i<faces.length;i+=3)[faces[i+1],faces[i+2]]=[faces[i+2],faces[i+1]];
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(faces);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,material(color));mesh.name=name;mesh.receiveShadow=true;parent.add(mesh);
+ }
+ function gradedBorder(parent,points,top,low,width,name){
+  // Narrow low kerb and slope, not a new pedestrian surface.
+  const [left,right]=stripSides(points.map(p=>[...p,width]));
+  grade(parent,name,right,left,top,low,paving.edge);
+ }
+ function academicPaving(){
+  const group=new THREE.Group();group.name='Plataformas_academicas_existentes';world.add(group);
+  const seams=[];
+  for(const [i,r] of data.paths.entries()){
+   const [a,b,c,d]=r;
+   // Keep the three existing rectangular platforms; seat them in the same
+   // concrete slab and finish the exposed faces as a campus-wide detail.
+   surface(group,[[a,b],[c,b],[c,d],[a,d]],.305,paving.concrete,'Superficie',.09);
+   const horizontal=c-a>d-b;
+   const outer=horizontal?[[a,d+.43],[c,d+.43]]:[[c+.43,b],[c+.43,d]];
+   const inner=horizontal?[[a,d-.26],[c,d-.26]]:[[c-.26,b],[c-.26,d]];
+   grade(group,'Canto_bajo_de_las_plataformas_A_B',inner,outer,.307,.105,paving.edge);
+   if(horizontal)for(let x=a+5.3;x<c-.4;x+=5.3)seams.push([[x,b+.22],[x,d-.43]]);
+   else for(let z=b+5.3;z<d-.4;z+=5.3)seams.push([[a+.22,z],[c-.43,z]]);
+  }
+  jointMesh(group,'Juntas_del_solado_A_B',seams,.307,.13,paving.joint);
+  // Finish the ground directly at the known north elevations facing the
+  // existing platform. This is an apron, not evidence of located doors.
+  const northPlatform=data.paths[0];
+  for(const id of ['B1','B3','B4','B5','B6']){
+   const b=data.buildings.find(b=>b.id===id);
+   if(!b||!northPlatform||b.offsetX||b.offsetZ)continue;
+   const a=b.polygons[0][0],q=b.polygons[0].at(-1);
+   const c=Math.abs(a[1]-q[1])<.8?q:b.polygons[0][1];
+   surface(group,[a,c,[c[0],northPlatform[3]-.43],[a[0],northPlatform[3]-.43]],.287,paving.apron,'Encuentro_del_solado_con_'+id,.09);
+  }
  }
  function perimeterAndAccess(){
   const border=insetSite(data.site,1.65),g=new THREE.Group();
@@ -387,12 +476,21 @@ export function createLermaArchitecture(ctx){
   const walk=data.roads.find(r=>r.id==='andador_F_G');
   if(road){
    const passage=veh&&interpolate(...veh,.5),entrance=passage?[[...passage,7.6],[512,231.93,8.1],[521,231.36,8.45],[528,229.45,8.7]]:[[...road.points[0],road.width]];
-   pavement(access,[...entrance,...road.points.slice(1).map(p=>[...p,road.width])],.275,road.color,'Calzada_continua_de_Las_Garzas');
+   const roadway=[...entrance,...road.points.slice(1).map(p=>[...p,road.width])];
+   pavement(access,roadway,.242,'#8c8e86','Calzada_continua_de_Las_Garzas',.09);
+   // The textured shoulders sit below the asphalt and use the same binder
+   // as the transition to the forecourt. Do not extend through the gateway.
+   const seats=roadway.slice(1);
+   const sides=stripSides(seats),edge=stripSides(seats.map(p=>[p[0],p[1],p[2]+1.7]));
+   for(const i of [0,1])grade(access,'Enlace_de_calzada_y_terreno',sides[i],edge[i],.238,.104,paving.base);
+   // Keep the parking and the painted crosswalk clear of any upstand.
+   gradedBorder(access,sides[0].slice(0,2),.283,.24,.5,'Guarnicion_baja_del_acceso');
+   gradedBorder(access,sides[0].slice(3),.279,.24,.54,'Borde_continuo_del_circuito');
   }
   if(north){
    // Mantener la calzada de servicio dentro de la cerca, sin abrir otro portón.
    const service=north.points.map(([x,y],i)=>i===0?[Math.max(x,505),Math.max(y,141),north.width]:[x,Math.max(y,i===1?143:y),north.width]);
-   pavement(access,service,.274,north.color,'Vialidad_norte_interior');
+   pavement(access,service,.241,north.color,'Vialidad_norte_interior',.09);
    // Preservar el contorno alfa previo en la pequeña franja de contexto al norte.
    line(access,north.points.map(p=>[X(p[0]),Z(p[1])]),'#bbc3b5',north.width,.065);
   }
@@ -402,27 +500,45 @@ export function createLermaArchitecture(ctx){
     box(access,'Remate_del_machon',X(p[0]),2.024,Z(p[1]),.51,.09,.50,'#b6b4a4');
    }
    const passage=interpolate(...ped,.5);
-   pavement(access,[[...passage,4.2],[502,240.33,4.2],[512,241.11,5.254]],.307,'#d5cbb1','Andador_peatonal_de_Las_Garzas');
+   const pedestrian=[[...passage,4.2],[502,240.33,4.6],[507.6,240.95,5.25],[512,241.11,5.254]];
+   pavement(access,pedestrian,.301,paving.concrete,'Andador_peatonal_de_Las_Garzas',.093);
+   const pedEdges=stripSides(pedestrian.slice(1,3));
+   gradedBorder(access,pedEdges[1],.302,.103,.44,'Canto_bajo_del_paso_peatonal');
+   jointMesh(access,'Juntas_del_acceso_peatonal',[[[499.3,238.73],[499.18,241.68]],[[503.5,238.85],[503.1,242.48]]],.309,.11,paving.joint);
    const booth=data.buildings.find(b=>b.id==='CASETA'),wall=booth?.polygons[0];
    if(wall){
-    const landing=interpolate(wall[1],wall[2],.66);
-    const apron=[[landing[0],landing[1]+.8],[523.8,225.39],[525.8,224.71],[525.8,221.6],[532.5,216.74]];
-    pavement(access,apron.map(p=>[...p,2.4]),.306,'#c5c1ae','Umbral_caseta_y_andador_norte');
-    pavement(access,[[525.8,232.92,2.6],[525.8,241.05,2.6]],.271,'#d5cbb1','Union_peatonal_con_aulas');
-    for(let k=0;k<9;k++)box(access,'Cruce_peatonal_a_ras',X(525.8),.286,Z(226.23+k*.97),2.18,.022,.39,'#dedbd0');
+    const [a,b]=wall.slice(1,3);
+    // A single paved shoulder fans out from the existing threshold, turns
+    // clear of the booth and tapers into the same inside walk. Tie both
+    // crossing ends back to this concrete, not to the asphalt.
+    const apron=[a,b,[522.92,219.86],[530.28,215.86],[533.98,215.33],[533.8,218.25],
+     [528.07,222.55],[527.42,225.78],[524.38,227.25],[521.55,226.99],[a[0],a[1]+1.95]];
+    surface(access,apron,.294,paving.concrete,'Umbral_caseta_y_andador_norte',.09);
+    gradedBorder(access,[[a[0],a[1]+1.95],[521.55,226.99],[523.95,227.21]],.295,.223,.64,'Canto_de_la_plataforma_de_la_caseta');
+    surface(access,[[524.24,233.98],[527.18,233.61],[527.65,237.68],[529.24,240.08],
+     [522.35,240.08],[523.99,237.34]],.293,paving.concrete,'Union_peatonal_con_aulas',.09);
+    jointMesh(access,'Juntas_de_los_umbrales_de_la_caseta',[
+     [[515.8,224.52],[515.75,226.4]],[[520.04,224.62],[520.02,226.79]],
+     [[524.18,222.8],[526.86,224.49]],[[524.08,237.66],[527.56,237.66]]
+    ],.296,.12,paving.joint);
+    for(let k=0;k<9;k++)box(access,'Cruce_peatonal_a_ras',X(525.8),.244,Z(226.23+k*.97),2.32,.006,.43,'#dedbd0');
    }
    label(gate.name+' · aprox.',X(passage[0]+2),4,Z(passage[1]),'pedestrian');
   }
   if(walk){
    const end=walk.points.at(-1);
    const continuation=ped?[[531.8,216.9,3.2],[772,217.25,walk.width],[915,219.572,walk.width],...walk.points.slice(1,-1).map(p=>[...p,walk.width]),[...end,walk.width]]:walk.points.map(p=>[...p,walk.width]);
-   pavement(access,continuation,.277,walk.color,'Andador_F_G');
+   pavement(access,continuation,.279,paving.concrete,'Andador_F_G',.09);
+   const sides=stripSides(continuation);
+   const shoulder=stripSides(continuation.map(p=>[p[0],p[1],p[2]+1.32]));
+   grade(access,'Transicion_andador_F_G_al_terreno',sides[0],shoulder[0],.276,.102,paving.fill);
   }
  }
  function environment(){
   losCapulines();
   for(const p of data.lawns)meshPoly(world,p,.24,'#9fb187','Jardin_explanada');
   plazaG();
+  academicPaving();
   perimeterAndAccess();
   // Sendero interpretativo esquemático. No se exporta como ruta navegable.
   line(world,data.nature.trail.map(p=>[X(p[0]),Z(p[1])]),'#c7ba91',2.2,.28);

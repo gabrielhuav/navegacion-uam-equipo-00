@@ -84,15 +84,20 @@ function loadSurfaces(raw) {
     const bytes = ({5121: 1, 5123: 2, 5125: 4})[a.componentType];
     return Array.from({length: a.count}, (_, k) => raw.readUIntLE(from + k * bytes, bytes));
   }
-  function visit(n, parent, inPerimeter = false) {
+  const context = scene.nodes.find(n => n.name === 'Contexto_Calzadas_Xochimilco');
+  assert(context?.extras.soloContexto && context.extras.noEsGrafo);
+  function visit(n, parent, inPerimeter = false, parking = '') {
     const local = n.matrix ? new THREE.Matrix4().fromArray(n.matrix) : new THREE.Matrix4().compose(
       new THREE.Vector3(...(n.translation ?? [0, 0, 0])),
       new THREE.Quaternion(...(n.rotation ?? [0, 0, 0, 1])),
       new THREE.Vector3(...(n.scale ?? [1, 1, 1])),
     );
     const world = parent.clone().multiply(local);
-    const inspect = inPerimeter || n === perimeter || n === circulation;
-    if (inspect && n.mesh !== undefined && /^(Firme|Bordillo|Umbral)_/.test(n.name)) {
+    const name = n.name ?? '';
+    const inspect = inPerimeter || n === perimeter || n === circulation || n === context;
+    if (name.startsWith('Estacionamiento_editable_')) parking = name;
+    if (n.mesh !== undefined && ((inspect && /^(Firme|Bordillo|Umbral|Remanso|Banqueta_continua|Vado|Calzada_recorte_contextual)_/.test(name)) ||
+          (parking && name === 'Asfalto'))) {
       const triangles = scene.meshes[n.mesh].primitives.flatMap(p => {
         const pts = accessor(p.attributes.POSITION, 'VEC3').map(v => {
           v.applyMatrix4(world);
@@ -101,11 +106,11 @@ function loadSurfaces(raw) {
         const ids = p.indices === undefined ? pts.map((_, i) => i) : accessor(p.indices);
         const tris = [];
         for (let i = 0; i < ids.length; i += 3) tris.push(ids.slice(i, i + 3).map(k => pts[k]));
-        return tris;
+        return tris.filter(([a,b,c]) => Math.abs((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])) > eps);
       });
-      surfaces.set(n.name, triangles);
+      surfaces.set(parking || name, triangles);
     }
-    for (const i of n.children ?? []) visit(scene.nodes[i], world, inspect);
+    for (const i of n.children ?? []) visit(scene.nodes[i], world, inspect, parking);
   }
   for (const i of scene.scenes[scene.scene ?? 0].nodes) visit(scene.nodes[i], new THREE.Matrix4());
   return {surfaces, mark: scene.nodes.some(n => n.name === 'Marca_copyright_modelo')};
@@ -115,15 +120,37 @@ const unmarked = loadSurfaces(await read('UAM_Xochimilco_sin_marca.glb'));
 const marked = loadSurfaces(await read('UAM_Xochimilco.glb'));
 assert(!unmarked.mark && marked.mark);
 assert.deepEqual(marked.surfaces, unmarked.surfaces);
-assert.equal(marked.surfaces.size, 50);
-for (const [name, triangles] of marked.surfaces) {
+const {surfaces} = marked;
+const paths = [...surfaces].filter(([name]) => /^(Firme|Bordillo|Umbral|Remanso)_/.test(name));
+assert.equal(paths.length, 55);
+for (const [name, triangles] of paths) {
   for (const {id, triangles: footprint} of buildings) {
     assert(!triangles.some(a => footprint.some(b => overlaps(a, b))), `${name} invade la huella de ${id}`);
   }
 }
-for (const id of Object.keys(gaps)) {
-  const threshold = marked.surfaces.get('Umbral_' + id);
-  const pavement = marked.surfaces.get('Firme_' + id);
-  assert(threshold?.some(a => pavement?.some(b => overlaps(a, b))), `Falta continuidad entre umbral y firme de ${id}`);
+function meets(a, b) {
+  assert(surfaces.get(a)?.some(t => surfaces.get(b)?.some(u => overlaps(t, u))), `Falta continuidad entre ${a} y ${b}`);
 }
-console.log('Xochimilco: 6 vanos sin solape, 21 juntas continuas, 50 superficies sin invadir huellas.');
+for (const id of Object.keys(gaps)) meets('Umbral_' + id, 'Firme_' + id);
+for (const street of ['Hueso', 'Bombas']) {
+  meets('Banqueta_continua_' + street, 'Umbral_' + street + '_peatonal');
+  for (const id of Object.keys(gaps).filter(id => id.startsWith(street) && !id.endsWith('_peatonal'))) {
+    meets('Calzada_recorte_contextual_' + street, 'Vado_sobre_banqueta_' + id);
+    meets('Vado_sobre_banqueta_' + id, 'Umbral_' + id);
+  }
+}
+assert.equal([...surfaces.keys()].filter(n => n.startsWith('Vado_sobre_banqueta_')).length, 3);
+for (const [i, id] of ['norte', 'centro', 'sur'].entries()) {
+  meets('Firme_Acceso_estacionamiento_' + id, 'Estacionamiento_editable_parking_' + i);
+  meets('Firme_Eje_lateral_oriente', 'Firme_Acceso_estacionamiento_' + id);
+}
+for (const [plaza, ...approaches] of [
+  ['Hueso_Picnic', 'Hueso_peatonal', 'Borde_sur_y_Estacionamiento'],
+  ['Borde_del_estacionamiento_sur', 'Borde_sur_y_Estacionamiento'],
+  ['Bombas_portico_y_cubierta', 'Bombas_peatonal'],
+  ['Centro_Cultural', 'Bombas_peatonal', 'Circuito_Centro_Cultural'],
+  ['CyAD', 'Andador_hacia_CyAD', 'Enlace_CyAD'],
+]) {
+  for (const id of approaches) meets('Remanso_' + plaza, 'Firme_' + id);
+}
+console.log('Xochimilco: 6 vanos sin solape, 21 juntas continuas, 55 superficies sin invadir huellas, 2 frentes y 3 playas conectadas.');

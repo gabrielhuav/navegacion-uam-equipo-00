@@ -50,6 +50,8 @@ El editor de cada unidad se abre desde su carpeta con `node server.mjs`; la term
 
 La [revisión de bardas, accesos y andadores](docs/REVISION_PERIMETROS_UAM_2026-11-28.md) permite comparar las cinco unidades con la misma cámara antes y después de los cambios. Los enlaces de pavimento fuera de Azcapotzalco son parte de la maqueta y no añaden rutas al buscador.
 
+La [revisión de integración del suelo](docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md) muestra cómo se unen las banquetas, los estacionamientos y los edificios, con ocho vistas de Azcapotzalco y comparativas de las otras cuatro unidades.
+
 ## Cómo ejecutarlo desde un clon limpio
 
 Requisitos: los de la Tarea 2 (Android Studio con su SDK y un emulador; Flutter si usas `app-flutter/`). Clona en una carpeta sin acentos, por ejemplo `C:\dev`: Gradle falla con rutas como `...\OneDrive\Imágenes\...`.

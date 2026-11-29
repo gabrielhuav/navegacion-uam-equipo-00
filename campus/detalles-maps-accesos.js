@@ -167,29 +167,22 @@ function estacionamientoPuerta2(ctx,data) {
   const recortar = p => intersectConvex(intersectConvex(p.map(transformar),limite),predio);
   const reserva = recortar(rect([78,226,272,314]));
   if (reserva.length<3) return;
-  root.userData.reservasAparcamiento.push(reserva);
   root.userData.reservasArbolado.push(reserva);
+  root.userData.reservaTrazadoPuerta2 = reserva;
   const g = grupo('Panos_estacionamiento_Puerta_2','Aéreas Google Maps y Esri, ajuste a parking_0');
   g.userData.existingParking = 'parking_0';
   const obstaculos = [...huellas,...pasos,...data.paths.map(rect),...(data.driveAisles||[]).map(rect)];
-  const {asfalto,cesped,hormigonClaro,blanco} = materiales;
-  for (const [i,pan] of pañosPuerta2.entries()) {
-    const contorno = recortar(pan.map(punto));
-    superficie(g,'Asfalto_paño_Puerta_2_'+i,subtractObstacles(contorno,obstaculos),.274,asfalto);
-    const marcas = [];
-    for (const x of i===0 ? [97.5,153] : [190,219.5]) {
-      for (let z=242; z<=(i===0?288:302); z+=2.7/ctx.s) {
-        const raya = rect([x-4.4/ctx.s/2,z-.115/ctx.s,x+4.4/ctx.s/2,z+.115/ctx.s]);
-        const tramo = intersectConvex(recortar(raya),contorno);
-        marcas.push(...subtractObstacles(tramo,obstaculos,.002));
-      }
-    }
-    superficie(g,'Rayas_paño_Puerta_2_'+i,marcas,.297,blanco);
-  }
+  const {cesped,hormigonClaro} = materiales;
+  // Los límites orientan las filas del trazado común, sin volver a
+  // dibujar por encima un segundo asfalto y una segunda familia de marcas.
+  root.userData.panosVehiculares = pañosPuerta2.map(pan=>recortar(pan.map(punto)));
   const paso = recortar(rect([169,229,175,306]));
-  superficie(g,'Paso_entre_panos_Puerta_2',subtractObstacles(paso,obstaculos),.291,hormigonClaro);
+  const losas=paso.length?subtractObstacles(paso,obstaculos):[];
+  superficie(g,'Paso_entre_panos_Puerta_2',losas,.306,hormigonClaro);
   const jardin = recortar(rect([165.5,239,168.15,292]));
-  superficie(g,'Franja_verde_entre_panos_Puerta_2',subtractObstacles(jardin,obstaculos),.280,cesped);
+  const verde=jardin.length?subtractObstacles(jardin,obstaculos):[];
+  superficie(g,'Franja_verde_entre_panos_Puerta_2',verde,.306,cesped);
+  root.userData.reservasAparcamiento.push(...losas,...verde);
 }
 
 function detallarJardinBD(ctx,data,andador) {

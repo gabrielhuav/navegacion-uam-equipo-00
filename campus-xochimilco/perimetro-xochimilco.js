@@ -9,7 +9,11 @@ const dist=(a,b)=>length(sub(a,b));
 const dir=(a,b)=>sub(b,a).map(v=>v/dist(a,b));
 const normal=v=>[-v[1],v[0]];
 const clamp=(v,a,b)=>Math.min(b,Math.max(v,a));
-const FLOOR=.354;
+const FLOOR=.341;
+export const sueloXoc={
+  asfalto:'#687277',pasillo:'#d1c6b0',plaza:'#bca58e',junta:'#b1a18d',
+  banqueta:'#bcb7a8',guarnicion:'#9c988a',calzada:'#71787a',goteron:'#8e928b'
+};
 
 // Referencias de croquis, no coordenadas de levantamiento. La abertura se
 // proyecta sobre el anillo del predio; no se duplica su línea de deslinde.
@@ -158,24 +162,24 @@ function wallSection(w,parent,h,S){
   }
 }
 
-function ribbon(g,points,width,y,color,name,{meshPoly},S){
-  const us=points.slice(1).map((p,i)=>dir(points[i],p)),ns=us.map(normal);
-  function outline(s){
-    return points.map((p,i)=>{
-      const factor=width*s/(2*S);
+function offsetLine(points,meters,S){
+  const ns=points.slice(1).map((p,i)=>normal(dir(points[i],p)));
+  return points.map((p,i)=>{
+      const factor=meters/S;
       if(i===0)return add(p,ns[0],factor);
       if(i===points.length-1)return add(p,ns[i-1],factor);
       return add(p,add(ns[i-1],ns[i]),factor/Math.max(.45,1+dot(ns[i-1],ns[i])));
-    });
-  }
-  return meshPoly(g,[...outline(1),...outline(-1).reverse()],y,color,name);
+  });
+}
+function ribbon(g,points,width,y,color,name,{meshPoly},S){
+  return meshPoly(g,[...offsetLine(points,width/2,S),...offsetLine(points,-width/2,S).reverse()],y,color,name);
 }
 
 function paving(g,points,width,kind,h,S,id=''){
-  const walk=kind==='peaton',asphalt='#777e7e',stone='#b6aea1';
-  const y=FLOOR+(walk?.019:0);
-  ribbon(g,points,width+.26,y-.011,walk?'#9c9588':'#a5a6a0','Bordillo_'+id,h,S);
-  ribbon(g,points,width,y,walk?stone:asphalt,'Firme_'+id,h,S);
+  const walk=kind==='peaton',service=kind==='servicio';
+  const y=service?.354:walk?.373:FLOOR;
+  ribbon(g,points,width+.26,y-(service?.011:.012),walk?sueloXoc.guarnicion:service?'#a5a6a0':sueloXoc.goteron,'Bordillo_'+id,h,S);
+  ribbon(g,points,width,y,walk?sueloXoc.pasillo:service?'#777e7e':sueloXoc.asfalto,'Firme_'+id,h,S);
 }
 
 function entrance(root,g,h,S){
@@ -185,9 +189,9 @@ function entrance(root,g,h,S){
   branch.rotation.y=-Math.atan2(u[1],u[0]);
   branch.userData={aproximado:true,tipo:kind,anchoRepresentado:g.w};
   const p=(t,n)=>add(add(o,u,t/S),v,n/S);
-  const y=FLOOR+(ped?.021:0);
+  const y=kind==='servicio'?.354:ped?.373:FLOOR;
   const edgePoints=[p(-g.w*.51,-.50),p(g.w*.51,-.50),p(g.w*.51,6.0),p(-g.w*.51,6.0)];
-  meshPoly(root,edgePoints,y+.003,ped?'#c4bcae':'#848986','Umbral_'+g.id);
+  meshPoly(root,edgePoints,y+.003,ped?sueloXoc.pasillo:kind==='servicio'?'#848986':sueloXoc.asfalto,'Umbral_'+g.id);
   // Hacienda solapa su umbral antes de estrecharse, sin tocar la huella de U.
   const run=[p(0,g.inicioFirme??5.6),...g.to];
   paving(root,run,ped?4.15:kind==='servicio'?4.3:5.8,kind,h,S,g.id);
@@ -219,7 +223,7 @@ function entrance(root,g,h,S){
     for(let i=0;i<4;i++){
       box(branch,'Junta_del_umbral',0,y+.012,.20+i*.72,g.w-.58,.019,.034,'#a8a295');
     }
-    // Sólo el borde interior de la banqueta; calle exterior fuera del recorte.
+    // La guarnición exterior continúa por fuera del cierre sin abrir otro vano.
     box(branch,'Linea_de_banqueta',0,y+.016,.03,g.w-.35,.035,.12,stone);
   }else{
     for(const side of [-1,1]){
@@ -250,11 +254,91 @@ const interiores=[
 ];
 const pasarelas=['Bombas_peatonal'];
 
+// Los dos bordes de calzada se recortan como contexto, no son ejes viales
+// levantados. Comparten línea con el deslinde y quedan fuera del PNG de Mapa,
+// donde las calzadas reales ya pertenecen al mapa de fondo.
+function frentes(world,layout,h,S){
+  const context=group(world,'Contexto_Calzadas_Xochimilco');
+  context.userData={aproximado:true,soloContexto:true,noEsGrafo:true};
+  for(const {id,indices,depth,gateIds} of [
+    {id:'Bombas',indices:[0,1,2,3,4,5,6],depth:16.2,gateIds:['Bombas_vehicular']},
+    {id:'Hueso',indices:[8,9,10,11,12,13],depth:18.0,gateIds:['Hueso_vehicular','Hueso_salida']}
+  ]){
+    const g=group(context,'Frente_urbano_'+id),es=indices.map(i=>layout.segments[i]);
+    const axis=[es[0].a,...es.map(e=>e.b)];
+    const band=(name,a,b,y,color)=>h.meshPoly(g,[...offsetLine(axis,-a,S),...offsetLine(axis,-b,S).reverse()],y,color,name+'_'+id);
+    band('Calzada_recorte_contextual',3.28,depth,.025,sueloXoc.calzada);
+    band('Franja_entre_arroyo_y_guarnicion',3.39,4.30,.046,sueloXoc.goteron);
+    band('Banqueta_continua',-.30,3.68,.172,sueloXoc.banqueta);
+    band('Corona_de_guarnicion',3.38,3.66,.192,sueloXoc.guarnicion);
+    band('Junta_longitudinal_de_banqueta',2.95,3.01,.183,sueloXoc.junta);
+    const finish=masonry(g,h.material);
+    for(const e of es){
+      for(let at=1.2/S;at<e.len-1.0/S;at+=1.85/S){
+        if(layout.gaps.some(g=>g.lo<e.start+at+.4/S&&g.hi>e.start+at-.4/S))continue;
+        const p=add(add(e.a,e.u,at),e.v,-1.56/S);
+        finish.box('Modulacion_de_la_banqueta',sueloXoc.junta,h.X(p[0]),.176,h.Z(p[1]),.031,.007,3.29,-Math.atan2(e.u[1],e.u[0]));
+      }
+    }
+    finish.finish();
+    for(const gateId of gateIds){
+      const gate=layout.gaps.find(g=>g.id===gateId),{u,v}=gate.s;
+      const p=(t,n)=>add(add(gate.p,u,t/S),v,n/S);
+      h.meshPoly(g,[p(-gate.w*.55,-4.33),p(gate.w*.55,-4.33),p(gate.w*.49,.05),p(-gate.w*.49,.05)],
+        .202,sueloXoc.asfalto,'Vado_sobre_banqueta_'+gateId);
+    }
+  }
+}
+
+const explanadas=[
+  ['Hueso_Picnic',[[929.3,846.5],[940.9,843.8],[946.7,840.2],[952.2,832],[956.2,831.6],[957.6,844],[950,848.5],[944.5,853.2],[929.4,853.5]]],
+  ['Borde_del_estacionamiento_sur',[[865,840.2],[925,840.2],[936.8,843.1],[940.5,847.1],[938.2,852.5],[865,854]]],
+  ['Bombas_portico_y_cubierta',[[1011.3,63.1],[1020.4,62.9],[1026,66],[1028,72.1],[1026,89.8],[1023.7,94.8],[1017.6,94.8],[1015,82],[1014.1,72.2]]],
+  ['Centro_Cultural',[[953.1,170],[960,171],[968,174],[979,176],[980,185],[973,191],[958,192],[949,193],[947,187],[953,180]]],
+  ['CyAD',[[909,665],[914,664],[929,667],[931,674.8],[918.4,677],[909.7,675.8]]]
+];
+function plazasDeLlegada(walks,h,S){
+  const g=group(walks,'Ensanches_de_llegada_Xochimilco');
+  g.userData={aproximado:true,soloAcabado:true,noEsGrafo:true};
+  const juntas=masonry(g,h.material);
+  for(const [id,poly] of explanadas){
+    h.meshPoly(g,poly,.357,sueloXoc.plaza,'Remanso_'+id);
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length],p=mix(a,b,.5),d=dir(a,b);
+      juntas.box('Junta_perimetral_de_explanada',sueloXoc.junta,h.X(p[0]),.359,h.Z(p[1]),dist(a,b)*S,.008,.14,-Math.atan2(d[1],d[0]));
+    }
+    const zs=poly.map(p=>p[1]);
+    for(let z=Math.min(...zs)+1.2/S;z<Math.max(...zs);z+=2.3/S){
+      const xs=poly.flatMap((a,i)=>{
+        const b=poly[(i+1)%poly.length];
+        return (a[1]>z)===(b[1]>z)?[]:[mix(a,b,(z-a[1])/(b[1]-a[1]))[0]];
+      }).sort((a,b)=>a-b);
+      for(let i=0;i+1<xs.length;i+=2){
+        const [a,b]=xs.slice(i,i+2);
+        if(b-a<.4/S)continue;
+        juntas.box('Despiece_de_explanada',sueloXoc.junta,h.X((a+b)/2),.359,h.Z(z),(b-a)*S-.12,.007,.038);
+      }
+    }
+  }
+  juntas.finish();
+  // Conserva el árbol que ya estaba en el ensanche cultural. El aro pone
+  // un límite visible entre el paño duro y el suelo vivo.
+  const arbol=[968.18,179.72];
+  for(const [r,y,c,n] of [[1.33,.377,sueloXoc.guarnicion,'Aro_de_alcorque'],[1.14,.383,'#839369','Tierra_del_alcorque']]){
+    const poly=Array.from({length:16},(_,i)=>{
+      const a=i*Math.PI/8;return [arbol[0]+Math.cos(a)*r/S,arbol[1]+Math.sin(a)*r/S];
+    });
+    h.meshPoly(g,poly,y,c,n);
+  }
+}
+
 export function agregarPerimetroXoc(world,data,h){
   const S=data.metersPerPixel,layout=ring(data.site,S);
   const perimeter=group(world,'Perimetro_Xochimilco'),walks=group(world,'Circulacion_visual_Xochimilco');
   perimeter.userData={aproximado:true,...medirPerimetroXoc(data.site,S)};
   walks.userData={orientacionVisual:true,noEsGrafo:true};
+  frentes(world,layout,h,S);
+  plazasDeLlegada(walks,h,S);
   const materials=new Map();
   for(const w of layout.walls){
     const region=style(w.s.i).name;

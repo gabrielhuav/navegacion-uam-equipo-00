@@ -67,5 +67,18 @@ const reinforced=gltf.nodes.find(n=>n.name==='Refuerzos_estructurales_G');assert
 assert.equal(ORIGINAL.buildings.filter(b=>b.reinforced).length,1);assert.equal(ORIGINAL.buildings.find(b=>b.reinforced).id,'G');
 const sculpture=gltf.nodes.find(n=>n.name==='Escultura_lado_COSEI_G');assert.equal(sculpture.extras.side,'COSEI');assert.ok(ORIGINAL.sculpture.position[0]>footprint('G')[2]);
 const rear=[0,1,2,5,6],seen=new Set([0]);let changed=true;while(changed){changed=false;for(const i of rear)if(!seen.has(i)&&[...seen].some(j=>{const a=ORIGINAL.parking[i],b=ORIGINAL.parking[j];return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];})){seen.add(i);changed=true;}}assert.equal(seen.size,rear.length,'Estacionamientos desconectados');
-assert.ok(gltf.nodes.some(n=>n.name==='Carril_estacionamientos_conectados'));
-console.log('Versión 7 verificada: HO/HP hacia estacionamiento, estacionamientos conectados, refuerzos de G en ambos lados y escultura hacia COSEI.');
+// Un carril situado sobre un paño ya no tiene una segunda malla que lo cubra.
+// Comprobar la rasante y el acabado en los paños y en las conexiones que completan su contorno.
+const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']);
+const piezas=gltf.nodes.filter(n=>pavimentos.has(n.name));
+for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']){
+ assert.ok(piezas.some(n=>n.name===nombre),'Falta pavimento '+nombre);
+}
+const rasante=n=>n.matrix?.[13]??n.translation?.[1]??0;
+const acabado=n=>gltf.materials[gltf.meshes[n.mesh].primitives[0].material].pbrMetallicRoughness.baseColorFactor;
+for(const pieza of piezas){
+ assert.ok(Math.abs(rasante(pieza)-.306)<1e-5,'Pavimento desnivelado: '+pieza.name);
+ assert.deepEqual(acabado(pieza),acabado(piezas[0]),'El empalme debe usar el mismo asfalto: '+pieza.name);
+}
+assert.ok(!gltf.nodes.some(n=>['Carril_circulacion_interna','Paso_peatonal_estacionamiento'].includes(n.name)));
+console.log('HO/HP, pavimentos de estacionamiento enrasados, refuerzos de G y escultura hacia COSEI verificados.');

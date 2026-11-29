@@ -123,6 +123,29 @@ for(const s of t.sendas){
 }
 modelo.traverse(o=>o.geometry?.dispose());
 
+const destinosAtrios={
+  F:['eje_de_explanadas','caseta_4_a_campus','umbral_F'],
+  Cuicacalli:['eje_de_explanadas','portico_Cuicacalli'],
+  noreste_de_L:['eje_de_explanadas','nao_a_explanada'],
+  explanada_de_L:['eje_de_explanadas','caseta_6_a_explanada','portico_Biblioteca'],
+};
+assert.equal(t.atrios.length,4);
+for(const {id,points} of t.atrios){
+  assert.deepEqual(superficie('Atrio_'+id),points);
+  const edges=aristas(points);
+  assert(dentro(points[0],t.site)&&!cruza(points,t.site),`Atrio ${id} fuera del predio`);
+  assert(!edges.some((a,i)=>edges.slice(i+1).some(b=>cruceReal(a,b))),`Atrio ${id} no es un polígono simple`);
+  for(const [lindero,huella] of limites)assert(!solapan(points,huella),`Atrio ${id} invade ${lindero}`);
+  for(const destino of destinosAtrios[id])assert(solapan(points,pavimento(destino)),`Atrio ${id} no integra ${destino}`);
+  assert(!solapan(points,gallito),`Atrio ${id} interfiere con El Gallito`);
+}
+for(const v of vanos){
+  const piso=superficie('Solera_del_vano_'+v.id);
+  assert(piso.every(p=>dentro(p,t.site)),`Solera ${v.id} fuera del predio`);
+  assert(solapan(piso,pavimento(destinos[v.id])));
+  assert(interiorEstricto(at(piso[0],piso[2],.5),superficie('Encuentro_con_banqueta_'+v.id)));
+}
+
 const copia=structuredClone(d);copia.site[7][0]+=2;
 assert.equal(trazarPerimetro(copia),null,'No debe trasladar los accesos a otro lindero');
 console.log(`${t.tramos.length} tramos cerrados = ${cierres.toFixed(2)} m, más ${vanos.reduce((sum,a)=>sum+a.width,0).toFixed(2)} m en ${vanos.length} vanos`);

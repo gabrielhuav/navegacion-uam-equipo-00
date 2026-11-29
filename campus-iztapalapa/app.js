@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
 import {ORIGINAL} from 'model-data';
-import {dibujarPerimetro, vistasPerimetro} from 'perimetro';
+import {dibujarPerimetro, vistasPerimetro, sueloIzt} from 'perimetro';
 import {copyrightPanelsForSite} from 'copyright-layout';
 import {arquitecturaFotografica,letrasExplanadaBiblioteca,marcasCampoNorte,vistasFotograficas} from 'arquitectura-fotografica';
 
@@ -66,7 +66,7 @@ function libraryDetails(parent,height){
  for(let x=-22;x<7;x+=5.4)box(g,'Biblioteca_ventana_superior',x,height*.86,22.7,2.35,1.3,.15,dark);
  // Pórtico realmente abierto bajo el dintel: el cuerpo inferior se recorta al generarlo.
  box(g,'Biblioteca_pilar_portico',23.1,height*.34,21.5,2.7,height*.68,2.1,stone);
- box(g,'Biblioteca_piso_portico',15,.16,16,17,.24,13,'#aaa28e');
+ box(g,'Biblioteca_piso_portico',15,-.10,16,17,.10,13.6,sueloIzt.losa);
  box(g,'Biblioteca_fondo_acceso',15,height*.29,8.1,16,height*.58,.18,'#504f40');
  box(g,'Biblioteca_puerta_vidrio',12,height*.23,8.3,4,height*.45,.12,glass);
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=320;const ctx=canvas.getContext('2d');
@@ -77,9 +77,9 @@ function libraryDetails(parent,height){
  ctx.fillStyle='#294f40';ctx.font='bold 33px sans-serif';ctx.textAlign='right';ctx.fillText('BIBLIOTECA',1005,38);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const mural=new THREE.Mesh(new THREE.PlaneGeometry(18,height*.25),new THREE.MeshStandardMaterial({map:texture,roughness:.95}));mural.name='Biblioteca_mural_interpretativo';mural.userData={disposeMaterial:true,interpretation:true,notOriginalArtwork:true};mural.position.set(15,height*.855,22.8);g.add(mural);
- box(g,'Biblioteca_plaza',0,.08,37,64,.15,27,'#9b9885');
- for(let x=-30;x<=30;x+=6)box(g,'Biblioteca_junta_plaza',x,.18,37,.06,.035,26,'#d0c9ae');
- for(let z=25;z<=49;z+=6)box(g,'Biblioteca_junta_plaza',0,.18,z,63,.035,.06,'#d0c9ae');
+ box(g,'Biblioteca_plaza',0,-.103,36.4,64,.10,28.2,sueloIzt.losa);
+ for(let x=-30;x<=30;x+=6)box(g,'Biblioteca_junta_plaza',x,-.052,37,.06,.012,26,sueloIzt.junta);
+ for(let z=25;z<=49;z+=6)box(g,'Biblioteca_junta_plaza',0,-.052,z,63,.012,.06,sueloIzt.junta);
  for(const x of [-23,-9,28]){box(g,'Biblioteca_jardinera',x,.42,25,9,.7,2.6,'#8f8a76');box(g,'Biblioteca_seto',x,.95,25,8.8,.8,2.4,'#4d6b43');box(g,'Biblioteca_banca',x,.65,27.3,5,.4,.9,'#b8b6a9');}
  letrasExplanadaBiblioteca(g,{THREE,box});
  for(let y=height*.72;y<height;y+=1.5)box(g,'Biblioteca_junta_muro',-8,y,22.63,33,.035,.035,'#8e8776');
@@ -143,9 +143,9 @@ function generate(){
  for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas)slab(world,plaza.rect,'#b87861');
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
- dibujarPerimetro(world,data,{THREE,X,Z,box,material,meshPoly});
+ const pavimentos=dibujarPerimetro(world,data,{THREE,X,Z,box,material,meshPoly})||[];
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
+ for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py)&&!pavimentos.some(poly=>inside(px,py,poly)))tree(px,py,.6);}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;

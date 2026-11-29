@@ -6,7 +6,7 @@ import {copyrightPanelsForSite} from 'copyright-layout';
 import {xocArchitecture} from 'xoc-architecture';
 import {espaciosXoc,velaria,vistasXoc} from 'xoc-hitos';
 import {espacioSegundaXoc,reservaArboladoSegundaXoc} from 'xoc-segunda';
-import {agregarPerimetroXoc,vistasPerimetroXoc} from 'xoc-perimetro';
+import {agregarPerimetroXoc,vistasPerimetroXoc,sueloXoc} from 'xoc-perimetro';
 
 const vistas={...vistasXoc,...vistasPerimetroXoc};
 
@@ -83,7 +83,7 @@ function generate(){
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#90aa81','Predio_aproximado');
  for(const [i,poly]of(data.courts||[]).entries()){meshPoly(world,poly,.31,i===0?'#659651':'#468a78','Cancha_aproximada_'+i);if(i<2&&poly.length===4)continue;const points=poly.map(p=>[X(p[0]),Z(p[1])]);line(world,[...points,points[0]],'#e4e6d2',.22,.34);if(points.length===4){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];line(world,[mid(points[0],points[3]),mid(points[1],points[2])],'#e4e6d2',.22,.34);}}
- for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
+ for(const r of data.paths)slab(world,r,sueloXoc.pasillo,.219,.25,'Andador_existente');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
  espaciosXoc(world,data,{X,Z,box,material});
@@ -174,9 +174,21 @@ function registerEditable(id,title,kind,node,size){
 }
 function parkingArea(r,id,title){
  const w=(r[2]-r[0])*S(),d=(r[3]-r[1])*S(),group=new THREE.Group();group.name='Estacionamiento_editable_'+id;group.position.set(X((r[0]+r[2])/2),0,Z((r[1]+r[3])/2));world.add(group);registerEditable(id,title,'parking',group,{width:w,depth:d});
- box(group,'Asfalto',0,.16,0,w,.25,d,'#777f78');
- // Los cajones no sobrepasan la superficie y dejan pasillos de circulación.
- for(let x=-w/2+3;x<w/2-1;x+=2.5)for(let z=-d/2+1;z+5<d/2-1;z+=10)box(group,'Cajón',x,.32,z+2.5,.055,.025,5,'#dfd4a0');
+ const edgeOfEntry={parking_0:384,parking_1:636,parking_2:823};
+ const entry=edgeOfEntry[id], moved=data.elementEdits?.[id];
+ const cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2;
+ box(group,'Asfalto',0,.211,0,w,.25,d,sueloXoc.asfalto);
+ // No pintar cajones sobre la boca de los tres empalmes existentes. El
+ // estacionamiento conserva su posición, dimensiones e identidad editables.
+ for(let x=-w/2+3;x<w/2-1;x+=2.5)for(let z=-d/2+1;z+5<d/2-1;z+=10){
+  const px=cx+x/S(),pz=cz+(z+2.5)/S();
+  if(!moved&& Number.isFinite(entry)&&x>w/2-11&&Math.abs(pz-entry)<8)continue;
+  if(!moved&& ((id==='parking_1'&&px>949)||(id==='parking_3'&&Math.abs(px-960)<4)))continue;
+  box(group,'Cajón',x,.348,z+2.5,.09,.018,5,'#e1d6b6');
+ }
+ // El borde sur ya tiene andador. Aquí se distingue su unión con la playa,
+ // sin cambiar el sentido o señalización de los accesos vehiculares.
+ if(id==='parking_2')box(group,'Remate_bajo_hacia_andador',0,.36,d/2-.18,w,.035,.30,sueloXoc.guarnicion);
 }
 function editSnapshot(){return structuredClone(data);}
 function rememberEdit(snapshot=editSnapshot()){undoHistory.push(snapshot);if(undoHistory.length>40)undoHistory.shift();redoHistory=[];}
@@ -276,7 +288,7 @@ async function planoBlob(){
  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0,0);
  r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Contexto_Calzadas_Xochimilco'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{r.render(scene,cam);return await watermarkedPlan(r.domElement);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();}

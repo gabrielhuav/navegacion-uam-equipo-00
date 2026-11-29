@@ -6,6 +6,8 @@ El croquis incluye reja continua sobre zócalo bajo en los cinco frentes, con va
 
 En **Cámara → Acercar a una zona** hay siete vistas del conjunto, tres frentes viales, El Gallito, las tres plazas y el lindero sur. Las calzadas exteriores se muestran en 3D y se excluyen del PNG. [Evidencia por frente y pendientes](FUENTES.md#perímetro-y-llegadas--29-de-noviembre-de-2026). La auditoría local se ejecuta con `node campus-iztapalapa/verificar-perimetro.mjs`.
 
+Las llegadas de F, Cuicacalli y Biblioteca se resuelven con ensanches achaflanados, pavimento del mismo acabado y continuidad de nivel hasta los pórticos ya representados. Los cuatro vanos tienen solera interior integrada con la banqueta. El Gallito usa asfalto y un vado de transición, separado del pavimento peatonal del NAO. La reja conserva los vanos y combina zócalo y remate a inglete en los quiebres. Las formas son esquemáticas, no cotas ni rutas nuevas. No se incorporan estacionamientos a partir de la aproximación vehicular.
+
 
 ## Ronda ampliada de arquitectura, arte y deporte · 29 noviembre 2026
 

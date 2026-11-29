@@ -33,7 +33,7 @@ function assertCoverage(actual,reference,label){
  }
 }
 const checked=/^(Cajón|Tope_cajon|Poste_luz_estacionamiento|Luminaria_estacionamiento|Camellon_estacionamiento|Area_verde_camellon|Guarnicion_estacionamiento|Carril_circulacion_interna|Carril_vial_conexion|Carril_estacionamientos_conectados|Linea_carril_vial)$/;
-const road=/^(Carril_|Linea_carril_vial)/;
+const pavementNames=/^(Asfalto|Carril_vial_conexion(?:_V1)?|Carril_estacionamientos_conectados|Estacionamiento_W_R)$/;
 const parkingGroup=/^(Estacionamiento_editable_|Vialidad_y_accesos_estacionamiento$)/;
 const results=[];
 for(const transformed of [false,true]){
@@ -74,6 +74,7 @@ for(const transformed of [false,true]){
  assertCoverage(masks.pavimentosPeatonales,[...walks,...reservasAccesos],'Los andadores y paños de Puerta 2');
  const landscapeMasks=[['garden',masks.gardens],['walkway',masks.pavimentosPeatonales]];
  let count=0,stalls=0,landscapeChecks=0;
+ const pavement=[];
  // Revisar cualquier descendiente de los grupos de parking, incluidas las cebras,
  // cabeceras, casetas y demás objetos que no tienen exclusión peatonal general.
  for(const group of world.children.filter(node=>parkingGroup.test(node.name))){
@@ -81,6 +82,14 @@ for(const transformed of [false,true]){
    if(!mesh.isMesh)return;
    landscapeChecks++;
    const poly=projectedHull(mesh);
+   if(pavementNames.test(mesh.name)){
+    const levels=new THREE.Box3().setFromObject(mesh);
+    assert(Math.abs(levels.min.y-.306)<1e-5&&Math.abs(levels.max.y-.306)<1e-5,
+     'El firme y el carril deben compartir rasante, no ser capas separadas.');
+    assert(pavement.every(part=>intersectionArea(part,poly)<1e-4),
+     'Las superficies del estacionamiento deben empalmar sin superposición coplanar.');
+    pavement.push(poly);
+   }
    for(const [mask,obstacles] of landscapeMasks){
     const area=obstacles.reduce((sum,obstacle)=>sum+intersectionArea(poly,obstacle),0);
     if(area>1e-4)failures.push({group:group.name,mesh:mesh.name,mask,area});
@@ -90,12 +99,23 @@ for(const transformed of [false,true]){
  assert(landscapeChecks>0,'La prueba del jardín y el andador requiere geometría de estacionamiento.');
  world.traverse(mesh=>{
   if(!mesh.isMesh||!checked.test(mesh.name))return;count++;if(mesh.name==='Tope_cajon')stalls++;
-  const poly=projectedHull(mesh),exclusions=[...masks.hard,...(road.test(mesh.name)?masks.pedestrianOutsideCrossings:masks.pedestrian)];
+  // Un firme enrasado no bloquea el eje matemático de ruta. La pintura y
+  // demás elementos sí se apartan de él, y todo el firme respeta los
+  // andadores materializados incluidos en hard.
+  const poly=projectedHull(mesh),exclusions=pavementNames.test(mesh.name)?masks.hard:[...masks.hard,...masks.pedestrian];
   for(const obstacle of exclusions){const area=intersectionArea(poly,obstacle);if(area>1e-4){failures.push({mesh:mesh.name,area});break;}}
  });
  assert.equal(failures.length,0,JSON.stringify({transformed,failures:failures.slice(0,10)}));
  assert.equal([...editables.keys()].filter(k=>/^parking_\d$/.test(k)).length,7);
  assert(stalls>20,'El filtro no debe borrar todos los cajones para esconder colisiones.');
- results.push({transformed,meshes:count,stalls,landscapeChecks,collisions:failures.length});
+ assert(pavement.length>7,'El firme debe incluir varios paños y sus conexiones.');
+ const stallsByLot={};
+ for(const {id,node,kind} of editables.values())if(kind==='parking'){
+  stallsByLot[id]=0;
+  node.traverse(mesh=>{if(mesh.name==='Tope_cajon')stallsByLot[id]++;});
+ }
+ assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
+ if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
+ results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,collisions:failures.length});
 }
 console.log(JSON.stringify({checks:'actual parking functions; full emitted polygons; real canonical data + transformed fixtures',results},null,2));

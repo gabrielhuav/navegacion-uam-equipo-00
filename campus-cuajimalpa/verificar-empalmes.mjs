@@ -148,6 +148,26 @@ for (const [suffix, marked] of [['', true], ['_sin_marca', false]]) {
   join('Andador_andador_lateral', 'Union_andador_lateral_plaza_trasera', 37.65, 45.55);
   join('Union_andador_lateral_plaza_trasera', 'Andador_sur', 35.8, 47.1);
   join('Andador_sur', 'Pavimento_plaza_trasera', 18, 45.5);
+  // La explanada de autos es un paño continuo entre la vialidad y el camino
+  // rojo, no un destino nuevo. La elevación visual de cada auto sigue su paño.
+  join('Camino_vehicular_aproximado', 'Junta_de_calzada_y_patio_norte', -37.75, -160.2);
+  join('Patio_norte_concreto', 'Union_interior_porteria_camino_en_medio', -21, -153.3);
+  join('Patio_norte_concreto', 'Pano_norte_este', 1, -155.6);
+  const autosNorte = objects.get('Auto_decorativo').map(({matrix}) => new Vector3().setFromMatrixPosition(matrix))
+    .filter(p => Math.abs(p.z + 155.6) < .25);
+  assert.ok(autosNorte.length >= 6, 'Falta la fila decorativa existente');
+  for (const {x, y, z} of autosNorte)
+    assert.ok(Math.abs(y - Math.max(top('Patio_norte_concreto', x, z), top('Pano_norte_este', x, z))) < .007);
+  join('Camino_vehicular_aproximado', 'Cuneta_a_ras_del_retorno', -4, -51.52);
+  join('Andador_banqueta_frente_sede', 'Atrio_exterior_Torre_III', -4, -48);
+  join('Atrio_exterior_Torre_III', 'Faldon_al_pie_de_la_canceleria', -4, -41.8);
+  join('Atrio_exterior_Torre_III', 'Union_banqueta_andador_lateral', 43.42, -45.08);
+  join('Camino_vehicular_aproximado', 'Hombro_mineral_del_retorno', 22.02, -65.2, .06);
+  join('Hombro_mineral_del_retorno', 'Pie_ajardinado_entre_retorno_y_montecito', 22.65735, -65.2);
+  const pie = top('Pie_ajardinado_entre_retorno_y_montecito', 29, -65.2);
+  assert.ok(pie > .45 && pie < 1, `Pie del montecito fuera de la rasante visual: ${pie}`);
+  assert.equal(top('Guarnicion_continua_del_fronte', -4, -56.3), -Infinity,
+    'La guarnición no cruza el carril');
   // Al foro se baja un escalón modelado; no debe aparecer una grieta entre los pisos.
   const plaza = top('Pavimento_plaza_trasera', -20, 41.5);
   const foro = top('Foro_piso', -20, 41.5);

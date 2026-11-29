@@ -37,7 +37,7 @@ function cortarEnLimite(contorno, eje, valor, lado) {
   });
 }
 
-export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos }) {
+export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos, acabadoVehicular }) {
   const grupo = new THREE.Group();
   grupo.name = 'Conexiones_peatonales_de_las_puertas';
   world.add(grupo);
@@ -128,9 +128,12 @@ export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, v
   const calle = [umbral[0], umbral[1] - 4 * escala];
   const carril = [(gate.x - 895) * escala, (gate.y - 390) * escala];
   const llegada = [(gate.x - 904) * escala, carril[1]];
-  const pavimento = meshPoly(grupo, contornoDeAndador([calle, umbral, carril, llegada], 5.3).map(aCroquis),
-    .305, '#7c807b', 'Continuidad_vehicular_Puerta_7');
-  pavimento.userData = { acceso: 'V3', modo: 'vehicle', approximate: true };
+  const huella = contornoDeAndador([calle, umbral, carril, llegada], 5.3);
+  const pavimento = meshPoly(grupo, huella.map(aCroquis),
+    acabadoVehicular.y, acabadoVehicular.color, 'Continuidad_vehicular_Puerta_7');
+  const superficieEstacionamiento = THREE.ShapeUtils.triangulateShape(huella.map(([x,z])=>new THREE.Vector2(x,z)),[])
+    .map(cara=>cara.map(i=>({x:huella[i][0],z:huella[i][1]})));
+  pavimento.userData = { acceso: 'V3', modo: 'vehicle', approximate: true, superficieEstacionamiento };
 
   // El encuentro inmediato se lee como un vado, no como un andador nuevo.
   // Las dos franjas quedan dentro del carril y no colocan resaltes.
