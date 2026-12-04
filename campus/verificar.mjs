@@ -51,11 +51,12 @@ const embeddedSources=['site-clearance','detalles-corpus','accesos-modelados','d
  'caminos-de-puertas','cuarta-pasada-poniente','cuarta-pasada-centro','cuarta-pasada-oriente',
  'revision-50-poniente','revision-50-centro','revision-50-oriente','zonas-azc',
  'refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
- 'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural'];
+ 'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural','alumbrado'];
 assert.deepEqual(Object.keys(imports).sort(),['three','orbit','exporter','texture-utils','model-data','copyright-layout','route-space','route-data','route-editor',...embeddedSources].sort());assert.ok(Object.values(imports).every(v=>v.startsWith('data:text/javascript;base64,')));
 for(const name of embeddedSources){
  const source=Buffer.from(imports[name].split(',')[1],'base64').toString();
- const original=(await fs.readFile(new URL('./'+name+'.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+ const archivo=name==='alumbrado'?'iluminacion-nocturna':name;
+ const original=(await fs.readFile(new URL('./'+archivo+'.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
  assert.equal(source,original,'Módulo portátil distinto de la fuente: '+name);
  assert.ok(!/from\s*['"]\.{1,2}\//.test(source),'Import relativo no resoluble en módulo incrustado: '+name);
 }

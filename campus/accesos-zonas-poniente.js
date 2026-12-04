@@ -90,8 +90,12 @@ function galeriaEdificioB({THREE, data, buildingGroups, box}) {
   const canto = frente-.17;
   box(galeria,'B_antepecho_corrido_del_pasillo',centro,piso+.52,canto,tramo,1.04,.22,'#b2b2a7');
   box(galeria,'B_remate_antepecho_del_pasillo',centro,piso+1.065,canto,tramo,.052,.26,'#c5c6ba');
-  const zPasillo = frente+retiro*.46;
-  box(galeria,'B_piso_continuo_de_galeria',centro,piso+.014,zPasillo,tramo,.028,retiro,'#bfbdb0');
+  // La foto 4 de B sitúa las puertas frente al antepecho. La losa toca ambas caras.
+  const bordeInterior = canto + .22 / 2;
+  const fondoPasillo = pared - bordeInterior;
+  const zPasillo = (pared+bordeInterior)/2;
+  box(galeria,'B_piso_continuo_de_galeria',centro,piso+.014,zPasillo,
+    tramo,.028,fondoPasillo,'#bfbdb0');
   for (const fraccion of [.20,.52,.81]) {
     const x = inicio+tramo*fraccion;
     box(galeria,'B_jamba_roja_del_pasillo',x,piso+1.13,pared-.045,1.08,2.26,.087,'#6e3732');

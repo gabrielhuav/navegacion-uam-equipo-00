@@ -10,7 +10,7 @@ window.MAPA_IPN = {
       id: "edificio-a", nombre: "Edificio A", tipo: "edificio", corto: "A",
       poligono: [[510,297],[649,246],[673,311],[535,365]],
       altura: 34, etiqueta: [605,302],
-      detalle: "En planta baja están los servicios médico y dental, Desarrollo Empresarial y la Comisión de Situación Escolar. Los pisos primero a tercero reúnen salones, academias y oficinas."
+      detalle: "El directorio muestra aulas y academias en los pisos 1 a 3, y Desarrollo Empresarial y la Comisión de Situación Escolar en planta baja. El directorio también sitúa aquí Medicina y Dental, pero sus fichas de atención remiten a Laboratorios Ligeros."
     },
     {
       id: "cafeteria", nombre: "Cafetería", tipo: "edificio", corto: "Café",
@@ -22,13 +22,13 @@ window.MAPA_IPN = {
       id: "edificio-d", nombre: "Edificio D", tipo: "edificio", corto: "D",
       poligono: [[285,380],[450,319],[474,384],[310,447]],
       altura: 34, etiqueta: [381,382],
-      detalle: "El directorio ubica salones en planta baja y en los tres pisos superiores. Gestión Escolar está en el primer piso y la Coordinación de Tutorías en el tercero."
+      detalle: "El directorio ubica salones desde planta baja hasta el tercer piso y Tutorías en el tercero. Para Gestión Escolar hay dos referencias: este croquis indica D, primer piso, y la página del departamento indica el extremo de Laboratorios Ligeros."
     },
     {
       id: "edificio-b", nombre: "Edificio B", tipo: "edificio", corto: "B",
       poligono: [[735,357],[756,349],[754,346],[789,334],[820,414],[764,436]],
       altura: 17, etiqueta: [780,385],
-      detalle: "La biblioteca y Servicios Estudiantiles ocupan la planta baja. El directorio sitúa Computación II, el auditorio y CELEX en el primer piso."
+      detalle: "El croquis sitúa en planta baja la biblioteca Ing. Eduardo Patiño Nava y Servicios Estudiantiles. La biblioteca se reconoce por las puertas de vidrio bajo un remate acristalado con su nombre. Computación II, el auditorio y CELEX figuran en el primer piso."
     },
     {
       id: "edificio-c1", nombre: "Edificio C-1", tipo: "edificio", corto: "C-1",
@@ -57,13 +57,13 @@ window.MAPA_IPN = {
         [965,210],[948,215],[936,196],[937,179],[948,168],[940,148],
         [922,154],[917,145],[904,148],[900,135]],
       altura: 17, etiqueta: [992,166],
-      detalle: "La Sección de Estudios de Posgrado e Investigación (SEPI) figura en planta baja y los laboratorios en el primer piso. La huella resume las alas del conjunto."
+      detalle: "El croquis distingue Posgrado de D y sitúa la SEPI en planta baja. El informe escolar de 2022 usa el nombre Edificio D para Posgrado. La sección documenta cinco aulas, Aula Magna, sala de estudiantes y cubículos docentes. Su foto muestra una portada con marco verde."
     },
     {
       id: "pesados-hangar", nombre: "Pesados y Hangar", tipo: "edificio", corto: "Hangar",
       poligono: [[651,233],[774,188],[798,254],[676,299]],
       altura: 16, etiqueta: [714,246],
-      detalle: "La flecha «Pesados y Hangar» del plano señala esta nave junto a la plataforma con aeronaves."
+      detalle: "La flecha de Pesados y Hangar apunta a esta nave junto a la plataforma. La foto institucional muestra un vano ancho y un frente claro con remates verdes. En 2023 se renovó el piso del hangar y los pasillos de Pesados, con franjas para delimitar áreas de trabajo."
     },
     {
       id: "nave-contigua-hangar", nombre: "Nave contigua a Pesados y Hangar", tipo: "edificio", corto: "Nave",
@@ -115,10 +115,10 @@ window.MAPA_IPN = {
       detalle: "Franja rectangular visible en el costado del Edificio D. El directorio deja sin especificar su uso."
     },
     {
-      id: "referencia-cecyt2", nombre: "Entrada del vecino CECyT 2", tipo: "referencia", corto: "CECyT 2",
+      id: "referencia-cecyt2", nombre: "Segunda flecha peatonal del directorio", tipo: "referencia", corto: "Referencia",
       poligono: [[254,675],[273,668],[278,679],[258,687]],
       altura: 0, etiqueta: [266,677],
-      detalle: "La segunda flecha del croquis identifica la entrada peatonal del CECyT 2, otra escuela del IPN. Para entrar a ESIME, ubica el marcador junto al Edificio B."
+      detalle: "El croquis señala un segundo paso en el extremo opuesto a B. Quedan pendientes el nombre de su destino y su uso actual. El acceso rotulado de ESIME está junto a B."
     }
   ]
 };

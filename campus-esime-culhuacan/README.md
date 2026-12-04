@@ -2,6 +2,8 @@
 
 Abrir [el visor de instalaciones](index.html) para ubicar los diez edificios numerados de la Escuela Superior de Ingeniería Mecánica y Eléctrica, Unidad Culhuacán. El directorio conserva la numeración y las siglas impresas en la lámina del IPN. Por ejemplo, el 3 corresponde a Informática y Comedor, el 8 agrupa Servicio Médico, Servicio Social y Observatorio, y el 10 corresponde a la biblioteca.
 
+El [contraste de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) relaciona los sectores con el pin de la escuela, fotos históricas y publicaciones del IPN. Las fichas de las canchas recogen su reubicación documentada en marzo de 2026.
+
 ## Fuente y trazado
 
 Instituto Politécnico Nacional, ESIME Unidad Culhuacán. *Instalaciones*. Lámina sin fecha impresa visible, consultada el 4 de diciembre de 2026. [Página institucional](https://www.esimecu.ipn.mx/conocenos/instalaciones.html) · [Croquis e índice de edificios](https://esimecu.ipn.mx/assets/files/esimecu/img/B-Conocenos/B4-Instalaciones/instalaciones.jpeg).

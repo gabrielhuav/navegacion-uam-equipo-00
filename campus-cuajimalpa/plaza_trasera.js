@@ -175,8 +175,12 @@ function materialRotulo() {
 // Jardinera-banca circular (foto 3): anillo-asiento ancho y bajo, maceta central cónica y tierra. Origen en el piso.
 const geoJardinera = () => geo('jardinera', () => {
   const m = new Malla(), L = 16;
-  cono(m, 0, 0, -.06, .40, 1.5, 1.55, L); anillo(m, 0, 0, .40, .72, 1.55, L);
-  cono(m, 0, 0, .40, 1.08, .72, .63, L); anillo(m, 0, 0, 1.08, .52, .63, L); disco(m, 0, 0, 1.065, .52, 8);
+  // En las vistas 02 y 03 de la plaza el vaso se ensancha desde el asiento hacia la boca.
+  const pie = .63, boca = .72, interior = .61;
+  cono(m, 0, 0, -.06, .40, 1.5, 1.55, L); anillo(m, 0, 0, .40, pie, 1.55, L);
+  cono(m, 0, 0, .40, 1.08, pie, boca, L); anillo(m, 0, 0, 1.08, interior, boca, L);
+  // El borde del disco octogonal queda oculto bajo el labio de dieciséis lados.
+  disco(m, 0, 0, 1.065, interior / Math.cos(Math.PI / 8), 8);
   return m.geometria();
 });
 // Roseta de hojas largas y puntiagudas (agave / dracena de las fotos 3 y 5). Origen en la tierra.

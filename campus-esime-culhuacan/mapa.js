@@ -22,19 +22,19 @@ window.MAPA_IPN = {
       id: "edificio-01", nombre: "1 · Edificio de Gobierno", tipo: "edificio",
       poligono: [[147,222],[153,217],[167,213],[181,214],[191,217],[202,216],[210,222],[202,230],[201,240],[175,241],[160,237],[151,232],[148,228]], altura: 8,
       etiqueta: [175,227], corto: "1",
-      detalle: "El edificio de Gobierno se reconoce por su extremo redondeado. En el plano se encuentra entre la biblioteca y el patio que conduce al edificio 4."
+      detalle: "Busca el extremo redondeado entre la biblioteca y el patio del 4. Una fotografía de 2016 documenta una escultura frente a Gobierno."
     },
     {
       id: "edificio-02", nombre: "2 · Edificio de Posgrado", tipo: "edificio",
       poligono: [[206,262],[221,248],[231,249],[234,245],[266,253],[273,257],[268,262],[276,264],[268,271],[264,277],[234,272],[220,276],[215,273],[203,270]], altura: 8,
       etiqueta: [239,260], corto: "2",
-      detalle: "Ocupa la franja inferior del plano, entre la biblioteca y el edificio de Informática y Comedor."
+      detalle: "Entre la biblioteca e Informática se encuentra Posgrado. La SEPI documenta laboratorios de investigación y cubículos de estudio en su sección."
     },
     {
       id: "edificio-03", nombre: "3 · Edificio de Informática y Comedor", tipo: "edificio",
       poligono: [[279,257],[294,233],[341,245],[327,277],[295,271],[292,273],[277,267]], altura: 8,
       etiqueta: [308,255], corto: "3",
-      detalle: "Se localiza junto a Posgrado y frente al espacio abierto que se extiende hasta el edificio 4."
+      detalle: "El croquis identifica el 3 como Informática y Comedor, junto a Posgrado. La convocatoria de cafetería de 2026 sitúa su local en el edificio 14, en el ala sur de Gobierno."
     },
     {
       id: "edificio-04", nombre: "4 · Jefatura y laboratorios (ICA-ISISA)", tipo: "edificio",
@@ -76,7 +76,7 @@ window.MAPA_IPN = {
       id: "edificio-10", nombre: "10 · Edificio de Biblioteca", tipo: "edificio",
       poligono: [[74,296],[89,274],[103,266],[119,262],[145,266],[157,255],[176,260],[182,252],[192,257],[181,274],[163,272],[149,286],[133,283],[119,303],[100,307],[84,305]], altura: 8,
       etiqueta: [112,285], corto: "10",
-      detalle: "La biblioteca tiene un contorno escalonado y se encuentra en el extremo inferior izquierdo del plano, por debajo del edificio de Gobierno."
+      detalle: "La biblioteca ocupa el volumen escalonado bajo Gobierno, a la izquierda del croquis. El IPN anuncia consulta en sala con estantería abierta y préstamo a domicilio."
     },
     {
       id: "patio-gobierno", nombre: "Patio entre Gobierno y el edificio 4", tipo: "andador",
@@ -112,13 +112,13 @@ window.MAPA_IPN = {
       id: "canchas-centrales", nombre: "Canchas centrales", tipo: "referencia",
       poligono: [[480,218],[549,196],[590,205],[568,238]], altura: 0,
       etiqueta: [537,216], corto: "Canchas",
-      detalle: "El croquis dibuja canchas rectangulares con líneas de juego en el patio inferior, al lado del edificio de Actividades Culturales."
+      detalle: "El croquis muestra líneas de juego en este patio. En marzo de 2026 el IPN informó que reubicó las canchas exteriores de baloncesto y voleibol. La posición de cada cancha tras la obra queda pendiente de confirmar."
     },
     {
       id: "cancha-junto-al-9", nombre: "Cancha junto al edificio 9", tipo: "referencia",
       poligono: [[595,206],[645,218],[634,234],[582,224]], altura: 0,
       etiqueta: [618,220], corto: "Cancha",
-      detalle: "Superficie de juego situada entre las canchas centrales y el edificio de Actividades Culturales."
+      detalle: "Esta cancha figura junto al edificio 9 en la lámina. La nota del IPN sobre las obras de 2026 confirma nuevos espacios deportivos sin localizar las disciplinas en el croquis."
     }
   ]
 };

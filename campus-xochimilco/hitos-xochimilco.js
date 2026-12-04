@@ -74,6 +74,52 @@ function marcoCuadrilatero(poly,X,Z) {
   return {x:(xmin+xmax)/2,z:(zmin+zmax)/2,ancho:xmax-xmin,largo:zmax-zmin};
 }
 
+function celosiasVelaria(parent, punto, tramos, material) {
+  // Cauce 2021, fotos de la inauguración. En el intradós se distinguen el
+  // segundo cordón de los arcos, los enlaces diagonales y las barras entre arcos.
+  const vertices = [], indices = [];
+  const tubo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
+  const perfil = tubo.getAttribute('position'), vertical = new THREE.Vector3(0, 1, 0);
+  const vertice = new THREE.Vector3();
+  function barra(inicio, fin, radio) {
+    const a = new THREE.Vector3(...inicio), b = new THREE.Vector3(...fin);
+    const eje = b.clone().sub(a), largo = eje.length(), centro = a.lerp(b, .5);
+    const giro = new THREE.Quaternion().setFromUnitVectors(vertical, eje.normalize());
+    const base = vertices.length / 3;
+    for (let i = 0; i < perfil.count; i++) {
+      vertice.set(perfil.getX(i) * radio, perfil.getY(i) * largo, perfil.getZ(i) * radio);
+      vertice.applyQuaternion(giro).add(centro);
+      vertices.push(vertice.x, vertice.y, vertice.z);
+    }
+    for (const indice of tubo.index.array) indices.push(base + indice);
+  }
+  function inferior(s, t) {
+    const [x, y, z] = punto(s, t);
+    return [x * .977, y - .50, z];
+  }
+  for (let j = 0; j <= tramos; j++) {
+    const t = j / tramos;
+    for (let i = 0; i < 12; i++) {
+      const s = i / 12, sig = (i + 1) / 12;
+      barra(inferior(s, t), inferior(sig, t), .072);
+      barra(inferior((s + sig) / 2, t), punto(s, t), .043);
+      barra(inferior((s + sig) / 2, t), punto(sig, t), .043);
+    }
+    if (j < tramos) {
+      for (const s of [.20, .50, .80]) barra(inferior(s, t), inferior(s, (j + 1) / tramos), .064);
+    }
+  }
+  tubo.dispose();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const celosias = new THREE.Mesh(geo, material('#b4bcbd'));
+  celosias.name = 'Celosias_interiores_de_la_velaria';
+  celosias.userData.approximate = true;
+  parent.add(celosias);
+}
+
 export function velaria(parent,poly,altura,{X,Z,box,meshPoly,material}) {
   const m=marcoCuadrilatero(poly,X,Z);
   const g=grupo(parent,'Velaria_Centro_Cultural',m.x,m.z);
@@ -105,6 +151,7 @@ export function velaria(parent,poly,altura,{X,Z,box,meshPoly,material}) {
     }
     for(let i=0;i<12;i++)tirante(g,'Arco_portante',punto(i/12,t),punto((i+1)/12,t),.17,'#aeb5b4',box);
   }
+  celosiasVelaria(g, punto, tramos, material);
 }
 
 // Se sustituye la batería repetida de ventanas por el paño de concreto fotografiado.

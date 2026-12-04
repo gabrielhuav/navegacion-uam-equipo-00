@@ -2,6 +2,8 @@
 
 Abre [el mapa](index.html) para localizar los cinco edificios de aulas, las cuatro secciones del edificio Z y las tres naves de laboratorios pesados en la Unidad Profesional Adolfo López Mateos. El edificio 1 está en el extremo sur de la fila de aulas y el 5 en el extremo norte. Hacia el oriente se pasa de las aulas al edificio Z, después a las naves y finalmente a la zona de la Dirección de Administración Escolar.
 
+La [revisión de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) identifica los destinos que nombran las fichas de Maps, las fachadas verificadas en fotos y los servicios que se pueden ubicar por piso. La revisión añadió los cuatro pasos centrales entre pabellones y dos paños de jardín en el extremo oriental de los patios centrales.
+
 ## Evidencia de ubicación
 
 | Elementos | Cómo se ubicaron |

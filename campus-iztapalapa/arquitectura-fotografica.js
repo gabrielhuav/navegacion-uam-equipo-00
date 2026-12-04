@@ -322,7 +322,7 @@ function biblioteca2026(c) {
   const {h,poly}=c;
   // Fig. 6(a), Informe PRUI 2026, identifica los costados oriente y norte.
   // En las caras del retranqueo se limita el paño al tramo recto observado en planta.
-  function refuerzo(a,b,out) {
+  function refuerzo(a,b,out,porNivel=false) {
     const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
     const g=new c.THREE.Group();g.name='L_costado_reforzado';
     g.position.set((a[0]+b[0])/2+out[0]*.38,0,(a[1]+b[1])/2+out[1]*.38);
@@ -336,9 +336,22 @@ function biblioteca2026(c) {
     }
     for(const y of [lower,(upper+lower)*.5,upper]) pieza(local,'larguero_cancel',0,y,0,width,.18,.45,oscuro);
     const p=(i,y)=>[(i/bays-.5)*width,y,out[0]*Math.sin(g.rotation.y)*.39+out[1]*Math.cos(g.rotation.y)*.39];
-    for(let i=0;i<bays;i++) barra(local,'diagonal_exterior',p(i,i%2?upper:lower),p(i+1,i%2?lower:upper),.40,.38,'#858d88');
+    if(porNivel){
+      // Informe fotográfico de L, 21-10-2026, pp. 1–2: pares unidos en la trabe de un mismo piso.
+      const niveles=Math.max(1,Math.round((upper-lower)/c.storey));
+      for(let f=0;f<niveles;f++){
+        const base=lower+(upper-lower)*f/niveles,remate=lower+(upper-lower)*(f+1)/niveles;
+        for(let i=0;i<bays;i++){
+          const vertice=p(i+.5,remate);
+          barra(local,'diagonal_norte_por_nivel',p(i,base),vertice,.28,.26,'#858d88');
+          barra(local,'diagonal_norte_por_nivel',p(i+1,base),vertice,.28,.26,'#858d88');
+        }
+      }
+    }else{
+      for(let i=0;i<bays;i++) barra(local,'diagonal_exterior',p(i,i%2?upper:lower),p(i+1,i%2?lower:upper),.40,.38,'#858d88');
+    }
   }
-  refuerzo(poly[1],poly[0],[0,-1]);
+  refuerzo(poly[1],poly[0],[0,-1],true);
   refuerzo(poly[14],poly[13],[1,0]);
 }
 
@@ -385,6 +398,8 @@ function teatroFuegoNuevo(c) {
   planoMural(c,'Teatro_Imágenes_de_nuestros_días_poniente',west-.12,1.52,north+6.6,10.6,2.75,-Math.PI/2,'#967c6a',hues.slice(1,8));
   pieza(c,'Teatro_dintel_concreto',west+15.25,3.02,north-.10,30.5,.49,.75,concreto);
   pieza(c,'Teatro_hoja_amarilla',west+32.13,1.30,north-.16,2.12,2.25,.22,'#c99c33');
+  // La foto de la ficha SIC 315 muestra una marquesina plana sobre la puerta lateral.
+  pieza(c,'Teatro_marquesina_acceso',west+32.13,2.67,north-.98,3.95,.30,2.04,concreto);
   rotulo(c,'TEATRO FUEGO NUEVO',[west+15.1,2.88,north-.50],.30,'#39716d',Math.PI);
 }
 

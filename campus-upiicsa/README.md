@@ -2,6 +2,8 @@
 
 El [visor de la UPIICSA](index.html) sitúa nueve edificios de la Unidad Profesional Interdisciplinaria de Ingeniería y Ciencias Sociales y Administrativas, sus plazas y la llegada por Canela. Se puede abrir el HTML localmente. Comparte el visor de planta y relieve de las demás escuelas.
 
+El [contraste de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) ubica espacios por edificio y piso y recoge las diferencias entre los tres destinos de Google Maps, las fotos institucionales y los planos del IPN. Para los auditorios de Culturales, el plano y el manual de la UPIICSA identifican el A como Víctor Bravo Ahuja y el B como Generalísimo Morelos.
+
 ## Cómo orientarse
 
 El plano conserva el encuadre del croquis de la Sección de Estudios de Posgrado e Investigación (SEPI). La flecha del norte apunta hacia arriba. Azafrán queda arriba, Resina a la derecha, avenida Té abajo y Canela a la izquierda. Básicas, Ingeniería y Sociales se distinguen por sus barras escalonadas alrededor de la Plaza Techada. Gobierno se distingue por su planta cuadrada girada junto al asta bandera. En Canela, el trazado llega a Culturales y enlaza con el andador del asta.

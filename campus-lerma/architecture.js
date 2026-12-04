@@ -132,12 +132,21 @@ export function createLermaArchitecture(ctx){
    }
   }
  }
- function lightRoof(parent,b,poly,height){
-  volume(parent,poly,height+.25,.16,b.roof,'Cubierta_ligera_clara');
-  const xs=poly.map(p=>X(p[0])),zs=poly.map(p=>Z(p[1])),xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs);
-  if(poly.length===4&&b.id!=='CASETA'){
-   const alongX=(xmax-xmin)>(zmax-zmin),verts=alongX?[[xmin,height+.4,zmin],[xmax,height+.4,zmin],[xmin,height+.95,(zmin+zmax)/2],[xmax,height+.95,(zmin+zmax)/2],[xmin,height+.4,zmax],[xmax,height+.4,zmax]]:[[xmin,height+.4,zmin],[xmin,height+.4,zmax],[(xmin+xmax)/2,height+.95,zmin],[(xmin+xmax)/2,height+.95,zmax],[xmax,height+.4,zmin],[xmax,height+.4,zmax]];
-   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts.flat(),3));geometry.setIndex([0,1,2,1,3,2,2,3,4,3,5,4]);geometry.computeVertexNormals();const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#e4e7da',side:THREE.DoubleSide,roughness:.8}));m.name='Techo_suave_dos_aguas';m.userData.disposeMaterial=true;parent.add(m);
+ function lightRoof(parent,building,poly,height){
+  volume(parent,poly,height+.25,.16,building.roof,'Cubierta_ligera_clara');
+  if(poly.length===4&&building.id!=='CASETA'){
+   // Los hastiales siguen los dos extremos cortos de la huella OSM.
+   const lengths=poly.map(([x,z],i)=>Math.hypot(x-poly[(i+1)%4][0],z-poly[(i+1)%4][1]));
+   const start=lengths[0]+lengths[2]<=lengths[1]+lengths[3]?0:1;
+   const [a,b,c,d]=Array.from({length:4},(_,i)=>poly[(start+i)%4]);
+   const corner=([x,z])=>[X(x),height+.4,Z(z)];
+   const ridge=(p,q)=>[X((p[0]+q[0])/2),height+.95,Z((p[1]+q[1])/2)];
+   const verts=[corner(a),corner(d),ridge(a,b),ridge(d,c),corner(b),corner(c)];
+   const geometry=new THREE.BufferGeometry();
+   geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts.flat(),3));
+   const upward=(d[1]-a[1])*(b[0]-a[0])-(d[0]-a[0])*(b[1]-a[1])>0;
+   geometry.setIndex(upward?[0,1,2,1,3,2,2,3,4,3,5,4]:[0,2,1,1,2,3,2,4,3,3,4,5]);
+   geometry.computeVertexNormals();const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#e4e7da',side:THREE.DoubleSide,roughness:.8}));m.name='Techo_suave_dos_aguas';m.userData.disposeMaterial=true;parent.add(m);
   }
  }
  function renderBuilding(b,parent){
@@ -197,6 +206,22 @@ export function createLermaArchitecture(ctx){
   const mesh=box(group,name,start.x+delta.x/2,start.y+delta.y/2,start.z+delta.z/2,thickness,delta.length(),thickness,color);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
  }
+ function basketballBackboard(x,z,direction){
+  // La fotografía de la cancha muestra un tablero transparente con cerco blanco.
+  const board=box(world,'Tablero_canasta',x,3.47,z,1.80,1.04,.10,'#d4e1db');
+  board.material=new THREE.MeshStandardMaterial({color:'#d4e1db',roughness:.3,transparent:true,opacity:.16,depthWrite:false});
+  board.userData.disposeMaterial=true;
+  board.castShadow=false;
+  function outline(name,width,height,centerY,thickness){
+   const front=z+direction*.057;
+   for(const sign of [-1,1]){
+    box(world,name,x,centerY+sign*(height-thickness)/2,front,width,thickness,.024,'#eeece2');
+    box(world,name,x+sign*(width-thickness)/2,centerY,front,thickness,height-2*thickness,.024,'#eeece2');
+   }
+  }
+  outline('Marco_del_tablero',1.80,1.04,3.47,.045);
+  outline('Recuadro_de_tiro',.59,.45,3.40,.038);
+ }
  function courtDetails(){
   for(const [i,p]of data.courts.entries()){
    const xs=p.map(q=>X(q[0])),zs=p.map(q=>Z(q[1])),xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs),xc=(xmin+xmax)/2,zc=(zmin+zmax)/2;
@@ -216,7 +241,7 @@ export function createLermaArchitecture(ctx){
      const direction=Math.sign(zc-zz),r=data.sportsRoof,rel=(xc-X(r.rect[0]))/(r.rect[2]-r.rect[0]);
      const top=r.eaves+r.rise*Math.sin(Math.PI*rel)-.15;
      for(const side of [-1,1])beam(world,'Tirante_del_tablero',[xc+side*.8,top,zz+direction*2],[xc+side*.55,3.72,zz],.085,'#525953');
-     box(world,'Tablero_canasta',xc,3.47,zz,1.80,1.04,.10,'#e6e5d8');
+     basketballBackboard(xc,zz,direction);
      const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.037,6,20),material('#aa543b'));
      ring.name='Aro_suspendido';ring.rotation.x=Math.PI/2;ring.position.set(xc,3.18,zz+direction*.31);world.add(ring);
     }else{

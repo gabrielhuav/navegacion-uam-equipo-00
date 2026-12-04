@@ -56,6 +56,8 @@ La revisión de diciembre cubre 50 zonas por unidad. Cada inventario indica qué
 
 Desde el clon local, abre el [selector de mapas del IPN](mapas-ipn/index.html) en un navegador. Reúne el visor de ESCOM y siete croquis nuevos en planta y relieve de ESIME Azcapotzalco, Culhuacán, Ticomán y Zacatenco, UPIBI, UPIICSA y UPIITA. Cada croquis permite consultar los lugares y abrir la fuente de su plantel. La cartografía nueva se distribuye como archivos web independientes de las aplicaciones móviles.
 
+La [revisión de 100 zonas por plantel](docs/REVISION_100_ZONAS_Y_NOCHE.md) reúne los trece inventarios de la UAM y el IPN. En los cinco visores UAM puedes cambiar entre **Día** y **Noche**. Las [capturas del alumbrado](docs/capturas/alumbrado-uam.jpg) muestran cada unidad desde la misma cámara en ambos modos.
+
 ## Cómo ejecutarlo desde un clon limpio
 
 Requisitos: los de la Tarea 2 (Android Studio con su SDK y un emulador; Flutter si usas `app-flutter/`). Clona en una carpeta sin acentos, por ejemplo `C:\dev`: Gradle falla con rutas como `...\OneDrive\Imágenes\...`.

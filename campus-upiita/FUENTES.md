@@ -4,6 +4,8 @@ Abre `index.html` para consultar la planta y el relieve. El mapa sitúa 17 eleme
 
 ## Guía de la unidad
 
+El [registro de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) vincula 32 sectores exteriores y 68 recintos interiores con su edificio, piso y lámina de referencia.
+
 La página 1 de la guía institucional identifica A1 a A4, LC, EG, EP, la cafetería y los símbolos de acceso y estacionamiento. Las páginas 2 a 5 corresponden a las aulas, las páginas 6 y 7 a los dos sectores de LC, la página 8 a Gobierno y la página 9 a Pesados. Las descripciones del visor remiten a algunos espacios que ayudan a reconocer cada edificio. [Instalaciones UPIITA, edición 2022](https://www.upiita.ipn.mx/adjuntos/instalaciones/Instalaciones%20UPIITA.pdf)
 
 La guía de 2022 rotula el CAE con el número 9. La edición de 2025 conserva el número 8 para la cafetería y enumera espacios del CAE en la página 10. El visor sitúa sólo el anexo que cuenta con huella identificada. La ubicación del establecimiento no informa de su horario. [Planos de la UPIITA, edición 2025](https://www.upiita.ipn.mx/adjuntos/instalaciones/planos%202025.pdf)

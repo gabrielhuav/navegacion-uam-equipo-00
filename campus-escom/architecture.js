@@ -57,6 +57,42 @@ export function createEscomArchitecture({data,world,X,Z,box,material,meshPoly,li
   for(const x of [.26,width-.26])for(const z of [.26,depth-.26])box(frame,'Pilar_blanco_del_quiosco',x,h/2,z,.21,h,.21,'#e7e9df');
   box(frame,'Losa_blanca_en_voladizo',width/2,h,depth/2,width,.34,depth,'#ecebdb');
  }
+ // Letras del dintel vistas desde la explanada. Cada par de cifras es un punto
+ // (x, y) en la cuadrícula del carácter; una barra levanta el trazo.
+ function rotuloLaboratorios(frame,width,h){
+  const trazos={
+   A:'00 26 40/13 33', C:'45 36 16 05 01 10 30 41', D:'00 06 26 45 41 20 00',
+   E:'46 06 00 40/03 33', I:'06 46/26 20/00 40', L:'06 00 40',
+   M:'00 06 23 46 40', O:'10 01 05 16 36 45 41 30 10',
+   P:'00 06 36 45 44 33 03', R:'00 06 36 45 44 33 03/23 40',
+   S:'45 36 16 05 04 13 33 42 41 30 10 01', T:'06 46/26 20', U:'06 01 10 30 41 46',
+   Ó:'10 01 05 16 36 45 41 30 10/27 38'
+  };
+  const inscripcion='ESCUELA SUPERIOR DE CÓMPUTO',posiciones=[],indices=[];
+  const avance=6, ancho=(inscripcion.length-1)*avance+4;
+  for(const [i,letra] of [...inscripcion].entries()){
+   if(letra===' ')continue;
+   for(const trazo of trazos[letra].split('/')){
+    const puntos=trazo.split(' ').map(par=>[i*avance+Number(par[0]),Number(par[1])]);
+    for(let j=1;j<puntos.length;j++){
+     const [x,y]=puntos[j-1],[u,v]=puntos[j],largo=Math.hypot(u-x,v-y);
+     const dx=(u-x)*.29/largo,dy=(v-y)*.29/largo,inicio=posiciones.length/3;
+     posiciones.push(x-dx+dy,y-dy-dx,0,u+dx+dy,v+dy-dx,0,
+                     u+dx-dy,v+dy+dx,0,x-dx-dy,y-dy+dx,0);
+     indices.push(inicio,inicio+1,inicio+2,inicio,inicio+2,inicio+3);
+    }
+   }
+  }
+  const geometria=new THREE.BufferGeometry();
+  geometria.setAttribute('position',new THREE.Float32BufferAttribute(posiciones,3));
+  geometria.setIndex(indices);geometria.computeVertexNormals();
+  const letras=new THREE.Mesh(geometria,material('#504c46'));
+  letras.name='Inscripcion_Escuela_Superior_de_Computo_LAB';
+  letras.rotation.y=Math.PI;
+  letras.scale.set(width*.78/ancho,h*.073/6,1);
+  letras.position.set(width*.89,.25+h*.866,-.038);
+  frame.add(letras);
+ }
  function publicFront(b,g,p,h){
   const lab=b.id==='LAB';
   const edge=lab?[p[0],p[6]]:[p[0],p[1]];
@@ -66,6 +102,7 @@ export function createEscomArchitecture({data,world,X,Z,box,material,meshPoly,li
    const inset=.42;
    for(const x of [width*.15+inset/2,width*.85-inset/2])box(frame,'Machon_claro_portada',x,base+h/2,depth/2,width*.30-inset,h,depth,'#cdd0c9');
    box(frame,'Dintel_sobre_vano',width/2,base+h*.87,depth/2,width*.40,h*.26,depth,'#cdd0c9');
+   rotuloLaboratorios(frame,width,h);
    box(frame,'Cristal_rehundido_del_atrio',width/2,base+h*.375,depth-.08,width*.40,h*.75,.12,'#435b5e');
    for(const y of [.25+h*.31,.25+h*.61])box(frame,'Antepecho_al_fondo_del_vano',width/2,y,depth-.18,width*.40,.54,.12,'#bdc1b9');
    for(const x of [width*.35,width*.45,width*.55,width*.65])box(frame,'Montante_del_atrio',x,base+h*.375,depth-.20,.12,h*.75,.12,'#b8c3be');

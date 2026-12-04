@@ -47,7 +47,7 @@ window.MAPA_IPN = {
     {
       id: 'a3', nombre: 'Aulas 3', corto: 'A3', tipo: 'edificio', altura: 29,
       poligono: [[197,538],[197,547],[351,549],[354,486],[319,487],[318,507],[188,505],[187,538]],
-      etiqueta: [273,528], detalle: 'Bloque de aulas, salas de cómputo y laboratorios. La guía identifica A-300 como laboratorio de electrónica.'
+      etiqueta: [273,528], detalle: 'El plano de 2025 ubica Electrónica 3 en A-300, el laboratorio SASMEX de posgrado en A-304 y la sala de juntas de posgrado en A-315.'
     },
     {
       id: 'a4', nombre: 'Aulas 4', corto: 'A4', tipo: 'edificio', altura: 29,
@@ -57,7 +57,7 @@ window.MAPA_IPN = {
     {
       id: 'lc', nombre: 'Laboratorios 1', corto: 'LC', tipo: 'edificio', altura: 29,
       poligono: [[360,308],[359,335],[358,373],[511,377],[513,310],[488,309],[467,310],[371,307]],
-      etiqueta: [432,344], detalle: 'Edificio central. Las láminas de las alas Centro Sur y Centro Norte sitúan aquí la biblioteca y los laboratorios de física, química y electrónica.'
+      etiqueta: [432,344], detalle: 'Edificio central con biblioteca en los dos sectores. El Laboratorio de Cómputo Móvil (LC-110) está en el ala poniente-sur, junto a la Academia de Telemática.'
     },
     {
       id: 'eg', nombre: 'Edificio de Gobierno', corto: 'EG', tipo: 'edificio', altura: 20,
@@ -72,7 +72,7 @@ window.MAPA_IPN = {
     {
       id: 'cafeteria', nombre: 'Cafetería', corto: '8', tipo: 'edificio', altura: 10,
       poligono: [[642,564],[642,589],[686,590],[686,565]],
-      etiqueta: [663,577], detalle: 'La referencia 8 del plano general se encuentra en el sector próximo al paso peatonal.'
+      etiqueta: [663,577], detalle: 'OpenStreetMap sitúa aquí la Cafetería Garden Zen. El IPN identifica una cafetería con el número 8 en el plano general. La correspondencia exacta de la huella queda por verificar.'
     },
     {
       id: 'cae', nombre: 'CAE', corto: 'CAE', tipo: 'edificio', altura: 10,

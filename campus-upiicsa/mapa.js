@@ -21,7 +21,7 @@ window.MAPA_IPN = {
       poligono: [[216,354],[276,354],[276,469],[216,469],[216,461],[207,464],
         [195,463],[185,458],[177,449],[174,438],[178,425],[185,416],[195,411],[216,411]],
       altura: 12, etiqueta: [245,409],
-      detalle: "El cuerpo alargado y el anexo de remate redondeado se reconocen desde Canela. El edificio alberga la biblioteca, la cafetería y los auditorios A y B."
+      detalle: "En planta baja están la biblioteca, la cafetería y los auditorios A (Víctor Bravo Ahuja) y B (Generalísimo Morelos). Para la Unidad de Informática, sube por la escalera oriente al primer piso."
     },
     {
       id: "sociales", nombre: "Estudios Profesionales Genéricos (Sociales)", tipo: "edificio", corto: "Sociales",
@@ -42,13 +42,13 @@ window.MAPA_IPN = {
     {
       id: "ligeros", nombre: "Laboratorios Ligeros", tipo: "edificio", corto: "Ligeros",
       poligono: [[760,381],[814,381],[814,566],[760,566]], altura: 10, etiqueta: [787,472],
-      detalle: "El pabellón largo situado entre Básicas y la calle Resina reúne los laboratorios de Física y Química. El croquis de Posgrado abrevia el nombre como Labs. Ligeros."
+      detalle: "El pabellón largo entre Básicas y Resina alberga laboratorios de Física y Química. Los laboratorios 1 a 6 están en planta baja. Los números 7 a 12 y la Sala Modelo se encuentran en el primer piso."
     },
     {
       id: "graduados", nombre: "Edificio de Graduados (SEPI)", tipo: "edificio", corto: "SEPI",
       poligono: [[833,584],[858,584],[858,545],[890,545],[890,605],[897,608],
         [900,614],[898,620],[892,625],[834,625]], altura: 15, etiqueta: [875,590],
-      detalle: "El edificio de Posgrado queda hacia la esquina de Resina y avenida Té. La biblioteca de Graduados está en la planta baja."
+      detalle: "Posgrado queda hacia la esquina de Resina y avenida Té. La biblioteca de Graduados y el auditorio G están en planta baja. La Sala de Consejo y el aula de cómputo Siglo XXI están en el segundo piso."
     },
     {
       id: "ingenieria", nombre: "Desarrollo Profesional Específico (Ingeniería)", tipo: "edificio", corto: "Ingeniería",
@@ -66,7 +66,7 @@ window.MAPA_IPN = {
     {
       id: "gimnasio", nombre: "Gimnasio", tipo: "edificio", corto: "Gimnasio",
       poligono: [[196,80],[307,80],[307,138],[196,138]], altura: 15, etiqueta: [253,109],
-      detalle: "El gimnasio ocupa el sector de Azafrán y Canela, al norte de Pesados. La lámina histórica lo identifica como edificio 9, Actividades Deportivas."
+      detalle: "El gimnasio queda al norte de Pesados, hacia Azafrán y Canela. La sala de pesas y la de trofeos están en planta baja. Cardio y el salón de usos múltiples ocupan el primer piso. La cancha cubierta cuenta con gradas retráctiles."
     },
     {
       id: "plaza-techada", nombre: "Plaza Techada", tipo: "andador", corto: "Plaza",

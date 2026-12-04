@@ -67,6 +67,8 @@ jobs:
           node campus-iztapalapa/verificar-perimetro.mjs
           node campus-lerma/verificar-perimetro.mjs
           node campus-xochimilco/verificar-perimetro.mjs
+      - name: Comprobar el alumbrado en los cinco visores y sus modelos publicados
+        run: node verificar-alumbrado-uam.mjs
 
   flutter:
     name: Flutter · análisis, pruebas y APK de Android

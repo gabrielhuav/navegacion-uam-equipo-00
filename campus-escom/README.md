@@ -2,6 +2,10 @@
 
 Carpeta canónica independiente de las cinco UAM. No sustituye `campus/`. Abre `Abrir_visor.cmd` o ejecuta `node server.mjs` y visita http://127.0.0.1:8782/Visor_UAM_autonomo.html.
 
+## Cotejo de diciembre de 2026
+
+El [registro de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) relaciona las aulas y servicios con las siete láminas del IPN y distingue los dos pines que el SIC enlaza en Google Maps. Desde la explanada se lee el nombre de la escuela en la fachada de Laboratorios.
+
 ## Archivos compartidos con la app
 
 | Archivo | Uso |

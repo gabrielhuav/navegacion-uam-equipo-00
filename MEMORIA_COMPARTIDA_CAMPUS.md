@@ -642,3 +642,9 @@ Las cinco unidades cuentan con inventarios de 50 zonas con anclas verificables, 
 En conjunto, los 25 archivos distribuidos de la UAM (dos GLB, dos planos y un visor por unidad) pasan de 99 552 569 a 97 845 497 bytes de Git. El exportador de Xochimilco comparte las secuencias idénticas de índices y atributos que se repiten en las rejas y en las juntas. Cada vista de esos datos conserva sus bytes, longitud y alineación originales. Las medidas de paso, altura y ubicación de esta revisión proceden del modelo.
 
 El [selector de mapas del IPN](mapas-ipn/index.html) abre ESCOM y siete mapas nuevos con un visor compartido, sin instalar dependencias. Las cuatro ESIME se identifican por sede. Las otras unidades son UPIBI, UPIICSA y UPIITA. Los 126 lugares seleccionables proceden de los croquis y directorios del IPN. UPIITA documenta además las huellas de OpenStreetMap y su atribución. El relieve representa volúmenes aproximados. Las fuentes y límites están en la carpeta de cada plantel.
+
+## 4 de diciembre de 2026 — 100 zonas por campus y alumbrado en la UAM
+
+La [revisión de 1,300 zonas](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.
+
+La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM crecen en conjunto 363,953 bytes. Los siete croquis ligeros del IPN suman 132 lugares seleccionables. Los trece registros detallan 100 zonas de revisión por plantel, con sectores y recintos que pueden compartir el mismo edificio seleccionable.
