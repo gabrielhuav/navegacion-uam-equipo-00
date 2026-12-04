@@ -52,6 +52,10 @@ La [revisión de bardas, accesos y andadores](docs/REVISION_PERIMETROS_UAM_2026-
 
 La [revisión de integración del suelo](docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md) muestra cómo se unen las banquetas, los estacionamientos y los edificios, con ocho vistas de Azcapotzalco y comparativas de las otras cuatro unidades.
 
+La revisión de diciembre cubre 50 zonas por unidad. Cada inventario indica qué se comprobó o corrigió en el modelo. [Azcapotzalco](campus/REVISION_50_ZONAS_DICIEMBRE.md) · [Cuajimalpa](campus-cuajimalpa/REVISION_50_ZONAS_DICIEMBRE.md) · [Iztapalapa](campus-iztapalapa/REVISION_50_ZONAS_DICIEMBRE.md) · [Lerma](campus-lerma/REVISION_50_ZONAS_DICIEMBRE.md) · [Xochimilco](campus-xochimilco/REVISION_50_ZONAS_DICIEMBRE.md).
+
+Desde el clon local, abre el [selector de mapas del IPN](mapas-ipn/index.html) en un navegador. Reúne el visor de ESCOM y siete croquis nuevos en planta y relieve de ESIME Azcapotzalco, Culhuacán, Ticomán y Zacatenco, UPIBI, UPIICSA y UPIITA. Cada croquis permite consultar los lugares y abrir la fuente de su plantel. La cartografía nueva se distribuye como archivos web independientes de las aplicaciones móviles.
+
 ## Cómo ejecutarlo desde un clon limpio
 
 Requisitos: los de la Tarea 2 (Android Studio con su SDK y un emulador; Flutter si usas `app-flutter/`). Clona en una carpeta sin acentos, por ejemplo `C:\dev`: Gradle falla con rutas como `...\OneDrive\Imágenes\...`.

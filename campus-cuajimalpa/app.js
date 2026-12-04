@@ -109,12 +109,13 @@ function anilloLocal(){
  if(p.length&&p.at(-1).some((n,i)=>n!==p[0][i]))p.push(p[0]);return p;
 }
 // Franja continua con uniones a inglete y cotas de acabado por estación.
-function pavimentoContinuo(parent,name,puntos,ancho,color){
+const BASE_FIRME=.095; // Ligeramente embebida en el predio, cuya cara superior queda a .10.
+function pavimentoContinuo(parent,name,puntos,ancho,color,base=null){
  const contorno=trazo(puntos.map(([x,z])=>[x,z]),ancho),n=puntos.length;
  const v=(i,derecha)=>{const [x,z]=contorno[derecha?2*n-1-i:i];return [x,puntos[i][2],z];};
  const m=new Combinador();
  for(let i=1;i<n;i++){
-  const a=v(i-1,false),b=v(i,false),c=v(i,true),d=v(i-1,true),pie=p=>[p[0],p[1]-.12,p[2]];
+  const a=v(i-1,false),b=v(i,false),c=v(i,true),d=v(i-1,true),pie=p=>[p[0],base??(p[1]-.12),p[2]];
   m.cuadro(a,b,c,d).cuadro(a,pie(a),pie(b),b).cuadro(d,c,pie(c),pie(d));
   if(i===1)m.cuadro(a,d,pie(d),pie(a));
   if(i===n-1)m.cuadro(b,pie(b),pie(c),c);
@@ -125,7 +126,7 @@ function pavimentoContinuo(parent,name,puntos,ancho,color){
 // Los paños llevan su canto hasta el predio para que no se lean como láminas suspendidas.
 const COTA_PATIO_NORTE=.317;
 function firmeLocal(parent,name,poligono,y,color){
- const {tapa,muro}=meseta(poligono,y,{base:.095,muros:poligono.map((_,i)=>i)});
+ const {tapa,muro}=meseta(poligono,y,{base:BASE_FIRME,muros:poligono.map((_,i)=>i)});
  tapa.malla(parent,name,material(color),{sombra:false});
  muro.malla(parent,'Canto_'+name,material('#98988c'),{sombra:false});
 }
@@ -261,31 +262,31 @@ function cuajimalpaAccessPath(anillo,cerros){
  }
  if(porche){
   const paso=enSitio&&canchaCentral?[[porche.x,porche.z,.30],[-30,-171,.32],[-33.7,-160,.34],[-34.6,-151,.35],[-36.4,-140.5,.35],[-36.4,-94.5,.35],[-36.1,-82.65,.35],[-34.25,-82.65,.35]]:puntos.map(([x,z],i)=>i===0?[porche.x,porche.z,.30]:[x,z,.35]);
-  pavimentoContinuo(route,'Andador_peatonal_aproximado',paso,3,'#c0b9a6');corredor(paso,3);
+  pavimentoContinuo(route,'Andador_peatonal_aproximado',paso,3,'#c0b9a6',BASE_FIRME);corredor(paso,3);
   // El ramal discurre por dentro, al sur del volumen auxiliar, y no crea
   // aperturas de acceso. 0088 soporta su relación con la franja roja.
   if(enSitio&&canchaCentral?.points?.[0]){
    const [x,z]=canchaCentral.points[0],paso=[[-34.6,-151,.35],[-25.9,-152.7,.35],[x,-154.2,.35],[x,z+.15,.35]];
-   pavimentoContinuo(route,'Union_interior_porteria_camino_en_medio',paso,3.2,'#a15e58');corredor(paso,3.2);
+   pavimentoContinuo(route,'Union_interior_porteria_camino_en_medio',paso,3.2,'#a15e58',BASE_FIRME);corredor(paso,3.2);
   }
  }
  const banqueta=andadores.find(w=>w?.id==='banqueta_frente_sede');
  if(banqueta?.points?.at(-1)&&lateral?.points?.[0]){
   const [u,v]=banqueta.points.at(-1),[x,z]=lateral.points[0];
   const enlace=[[u-.35,v,.351],[35,-46.05,.352],[x,z,.35],[x+.3,z+.42,.35]];
-  pavimentoContinuo(route,'Union_banqueta_andador_lateral',enlace,3.7,'#c9c3b5');corredor(enlace,3.7);
+  pavimentoContinuo(route,'Union_banqueta_andador_lateral',enlace,3.7,'#c9c3b5',BASE_FIRME);corredor(enlace,3.7);
  }
  const sede=data.buildings.find(b=>b.id==='TORRE_III');
  if(lateral?.points?.length>=2&&sede&&Math.hypot(sede.offsetX||0,sede.offsetZ||0)<5){
   const [x,z]=lateral.points.at(-1), remate=new THREE.Vector3(sede.offsetX||0,0,sede.offsetZ||0).applyAxisAngle(UP,-CU_FRAME.angle);
   const enlace=[[x+.55,z-.38,.352],[x,z,.35],[35.6+remate.x,47.25+remate.z,.341]];
-  pavimentoContinuo(route,'Union_andador_lateral_plaza_trasera',enlace,3.5,'#c9c3b5');corredor(enlace,3.5);
+  pavimentoContinuo(route,'Union_andador_lateral_plaza_trasera',enlace,3.5,'#c9c3b5',BASE_FIRME);corredor(enlace,3.5);
  }
  const sur=andadores.find(w=>w?.id==='explanada_sur_canchas'), frente=caminos.find(r=>r?.id==='calle_frente_sede');
  acabarLlegadaTorre(route,banqueta,lateral,frente,sede,cerros);
  if(sur?.points?.[0]&&frente?.points?.[0]&&canchaCentral?.points?.at(-1)){
   const [x]=canchaCentral.points.at(-1), borde=sur.points[0][1]+sur.width/2, calzada=frente.points[0][1]-frente.width/2;
-  if(calzada>borde&&calzada-borde<1)pavimentoContinuo(route,'Remate_a_ras_explanada_y_vialidad',[[x,borde-.02,.35],[x,calzada+.09,.31]],3.2,'#cdc6b8');
+  if(calzada>borde&&calzada-borde<1)pavimentoContinuo(route,'Remate_a_ras_explanada_y_vialidad',[[x,borde-.02,.35],[x,calzada+.09,.31]],3.2,'#cdc6b8',BASE_FIRME);
  }
  // Caminos vehiculares trazados sobre imagen satelital (aproximados): architecture.roads = [{id,name,width,points:[[x,z],…]}] en el marco local.
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250);
@@ -295,7 +296,7 @@ function cuajimalpaAccessPath(anillo,cerros){
   if(road.id==='camino_oriente'&&cerros.some(c=>c.id==='montecito_oriente'))continue;
   if(road.id==='camino_poniente'&&enSitio&&pts.length>=3){
    const referencia=new THREE.Group();referencia.name='Umbral_exterior_porteria_Vasco';referencia.userData.fueraDelPredio=true;route.add(referencia);
-   pavimentoContinuo(referencia,'Aproximacion_exterior_Vasco',[[-44.75,Math.min(pts[0][1],-190.3),.31],[-44.75,-181.8,.31]],6.1,'#8f918b');
+   pavimentoContinuo(referencia,'Aproximacion_exterior_Vasco',[[-44.75,Math.min(pts[0][1],-190.3),.31],[-44.75,-181.8,.31]],6.1,'#8f918b',BASE_FIRME);
    const entrada=[[-44.75,-181.8,.31],[-44.75,-181,.31],[pts[1][0],pts[1][1],.31]];
    const calzada=pts.slice(1).map(([x,z])=>[Math.max(x,-46.15),z,.31]);calzada.unshift([-44.75,-179,.31]);
    // Mantener la huella anterior de la base del camino como hombro a
@@ -307,10 +308,10 @@ function cuajimalpaAccessPath(anillo,cerros){
    }
    // Bajo la aleta y la caseta solo se estrecha el tramo exterior. La
    // explanada de la portería mantiene sus propios portones y torniquetes.
-   pavimentoContinuo(route,'Umbral_vehicular_Vasco_de_Quiroga',entrada,6.1,'#8f918b');corredor(entrada,6.1);
-   pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b');corredor(calzada,width);
+   pavimentoContinuo(route,'Umbral_vehicular_Vasco_de_Quiroga',entrada,6.1,'#8f918b',BASE_FIRME);corredor(entrada,6.1);
+   pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b',BASE_FIRME);corredor(calzada,width);
   }else{
-   const calzada=pts.map(([x,z])=>[x,z,.31]);pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b');corredor(calzada,width);
+   const calzada=pts.map(([x,z])=>[x,z,.31]);pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b',BASE_FIRME);corredor(calzada,width);
   }
  }
  const contorno=new THREE.Group();contorno.name='Perimetro_Cuajimalpa';route.add(contorno);
@@ -606,8 +607,8 @@ function cuajimalpaCourts(anillo){
   const sueloRojo=(w.id==='camino_en_medio'&&storedColor==='#c8c3b5')||(w.id==='franja_sur_futbol_rapido'&&storedColor==='#cdc6b8');
   const color=sueloRojo?'#a15e58':storedColor;
   // Con quiebres (andador lateral): una sola franja con uniones a inglete, sin escalones en el borde exterior.
-  if(pts.length>2){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(trazo(pts,width).map(([x,z])=>new THREE.Vector2(x,-z))),{depth:.2,bevelEnabled:false}),material(color));m.name='Andador_'+w.id;m.rotation.x=-Math.PI/2;m.position.y=.15;m.receiveShadow=true;sector.add(m);}
-  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;if(pts.length===2){const m=box(sector,'Andador_'+w.id,(ax+bx)/2,.25,(az+bz)/2,width,.2,len,color);m.rotation.y=Math.atan2(dx,dz);}const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}
+  if(pts.length>2){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(trazo(pts,width).map(([x,z])=>new THREE.Vector2(x,-z))),{depth:.35-BASE_FIRME,bevelEnabled:false}),material(color));m.name='Andador_'+w.id;m.rotation.x=-Math.PI/2;m.position.y=BASE_FIRME;m.receiveShadow=true;sector.add(m);}
+  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;if(pts.length===2){const m=box(sector,'Andador_'+w.id,(ax+bx)/2,(.35+BASE_FIRME)/2,(az+bz)/2,width,.35-BASE_FIRME,len,color);m.rotation.y=Math.atan2(dx,dz);}const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}
   if(w.id==='explanada_sur_canchas'&&pts.length===2){
    // 0088. Banda roja en la cabecera y borde amarillo a ras de la transición con la explanada gris.
    const [[ax,az],[bx,bz]]=pts,dx=bx-ax,dz=bz-az,largo=Math.hypot(dx,dz);

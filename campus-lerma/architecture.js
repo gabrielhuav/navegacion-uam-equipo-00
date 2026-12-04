@@ -314,6 +314,14 @@ export function createLermaArchitecture(ctx){
   meshPoly(world,data.nature.polygon,.11,'#bac0af','Terreno_de_contexto_sur');
   meshPoly(world,clip(data.nature.polygon,south,true),.12,'#9a9d73','Zona_natural_Los_Capulines');
   meshPoly(world,capulinStand,.16,'#758460','Manchon_de_capulines');
+  // El sendero interpretativo conserva su eje y sus 2,2 m incluso en los giros.
+  const trail=data.nature.trail,width=2.2/data.metersPerPixel;
+  if(trail.length<2)return;
+  const first=trail[0],last=trail.at(-1),name='Sendero_interpretativo_Los_Capulines';
+  if(trail.length>3&&first[0]===last[0]&&first[1]===last[1]){
+   const ring=trail.slice(0,-1);
+   surface(world,insetSite(ring,-width/2),.18,'#c7ba91',name,.09,[insetSite(ring,width/2)]);
+  }else pavement(world,trail.map(p=>[...p,width]),.18,'#c7ba91',name,.09);
  }
  function marker(m){
   const g=new THREE.Group();g.position.set(X(m.point[0]),0,Z(m.point[1]));g.name='Hito_'+m.id;g.userData={approximate:true,source:m.source};world.add(g);registerEditable('landmark_'+m.id,m.name,'landmark',g);
@@ -396,13 +404,28 @@ export function createLermaArchitecture(ctx){
    const horizontal=c-a>d-b;
    const outer=horizontal?[[a,d+.43],[c,d+.43]]:[[c+.43,b],[c+.43,d]];
    const inner=horizontal?[[a,d-.26],[c,d-.26]]:[[c-.26,b],[c-.26,d]];
-   grade(group,'Canto_bajo_de_las_plataformas_A_B',inner,outer,.307,.105,paving.edge);
+   // Leave the junction with the transverse platform flush across its full width.
+   const crossing=data.paths[2];
+   if(i===0&&crossing&&crossing[1]<=d&&crossing[3]>=d&&a<crossing[0]&&crossing[2]<c){
+    for(const [start,end] of [[a,crossing[0]],[crossing[2],c]]){
+     grade(group,'Canto_bajo_de_las_plataformas_A_B',[[start,d-.26],[end,d-.26]],[[start,d+.43],[end,d+.43]],.307,.105,paving.edge);
+    }
+   }else grade(group,'Canto_bajo_de_las_plataformas_A_B',inner,outer,.307,.105,paving.edge);
    if(horizontal)for(let x=a+5.3;x<c-.4;x+=5.3)seams.push([[x,b+.22],[x,d-.43]]);
    else for(let z=b+5.3;z<d-.4;z+=5.3)seams.push([[a+.22,z],[c-.43,z]]);
   }
   jointMesh(group,'Juntas_del_solado_A_B',seams,.307,.13,paving.joint);
   // Finish the ground directly at the known north elevations facing the
   // existing platform. This is an apron, not evidence of located doors.
+  // Bridge the narrow strip between the surveyed A2 footprint and existing southern slab.
+  const south=data.paths[1],a2=data.buildings.find(b=>b.id==='A2');
+  if(south&&a2&&!a2.offsetX&&!a2.offsetZ){
+   const wall=a2.polygons?.[0]?.slice(2,4);
+   if(wall?.length===2&&wall.every(([x,z])=>x>=south[0]&&x<=south[2]&&z<=south[1]&&south[1]-z<2)){
+    const [a,b]=wall;
+    surface(group,[a,b,[b[0],south[1]],[a[0],south[1]]],.305,paving.apron,'Encuentro_del_solado_sur_con_A2',.09);
+   }
+  }
   const northPlatform=data.paths[0];
   for(const id of ['B1','B3','B4','B5','B6']){
    const b=data.buildings.find(b=>b.id===id);
@@ -540,8 +563,6 @@ export function createLermaArchitecture(ctx){
   plazaG();
   academicPaving();
   perimeterAndAccess();
-  // Sendero interpretativo esquemático. No se exporta como ruta navegable.
-  line(world,data.nature.trail.map(p=>[X(p[0]),Z(p[1])]),'#c7ba91',2.2,.28);
   label('Los Capulines · zona natural',210,1,70,'place');
   courtDetails();curvedSportsRoof();for(const m of data.landmarks)marker(m);
   for(const road of data.roads.slice(0,1))for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.floor(Math.hypot(dx,dz)/28));for(let k=i===1?1:0;k<n;k++)solarLamp(X(a[0]+dx*k/n),Z(a[1]+dz*k/n)+6);}

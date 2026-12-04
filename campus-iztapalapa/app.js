@@ -113,9 +113,9 @@ function building(b){
   function volume(name,y,h,color,outline=shape){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}),material(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.name=name;m.castShadow=true;m.receiveShadow=true;g.add(m);}
   if(b.id==='L'){
    const local=poly.map(libraryLocal),left=clipLibrary(local,0,7,true),rear=clipLibrary(clipLibrary(local,0,7,false),1,8,true);
-   for(const points of [left,rear]){if(points.length<3)continue;const s=new THREE.Shape();points.map(libraryWorld).forEach((p,i)=>i?s.lineTo(X(p[0]),-Z(p[1])):s.moveTo(X(p[0]),-Z(p[1])));s.closePath();volume('Biblioteca_cuerpo_con_portico',.25,height*.68,'#a49b85',s);}
+   for(const points of [left,rear]){if(points.length<3)continue;const s=new THREE.Shape();points.map(libraryWorld).forEach((p,i)=>i?s.lineTo(X(p[0]),-Z(p[1])):s.moveTo(X(p[0]),-Z(p[1])));s.closePath();volume('Biblioteca_cuerpo_con_portico',.1,height*.68+.15,'#a49b85',s);}
    volume('Biblioteca_dintel',height*.68+.25,height*.32,'#a49b85');
-  }else volume('Cuerpo_aproximado',.25,height,b.id==='T'?'#bdc1b6':'#d6d3c5');
+  }else volume('Cuerpo_aproximado',.1,height+.15,b.id==='T'?'#bdc1b6':'#d6d3c5');
   volume('Azotea',height+.25,.35,b.roof||'#b8c0b6');
   if(!['L','T'].includes(b.id))for(let f=0;f<b.floors;f++)for(let i=0;i<poly.length;i++){const a=poly[i],q=poly[(i+1)%poly.length],dx=X(q[0])-X(a[0]),dz=Z(q[1])-Z(a[1]),length=Math.hypot(dx,dz);if(length<1)continue;const pane=box(g,'Ventana_nivel_'+f,(X(a[0])+X(q[0]))/2,f*data.storeyHeight+2,(Z(a[1])+Z(q[1]))/2,.14,1.1,length,'#526d70');pane.rotation.y=Math.atan2(dx,dz);}
  }
@@ -138,8 +138,8 @@ function generate(){
  clearEditSelection();labelLayer.replaceChildren();labels=[];buildingGroups.clear();editables.clear();world=new THREE.Group();world.name='UAM_'+UNIT.name;world.userData={units:'meters',approximate:true,reference:data.reference,unit:UNIT.name,dataLicense:data.license};scene.add(world);
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#90aa81','Predio_aproximado');
- for(const [i,poly]of(data.courts||[]).entries())meshPoly(world,poly,.31,'#4f906c','Cancha_aproximada_'+i);
- marcasCampoNorte(world,data.courts?.[0],{THREE,X,Z,box,material});
+ for(const [i,poly]of(data.courts||[]).entries())meshPoly(world,poly,.112,'#4f906c','Cancha_aproximada_'+i);
+ marcasCampoNorte(world,data.courts?.[0],{THREE,X,Z,box,material},.112);
  for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas)slab(world,plaza.rect,'#b87861');
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);

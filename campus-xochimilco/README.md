@@ -1,5 +1,11 @@
 # UAM Xochimilco · croquis editable
 
+## Revisión de diciembre de 2026
+
+El recorrido desde Bombas incorpora un ensanche donde se separan el andador deportivo y el corredor entre J y C. Otro paño marca la bifurcación hacia la biblioteca. La [revisión de 50 zonas](REVISION_50_ZONAS_DICIEMBRE.md) permite localizar ambos encuentros y contrastarlos con el inventario.
+
+Al exportar el GLB o guardar cambios, el visor comparte los tramos de índices y atributos que coinciden byte por byte. Los dos modelos distribuidos pesan 12,15 MB con marca y 12,01 MB sin marca. Conservan los 37 edificios y el detalle de las juntas de los ensanches.
+
 ## Llegadas como conjunto
 
 En la vista 3D, Calzada del Hueso y Calzada de las Bombas tienen continuidad entre el borde de calzada, la guarnición, la banqueta y los pórticos. Los remansos de pavimento llevan la llegada sur hacia el Jardín Picnic y la norte al corredor cubierto y a la explanada del Centro Cultural. Tres empalmes se leen como parte del estacionamiento, con el mismo asfalto y sin pintar cajones encima de la boca de maniobra.

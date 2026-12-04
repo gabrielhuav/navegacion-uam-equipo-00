@@ -113,6 +113,22 @@ for (const [suffix, marked] of [['', true], ['_sin_marca', false]]) {
   for (const name of ['Reja_frente_Vasco_de_Quiroga', 'Muro_poniente_de_contencion_aproximado',
     'Cerco_sobre_borde_del_talud', 'Cerco_posterior_trazo_aproximado', 'Reja_frente_Vasco_de_Quiroga_aleta'])
     assert.ok(triangles(name).length > 10, `Cierre ausente: ${name}`);
+  // Las tapas inferiores cuadradas de los postes principales miden 10.5 cm.
+  // Comprueba su apoyo en los triángulos del relieve, incluidos los dos taludes que se cruzan.
+  const apoyos = new Set();
+  for (const [a, b, c] of triangles('Cerco_sobre_borde_del_talud')) {
+    if (Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y) > .0001) continue;
+    if ((b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z) >= 0) continue;
+    const x0 = Math.min(a.x, b.x, c.x), x1 = Math.max(a.x, b.x, c.x);
+    const z0 = Math.min(a.z, b.z, c.z), z1 = Math.max(a.z, b.z, c.z);
+    if (Math.abs(x1 - x0 - .105) > .001 || Math.abs(z1 - z0 - .105) > .001) continue;
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2, key = `${x.toFixed(3)},${z.toFixed(3)}`;
+    if (apoyos.has(key)) continue;
+    apoyos.add(key);
+    const suelo = Math.max(.1, top('Ladera_montecito', x, z), top('Ladera_talud', x, z));
+    assert.ok(a.y <= suelo && a.y >= suelo - .10, `Poste en [${key}]: pie ${a.y}, suelo ${suelo}`);
+  }
+  assert.ok(apoyos.size > 90, 'Faltan apoyos del cerco oriental');
   assert.equal(objects.has('Marca_copyright_modelo'), marked);
   const porteria = objects.get('Porteria_Cuajimalpa_aproximada')[0];
   assert.equal(porteria.n.extras.editableId, 'porteria_cuajimalpa');

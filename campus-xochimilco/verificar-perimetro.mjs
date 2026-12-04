@@ -122,7 +122,7 @@ assert(!unmarked.mark && marked.mark);
 assert.deepEqual(marked.surfaces, unmarked.surfaces);
 const {surfaces} = marked;
 const paths = [...surfaces].filter(([name]) => /^(Firme|Bordillo|Umbral|Remanso)_/.test(name));
-assert.equal(paths.length, 55);
+assert.equal(paths.length, 57);
 for (const [name, triangles] of paths) {
   for (const {id, triangles: footprint} of buildings) {
     assert(!triangles.some(a => footprint.some(b => overlaps(a, b))), `${name} invade la huella de ${id}`);
@@ -145,6 +145,8 @@ for (const [i, id] of ['norte', 'centro', 'sur'].entries()) {
   meets('Firme_Eje_lateral_oriente', 'Firme_Acceso_estacionamiento_' + id);
 }
 for (const [plaza, ...approaches] of [
+  ['Distribuidor_deportivo', 'Bombas_peatonal', 'Andador_deportivo', 'Corredor_entre_J_y_C'],
+  ['Desembarco_biblioteca', 'Biblioteca_y_patio', 'Corredor_entre_J_y_C'],
   ['Hueso_Picnic', 'Hueso_peatonal', 'Borde_sur_y_Estacionamiento'],
   ['Borde_del_estacionamiento_sur', 'Borde_sur_y_Estacionamiento'],
   ['Bombas_portico_y_cubierta', 'Bombas_peatonal'],
@@ -153,4 +155,4 @@ for (const [plaza, ...approaches] of [
 ]) {
   for (const id of approaches) meets('Remanso_' + plaza, 'Firme_' + id);
 }
-console.log('Xochimilco: 6 vanos sin solape, 21 juntas continuas, 55 superficies sin invadir huellas, 2 frentes y 3 playas conectadas.');
+console.log('Xochimilco: 6 vanos sin solape, 21 juntas continuas, 57 superficies sin invadir huellas, 2 frentes y 3 playas conectadas.');

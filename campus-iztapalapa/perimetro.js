@@ -231,10 +231,25 @@ function dibujarVialidades(parent,trazo,api,scale){
   g.userData={approximate:true,displayOnly:true,source:'Plano CSE y relación con linderos OSM. No representa anchos medidos.'};parent.add(g);
   const xOffsets=[.01,2.65,2.89,11.7].map(m=>cierre(trazo.site,-m/scale));
   const sector=(id,start,end,color,y,from,to)=>{
-    const a=xOffsets[from].slice(start,end+1),b=xOffsets[to].slice(start,end+1).reverse();
-    const poly=[...a,...b];
-    meshPoly(g,poly,y,color,id);
-    if(from<2)faldon(g,poly,.03,y-.002,color,'Canto_'+id,api);
+    const draw=(a,b,name)=>{
+      const poly=[...a,...b.slice().reverse()];
+      meshPoly(g,poly,y,color,name);
+      if(from<2)faldon(g,poly,.03,y-.002,color,'Canto_'+name,api);
+    };
+    const a=xOffsets[from],b=xOffsets[to],v=trazo.vanos.caseta_5;
+    if(from!==1 || v.edge<start || v.edge>=end){
+      draw(a.slice(start,end+1),b.slice(start,end+1),id);
+      return;
+    }
+    // Interrumpir la guarnición exactamente en las dos alas rectas del vado.
+    const corte=(serie,lado)=>{
+      const profundidad=dot(sub(serie[v.edge],v.p),v.n)*scale;
+      const t=(profundidad+4.62)/1.77;
+      const ancho=v.width/2+.94+.44*t;
+      return add(add(v.p,mul(v.n,profundidad/scale)),mul(v.u,lado*ancho/scale));
+    };
+    draw([...a.slice(start,v.edge+1),corte(a,-1)],[...b.slice(start,v.edge+1),corte(b,-1)],id);
+    draw([corte(a,1),...a.slice(v.edge+1,end+1)],[corte(b,1),...b.slice(v.edge+1,end+1)],id+'_continuacion');
   };
   for(const [id,start,end] of [['Michoacan',7,10],['La_Purisima',10,22],['San_Rafael_Atlixco',35,54]]){
     sector('Banqueta_'+id,start,end,sueloIzt.acera,.131,0,1);
@@ -249,22 +264,35 @@ function dibujarVialidades(parent,trazo,api,scale){
     // El encuentro se ensancha en la acera, no se prolonga hasta formar
     // un cruce en la calle. Sobrepone el canto de la guarnición sólo en
     // el vano existente.
-    let encontro=[b0,b1,c1,d1,d0,c0];
+    let encontro=[b0,b1,c1,d1,d0,c0],filas;
     if(vehicle){
       const [e0,e1]=transversal(-4.62,a.width/2+.94);
       encontro=[e0,e1,b1,c1,d1,d0,c0,b0];
+      filas=[e0,e1,b0,b1,c0,c1,d0,d1];
     }
     const color=vehicle?sueloIzt.asfalto:sueloIzt.losa;
     const cota=(x,z)=>{
       const prof=(x-X(a.p[0]))*a.n[0]+(z-Z(a.p[1]))*a.n[1];
-      if(vehicle&&prof<-2.85)return .147+.09*Math.max(-1,(prof+2.85)/1.77);
-      return .147+(sueloIzt.nivel+.004-.147)*Math.max(0,Math.min(1,(prof+2.85)/2.15));
+      const arranque=vehicle?.166:.147;
+      if(vehicle&&prof<-2.85)return arranque+(arranque-.057)*Math.max(-1,(prof+2.85)/1.77);
+      return arranque+(sueloIzt.nivel+.004-arranque)*Math.max(0,Math.min(1,(prof+2.85)/2.15));
     };
     const m=meshPoly(g,encontro,0,color,'Encuentro_con_banqueta_'+a.id);
     const v=m.geometry?.attributes.position;
     // La geometría de meshPoly está en XY antes de rotar al plano X/Z.
     if(v){
-      for(let i=0;i<v.count;i++)v.setZ(i,cota(v.getX(i),-v.getY(i)));
+      if(filas){
+        // Cada pareja transversal delimita un cambio de pendiente. Un abanico
+        // sobre el octágono puede hundir una diagonal bajo el borde de la acera.
+        filas.forEach(([px,pz],i)=>{
+          const x=X(px),z=Z(pz);
+          v.setXYZ(i,x,-z,cota(x,z));
+          m.geometry.attributes.uv.setXY(i,x,-z);
+        });
+        m.geometry.setIndex([0,2,1,2,3,1,2,4,3,4,5,3,4,6,5,6,7,5]);
+      }else{
+        for(let i=0;i<v.count;i++)v.setZ(i,cota(v.getX(i),-v.getY(i)));
+      }
       m.geometry.computeVertexNormals();
     }
     faldon(g,encontro,.055,(x,z)=>cota(x,z)-.001,color,'Zanca_del_encuentro_'+a.id,api);

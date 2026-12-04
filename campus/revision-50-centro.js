@@ -105,12 +105,13 @@ function galeriaH(c) {
   if (!grupo) return;
   const {x, y, z} = piso.position;
   const {x: largo, y: espesor, z: ancho} = piso.scale;
-  const ras = y + espesor / 2 + .019;
+  const ras = y + espesor / 2 + .006;
   for (const lado of [-1, 1]) {
     box(grupo, 'H_canto_terracota_galeria', x, ras, z + lado * (ancho / 2 - .14),
       largo - .16, .003, .24, '#ad6954');
   }
-  for (let dx = -largo / 2 + .55; dx < largo / 2 - .3; dx += .94) {
+  // La cenefa prolonga una de cada dos juntas del piso de loseta de 0.47 m.
+  for (let dx = -largo / 2 + .47; dx < largo / 2 - .08; dx += .94) {
     box(grupo, 'H_junta_corta_en_borde_de_galeria', x + dx, ras + .003, z + ancho / 2 - .14,
       .035, .003, .24, '#cf9d85');
   }
@@ -148,9 +149,13 @@ function senderoHHP(c) {
   const {x, y, z} = camino.position;
   const {x: largo, y: espesor, z: ancho} = camino.scale;
   // Dos tonos de losa y sus juntas conservan el borde de concreto y el eje.
-  for (let dx = -largo / 2 + .06; dx + .92 < largo / 2; dx += 1.84) {
-    box(grupo, 'H_HP_losa_gris_entre_juntas', x + dx + .42, y + espesor / 2 + .003, z,
-      .84, .004, ancho - .36, '#b5b5aa');
+  const modulo = .92, mediaJunta = .017, borde = .16;
+  for (let inicio = 0; inicio < largo; inicio += 2 * modulo) {
+    const fin = Math.min(inicio + modulo, largo);
+    const anchoLosa = fin - inicio - 2 * mediaJunta;
+    if (anchoLosa <= 0) break;
+    box(grupo, 'H_HP_losa_gris_entre_juntas', x - largo / 2 + (inicio + fin) / 2, y + espesor / 2 + .003, z,
+      anchoLosa, .004, ancho - 2 * borde, '#b5b5aa');
   }
 }
 

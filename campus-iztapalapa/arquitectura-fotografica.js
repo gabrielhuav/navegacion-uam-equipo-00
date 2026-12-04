@@ -471,12 +471,12 @@ export function letrasExplanadaBiblioteca(parent,api) {
   rotulo(c,'SOY UAM',[0,.27,.06],1.65,'#e6e7df');
 }
 
-export function marcasCampoNorte(parent,poly,api){
+export function marcasCampoNorte(parent,poly,api,nivel=.31){
   // Sólo para el cuadrilátero norte registrado en el croquis. No presupone
   // la disciplina de los otros dos espacios ni dimensiones reglamentarias.
   if(poly?.length!==4 || Math.hypot(poly[0][0]-872.69,poly[0][1]-28.212)>1)return;
   const {THREE,X,Z}=api;
-  const g=new THREE.Group();g.name='Campo_norte_marcaje_esquematico';g.userData={approximate:true,source:'FUENTES.md'};parent.add(g);
+  const g=new THREE.Group();g.position.y=nivel-.31;g.name='Campo_norte_marcaje_esquematico';g.userData={approximate:true,source:'FUENTES.md'};parent.add(g);
   const c={...api,g,id:'campo_norte'}, corners=poly.map(([x,z])=>[X(x),Z(z)]);
   const at=(u,v)=>[corners[0][0]*(1-u)*(1-v)+corners[1][0]*u*(1-v)+corners[2][0]*u*v+corners[3][0]*(1-u)*v,
     .355,corners[0][1]*(1-u)*(1-v)+corners[1][1]*u*(1-v)+corners[2][1]*u*v+corners[3][1]*(1-u)*v];

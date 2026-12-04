@@ -17,7 +17,7 @@ export function bordeOriente(anillo, z) {
   return Math.max(...xs);
 }
 
-export function tramosPerimetro(anillo, niveles = []) {
+export function tramosPerimetro(anillo, niveles = [], trazado = anillo) {
   const tramos = [], bocas = [];
   for (let i = 1; i < anillo.length; i++) {
     const a = anillo[i - 1], b = anillo[i], [ax, az] = a, [bx, bz] = b;
@@ -27,7 +27,10 @@ export function tramosPerimetro(anillo, niveles = []) {
     const oriente = !frente && Math.min(ax, bx) > 55;
     const cortes = [0, 1], insertar = t => { if (t > 0 && t < 1) cortes.push(t); };
     if (frente && bx !== ax) FRENTE_PORTERIA.forEach(x => insertar((x - ax) / (bx - ax)));
-    if (oriente && bz !== az) niveles.forEach(z => insertar((z - az) / (bz - az)));
+    if (oriente) {
+      const za = trazado[i - 1][1], zb = trazado[i][1];
+      if (za !== zb) niveles.forEach(z => insertar((z - za) / (zb - za)));
+    }
     cortes.sort((x, y) => x - y);
     const en = t => [interp(ax, bx, t), interp(az, bz, t)];
     for (let j = 1; j < cortes.length; j++) {
@@ -62,15 +65,16 @@ function lineaInterior(anillo, reserva) {
 
 export function construirPerimetro(grupo, anillo, cerros, torrePorteria, material) {
   const niveles = cerros.flatMap(c => c.estaciones);
-  const {tramos, bocas} = tramosPerimetro(anillo, niveles);
-  const cota = ([x, z]) => Math.max(.1, ...cerros.map(c => c.cota(x, z)));
   const interior = lineaInterior(anillo, .41);
+  const {tramos, bocas} = tramosPerimetro(anillo, niveles, interior);
+  const cota = ([x, z]) => Math.max(.1, ...cerros.map(c => c.cota(x, z)));
   const situar = (i, t) => interior[i - 1].map((n, k) => interp(n, interior[i][k], t));
   const juegos = new Map();
   const juego = exterior => {
     if (!juegos.has(exterior)) juegos.set(exterior, {metales: {}, pared: new Combinador(), coronacion: new Combinador(), juntas: new Combinador()});
     return juegos.get(exterior);
   };
+  let finOrienteAnterior = null;
   const barrera = (a, b, tipo, exterior = false) => {
     const {metales, pared, coronacion, juntas} = juego(exterior), yA = cota(a), yB = cota(b);
     const [ax, az] = a, [bx, bz] = b, l = corto(a, b);
@@ -103,17 +107,47 @@ export function construirPerimetro(grupo, anillo, cerros, torrePorteria, materia
     const metal = metales[tipo] ??= new Combinador();
     const frontal = tipo === 'frente', h = frontal ? 2.15 : 1.68, paso = frontal ? .37 : .61;
     const paneles = Math.max(1, Math.ceil(l / 3));
-    for (const rail of [.24, h - .2]) metal.viga(alza(p(0), rail), alza(p(1), rail), frontal ? .085 : .055);
+    const perfil = [];
+    const compartePoste = tipo === 'oriente' && finOrienteAnterior && corto(a, finOrienteAnterior) < 1e-6;
+    if (tipo === 'oriente') finOrienteAnterior = b;
+    const sobreTerreno = t => {
+      const v = p(t);
+      if (tipo === 'oriente') {
+        v[1] = cota([v[0], v[2]]);
+        perfil.push(v);
+      }
+      return v;
+    };
+    const travesanos = (inicio, fin) => {
+      for (const rail of [.24, h - .2]) metal.viga(alza(inicio, rail), alza(fin, rail), frontal ? .085 : .055);
+    };
+    if (tipo !== 'oriente') travesanos(p(0), p(1));
     for (let i = 0; i <= paneles; i++) {
-      const v = p(i / paneles), w = frontal ? .14 : .105;
-      metal.viga(alza(v, -.06), alza(v, h), w);
+      const v = sobreTerreno(i / paneles), w = frontal ? .14 : .105;
+      if (i > 0 || !compartePoste) metal.viga(alza(v, -.06), alza(v, h), w);
       if (i === paneles) break;
       const n = Math.max(1, Math.ceil(l / paneles / paso));
       for (let j = 1; j < n; j++) {
-        const q = p((i + j / n) / paneles);
+        const q = sobreTerreno((i + j / n) / paneles);
         metal.viga(alza(q, .12), alza(q, h - .035), frontal ? .071 : .052);
       }
     }
+    // Los postes y barrotes son equidistantes en planta. Se unen los paños
+    // que quedan a menos de 1.5 cm de un solo travesaño recto.
+    function travesanosDelPerfil(inicio, fin) {
+      let quiebre = inicio, errorMaximo = .015;
+      for (let i = inicio + 1; i < fin; i++) {
+        const y = interp(perfil[inicio][1], perfil[fin][1], (i - inicio) / (fin - inicio));
+        const error = Math.abs(perfil[i][1] - y);
+        if (error > errorMaximo) { quiebre = i; errorMaximo = error; }
+      }
+      if (quiebre === inicio) travesanos(perfil[inicio], perfil[fin]);
+      else {
+        travesanosDelPerfil(inicio, quiebre);
+        travesanosDelPerfil(quiebre, fin);
+      }
+    }
+    if (perfil.length) travesanosDelPerfil(0, perfil.length - 1);
   };
   for (const t of tramos) barrera(situar(t.indice, t.t), situar(t.indice, t.u), t.tipo);
   // La aleta corta enlaza la reja fija con el ala del tótem. Solo se dibuja

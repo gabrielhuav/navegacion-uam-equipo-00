@@ -1801,7 +1801,8 @@ function parkingArea(r,id,title){
  const physical=[...site.hard,...site.pedestrian],reserved=[...physical,...site.roads,...laneBlocks];
  for(const side of [-1,1]){
   draw.draw('Guarnicion_estacionamiento',0,.32,side*(d/2-.24),w,.14,.48,curb,reserved);
-  if(id!=='parking_5')draw.draw('Guarnicion_estacionamiento',side*(w/2-.24),.32,0,.48,.14,d,curb,reserved);
+  // Los cabezales ya ocupan los últimos 48 cm de cada lateral.
+  if(id!=='parking_5'&&d>.96)draw.draw('Guarnicion_estacionamiento',side*(w/2-.24),.32,0,.48,.14,d-.96,curb,reserved);
  }
  function median(x,z,mw,md){
   const margen=[...reserved,...recintoObservado];

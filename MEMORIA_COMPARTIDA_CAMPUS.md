@@ -627,3 +627,18 @@ El usuario autorizó commit y push al PR #23 existente; no autorizó aprobación
 - En AZC se unificó el pavimento de los estacionamientos y sus colectores, se despejaron las reservas de los andadores y jardines, y se suprimieron las cebras genéricas sin desembarco peatonal. Se conservaron las llegadas modeladas y las dos canchas. El visor tiene ocho cámaras del conjunto y sus encuentros.
 - En Cuajimalpa el trabajo principal enlaza el patio norte, los taludes y la Torre III. Iztapalapa enlaza sus vanos con el eje de explanadas. Lerma une las llegadas de Las Garzas con la caseta y la secuencia F–G, sin bardear Los Capulines. Xochimilco une las llegadas de Hueso y Bombas con las plazas y estacionamientos, sin cambiar el acceso de servicio de Hacienda.
 - La revisión visual compara cada encuadre con la misma cámara. Las cinco unidades conservan sus datos, georreferencias, encuadres del plano y máscaras alfa. No cambia la red de AZC ni se registra una red nueva en las demás unidades.
+# Revisión de 250 zonas UAM y siete mapas del IPN · diciembre de 2026
+
+Las cinco unidades cuentan con inventarios de 50 zonas con anclas verificables, enlazados en el [README](README.md). La base de comparación es `1b6ff90`. Se regeneraron las dos variantes del modelo y el visor de cada unidad. Los planos mantienen su georreferencia y transparencia. El de Iztapalapa también conserva los colores del anterior, según la comparación de ambas proyecciones.
+
+| Unidad | Cambio comprobado en la maqueta |
+|---|---|
+| Azcapotzalco | Se ajustaron los encuentros entre guarniciones de estacionamiento y los remates en H y el andador H–HP. El escenario canónico conserva 418 cajones modelados. |
+| Cuajimalpa | Los pavimentos alcanzan la cota del predio y los 129 postes principales del cerco oriental apoyan en la ladera. Los dos GLB pesan menos que sus predecesores. |
+| Iztapalapa | Se asentaron las canchas y los edificios. El vado de El Gallito sigue tres franjas de pendiente para enlazar con la banqueta en todo el ancho comprobado. |
+| Lerma | La solera enlaza A2 con la plataforma y el cruce A–B deja libre un ancho de 5,253 m. En Los Capulines una cinta continua conserva los siete giros del trazado interpretativo. |
+| Xochimilco | Dos ensanches dan continuidad a los encuentros del andador deportivo y la biblioteca. Se conservaron los seis vanos y la entrada de servicio de Hacienda. Diez identificaciones de edificios siguen siendo provisionales. |
+
+En conjunto, los 25 archivos distribuidos de la UAM (dos GLB, dos planos y un visor por unidad) pasan de 99 552 569 a 97 845 497 bytes de Git. El exportador de Xochimilco comparte las secuencias idénticas de índices y atributos que se repiten en las rejas y en las juntas. Cada vista de esos datos conserva sus bytes, longitud y alineación originales. Las medidas de paso, altura y ubicación de esta revisión proceden del modelo.
+
+El [selector de mapas del IPN](mapas-ipn/index.html) abre ESCOM y siete mapas nuevos con un visor compartido, sin instalar dependencias. Las cuatro ESIME se identifican por sede. Las otras unidades son UPIBI, UPIICSA y UPIITA. Los 126 lugares seleccionables proceden de los croquis y directorios del IPN. UPIITA documenta además las huellas de OpenStreetMap y su atribución. El relieve representa volúmenes aproximados. Las fuentes y límites están en la carpeta de cada plantel.
