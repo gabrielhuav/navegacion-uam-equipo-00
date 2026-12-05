@@ -8,7 +8,8 @@
 | UEA | Administración de Proyectos de Software (1151055) · UAM Azcapotzalco |
 | Profesor | M. en C. Gabriel Hurtado Avilés |
 | Trimestre | 26-O |
-| Versión | `v0.4.0` · Prototipo 4 |
+| Prototipo de referencia | P4 · `v0.4.0` |
+| Versión de Salones UAM en Google Play | [Registro de publicación de `0.6.0` (11)](docs/publicacion/0.6.0/PUBLICACION.md) |
 
 ## Introducción
 
@@ -33,6 +34,20 @@ La app está hecha dos veces para que sirva de base a cualquier equipo:
 
 Tu equipo usa **una** de las dos.
 
+## Probar Salones UAM en Android
+
+La app de Google Play se compila desde [`app-kmp/`](app-kmp/README.md). El APK de prueba incluye los planos 2D y los modelos 3D actualizados de Azcapotzalco, Cuajimalpa, Iztapalapa, Lerma, Xochimilco y ESCOM. El buscador de rutas está disponible en Azcapotzalco y ESCOM.
+
+En las [ejecuciones de CI de la rama del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/actions/workflows/ci.yml?query=branch%3Afeature%2Fcorpus-escom), abre una ejecución exitosa del PR y descarga **Salones-UAM-Prueba** desde *Artifacts*. Descomprime el ZIP e instala `Salones-UAM-Prueba.apk`. Tiene el identificador `ovh.gabrielhuav.salones.prueba` y se instala junto a la versión de Google Play.
+
+Para compilarlo localmente, abre `app-kmp/` en Android Studio y ejecuta desde su terminal:
+
+```powershell
+.\gradlew.bat :androidApp:assembleDebug -PsalonesPrueba=true
+```
+
+El archivo generado queda en `app-kmp/androidApp/build/outputs/apk/debug/androidApp-debug.apk`. En el teléfono, elige el plantel en **Tema** y abre **2D** o **3D**. El modo **Noche** nativo cambia la iluminación general del modelo. Las lámparas que proyectan luz sobre los andadores funcionan en los visores web.
+
 ## El campus: un diseño para la web y las dos apps
 
 Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<Unidad>.glb`), su plano 2D (`plano_2d.png`) y su georreferencia (`georreferencia.json`). Al compilar, Gradle copia esos archivos a las dos apps: nadie edita copias.
@@ -46,17 +61,17 @@ Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<
 | Xochimilco | [`campus-xochimilco/`](campus-xochimilco/README.md) |
 | ESCOM (IPN), campus aparte | [`campus-escom/`](campus-escom/README.md), con su red de caminos (`rutas.json`, borrador) |
 
-El editor de cada unidad se abre desde su carpeta con `node server.mjs`; la terminal muestra la dirección. Los croquis y la red de caminos son aproximados: no son levantamientos topográficos. Los datos derivados de OpenStreetMap están bajo ODbL; ver `FUENTES.md` de cada carpeta. Los verificadores están en la raíz (`node verificar-rutas.mjs`, `node verificar-campus-unidades.mjs`, …).
+El editor de cada unidad se abre desde su carpeta con `node server.mjs`. La terminal muestra la dirección. Los croquis y las redes de caminos son aproximados. Los datos derivados de OpenStreetMap están bajo ODbL. Consulta `FUENTES.md` en cada carpeta. Puedes comprobar el contrato de Azcapotzalco con `node campus/validacion/verificar_contrato_actual.mjs campus` y el alumbrado con `node verificar-alumbrado-uam.mjs`.
 
 La [revisión de bardas, accesos y andadores](docs/REVISION_PERIMETROS_UAM_2026-11-28.md) permite comparar las cinco unidades con la misma cámara antes y después de los cambios. Los enlaces de pavimento fuera de Azcapotzalco son parte de la maqueta y no añaden rutas al buscador.
 
 La [revisión de integración del suelo](docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md) muestra cómo se unen las banquetas, los estacionamientos y los edificios, con ocho vistas de Azcapotzalco y comparativas de las otras cuatro unidades.
 
-La revisión de diciembre cubre 50 zonas por unidad. Cada inventario indica qué se comprobó o corrigió en el modelo. [Azcapotzalco](campus/REVISION_50_ZONAS_DICIEMBRE.md) · [Cuajimalpa](campus-cuajimalpa/REVISION_50_ZONAS_DICIEMBRE.md) · [Iztapalapa](campus-iztapalapa/REVISION_50_ZONAS_DICIEMBRE.md) · [Lerma](campus-lerma/REVISION_50_ZONAS_DICIEMBRE.md) · [Xochimilco](campus-xochimilco/REVISION_50_ZONAS_DICIEMBRE.md).
+La primera pasada de diciembre documentó 50 zonas por unidad UAM. [Azcapotzalco](campus/REVISION_50_ZONAS_DICIEMBRE.md) · [Cuajimalpa](campus-cuajimalpa/REVISION_50_ZONAS_DICIEMBRE.md) · [Iztapalapa](campus-iztapalapa/REVISION_50_ZONAS_DICIEMBRE.md) · [Lerma](campus-lerma/REVISION_50_ZONAS_DICIEMBRE.md) · [Xochimilco](campus-xochimilco/REVISION_50_ZONAS_DICIEMBRE.md).
 
 Desde el clon local, abre el [selector de mapas del IPN](mapas-ipn/index.html) en un navegador. Reúne el visor de ESCOM y siete croquis nuevos en planta y relieve de ESIME Azcapotzalco, Culhuacán, Ticomán y Zacatenco, UPIBI, UPIICSA y UPIITA. Cada croquis permite consultar los lugares y abrir la fuente de su plantel. La cartografía nueva se distribuye como archivos web independientes de las aplicaciones móviles.
 
-La [revisión de 100 zonas por plantel](docs/REVISION_100_ZONAS_Y_NOCHE.md) reúne los trece inventarios de la UAM y el IPN. En los cinco visores UAM puedes cambiar entre **Día** y **Noche**. Las [capturas del alumbrado](docs/capturas/alumbrado-uam.jpg) muestran cada unidad desde la misma cámara en ambos modos.
+La [revisión de 100 zonas por plantel](docs/REVISION_100_ZONAS_Y_NOCHE.md) reúne 1,300 zonas de cinco unidades UAM y ocho escuelas del IPN. Las [comparativas antes y después](docs/COMPARATIVA_DICIEMBRE.md) incluyen los estacionamientos de Azcapotzalco y los cambios en los demás planteles. En los cinco visores web UAM puedes seleccionar **Día** o **Noche**. Las [capturas del alumbrado](docs/capturas/alumbrado-uam.jpg) muestran cada unidad desde la misma cámara en ambos modos.
 
 ## Cómo ejecutarlo desde un clon limpio
 
@@ -79,7 +94,7 @@ En el emulador, la ubicación se cambia en **Extended controls (⋯) → Locatio
 
 - **Mapa / 2D / 3D**: el campus sobre el mapa real, sólo el plano, o el modelo 3D (un dedo gira e inclina, dos acercan).
 - **Tema ▾**: claro u oscuro, el color de una de las cinco unidades (pregunta si quieres ir a su campus) y día o noche.
-- **Ruta** (Azcapotzalco): origen (tu ubicación o un lugar) y destino; la tarjeta dice metros y minutos a pie.
+- **Ruta** (Azcapotzalco y ESCOM): elige el origen y el destino. La tarjeta indica metros y minutos a pie.
 - **⚙ Ajustes**: el modo desarrollador permite quitar la marca de agua temporal «copyright @gabrielhuav».
 
 ## Estructura
