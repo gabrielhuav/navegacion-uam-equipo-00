@@ -1,39 +1,37 @@
-# navegacion-uam-equipo-00
+# Salones UAM
 
-**Salones UAM · Prototipos 1 a 4: ¿dónde estoy?, el campus, las rutas y la ESCOM**
+App Android para orientarse en las cinco unidades de la UAM y en ESCOM, con planos 2D, modelos 3D y rutas peatonales en Azcapotzalco y ESCOM.
 
-| | |
-|---|---|
-| Equipo | 00 · repositorio de ejemplo del profesor (tu equipo escribe aquí integrantes y matrículas) |
-| UEA | Administración de Proyectos de Software (1151055) · UAM Azcapotzalco |
-| Profesor | M. en C. Gabriel Hurtado Avilés |
-| Trimestre | 26-O |
-| Versión | `v0.4.0` · Prototipo 4 |
+## Publicación en Google Play
 
-## Introducción
+**Salones UAM 0.6.0 (código 11) se publicó en producción al 100 % en México el 21 de noviembre de 2026.** El [PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/23) documenta el paso de la prueba cerrada al lanzamiento público. [Instalar Salones UAM desde Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX)
 
-Un alumno de nuevo ingreso tiene su horario, pero no sabe dónde está el salón que dice. El objetivo del proyecto es que una persona que nunca ha estado en la UAM llegue sola a su salón, guiada con realidad aumentada, realidad virtual o ambas.
+La **0.5.0 (10)** se distribuyó en la prueba cerrada **Tarea 3 - Curso**. Tras aprobarse el acceso a producción, se promovió el mismo AAB firmado de la **0.6.0 (11)** que había pasado por esa pista. El registro conserva el paquete `ovh.gabrielhuav.salones`, el commit de compilación y la huella SHA-256 del AAB. [Registro de publicación](docs/publicacion/0.6.0/PUBLICACION.md)
 
-La app se construye por **prototipos** (ver [docs/prototipos.md](docs/prototipos.md)):
+## Qué entregó el PR #23
 
-| Prototipo | Qué hace | Versión |
-|---|---|---|
-| **P1 · ¿Dónde estoy?** | Da permiso de ubicación y el mapa se centra en donde estás. | `v0.1.0` |
-| **P2 · El campus** | El campus de tu unidad sobre el mapa real, en 2D y en 3D; temas con el color de cada unidad, modo claro u oscuro, día o noche, y las cinco unidades. | `v0.2.0` |
-| **P3 · Rutas** | En Azcapotzalco, de tu ubicación o de un lugar a otro, por el camino más corto. | `v0.3.0` |
-| **P4 · ESCOM** | La ESCOM del IPN como campus aparte, con Mapa, 2D, 3D y rutas. | `v0.4.0` |
-| **Después · Guía** | Llegar sola o solo con AR, RV o ambas. Por definir. | |
+- **Mapa de Azcapotzalco publicado en la 0.6.0.** Incluye las plazas de ajedrez de HO y HP, la revisión de la cancha de Fútbol 7 y sus gradas, y 27 destinos adicionales con el piso documentado. Para esos destinos, la ruta llega al acceso del edificio. [Cambios del mapa publicado](campus/REVISION_POR_ZONAS_2026-11-21.md)
+- **Reconocimiento experimental de edificios en Android.** La cámara permite elegir una galería por campus en Azcapotzalco y ESCOM. **Actual (0.5.0)** es la opción predeterminada. **Maestro confirmado** y **Combinado experimental** permiten comparar resultados. La evaluación interna mostró resultados distintos según el campus. [Resultados y alcance de la evaluación](entrenamiento/comparacion_corpus/RESULTADOS.md)
+- **Revisión de mapas en diciembre.** Después del lanzamiento, se revisaron 1,300 zonas en cinco unidades UAM y ocho escuelas del IPN. Se integraron los estacionamientos de Azcapotzalco con los accesos y andadores, se añadió iluminación nocturna a los cinco visores web UAM y se incorporaron siete croquis web del IPN. [Antes y después](docs/COMPARATIVA_DICIEMBRE.md) · [Inventarios y fuentes](docs/REVISION_100_ZONAS_Y_NOCHE.md)
+- **APK para probar la revisión de diciembre.** La compilación de prueba lleva a Android los planos y modelos actualizados de las cinco UAM y de ESCOM. Está pendiente la prueba en un teléfono físico antes de preparar la siguiente actualización de Google Play. [Cómo probar el APK](#probar-la-revisión-de-diciembre-en-android)
 
-La app está hecha dos veces para que sirva de base a cualquier equipo:
+<a name="probar-salones-uam-en-android"></a>
 
-| Carpeta | Tecnología | Basada en |
-|---|---|---|
-| [`app-flutter/`](app-flutter/) | Flutter (Dart): `geolocator`, `flutter_map` y `model_viewer_plus` (3D) | [HolaMundoFlutter](https://github.com/gabrielhuav/Flutter-Projects/tree/main/HolaMundoFlutter) |
-| [`app-kmp/`](app-kmp/) | Kotlin Multiplatform con Compose; Filament para el 3D en Android | [HolaMundoKMP](https://github.com/gabrielhuav/HolaMundoKMP) y [Kotlin-Maps-Example](https://github.com/gabrielhuav/Kotlin-Maps-Example) |
+## Probar la revisión de diciembre en Android
 
-Tu equipo usa **una** de las dos.
+La aplicación Android se compila desde [`app-kmp/`](app-kmp/README.md). La revisión de diciembre se distribuye como **Salones UAM Prueba** y se instala junto a la versión de Google Play con el identificador `ovh.gabrielhuav.salones.prueba`.
 
-## El campus: un diseño para la web y las dos apps
+Abre una ejecución exitosa del PR, descarga **Salones-UAM-Prueba** desde *Artifacts*, descomprime el ZIP e instala `Salones-UAM-Prueba.apk`. [Ejecuciones de CI de la rama del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/actions/workflows/ci.yml?query=branch%3Afeature%2Fcorpus-escom)
+
+Para compilarlo localmente, abre `app-kmp/` en Android Studio y ejecuta desde su terminal:
+
+```powershell
+.\gradlew.bat :androidApp:assembleDebug -PsalonesPrueba=true
+```
+
+El archivo generado queda en `app-kmp/androidApp/build/outputs/apk/debug/androidApp-debug.apk`. En el teléfono, elige el plantel en **Tema** y abre **2D** o **3D**. El modo **Noche** nativo cambia la iluminación general del modelo. Las lámparas que proyectan luz sobre los andadores funcionan en los visores web.
+
+## Mapas y visores
 
 Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<Unidad>.glb`), su plano 2D (`plano_2d.png`) y su georreferencia (`georreferencia.json`). Al compilar, Gradle copia esos archivos a las dos apps: nadie edita copias.
 
@@ -46,7 +44,46 @@ Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<
 | Xochimilco | [`campus-xochimilco/`](campus-xochimilco/README.md) |
 | ESCOM (IPN), campus aparte | [`campus-escom/`](campus-escom/README.md), con su red de caminos (`rutas.json`, borrador) |
 
-El editor de cada unidad se abre desde su carpeta con `node server.mjs`; la terminal muestra la dirección. Los croquis y la red de caminos son aproximados: no son levantamientos topográficos. Los datos derivados de OpenStreetMap están bajo ODbL; ver `FUENTES.md` de cada carpeta. Los verificadores están en la raíz (`node verificar-rutas.mjs`, `node verificar-campus-unidades.mjs`, …).
+El editor de cada unidad se abre desde su carpeta con `node server.mjs`. La terminal muestra la dirección. Los croquis y las redes de caminos son aproximados. Los datos derivados de OpenStreetMap están bajo ODbL. Consulta `FUENTES.md` en cada carpeta. Puedes comprobar el contrato de Azcapotzalco con `node campus/validacion/verificar_contrato_actual.mjs campus` y el alumbrado con `node verificar-alumbrado-uam.mjs`.
+
+La [revisión de bardas, accesos y andadores](docs/REVISION_PERIMETROS_UAM_2026-11-28.md) permite comparar las cinco unidades con la misma cámara antes y después de los cambios. Los enlaces de pavimento fuera de Azcapotzalco son parte de la maqueta y no añaden rutas al buscador.
+
+La [revisión de integración del suelo](docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md) muestra cómo se unen las banquetas, los estacionamientos y los edificios, con ocho vistas de Azcapotzalco y comparativas de las otras cuatro unidades.
+
+La primera pasada de diciembre documentó 50 zonas por unidad UAM. [Azcapotzalco](campus/REVISION_50_ZONAS_DICIEMBRE.md) · [Cuajimalpa](campus-cuajimalpa/REVISION_50_ZONAS_DICIEMBRE.md) · [Iztapalapa](campus-iztapalapa/REVISION_50_ZONAS_DICIEMBRE.md) · [Lerma](campus-lerma/REVISION_50_ZONAS_DICIEMBRE.md) · [Xochimilco](campus-xochimilco/REVISION_50_ZONAS_DICIEMBRE.md).
+
+Desde el clon local, abre el [selector de mapas del IPN](mapas-ipn/index.html) en un navegador. Reúne el visor de ESCOM y siete croquis nuevos en planta y relieve de ESIME Azcapotzalco, Culhuacán, Ticomán y Zacatenco, UPIBI, UPIICSA y UPIITA. Cada croquis permite consultar los lugares y abrir la fuente de su plantel. La cartografía nueva se distribuye como archivos web independientes de las aplicaciones móviles.
+
+La [revisión de 100 zonas por plantel](docs/REVISION_100_ZONAS_Y_NOCHE.md) reúne 1,300 zonas de cinco unidades UAM y ocho escuelas del IPN. Las [comparativas antes y después](docs/COMPARATIVA_DICIEMBRE.md) incluyen los estacionamientos de Azcapotzalco y los cambios en los demás planteles. En los cinco visores web UAM puedes seleccionar **Día** o **Noche**. Las [capturas del alumbrado](docs/capturas/alumbrado-uam.jpg) muestran cada unidad desde la misma cámara en ambos modos.
+
+## Proyecto docente
+
+| | |
+|---|---|
+| Equipo | 00 · repositorio de ejemplo del profesor (tu equipo escribe aquí integrantes y matrículas) |
+| UEA | Administración de Proyectos de Software (1151055) · UAM Azcapotzalco |
+| Profesor | M. en C. Gabriel Hurtado Avilés |
+| Trimestre | 26-O |
+| Prototipo de referencia | P4 · `v0.4.0` |
+
+Un alumno de nuevo ingreso tiene su horario, pero no sabe dónde está el salón que dice. El objetivo del proyecto es que una persona que nunca ha estado en la UAM llegue sola a su salón, guiada con realidad aumentada, realidad virtual o ambas.
+
+La app se construye por [prototipos](docs/prototipos.md).
+
+| Prototipo | Qué hace | Versión |
+|---|---|---|
+| **P1 · ¿Dónde estoy?** | Da permiso de ubicación y el mapa se centra en donde estás. | `v0.1.0` |
+| **P2 · El campus** | El campus de tu unidad sobre el mapa real, en 2D y en 3D; temas con el color de cada unidad, modo claro u oscuro, día o noche, y las cinco unidades. | `v0.2.0` |
+| **P3 · Rutas** | En Azcapotzalco, de tu ubicación o de un lugar a otro, por el camino más corto. | `v0.3.0` |
+| **P4 · ESCOM** | La ESCOM del IPN como campus aparte, con Mapa, 2D, 3D y rutas. | `v0.4.0` |
+| **Después · Guía** | Llegar sola o solo con AR, RV o ambas. Por definir. | |
+
+Cada equipo elige una implementación de referencia.
+
+| Carpeta | Tecnología | Basada en |
+|---|---|---|
+| [`app-flutter/`](app-flutter/) | Flutter (Dart): `geolocator`, `flutter_map` y `model_viewer_plus` (3D) | [HolaMundoFlutter](https://github.com/gabrielhuav/Flutter-Projects/tree/main/HolaMundoFlutter) |
+| [`app-kmp/`](app-kmp/) | Kotlin Multiplatform con Compose; Filament para el 3D en Android | [HolaMundoKMP](https://github.com/gabrielhuav/HolaMundoKMP) y [Kotlin-Maps-Example](https://github.com/gabrielhuav/Kotlin-Maps-Example) |
 
 ## Cómo ejecutarlo desde un clon limpio
 
@@ -69,7 +106,7 @@ En el emulador, la ubicación se cambia en **Extended controls (⋯) → Locatio
 
 - **Mapa / 2D / 3D**: el campus sobre el mapa real, sólo el plano, o el modelo 3D (un dedo gira e inclina, dos acercan).
 - **Tema ▾**: claro u oscuro, el color de una de las cinco unidades (pregunta si quieres ir a su campus) y día o noche.
-- **Ruta** (Azcapotzalco): origen (tu ubicación o un lugar) y destino; la tarjeta dice metros y minutos a pie.
+- **Ruta** (Azcapotzalco y ESCOM): elige el origen y el destino. La tarjeta indica metros y minutos a pie.
 - **⚙ Ajustes**: el modo desarrollador permite quitar la marca de agua temporal «copyright @gabrielhuav».
 
 ## Estructura

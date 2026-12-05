@@ -1,3 +1,4 @@
+import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
@@ -18,10 +19,11 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#ed
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 mount.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog('#edf1ed',1400,2300);
-scene.add(new THREE.HemisphereLight('#fff6e6','#4b6750',2.3));
+const hemi=new THREE.HemisphereLight('#fff6e6','#4b6750',2.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff3de',3);sun.position.set(-280,550,320);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,near:1,far:1200});sun.shadow.bias=-.0003;sun.shadow.normalBias=.5;scene.add(sun);
 const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.OrthographicCamera(-460,460,270,-270,1,2500);let camera=perspective;
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=30;controls.maxDistance=1500;controls.maxPolarAngle=THREE.MathUtils.degToRad(78);controls.target.set(0,0,10);
+const alumbrado=crearAlumbrado({scene,hemi,sun});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 function material(color){if(!matCache.has(color))matCache.set(color,new THREE.MeshStandardMaterial({color,roughness:.88}));return matCache.get(color);}
@@ -62,7 +64,13 @@ function tree(px,py,size=1,palm=false,elevation=0){
  registerEditable('tree_'+px+'_'+py,(palm?'Palmera':'Árbol')+' · '+Math.round(X(px))+', '+Math.round(Z(py))+' m','tree',group);
  const x=0,z=0,trunk=new THREE.Mesh(cylinder,material('#75654c'));trunk.name=palm?'Palmera_tronco':'Árbol_tronco';trunk.scale.set(palm?.3:.4,palm?12:4,.4);trunk.position.set(x,(palm?6:2)+elevation,z);trunk.castShadow=true;group.add(trunk);
  if(palm){for(let a=0;a<8;a++){const leaf=new THREE.Mesh(crown,material('#567d3d'));leaf.scale.set(3.5,.4,.8);leaf.rotation.y=a*Math.PI/4;leaf.position.set(x+1.2*Math.cos(a*Math.PI/4),12+elevation,z+1.2*Math.sin(a*Math.PI/4));group.add(leaf);}}
- else {const c=new THREE.Mesh(crown,material(['#47774e','#5b8557','#689460'][Math.floor(px+py)%3]));c.scale.set(2.9*size,3.3*size,2.9*size);c.position.set(x,5*size+elevation,z);c.castShadow=true;group.add(c);}
+ else {
+  const grove=lermaArchitecture.isCapulinStand(px,py),index=Math.floor(px+py)%3;
+  const colors=grove?['#495e46','#596d49','#617654']:['#577650','#698153','#7a8d60'];
+  const c=new THREE.Mesh(crown,material(colors[index]));
+  c.scale.set(Math.min(3.8,(grove?3.7:2.65)*size),(grove?3.15:2.95)*size,Math.min(3.8,(grove?3.45:2.55)*size));
+  c.position.set(x,(grove?5:4.6)*size+elevation,z);c.castShadow=true;group.add(c);
+ }
 }
 function inside(px,py,poly){let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a[1]>py)!=(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;}
 function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if((data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
@@ -72,7 +80,7 @@ function generate(){
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#b1be94','Predio_aproximado');
  lermaArchitecture=createLermaArchitecture({data,world,X,Z,box,material,meshPoly,line,label,tree,registerEditable});
- for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
+ for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
  lermaArchitecture.environment();
@@ -82,7 +90,7 @@ function generate(){
  const placed=[];
  for(let n=0;n<2400&&placed.length<350;n++){const px=Math.min(...xs)+rand()*(Math.max(...xs)-Math.min(...xs)),py=Math.min(...zs)+rand()*(Math.max(...zs)-Math.min(...zs));if(inside(px,py,poly)&&inside(px,py,data.site)&&!nearTrail(px,py)&&!excluded(px,py)&&!placed.some(p=>Math.hypot(p[0]-px,p[1]-py)<7)){placed.push([px,py]);tree(px,py,.65+rand()*.9);}}
  for(const road of data.roads.slice(0,1)){for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/18));for(let j=0;j<n;j++){const px=a[0]+(b[0]-a[0])*j/n,py=a[1]+(b[1]-a[1])*j/n+12;if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.55);}}}
- vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
+ vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -91,7 +99,8 @@ let highlight;
 function selectBuilding(id){selected=id||'';$('building').value=selected;if(highlight){scene.remove(highlight);highlight.geometry.dispose();highlight.material.dispose();highlight=null;}
  const b=data.buildings.find(b=>b.id===selected);$('editor').hidden=!b;
  if(!b){$('info').textContent='Haz clic en un edificio o selecciónalo en la lista.';return;}
- $('info').textContent=(b.name||b.id)+' · '+b.floors+' niveles aproximados · Validar con observación del alumnado.';
+ const note=b.id==='A2'?'A2-05 Sistemas Digitales (antes G12). A2-10 Bioterio (antes G17). La puerta de cada sala está pendiente de ubicar.':'';
+ $('info').textContent=(b.name||b.id)+' · '+b.floors+' niveles aproximados · '+(note||'Validar con observación del alumnado.');
  for(const key of ['floors','offsetX','offsetZ'])$(key).value=b[key]||0;
  highlight=new THREE.BoxHelper(buildingGroups.get(b.id),'#ffb02e');scene.add(highlight);
 }
@@ -253,7 +262,7 @@ async function planoBlob(){
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
  const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
- try{r.render(scene,cam);return await watermarkedPlan(r.domElement);}
+ try{alumbrado.renderPlano(()=>r.render(scene,cam));return await watermarkedPlan(r.domElement);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();}
 }
 async function saveEditorChanges(withModel=true){
@@ -275,7 +284,7 @@ async function startCampus(){
  data.version=8;savedData=JSON.stringify(data);generate();view('approved');resize();updateSaveState();message(notice);
 }
 startCampus();
-const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);renderer.render(scene,camera);const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
  // Escala local en el plano del suelo: varía con cámara y perspectiva.
  const origin=controls.target.clone();origin.y=0;const a=origin.clone().project(camera);let px=0,meters=50;
  for(const m of [50,20,10,5,2,1]){meters=m;const b=origin.clone().add(new THREE.Vector3(m,0,0)).project(camera),c=origin.clone().add(new THREE.Vector3(0,0,m)).project(camera);px=Math.max(Math.hypot((b.x-a.x)*w/2,(b.y-a.y)*h/2),Math.hypot((c.x-a.x)*w/2,(c.y-a.y)*h/2));if(px<130)break;}

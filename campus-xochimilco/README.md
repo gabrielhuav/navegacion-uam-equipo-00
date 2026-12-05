@@ -1,5 +1,37 @@
 # UAM Xochimilco · croquis editable
 
+## Revisión de diciembre de 2026
+
+El recorrido desde Bombas incorpora un ensanche donde se separan el andador deportivo y el corredor entre J y C. Otro paño marca la bifurcación hacia la biblioteca. La [revisión de 50 zonas](REVISION_50_ZONAS_DICIEMBRE.md) permite localizar ambos encuentros y contrastarlos con el inventario.
+
+Al exportar el GLB o guardar cambios, el visor comparte los tramos de índices y atributos que coinciden byte por byte. Los dos modelos distribuidos pesan 12,15 MB con marca y 12,01 MB sin marca. Conservan los 37 edificios y el detalle de las juntas de los ensanches.
+
+## Llegadas como conjunto
+
+En la vista 3D, Calzada del Hueso y Calzada de las Bombas tienen continuidad entre el borde de calzada, la guarnición, la banqueta y los pórticos. Los remansos de pavimento llevan la llegada sur hacia el Jardín Picnic y la norte al corredor cubierto y a la explanada del Centro Cultural. Tres empalmes se leen como parte del estacionamiento, con el mismo asfalto y sin pintar cajones encima de la boca de maniobra.
+
+El borde de las dos calzadas es contexto aproximado, no una nueva calle, un cruce oficial ni un levantamiento. Solo se muestra en 3D: el PNG transparente se superpone a las calles reales del mapa de fondo. Los seis vanos, Hacienda de servicio, las cámaras existentes y el encuadre no cambian. Véanse el razonamiento y las comprobaciones en [FUENTES.md](FUENTES.md#continuidad-de-llegadas).
+
+## Perímetro y accesos · 29 de noviembre de 2026
+
+El cerramiento sigue el predio y separa seis vanos en Calzada del Hueso, Calzada de las Bombas y Hacienda de los Morales. **Acercar a un lugar** permite inspeccionar cada acceso. Los pavimentos unen visualmente los portales, estacionamientos, andadores y explanadas, incluidos los desembarcos ya modelados de la biblioteca y el gimnasio. La geometría orienta en la maqueta y no informa sobre puertas abiertas, horarios o recorridos accesibles.
+
+La [tabla de fuentes y medidas](FUENTES.md#perímetro-y-circulación-visible--29-de-noviembre-de-2026) distingue los rasgos observados de los tramos interpretados. Se mantienen los 37 edificios, el estado editable, la georreferencia y el encuadre de 800 × 2120 px.
+
+## Ocho nuevas vistas · 28 de noviembre de 2026
+
+El menú **Acercar a un lugar** añade los frentes de la biblioteca y el gimnasio Z, el patio cubierto de la cafetería C, las galerías de D hacia Edén, la Ruta de la palabra junto a B, las bóvedas de los talleres S, el Espacio Sonoro y el Jardín Picnic. Las vistas anteriores siguen disponibles.
+
+La [revisión por zonas](FUENTES.md#segunda-revisión-por-zonas--29-de-noviembre-de-2026) explica qué se vio en cada fuente y dónde la posición sigue siendo aproximada. Esta pasada no modifica las huellas, los niveles ni el encuadre de 800 × 2120 px.
+
+## Acercamientos a seis lugares · 28 de noviembre de 2026
+
+En **Acercar a un lugar**, elige la velaria del Centro Cultural, el básquetbol junto al gimnasio Z, el campo con pista de trote, las bancas del Jardín Edén, la plazoleta del claustro de CyAD o el bajorrelieve *Árbol de peces* del edificio F. Las vistas del Centro Cultural y de F siguen al edificio cuando se modifica su desplazamiento en el editor.
+
+Se puede reconocer la velaria por el espacio libre bajo la membrana blanca, y F por el árbol sobre los paños de concreto de la fachada oriente. Los andadores y el mobiliario del jardín sirven como referencias visuales. Para revisar qué se observó y qué medidas se estimaron, consulta la tabla por lugar en [FUENTES.md](FUENTES.md).
+
+El visor servido y el autónomo utilizan `hitos-xochimilco.js`. Las dos variantes del GLB y del PNG contienen los mismos seis lugares. El modelo mantiene los 37 IDs de edificios, sus huellas y niveles, las tres esquinas de la georreferencia y el plano de 800 × 2120 píxeles. El estado editable conserva su esquema anterior.
+
 ## Fachadas y vista aérea · 18 octubre 2026
 
 Las dos fotos aportadas por Gabriel se usan como referencias de aspecto desde ángulos diferentes. `architecture.js` añade concreto gris, aletas, alfeizares, paños acristalados y marcos azules. Las azoteas rojas se conservan; el volumen central A incorpora una interpretación del lucernario curvo visible en la toma aérea. No se asigna la torre con gráfico azul de la foto cercana a un edificio concreto sin confirmar su identidad.

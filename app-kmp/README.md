@@ -30,3 +30,15 @@ En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 | `shared/src/commonTest/.../UbicacionTest.kt` | Pruebas con `kotlin.test` |
 
 En iOS, este prototipo todavía no pide la ubicación: el mapa muestra la UAM. En el siguiente paso, el mapa será la imagen aérea del campus.
+
+## APK para probar en un teléfono
+
+Abre esta carpeta (`app-kmp`) en Android Studio. En la terminal del proyecto ejecuta:
+
+```powershell
+.\gradlew.bat :androidApp:assembleDebug -PsalonesPrueba=true
+```
+
+El APK queda en `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Instálalo con Android Studio o con `adb install -r` indicando ese archivo. En el teléfono aparece como **Salones UAM Prueba** y su paquete `ovh.gabrielhuav.salones.prueba` permite instalarlo junto a la app de Google Play. Si prefieres bajarlo ya compilado, la ejecución de CI del PR contiene el archivo **Salones-UAM-Prueba** en *Artifacts*.
+
+Desde **Tema ▾** puedes elegir plantel e iluminación. Las cinco unidades UAM y ESCOM usan los modelos y planos de este repositorio. Los siete croquis adicionales del IPN y la iluminación de andadores de Three.js están en los visores web.

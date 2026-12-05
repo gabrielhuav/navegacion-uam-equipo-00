@@ -1,5 +1,26 @@
 # UAM Iztapalapa · Croquis inicial de Práctica 3
 
+## Perímetro y andadores exteriores · 29 noviembre 2026
+
+El croquis incluye reja continua sobre zócalo bajo en los cinco frentes, con vanos esquemáticos de las casetas 4, 5 y 6 y el NAO. El eje peatonal visual enlaza las llegadas de las plazas de F, Cuicacalli G y Biblioteca L. El Gallito queda como aproximación vehicular separada. Son referencias exteriores, no rutas operativas. El acceso poniente futuro y el anexo IA no se habilitan.
+
+En **Cámara → Acercar a una zona** hay siete vistas del conjunto, tres frentes viales, El Gallito, las tres plazas y el lindero sur. Las calzadas exteriores se muestran en 3D y se excluyen del PNG. [Evidencia por frente y pendientes](FUENTES.md#perímetro-y-llegadas--29-de-noviembre-de-2026). La auditoría local se ejecuta con `node campus-iztapalapa/verificar-perimetro.mjs`.
+
+Las llegadas de F, Cuicacalli y Biblioteca se resuelven con ensanches achaflanados, pavimento del mismo acabado y continuidad de nivel hasta los pórticos ya representados. Los cuatro vanos tienen solera interior integrada con la banqueta. El Gallito usa asfalto y un vado de transición, separado del pavimento peatonal del NAO. La reja conserva los vanos y combina zócalo y remate a inglete en los quiebres. Las formas son esquemáticas, no cotas ni rutas nuevas. No se incorporan estacionamientos a partir de la aproximación vehicular.
+
+
+## Ronda ampliada de arquitectura, arte y deporte · 29 noviembre 2026
+
+El menú **Cámara → Acercar a una zona** incorpora seis vistas nuevas. Permite ver el conjunto de Rectoría A con sus dos espejos de agua, la portada del Teatro del Fuego Nuevo en B, el muro poniente de E, la escultura naranja frente a G, las letras de la explanada de Biblioteca L y el marcaje del campo norte. La [tabla de 14 lugares revisados](FUENTES.md#ronda-ampliada-del-29-de-noviembre-de-2026) distingue los detalles incorporados de las referencias sin geometría o anclaje verificables. Conserva las huellas, la georreferencia y el encuadre de 1920 × 2000 px.
+
+## Diez vistas de arquitectura y espacios exteriores · 29 noviembre 2026
+
+En **Cámara → Acercar a una zona** se puede visitar la galería abierta de B o D, Cuicacalli, la terraza de la cafetería M, los murales de E, el patio y la portada de F, los costados de L, el frente norte de Servicios M y el jardín de T. Las diez vistas se reproducen en el visor autónomo. La cámara incorpora el desplazamiento guardado del edificio.
+
+La [tabla de evidencia y pendientes](FUENTES.md#revisión-visual-del-28-de-noviembre-de-2026) identifica las fotos por su ID y distingue sus fechas y alcance. Los colores de los murales de E y las láminas de la escultura de F son interpretaciones geométricas. El plano de CSE distingue el anexo IA del edificio I que aparece en el croquis. Las fotos de ese anexo quedan como referencia para una futura identificación de su huella.
+
+`arquitectura-fotografica.js` genera los detalles bajo los edificios editables, con la escala vertical del editor. En F el cuerpo y la azotea rodean el hueco real del patio modelado. En B y D los forjados cubren galerías con las aulas retranqueadas. Esta revisión conserva los 18 identificadores, el contorno de cada edificio, las plazas y caminos guardados, la georreferencia y el encuadre de 1920 × 2000 px. Los pavimentos locales sirven para reconocer los espacios.
+
 ## Biblioteca · detalle visual del 18 octubre
 
 La biblioteca conserva el identificador L, su huella y los cuatro niveles aproximados del croquis. `libraryDetails()` en app.js añade ventanal alto con retícula, franja superior de ventanas pequeñas, pórtico abierto bajo un dintel, plaza con juntas, jardineras y bancas. El recorte del cuerpo inferior produce el hueco del pórtico; la cubierta conserva el polígono original. El grupo se desplaza y cambia de altura con el edificio. «Biblioteca · detalle» acerca la cámara sin ocultar el resto del campus.

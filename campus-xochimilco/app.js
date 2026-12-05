@@ -1,9 +1,16 @@
+import {crearAlumbrado,colocarFaroles} from 'alumbrado';
 import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
+import {compactarGLB} from 'xoc-glb';
 import {ORIGINAL} from 'model-data';
 import {copyrightPanelsForSite} from 'copyright-layout';
 import {xocArchitecture} from 'xoc-architecture';
+import {espaciosXoc,velaria,vistasXoc} from 'xoc-hitos';
+import {espacioSegundaXoc,reservaArboladoSegundaXoc} from 'xoc-segunda';
+import {agregarPerimetroXoc,vistasPerimetroXoc,sueloXoc} from 'xoc-perimetro';
+
+const vistas={...vistasXoc,...vistasPerimetroXoc};
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -17,10 +24,11 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#ed
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 mount.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog('#edf1ed',1400,2300);
-scene.add(new THREE.HemisphereLight('#fff6e6','#4b6750',2.3));
+const hemi=new THREE.HemisphereLight('#fff6e6','#4b6750',2.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff3de',3);sun.position.set(-280,550,320);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,near:1,far:1200});sun.shadow.bias=-.0003;sun.shadow.normalBias=.5;scene.add(sun);
 const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.OrthographicCamera(-460,460,270,-270,1,2500);let camera=perspective;
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=30;controls.maxDistance=1500;controls.maxPolarAngle=THREE.MathUtils.degToRad(78);controls.target.set(0,0,10);
+const alumbrado=crearAlumbrado({scene,hemi,sun});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 function material(color){if(!matCache.has(color))matCache.set(color,new THREE.MeshStandardMaterial({color,roughness:.88}));return matCache.get(color);}
@@ -56,9 +64,10 @@ function building(b){
  const polys=b.polygons||b.rects.map(r=>[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]]);
  for(const poly of polys){const shape=new THREE.Shape();poly.forEach((p,i)=>i?shape.lineTo(X(p[0]),-Z(p[1])):shape.moveTo(X(p[0]),-Z(p[1])));shape.closePath();
   function volume(name,y,h,color,outline=shape){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}),material(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.name=name;m.castShadow=true;m.receiveShadow=true;g.add(m);}
+  if(b.id==='VELARIA'){velaria(g,poly,height,{X,Z,box,meshPoly,material});continue;}
   volume('Cuerpo_aproximado',.25,height,'#c2c3ba');
   volume('Azotea',height+.25,.35,b.roof||'#b8c0b6');
-  xocArchitecture(g,b,poly,height,{box,X,Z,storey:data.storeyHeight});
+  xocArchitecture(g,b,poly,height,{box,X,Z,storey:data.storeyHeight,material});
  }
  const points=polys.flat(),cx=points.reduce((a,p)=>a+X(p[0]),0)/points.length,cz=points.reduce((a,p)=>a+Z(p[1]),0)/points.length;if(b.mapLabel!=='')label(b.mapLabel||b.id,cx+g.position.x,height+4,cz+g.position.z);return g;
 }
@@ -70,21 +79,25 @@ function tree(px,py,size=1,palm=false,elevation=0){
  else {const nearParking=data.parking.some(r=>px>r[0]-25&&px<r[2]+25&&py>r[1]-25&&py<r[3]+25);const flowering=nearParking||Math.floor(px+py)%4===0;group.userData.species=flowering?'Jacaranda (ubicación aproximada)':'Arbolado mixto';const c=new THREE.Mesh(crown,material((flowering?['#8b79c3','#a28ad0','#7864ae']:['#47774e','#5b8557','#689460'])[Math.abs(Math.floor(px+py))%3]));c.name=flowering?'Copa_jacaranda':'Copa_verde';c.scale.set(2.9*size,3.3*size,2.9*size);c.position.set(x,5*size+elevation,z);c.castShadow=true;group.add(c);}
 }
 function inside(px,py,poly){let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a[1]>py)!=(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;}
-function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if((data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
+function excluded(x,y){const rects=[...data.buildings.flatMap(b=>b.rects),...data.plazas.map(p=>p.rect),...data.parking,...data.paths];if(reservaArboladoSegundaXoc(x,y)||(data.courts||[]).some(p=>inside(x,y,p)))return true;return rects.some(r=>x>r[0]-10&&x<r[2]+10&&y>r[1]-10&&y<r[3]+10);}
 function generate(){
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&![cube,cylinder,crown].includes(o.geometry))o.geometry.dispose();if(o.userData.disposeCopyrightMaterial){o.material.map?.dispose();o.material.dispose();}if(o.userData.disposeMaterial){o.material.map?.dispose();o.material.dispose();}});}
  clearEditSelection();labelLayer.replaceChildren();labels=[];buildingGroups.clear();editables.clear();world=new THREE.Group();world.name='UAM_'+UNIT.name;world.userData={units:'meters',approximate:true,reference:data.reference,unit:UNIT.name,dataLicense:data.license};scene.add(world);
  vegetation=new THREE.Group();vegetation.name='Vegetación';world.add(vegetation);const p=UNIT.plan;
  box(world,'Base maqueta',(p.xMin+p.xMax)/2,-2,(p.zMin+p.zMax)/2,p.xMax-p.xMin,4,p.zMax-p.zMin,'#bbc3b5');meshPoly(world,data.site,.1,'#90aa81','Predio_aproximado');
- for(const [i,poly]of(data.courts||[]).entries()){meshPoly(world,poly,.31,i===0?'#659651':'#468a78','Cancha_aproximada_'+i);const points=poly.map(p=>[X(p[0]),Z(p[1])]);line(world,[...points,points[0]],'#e4e6d2',.22,.34);if(points.length===4){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];line(world,[mid(points[0],points[3]),mid(points[1],points[2])],'#e4e6d2',.22,.34);}}
- for(const r of data.paths)slab(world,r,'#d5cbb1');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
+ for(const [i,poly]of(data.courts||[]).entries()){meshPoly(world,poly,.31,i===0?'#659651':'#468a78','Cancha_aproximada_'+i);if(i<2&&poly.length===4)continue;const points=poly.map(p=>[X(p[0]),Z(p[1])]);line(world,[...points,points[0]],'#e4e6d2',.22,.34);if(points.length===4){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];line(world,[mid(points[0],points[3]),mid(points[1],points[2])],'#e4e6d2',.22,.34);}}
+ for(const r of data.paths)slab(world,r,sueloXoc.pasillo,.219,.25,'Andador_existente');for(const plaza of data.plazas){slab(world,plaza.rect,plaza.name.startsWith('Jardín')?'#82a570':'#c9bda2');label(plaza.name,X((plaza.rect[0]+plaza.rect[2])/2),1,Z((plaza.rect[1]+plaza.rect[3])/2),'place');}
  for(const [i,r]of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));for(const [i,p]of(data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  for(const b of data.buildings)building(b);
+ espaciosXoc(world,data,{X,Z,box,material});
+ espacioSegundaXoc(world,{X,Z,box,material});
+ agregarPerimetroXoc(world,data,{X,Z,box,material,meshPoly});
  for(const p of data.jacarandas||[])tree(p[0],p[1],1.05);
  for(const plaza of data.plazas.filter(p=>p.name.startsWith('Jardín'))){const r=plaza.rect;for(let px=r[0]+8;px<r[2]-5;px+=14)for(let py=r[1]+8;py<r[3]-5;py+=14)tree(px,py,.8);}
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<350;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
- vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
+ vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;colocarFaroles(world,UNIT.slug,X,Z,box);addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
+ if(vistas[$('hito').value])view($('hito').value);
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -104,6 +117,13 @@ function resize(){
  const w=mount.clientWidth,h=mount.clientHeight;renderer.setSize(w,h);perspective.aspect=w/h;perspective.updateProjectionMatrix();
  const span=Math.max((UNIT.plan.xMax-UNIT.plan.xMin)/2,(UNIT.plan.zMax-UNIT.plan.zMin)/2*w/h)*1.1;ortho.left=-span;ortho.right=span;ortho.top=span*h/w;ortho.bottom=-span*h/w;ortho.updateProjectionMatrix();
  if(!topMode){
+  if(vistas[$('hito').value]){
+   // El desplazamiento se expresa en metros del modelo, igual que en el GLB.
+   // Adaptar la distancia en paneles estrechos y conservar el encuadre al girar.
+   const vista=vistas[$('hito').value],escala=Math.max(1,.92/perspective.aspect);
+   perspective.position.sub(controls.target).normalize().multiplyScalar(Math.hypot(...vista.desplazamiento)*escala).add(controls.target);
+   controls.update();return;
+  }
   // Ajustar las ocho esquinas, también para el predio alargado de Xochimilco.
   const inverse=perspective.quaternion.clone().invert(),tv=Math.tan(THREE.MathUtils.degToRad(perspective.fov/2)),th=tv*perspective.aspect,p=focusMode?focusBounds:UNIT.plan;let distance=0;
   for(const x of [p.xMin,p.xMax])for(const y of [0,focusMode?22:40])for(const z of [p.zMin,p.zMax]){const v=new THREE.Vector3(x,y,z).sub(controls.target).applyQuaternion(inverse);distance=Math.max(distance,Math.abs(v.x)/th+v.z,Math.abs(v.y)/tv+v.z);}
@@ -122,17 +142,29 @@ function campusNorth(geo){
  const x=-bx/det,z=ax/det,length=Math.hypot(x,z);return {x:x/length,z:z/length};
 }
 let focusBounds=null;
-function view(mode){topMode=mode==='top';focusMode=mode==='facades';camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);const north=campusNorth(georeference)||{x:0,z:-1};
- if(focusMode){const b=data.buildings.find(b=>b.id==='G'),r=b.rects[0],cx=X((r[0]+r[2])/2)+(b.offsetX||0),cz=Z((r[1]+r[3])/2)+(b.offsetZ||0);controls.target.set(cx,5,cz);focusBounds={xMin:cx-10,xMax:cx+10,zMin:cz-15,zMax:cz+15};camera.position.set(cx+60,32,cz+18);}
+function view(mode){const hito=vistas[mode],ancla=hito&&world?.getObjectByName(mode);
+ if(hito&&!ancla){$('hito').value='';message('Este espacio no figura en los datos abiertos.');return;}
+ $('hito').value=hito?mode:'';
+ topMode=mode==='top';focusMode=mode==='facades';camera=topMode?ortho:perspective;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);perspective.fov=hito?hito.fov:42;controls.minDistance=hito?8:30;const north=campusNorth(georeference)||{x:0,z:-1};
+ if(hito){const [dx,dz]=hito.centro||[0,0];ancla.getWorldPosition(controls.target);controls.target.add(new THREE.Vector3(dx,hito.altura,dz));camera.position.copy(controls.target).add(new THREE.Vector3(...hito.desplazamiento));}
+ else if(focusMode){const b=data.buildings.find(b=>b.id==='G'),r=b.rects[0],cx=X((r[0]+r[2])/2)+(b.offsetX||0),cz=Z((r[1]+r[3])/2)+(b.offsetZ||0);controls.target.set(cx,5,cz);focusBounds={xMin:cx-10,xMax:cx+10,zMin:cz-15,zMax:cz+15};camera.position.set(cx+60,32,cz+18);}
  else if(topMode){camera.position.set(0,1000,0);camera.up.set(north.x,0,north.z);}else if(mode==='approved')camera.position.set(-630,600,120);else camera.position.set(-north.x*630,580,-north.z*630);
  camera.lookAt(controls.target);camera.updateProjectionMatrix();controls.update();for(const id of ['approved','maps','top','facades'])$(id).classList.toggle('active',id===mode);resize();}
 for(const mode of ['approved','maps','top','facades'])$(mode).onclick=()=>view(mode);
+for(const [id,vista] of Object.entries(vistas)){
+ const option=document.createElement('option');option.value=id;option.textContent=vista.titulo;$('hito').append(option);
+}
+$('hito').onchange=e=>view(e.target.value||'approved');
 $('spin').onclick=()=>{if(topMode)view('maps');controls.autoRotate=!controls.autoRotate;$('spin').classList.toggle('active',controls.autoRotate);};
 $('trees').onchange=()=>vegetation.visible=$('trees').checked;$('names').onchange=()=>labelLayer.hidden=!$('names').checked;$('grid').onchange=()=>grid.visible=$('grid').checked;
 function message(text){$('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>$('status').textContent='',6500);}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),6000);}
 async function save(blob,kind,name){if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){const res=await fetch('/guardar/'+kind,{method:'POST',body:blob});if(!res.ok)throw Error('No se pudo guardar');const r=await res.json();message('Guardado en la carpeta del modelo: '+r.saved);}else{download(blob,name);message('Archivo preparado para descargar.');}}
-$('saveglb').onclick=async()=>{if(isSaving)return;const btn=$('saveglb');btn.disabled=true;message('Preparando modelo GLB…');const was=vegetation.visible;try{vegetation.visible=true;const result=await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});await save(new Blob([result],{type:'model/gltf-binary'}),'glb',UNIT.glb);}catch(e){$('error').textContent=e.message;}finally{vegetation.visible=was;btn.disabled=false;}};
+async function exportarModeloGLB(){
+  const resultado=await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});
+  return new Blob([compactarGLB(resultado)],{type:'model/gltf-binary'});
+}
+$('saveglb').onclick=async()=>{if(isSaving)return;const btn=$('saveglb');btn.disabled=true;message('Preparando modelo GLB…');const was=vegetation.visible;try{vegetation.visible=true;await save(await exportarModeloGLB(),'glb',UNIT.glb);}catch(e){$('error').textContent=e.message;}finally{vegetation.visible=was;btn.disabled=false;}};
 $('savejson').onclick=()=>saveEditorChanges(false);
 $('savepng').onclick=async()=>{renderer.render(scene,camera);const canvas=document.createElement('canvas');canvas.width=renderer.domElement.width;canvas.height=renderer.domElement.height;const ctx=canvas.getContext('2d');ctx.drawImage(renderer.domElement,0,0);const factor=canvas.width/mount.clientWidth;if($('names').checked)for(const l of labels){if(l.el.style.display==='none')continue;const x=parseFloat(l.el.style.left)*factor,y=parseFloat(l.el.style.top)*factor;ctx.font=`600 ${12*factor}px sans-serif`;const w=ctx.measureText(l.el.textContent).width+12*factor;ctx.fillStyle=l.el.classList.contains('vehicle')?'#bc3535':l.el.classList.contains('pedestrian')?'#1d72b6':'#fffdf0';ctx.fillRect(x-w/2,y-10*factor,w,20*factor);ctx.fillStyle=['vehicle','pedestrian'].some(c=>l.el.classList.contains(c))?'white':'#243b2e';ctx.textAlign='center';ctx.fillText(l.el.textContent,x,y+4*factor);}
  ctx.textAlign='left';ctx.font=`${12*factor}px sans-serif`;ctx.fillStyle='#344d3f';ctx.fillText('UAM Xochimilco · Croquis inicial aproximado',18*factor,canvas.height-18*factor);drawWatermark(ctx);canvas.toBlob(async b=>{try{await save(b,'png','Vista_UAM.png');}catch(e){message(e.message);}},'image/png');};
@@ -149,9 +181,21 @@ function registerEditable(id,title,kind,node,size){
 }
 function parkingArea(r,id,title){
  const w=(r[2]-r[0])*S(),d=(r[3]-r[1])*S(),group=new THREE.Group();group.name='Estacionamiento_editable_'+id;group.position.set(X((r[0]+r[2])/2),0,Z((r[1]+r[3])/2));world.add(group);registerEditable(id,title,'parking',group,{width:w,depth:d});
- box(group,'Asfalto',0,.16,0,w,.25,d,'#777f78');
- // Los cajones no sobrepasan la superficie y dejan pasillos de circulación.
- for(let x=-w/2+3;x<w/2-1;x+=2.5)for(let z=-d/2+1;z+5<d/2-1;z+=10)box(group,'Cajón',x,.32,z+2.5,.055,.025,5,'#dfd4a0');
+ const edgeOfEntry={parking_0:384,parking_1:636,parking_2:823};
+ const entry=edgeOfEntry[id], moved=data.elementEdits?.[id];
+ const cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2;
+ box(group,'Asfalto',0,.211,0,w,.25,d,sueloXoc.asfalto);
+ // No pintar cajones sobre la boca de los tres empalmes existentes. El
+ // estacionamiento conserva su posición, dimensiones e identidad editables.
+ for(let x=-w/2+3;x<w/2-1;x+=2.5)for(let z=-d/2+1;z+5<d/2-1;z+=10){
+  const px=cx+x/S(),pz=cz+(z+2.5)/S();
+  if(!moved&& Number.isFinite(entry)&&x>w/2-11&&Math.abs(pz-entry)<8)continue;
+  if(!moved&& ((id==='parking_1'&&px>949)||(id==='parking_3'&&Math.abs(px-960)<4)))continue;
+  box(group,'Cajón',x,.348,z+2.5,.09,.018,5,'#e1d6b6');
+ }
+ // El borde sur ya tiene andador. Aquí se distingue su unión con la playa,
+ // sin cambiar el sentido o señalización de los accesos vehiculares.
+ if(id==='parking_2')box(group,'Remate_bajo_hacia_andador',0,.36,d/2-.18,w,.035,.30,sueloXoc.guarnicion);
 }
 function editSnapshot(){return structuredClone(data);}
 function rememberEdit(snapshot=editSnapshot()){undoHistory.push(snapshot);if(undoHistory.length>40)undoHistory.shift();redoHistory=[];}
@@ -251,15 +295,15 @@ async function planoBlob(){
  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0,0);
  r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Contexto_Calzadas_Xochimilco'].map(n=>world.getObjectByName(n)),editHelper,highlight].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
- try{r.render(scene,cam);return await watermarkedPlan(r.domElement);}
+ try{alumbrado.renderPlano(()=>r.render(scene,cam));return await watermarkedPlan(r.domElement);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();}
 }
 async function saveEditorChanges(withModel=true){
  if(isSaving)return;isSaving=true;resetDraw();updateSaveState();const buttons=['copyrightToggle','saveChanges','saveglb','savejson','apply','applyObject','deleteObject','resetObject','loadjson','toggleEdit','editUndo','editRedo'];for(const id of buttons)$(id).disabled=true;
  const snapshot=JSON.stringify(data);try{
-  if(withModel){const was=vegetation.visible;vegetation.visible=true;try{const result=await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});await save(new Blob([result],{type:'model/gltf-binary'}),'glb',UNIT.glb);}finally{vegetation.visible=was;}await save(await planoBlob(),'plano','plano_2d.png');}
+  if(withModel){const was=vegetation.visible;vegetation.visible=true;try{await save(await exportarModeloGLB(),'glb',UNIT.glb);}finally{vegetation.visible=was;}await save(await planoBlob(),'plano','plano_2d.png');}
   await save(new Blob([JSON.stringify(JSON.parse(snapshot),null,2)],{type:'application/json'}),'json','campus_editado.json');savedData=snapshot;message(withModel?'Cambios y modelo 3D guardados. Puedes avisarme para crear el checkpoint.':'Datos guardados. El botón Guardar cambios también actualiza el modelo 3D.');
  }catch(e){message('No se pudo completar el guardado: '+e.message);}finally{isSaving=false;for(const id of buttons)$(id).disabled=false;updateSaveState();}
 }
@@ -275,7 +319,7 @@ async function startCampus(){
  data.version=8;savedData=JSON.stringify(data);generate();view('approved');resize();updateSaveState();message(notice);
 }
 startCampus();
-const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);renderer.render(scene,camera);const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
  // Escala local en el plano del suelo: varía con cámara y perspectiva.
  const origin=controls.target.clone();origin.y=0;const a=origin.clone().project(camera);let px=0,meters=50;
  for(const m of [50,20,10,5,2,1]){meters=m;const b=origin.clone().add(new THREE.Vector3(m,0,0)).project(camera),c=origin.clone().add(new THREE.Vector3(0,0,m)).project(camera);px=Math.max(Math.hypot((b.x-a.x)*w/2,(b.y-a.y)*h/2),Math.hypot((c.x-a.x)*w/2,(c.y-a.y)*h/2));if(px<130)break;}

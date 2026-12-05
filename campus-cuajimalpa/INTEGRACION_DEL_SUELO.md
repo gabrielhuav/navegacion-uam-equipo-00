@@ -1,0 +1,9 @@
+# Integración del suelo de Cuajimalpa
+
+La comparación con `2e01b12` reveló dos cortes a escala de conjunto. El área al sur de `AUX_N` tenía una fila de autos ya modelada, pero sin el patio duro debajo. En el otro extremo de las canchas, la banqueta de Torre III se leía como un rectángulo cuyo encuentro con el costado se resolvía con una franja estrecha. Las correcciones son de maqueta y se mantienen sobre las trazas existentes.
+
+- **Patio norte.** La toma 0088 distingue paños minerales detrás de las canchas. Se representan con un firme que llega al borde de la vialidad poniente, sigue el pie del volumen auxiliar y empalma con el andador rojo existente. El cambio de paño y las juntas separan visualmente el firme de la calzada. Se elevó la fila decorativa hasta el nuevo firme sin moverla en planta. No se agregaron cajones, portones ni destinos.
+- **Llegada a Torre III.** Las fotos 0013, 0086 y 0163 sitúan la banqueta bajo el vuelo de las galerías y la visera. El piso ahora sigue el quiebre de la fachada, toma el encuentro con el andador lateral y tiene un paño de concreto junto a la cancelería. La cuneta al ras del retorno y la guarnición continua marcan el borde sin cortar el carril ni simular una puerta.
+- **Retorno y montecito.** El exterior de la curva existente recibe un hombro mineral y una transición vegetal hasta el pie del relieve. Se conserva el muro alto del deporte y no se ofrece esta superficie como acceso.
+
+Los acabados, pendientes y juntas son interpretativos. No se modificaron JSON editables, anclas, huellas, cotas documentales, georreferencia ni marco de 1040 × 1000. Se verificaron las uniones sobre los dos GLB y se conservó el canal alfa exacto de ambos planos. Los identificadores de fotos remiten a [la revisión por zonas](REVISION_POR_ZONAS.md) y [la revisión del perímetro](PERIMETRO_Y_CONEXIONES_2026-11-28.md). No se redistribuyen las fotografías.

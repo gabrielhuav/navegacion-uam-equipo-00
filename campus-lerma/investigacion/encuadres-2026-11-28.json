@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lerma-plaza-g",
+    "title": "Lerma · Plaza y fachada de G",
+    "target": [235, 4, -209],
+    "offset": [36, 20, 49],
+    "fov": 43
+  },
+  {
+    "id": "lerma-deporte",
+    "title": "Lerma · Cancha cubierta y campo",
+    "target": [-153, 3, -113],
+    "offset": [58, 29, 62],
+    "fov": 47
+  },
+  {
+    "id": "lerma-capulines",
+    "title": "Lerma · Los Capulines",
+    "target": [237, 0, 150],
+    "offset": [-124, 145, 133],
+    "fov": 49
+  }
+]

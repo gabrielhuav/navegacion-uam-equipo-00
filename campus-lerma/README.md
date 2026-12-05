@@ -1,12 +1,22 @@
 # UAM Lerma · visor y editor 2D/3D
 
-## Ajuste fotográfico · remates lila y SOY uam
+## Explanada de G, canchas y Los Capulines
+
+La cámara «SOY uam · detalle» muestra las seis letras macizas, el zócalo violeta, el borde de la plaza y los atrios de vidrio de la fachada larga. En las canchas bajo el arco se distinguen los tableros suspendidos y las marcas de voleibol. Al sur, el suelo y las copas distinguen el manchón de capulines del arbolado más abierto. El selector de A2 incluye la equivalencia de los laboratorios G12 y G17.
+
+La segunda pasada distingue la caseta de Las Garzas, el cerramiento de A2, las dos barras junto a las canchas, la cara inferior del arco, la marquesina de F y las transiciones de la galería y de la plaza de G. La tabla identifica las fotos, las aproximaciones y las puertas pendientes de ubicar. [Registro del 29 de noviembre](INVESTIGACION.md#segunda-pasada-ampliada-del-29-de-noviembre-de-2026)
+
+## Perímetro y acceso
+
+El predio se lee como un contorno continuo. Una rejilla aproximada acompaña el sector académico y una linde a ras de suelo marca el borde de Los Capulines. En Las Garzas se distinguen los pasos vehicular y peatonal, el cruce hacia la caseta y los andadores interiores. La portada actual, los materiales de los cercos y sus medidas quedan pendientes de comprobar. [Evidencia y decisiones](INVESTIGACION.md#perímetro-y-llegada-por-las-garzas)
+
+## Ajuste fotográfico de octubre
 
 Las cuatro fotos aportadas por Gabriel el 18 octubre 2026 precisan el aspecto de F/G: concreto gris claro, ventanillas estrechas arriba, columnatas abajo, núcleos acristalados y pequeños volúmenes superiores lila desaturado. `buildings[F/G].architecture.roofAccents` describe esos remates; sus tamaños y posiciones son aproximados. No se tiñen de morado todas las fachadas ni se alteran los niveles del croquis.
 
-Se conserva el rótulo blanco «SOY uam», como se escribe en la fotografía, sobre base morada en la explanada de G, con el mismo ID editable `landmark_soy_uam`. El nuevo botón «SOY uam · detalle» facilita revisarlo. Sigue siendo una representación ligera con texto en plano transparente, sin tipografía tridimensional extruida. La escala visual se adapta al acercamiento.
+El rótulo blanco «SOY uam» sobre base morada se puede mover y girar con el ID editable `landmark_soy_uam`.
 
-GLB y PNG reexportados; marca activa por defecto. Se conserva la misma georreferencia, los 20 edificios, huellas, niveles y PNG 1800×1240 sin recorte ni giro. GLB aproximado: 1,18 MB.
+El modelo incluye 20 edificios y un plano de 1800 × 1240. La marca está activa por defecto.
 
 Abrir `Abrir_visor.cmd`, con Node.js instalado. Visor: http://127.0.0.1:8772/Visor_UAM_autonomo.html
 

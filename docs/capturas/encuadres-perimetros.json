@@ -1,0 +1,466 @@
+{
+  "base": "06f78e7b54389cc3b5773a29557eec8ceba99535",
+  "unidades": "AZC usa X/Z del croquis y alturas / desplazamientos en metros. Otras sedes usan metros del modelo. FOV en grados.",
+  "sedes": {
+    "Azcapotzalco": [
+      {
+        "id": "perimetro-puerta-2",
+        "title": "Puerta 2 · Banqueta y paso al estacionamiento",
+        "target": [
+          65,
+          1.03,
+          217
+        ],
+        "offset": [
+          -8,
+          6.7,
+          -4.3
+        ],
+        "fov": 47
+      },
+      {
+        "id": "perimetro-puerta-4",
+        "title": "Puerta 4 · Retornos y umbral",
+        "target": [
+          64,
+          1.1,
+          482
+        ],
+        "offset": [
+          -7.3,
+          4.6,
+          -1.9
+        ],
+        "fov": 48
+      },
+      {
+        "id": "perimetro-puerta-5",
+        "title": "Puerta 5 · Encuentro con la banqueta",
+        "target": [
+          64,
+          1.1,
+          574
+        ],
+        "offset": [
+          -9.6,
+          4.8,
+          3
+        ],
+        "fov": 49
+      },
+      {
+        "id": "perimetro-puerta-6",
+        "title": "Puerta 6 · Banqueta y llegada del Sendero 4",
+        "target": [
+          1335,
+          0.84,
+          700
+        ],
+        "offset": [
+          -2,
+          4.3,
+          7
+        ],
+        "fov": 52
+      },
+      {
+        "id": "perimetro-puerta-7",
+        "title": "Puerta 7 · Vado y continuidad vehicular",
+        "target": [
+          1487,
+          0.74,
+          221
+        ],
+        "offset": [
+          -5,
+          8.1,
+          -10
+        ],
+        "fov": 49
+      },
+      {
+        "id": "perimetro-cicte",
+        "title": "CICTE · Encuentro de travesaños con la reja",
+        "target": [
+          60,
+          0.92,
+          332
+        ],
+        "offset": [
+          -5.5,
+          2.2,
+          -2.3
+        ],
+        "fov": 49
+      },
+      {
+        "id": "perimetro-futbol-7",
+        "title": "Fútbol 7 · Vuelta del cierre exterior",
+        "target": [
+          1643,
+          1.28,
+          710
+        ],
+        "offset": [
+          11,
+          17,
+          15
+        ],
+        "fov": 49
+      },
+      {
+        "id": "perimetro-esquina-san-pablo",
+        "title": "San Pablo y Eje 5 · Cambio de frente",
+        "target": [
+          61,
+          0.88,
+          699
+        ],
+        "offset": [
+          -5,
+          4.35,
+          5.5
+        ],
+        "fov": 48
+      }
+    ],
+    "Cuajimalpa": [
+      {
+        "id": "cuaj_perimetro_general",
+        "title": "Cuajimalpa · Perímetro general",
+        "target": [
+          -1.279,
+          5,
+          -0.619
+        ],
+        "offset": [
+          167.192,
+          330,
+          -25.841
+        ],
+        "fov": 47
+      },
+      {
+        "id": "cuaj_porteria_vasco",
+        "title": "Cuajimalpa · Portería y acceso vehicular de Vasco de Quiroga",
+        "target": [
+          45.341,
+          3,
+          -130.51
+        ],
+        "offset": [
+          13.211,
+          25,
+          -52.445
+        ],
+        "fov": 46
+      },
+      {
+        "id": "cuaj_talud_canchas",
+        "title": "Cuajimalpa · Talud, andador y canchas",
+        "target": [
+          58.811,
+          3,
+          -49.549
+        ],
+        "offset": [
+          103.714,
+          85,
+          -7.967
+        ],
+        "fov": 47
+      },
+      {
+        "id": "cuaj_plaza_trasera",
+        "title": "Cuajimalpa · Encuentro del andador lateral con la plaza y el Ágora",
+        "target": [
+          -34.121,
+          3,
+          83.205
+        ],
+        "offset": [
+          21.829,
+          56,
+          100.913
+        ],
+        "fov": 46
+      }
+    ],
+    "Iztapalapa": [
+      {
+        "id": "perimetro-izt-conjunto",
+        "title": "Perímetro · conjunto de Iztapalapa",
+        "target": [
+          -12,
+          0,
+          -20
+        ],
+        "offset": [
+          392,
+          780,
+          570
+        ],
+        "fov": 49
+      },
+      {
+        "id": "perimetro-izt-michoacan",
+        "title": "Perímetro · Michoacán y caseta 4",
+        "target": [
+          85,
+          1,
+          -143
+        ],
+        "offset": [
+          105,
+          71,
+          64
+        ],
+        "fov": 47
+      },
+      {
+        "id": "perimetro-izt-purisima",
+        "title": "Perímetro · La Purísima y NAO",
+        "target": [
+          115,
+          1,
+          84
+        ],
+        "offset": [
+          88,
+          36,
+          40
+        ],
+        "fov": 48
+      },
+      {
+        "id": "perimetro-izt-san-rafael",
+        "title": "Perímetro · San Rafael Atlixco y caseta 6",
+        "target": [
+          -166,
+          1,
+          92
+        ],
+        "offset": [
+          -88,
+          42,
+          39
+        ],
+        "fov": 48
+      },
+      {
+        "id": "perimetro-izt-gallito",
+        "title": "Perímetro · acceso vehicular El Gallito",
+        "target": [
+          -173,
+          1,
+          -235
+        ],
+        "offset": [
+          -102,
+          48,
+          45
+        ],
+        "fov": 47
+      },
+      {
+        "id": "perimetro-izt-plazas",
+        "title": "Andadores · explanadas de F, G y L",
+        "target": [
+          -29,
+          2,
+          50
+        ],
+        "offset": [
+          93,
+          105,
+          119
+        ],
+        "fov": 48
+      },
+      {
+        "id": "perimetro-izt-lindero-sur",
+        "title": "Perímetro · quiebres del lindero sur",
+        "target": [
+          -1,
+          1,
+          306
+        ],
+        "offset": [
+          132,
+          98,
+          100
+        ],
+        "fov": 47
+      }
+    ],
+    "Lerma": [
+      {
+        "id": "garzas",
+        "title": "UAM Lerma · Pasos y caseta de Las Garzas",
+        "target": [
+          -377,
+          1,
+          -155
+        ],
+        "offset": [
+          -39,
+          27,
+          37
+        ],
+        "fov": 46
+      },
+      {
+        "id": "academico",
+        "title": "UAM Lerma · Borde académico y llegada",
+        "target": [
+          -330,
+          0,
+          -159
+        ],
+        "offset": [
+          -106,
+          113,
+          97
+        ],
+        "fov": 46
+      },
+      {
+        "id": "capulines",
+        "title": "UAM Lerma · Linde de Los Capulines",
+        "target": [
+          219,
+          0,
+          153
+        ],
+        "offset": [
+          -150,
+          188,
+          166
+        ],
+        "fov": 48
+      }
+    ],
+    "Xochimilco": [
+      {
+        "id": "Acceso_Bombas_peatonal",
+        "title": "Calzada de las Bombas · acceso peatonal",
+        "target": [
+          124.10051539625988,
+          1.35,
+          -329.1964426948923
+        ],
+        "offset": [
+          21,
+          25,
+          -29
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Acceso_Bombas_vehicular",
+        "title": "Calzada de las Bombas · acceso vehicular",
+        "target": [
+          139.62003906541668,
+          1.35,
+          -321.2574843841971
+        ],
+        "offset": [
+          30,
+          26,
+          -31
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Acceso_Hueso_salida",
+        "title": "Calzada del Hueso · salida vehicular",
+        "target": [
+          79.98188333972928,
+          1.35,
+          463.6445533633687
+        ],
+        "offset": [
+          19,
+          26,
+          37
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Acceso_Hueso_vehicular",
+        "title": "Calzada del Hueso · ingreso vehicular",
+        "target": [
+          69.95695747659124,
+          1.35,
+          464.1555110075964
+        ],
+        "offset": [
+          19,
+          25,
+          36
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Acceso_Hueso_peatonal",
+        "title": "Calzada del Hueso · acceso peatonal",
+        "target": [
+          43.97301271733852,
+          1.35,
+          465.5301648837907
+        ],
+        "offset": [
+          -12,
+          23,
+          31
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Acceso_Hacienda_servicio",
+        "title": "Hacienda de los Morales · acceso de servicio",
+        "target": [
+          -111.1233461115171,
+          1.35,
+          149.93746433924298
+        ],
+        "offset": [
+          -29,
+          22,
+          17
+        ],
+        "fov": 47
+      },
+      {
+        "id": "Borde_deportivo_Bombas",
+        "title": "Borde deportivo · reja, jardín y continuidad",
+        "target": [
+          -100,
+          2,
+          -293
+        ],
+        "offset": [
+          -55,
+          53,
+          -35
+        ],
+        "fov": 53
+      },
+      {
+        "id": "Eje_Oriente_Xochimilco",
+        "title": "Conexiones de circulación y estacionamientos",
+        "target": [
+          99,
+          2,
+          245
+        ],
+        "offset": [
+          58,
+          115,
+          43
+        ],
+        "fov": 55
+      }
+    ]
+  }
+}

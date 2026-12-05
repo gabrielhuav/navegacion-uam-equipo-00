@@ -1,3 +1,4 @@
+import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
@@ -6,8 +7,9 @@ import {copyrightPanelsForSite} from 'copyright-layout';
 import {createEfectos,formatoHora} from 'efectos';
 import {crearArbol,colocarVida,relieveParaDetalle} from 'vegetacion';
 import {construirAgora} from 'agora';
-import {Combinador,trazo} from 'geometria';
+import {Combinador,meseta,trazo} from 'geometria';
 import {construirPlazaTrasera,construirCostado,construirLetrero} from 'plaza-trasera';
+import {bordeOriente,construirPerimetro} from 'perimetro';
 
 const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
@@ -27,6 +29,7 @@ const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.Orth
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=30;controls.maxDistance=1500;controls.maxPolarAngle=THREE.MathUtils.degToRad(78);controls.target.set(0,0,10);
 // Cielo físico (Preetham), hora del día, nublado y efectos AO/brillo/SMAA: sólo vista; ver efectos.js.
 const efectos=createEfectos({renderer,scene,getCamera:()=>camera,getSun:()=>sun,hemi,fog:scene.fog});const sky=efectos.sky;
+const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 // Detalle fotográfico (texturas CC0 de ambientCG en texturas/): se proyecta en coordenadas del mundo dentro del shader y no es material.map,
@@ -35,6 +38,8 @@ const detailCache={},white=new THREE.DataTexture(new Uint8Array([255,255,255,255
 function detail(name){if(detailCache[name])return detailCache[name];const e=detailCache[name]={u:{tex:{value:white},avg:{value:new THREE.Vector3(1,1,1)},k:{value:0}}};
  new THREE.TextureLoader().load(globalThis.TEXTURAS_EMBEBIDAS?.[name]||'./texturas/'+name+'.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(t.image,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}const n=d.length/4*255;e.u.avg.value.set(...[r,g,b].map(v=>Math.pow(v/n,2.2)));e.u.tex.value=t;e.u.k.value=.8;},undefined,()=>{});return e;}
 const DETAIL={'#90aa81':['pasto',9],'#7c9b55':['pasto',6],'#86a35e':['pasto',6],'#8f918b':['asfalto',7],'#c8c3b5':['concreto',6],'#cdc6b8':['concreto',6],'#c9c8bf':['concreto',6],'#c0b9a6':['concreto',6],'#d5cbb1':['concreto',6],'#3f8048':['pasto',3.5],'#6a9a46':['pasto',3.5],'#b47e63':['concreto',3],'#777f78':['asfalto2',6],'#a5a69b':['concreto',6],'#b87861':['ladrillo',2],'#d6d3c5':['concreto',5],'#d3cfc4':['concreto',3],'#45484a':['asfalto',7],'#7f5747':['concreto',3],'#a8695e':['concreto',3],'#8f8e86':['concreto',2.5],'#6b6e6e':['asfalto',7]};
+Object.assign(DETAIL,{'#b2aea0':['concreto',5],'#96968e':['asfalto',5],'#a4a59a':['concreto',5],
+ '#c7c3b7':['concreto',6],'#d2cfc4':['concreto',5],'#ddd2ae':['concreto',3]});
 function addDetail(m,name,scale){const e=detail(name);m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{dTex:e.u.tex,dAvg:e.u.avg,dK:e.u.k,dS:{value:scale}});
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
  // Proyección triplanar: la misma textura sirve en suelos y en paredes, sin estirarse.
@@ -57,6 +62,29 @@ function textPanel(parent,name,text,width,height,x,y,z,vertical=false){
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshStandardMaterial({map:texture,transparent:true,side:THREE.DoubleSide,roughness:.8}));
  mesh.name=name;mesh.userData.disposeMaterial=true;mesh.position.set(x,y,z);if(vertical)mesh.rotation.z=Math.PI/2;parent.add(mesh);return mesh;
 }
+// Tipografía lineal propia para la cabecera de la portería. Solo geometría, sin mapas nuevos.
+function rotuloLineal(parent, nombre, texto, x, y, z, ancho, alto) {
+ const trazos={
+  A:[[0,0,.5,1],[.5,1,1,0],[.22,.42,.78,.42]],B:[[0,0,0,1],[0,1,.75,1],[.75,1,1,.76],[1,.76,.75,.53],[.75,.53,0,.53],[.75,.53,1,.29],[1,.29,.75,0],[.75,0,0,0]],
+  C:[[1,.86,.78,1],[.78,1,.25,1],[.25,1,0,.76],[0,.76,0,.24],[0,.24,.25,0],[.25,0,.78,0],[.78,0,1,.14]],
+  D:[[0,0,0,1],[0,1,.68,1],[.68,1,1,.72],[1,.72,1,.28],[1,.28,.68,0],[.68,0,0,0]],
+  E:[[0,0,0,1],[0,1,1,1],[0,.53,.82,.53],[0,0,1,0]], I:[[.17,1,.83,1],[.5,1,.5,0],[.17,0,.83,0]],
+  L:[[0,1,0,0],[0,0,1,0]],M:[[0,0,0,1],[0,1,.5,.45],[.5,.45,1,1],[1,1,1,0]],N:[[0,0,0,1],[0,1,1,0],[1,0,1,1]],
+  O:[[.23,0,.77,0],[.77,0,1,.22],[1,.22,1,.78],[1,.78,.77,1],[.77,1,.23,1],[.23,1,0,.78],[0,.78,0,.22],[0,.22,.23,0]],
+  P:[[0,0,0,1],[0,1,.77,1],[.77,1,1,.8],[1,.8,1,.62],[1,.62,.77,.45],[.77,.45,0,.45]],
+  R:[[0,0,0,1],[0,1,.77,1],[.77,1,1,.8],[1,.8,1,.62],[1,.62,.77,.45],[.77,.45,0,.45],[.53,.45,1,0]],
+  S:[[1,.86,.78,1],[.78,1,.25,1],[.25,1,0,.76],[0,.76,.2,.53],[.2,.53,.78,.46],[.78,.46,1,.24],[1,.24,.78,0],[.78,0,.22,0],[.22,0,0,.16]],
+  T:[[0,1,1,1],[.5,1,.5,0]],U:[[0,1,0,.22],[0,.22,.22,0],[.22,0,.78,0],[.78,0,1,.22],[1,.22,1,1]],V:[[0,1,.5,0],[.5,0,1,1]],
+ };
+ const lote=new Combinador(),paso=ancho/texto.length;
+ for(let i=0;i<texto.length;i++){
+  const original=texto[i], letra=original.normalize('NFD')[0];
+  const ox=x-ancho/2+paso*(i+.15),oy=y-alto/2;
+  for(const [a,b,c,d] of trazos[letra]||[])lote.viga([ox+a*paso*.7,oy+b*alto,z],[ox+c*paso*.7,oy+d*alto,z],Math.min(paso*.17,alto*.12),.028);
+  if(original==='Ó')lote.viga([ox+paso*.33,oy+alto*1.08,z],[ox+paso*.51,oy+alto*1.22,z],paso*.12,.028);
+ }
+ lote.malla(parent,nombre,material('#c2ccc9'),{sombra:false});
+}
 // Celosía de la foto 1: retícula de rombos negros (barras diagonales en dos sentidos) con columnas de cadenas blancas de eslabones.
 // Un mosaico de 1.6 × 1.5 m (una cadena cada 1.6 m) que se repite; los huecos son transparentes y dejan ver el vidrio oscuro de atrás.
 const CELOSIA={ancho:1.6,alto:1.5,material:null};
@@ -78,6 +106,96 @@ function materialCelosia(){
 }
 // Detalle interpretativo sobre la huella existente: las fotos no son un levantamiento.
 const CU_FRAME={x:863,z:423,angle:-Math.atan2(.553,.833)};
+function anilloLocal(){
+ const c=Math.cos(CU_FRAME.angle),s=Math.sin(CU_FRAME.angle),p=data.site.map(([x,z])=>{const u=X(x)-X(CU_FRAME.x),v=Z(z)-Z(CU_FRAME.z);return [c*u-s*v,s*u+c*v];});
+ if(p.length&&p.at(-1).some((n,i)=>n!==p[0][i]))p.push(p[0]);return p;
+}
+// Franja continua con uniones a inglete y cotas de acabado por estación.
+const BASE_FIRME=.095; // Ligeramente embebida en el predio, cuya cara superior queda a .10.
+function pavimentoContinuo(parent,name,puntos,ancho,color,base=null){
+ const contorno=trazo(puntos.map(([x,z])=>[x,z]),ancho),n=puntos.length;
+ const v=(i,derecha)=>{const [x,z]=contorno[derecha?2*n-1-i:i];return [x,puntos[i][2],z];};
+ const m=new Combinador();
+ for(let i=1;i<n;i++){
+  const a=v(i-1,false),b=v(i,false),c=v(i,true),d=v(i-1,true),pie=p=>[p[0],base??(p[1]-.12),p[2]];
+  m.cuadro(a,b,c,d).cuadro(a,pie(a),pie(b),b).cuadro(d,c,pie(c),pie(d));
+  if(i===1)m.cuadro(a,d,pie(d),pie(a));
+  if(i===n-1)m.cuadro(b,pie(b),pie(c),c);
+ }
+ return m.malla(parent,name,material(color),{sombra:false});
+}
+// Tratamiento del suelo sobre las trazas existentes, no una red de recorridos.
+// Los paños llevan su canto hasta el predio para que no se lean como láminas suspendidas.
+const COTA_PATIO_NORTE=.317;
+function firmeLocal(parent,name,poligono,y,color){
+ const {tapa,muro}=meseta(poligono,y,{base:BASE_FIRME,muros:poligono.map((_,i)=>i)});
+ tapa.malla(parent,name,material(color),{sombra:false});
+ muro.malla(parent,'Canto_'+name,material('#98988c'),{sombra:false});
+}
+function acabarPatioNorte(parent,anillo,calzada,camino){
+ const aux=data.buildings.find(b=>b.id==='AUX_N');
+ if(!aux||Math.hypot(aux.offsetX||0,aux.offsetZ||0)>.6||!Array.isArray(calzada?.points)||
+   !calzada.points.some(p=>Array.isArray(p)&&Math.hypot(p[0]+41.6,p[1]+157.8)<1)||
+   !Array.isArray(camino?.points?.[0])||!(Math.hypot(camino.points[0][0]+8.58,camino.points[0][1]+152.8)<.8))return;
+ const patio=[[-38.6,-160.1],[-36.9,-165.0],[-27.9,-163.9],[-20.12,-162.9],[-19.29,-158.37],[8.04,-164.12],
+  [10.25,-164.12],[10.25,-151.9],[-5.34,-151.9],[-8.58,-152.55],[-12.05,-152.15],[-32.65,-151.0],[-36.6,-154]];
+ if(patio.some(([x,z])=>!inside(x,z,anillo)))return;
+ const g=new THREE.Group();g.name='Firme_estacionamiento_tras_auxiliar';
+ g.userData={approximate:true,reference:'0088: plano mineral detrás de las canchas. Fila de autos y trazas del modelo previo.'};parent.add(g);
+ firmeLocal(g,'Patio_norte_concreto',patio,COTA_PATIO_NORTE,'#b2aea0');
+ // Rodadura sin un nuevo portón ni cajones oficiales. El pavimento rojo existente
+ // cubre el borde sur y conserva su hueco entre los autos decorativos.
+ firmeLocal(g,'Junta_de_calzada_y_patio_norte',[[-38.5,-159.9],[-37.45,-163.25],[-33.5,-162.8],[-31.4,-160.7],[-34.2,-157.4],[-37.0,-157.8]],.321,'#96968e');
+ firmeLocal(g,'Pano_norte_este',[[-5.34,-163.0],[8.04,-164.05],[10.25,-164.05],[10.25,-151.97],[-5.34,-151.97]],.322,'#a4a59a');
+ firmeLocal(g,'Pano_norte_sur_auxiliar',[[-19.29,-158.4],[8.0,-164.06],[8.0,-163.0],[-19.29,-157.34]],.327,'#c9c3b5');
+ const juntas=new Combinador();
+ for(const x of [-30,-26,-22,-18,-14])juntas.caja(x,.321,-156.35,.045,.006,4.2);
+ for(const x of [-2.7,1.1,4.9,8.7])juntas.caja(x,.326,-157.55,.05,.006,9.85);
+ juntas.malla(g,'Juntas_patio_norte',material('#898b81'),{sombra:false});
+ return g;
+}
+function acabarLlegadaTorre(parent,banqueta,andador,calzada,sede,cerros){
+ if(!sede||Math.hypot(sede.offsetX||0,sede.offsetZ||0)>.6||!Array.isArray(calzada?.points)||
+   ![banqueta?.points?.[0],banqueta?.points?.[1],andador?.points?.[0],...calzada.points].every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||
+   !(Math.abs(calzada.points.at(-2)?.[1]+56.3)<.6))return;
+ const [u,v]=banqueta.points[0], [fin]=banqueta.points[1], [x,z]=andador.points[0];
+ if(Math.abs(u+38)>.6||Math.abs(fin-18)>.6||Math.abs(v+46.05)>.6||Math.hypot(x-44,z+45)>.8)return;
+ const g=new THREE.Group();g.name='Llegada_construida_Torre_III';
+ g.userData={approximate:true,reference:'0013, 0086, 0163: banqueta frente a la fachada y vuelta con guarnición. Sin vano nuevo.'};parent.add(g);
+ // En planta, la losa deja de terminar como un rectángulo frente al vidrio:
+ // sigue el pie de las dos fachadas y se abre en el giro ya trazado al costado.
+ firmeLocal(g,'Atrio_exterior_Torre_III',[[-38,-50.87],[7.9,-50.87],[14.3,-50.66],[22.8,-49.78],[30.0,-48.8],[36.5,-47.3],
+   [43.7,-46.62],[44.25,-43.82],[39.9,-41.94],[31.1,-37.13],[29.95,-37.16],[29.95,-39.64],
+   [16.15,-40.04],[9.35,-39.7],[-23.4,-39.65],[-36.68,-39.83],[-38,-42]],.357,'#c7c3b7');
+ // Franja de concreto al pie de la cancelería, bajo la visera existente.
+ firmeLocal(g,'Faldon_al_pie_de_la_canceleria',[[-36.68,-39.82],[-23.4,-39.63],[9.35,-39.69],[16.15,-40.01],
+  [29.96,-39.68],[29.94,-42.75],[16.1,-42.9],[-23.4,-42.64],[-36.87,-42.83]],.365,'#d2cfc4');
+ const guarnicion=[[-37.95,-51.12,.385],[7.85,-51.12,.385],[13.62,-50.94,.385],[21.65,-50.13,.385],
+  [28.6,-49.10,.385],[34.8,-47.93,.385],[40.6,-47.25,.38],[43.85,-46.73,.357]];
+ pavimentoContinuo(g,'Guarnicion_continua_del_fronte',guarnicion,.52,'#ddd2ae');
+ pavimentoContinuo(g,'Cuneta_a_ras_del_retorno',[[-37.95,-51.49,.319],[7.85,-51.49,.319],[13.62,-51.31,.31]],.43,'#a19d90');
+ const juntas=new Combinador();
+ for(let x=u+1.6;x<27;x+=3.6){
+  const z0=x<8?-50.43:-50.43+(x-8)*.102,z1=x<16?-42.89:-43.0;
+  juntas.caja(x,.362,(z0+z1)/2,.055,.006,z1-z0);
+ }
+ juntas.malla(g,'Juntas_losas_vestibulo_exterior',material('#aaa497'),{sombra:false});
+ // Camellón de pie del montecito. El primer borde toma el exterior de la
+ // curva existente. El último se pierde bajo el talud, sin emparejarlo ni
+ // prolongar ahí la calzada o el andador.
+ const monte=cerros.find(c=>c.id==='montecito_oriente');
+ if(monte&&calzada.points.length===9&&calzada.width===10){
+  const curva=trazo(calzada.points,calzada.width).slice(11,17).reverse();
+  const estaciones=[...curva.map(([x,z],i)=>[x,z,[30,30,30,30,32,35][i],i===0?.1:.52]),[21.8,-49.65,35.0,.33],[31.4,-47.7,37.0,.105]];
+  const filas=estaciones.map(([x,z,pie,alza])=>[[x-.15,.26,z],[x+.55,.29,z],[(x+pie)*.5,alza,z],[pie,Math.max(alza,Math.min(.85,monte.cota(pie,z))),z]]);
+  const grava=new Combinador(),pasto=new Combinador();
+  for(let i=1;i<filas.length;i++)for(let j=1;j<filas[i].length;j++){
+   const a=filas[i-1],b=filas[i];(j===1?grava:pasto).cuadro(a[j-1],b[j-1],b[j],a[j]);
+  }
+  grava.malla(g,'Hombro_mineral_del_retorno',material('#a5a69b'),{sombra:false});
+  pasto.malla(g,'Pie_ajardinado_entre_retorno_y_montecito',material('#86a35e'),{sombra:false});
+ }
+}
 let roadCorridors=[];
 function nearRoad(x,z){return roadCorridors.some(([ax,az,bx,bz,r])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-ax-t*dx,z-az-t*dz)<r;});}
 function cuajimalpaEntrance(){
@@ -89,14 +207,34 @@ function cuajimalpaEntrance(){
  box(g,'Torre_porteria_terracota',-11,7,0,2.3,14,1.7,'#a47c66');
  box(g,'Ala_gris_porteria_izquierda',-13,5.7,-.2,1.7,11.4,1.6,'#93958f');
  box(g,'Ala_gris_porteria_derecha',-9.1,5.2,-.2,1.5,10.4,1.6,'#93958f');
- textPanel(g,'Rotulo_Unidad_Cuajimalpa','Unidad Cuajimalpa',9.4,1.3,-11,6.1,.87,true);
- textPanel(g,'Rotulo_UAM_porteria','UAM',2.05,.72,-11,12.1,.87);
+ // 0014, 0018 y 0171: letras metálicas separadas de la piedra, sobre la cara hacia Vasco de Quiroga.
+ const rotulo=textPanel(g,'Rotulo_Unidad_Cuajimalpa','Unidad Cuajimalpa',9.4,1.3,-11,6.1,.915,true);
+ // La capa del canto reutiliza exactamente la misma silueta y textura del rótulo principal.
+ const canto=rotulo.clone();canto.name='Canto_rotulo_Unidad_Cuajimalpa';canto.position.add(new THREE.Vector3(-.027,-.025,-.031));
+ canto.geometry=rotulo.geometry.clone();canto.material=rotulo.material.clone();canto.material.color.set('#454c51');g.add(canto);
+ textPanel(g,'Rotulo_UAM_porteria','UAM',1.97,.73,-11,12.6,.91);
+ rotuloLineal(g,'Lema_porteria','CASA ABIERTA AL TIEMPO',-11,12.12,.91,1.83,.115);
+ rotuloLineal(g,'Nombre_institucional_porteria','UNIVERSIDAD AUTÓNOMA',-11,11.92,.91,1.83,.115);
+ rotuloLineal(g,'Nombre_institucional_base_porteria','METROPOLITANA',-11,11.71,.91,1.79,.14);
+ for(const x of [-13,-9.1])for(let y=1.55;y<10.3;y+=1.55)box(g,'Junta_ala_gris_torre',x,y,.607,x< -11?1.68:1.47,.026,.014,'#727a76');
  box(g,'Marquesina_porteria',-1,4.5,0,18,.55,7,'#92958f');
  function beam(name,a,b,width,color){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);const m=box(g,name,0,0,0,width,delta.length(),width,color);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());}
  beam('Tirante_marquesina_superior',[-9,11,-1],[7,4.85,-1],.12,'#c8cac1');
  beam('Tirante_marquesina_inferior',[-9,8,-1],[0,4.85,-1],.12,'#c8cac1');
  box(g,'Cubierta_filtro_peatonal',7,3.25,4.6,19,.22,5,'#b9beb8');
  for(const x of [-2,5,13,16])box(g,'Columna_porteria',x,1.65,4.6,.18,3.3,.18,'#454d49');
+ // 0014 y 0018. La armadura y el tablero de avisos se apoyan sobre los paños fijos del filtro.
+ const filtro=new Combinador();
+ for(const z of [2.3,6.9]){
+  for(const y of [2.92,3.14])filtro.caja(7,y,z,19,.065,.065);
+  for(let i=0;i<19;i++)filtro.viga([-2.5+i,i%2?3.14:2.92,z],[-1.5+i,i%2?2.92:3.14,z],.06);
+ }
+ filtro.malla(g,'Armadura_del_filtro_peatonal',material('#39433f'));
+ box(g,'Marco_tablero_porteria',13.7,1.7,5.72,2.4,1.75,.12,'#49524d');
+ box(g,'Cara_tablero_porteria',13.7,1.7,5.8,2.22,1.57,.035,'#d4d6cf');
+ const juntas=new Combinador();
+ for(let y=1.5;y<14;y+=1.55)juntas.caja(-11,y,.856,2.28,.026,.014);
+ juntas.malla(g,'Juntas_torre_porteria',material('#805f51'));
  for(const [left,right]of [[-9,-2],[1.5,9],[11,17]]){
   for(let x=left;x<=right;x+=.45)box(g,'Barrote_porton',x,1.5,5.6,.16,3,.16,'#3b4440');
   for(const y of [.4,2.6])box(g,'Travesano_porton',(left+right)/2,y,5.6,right-left,.12,.14,'#3b4440');
@@ -107,19 +245,80 @@ function cuajimalpaEntrance(){
  registerEditable('porteria_cuajimalpa','Portería · posición aproximada','landmark',g);
  if(g.parent)label('Acceso · aproximado',g.position.x,16,g.position.z,'place');
 }
-function cuajimalpaAccessPath(){
+function cuajimalpaAccessPath(anillo,cerros){
  // Orden contrastado con la referencia: Vasco de Quiroga → acceso → canchas → sede.
  // Andador esquemático junto a las canchas; no es una ruta accesible certificada.
  // Si se quita la portería desaparece el andador, pero los caminos vehiculares (y la calle frente a la sede) siguen.
  const entrance=editables.get('porteria_cuajimalpa');
  const route=new THREE.Group();route.name='Andador_acceso_lado_canchas';route.position.set(X(CU_FRAME.x),0,Z(CU_FRAME.z));route.rotation.y=CU_FRAME.angle;route.userData.approximate=true;world.add(route);
- const candidate=data.architecture?.accessPath,points=structuredClone(Array.isArray(candidate)&&candidate.length>=2&&candidate.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250))?candidate:[[-23,-167],[-43,-155],[-43,-72],[-20,-55],[0,-44]]);
- if(entrance){const start=entrance.node.localToWorld(new THREE.Vector3(0,0,-6)).sub(route.position).applyAxisAngle(new THREE.Vector3(0,1,0),-CU_FRAME.angle);points[0]=[start.x,start.z];
- for(let i=1;i<points.length;i++){const [ax,az]=points[i-1],[bx,bz]=points[i],dx=bx-ax,dz=bz-az;const m=box(route,'Andador_peatonal_aproximado',(ax+bx)/2,.25,(az+bz)/2,3,.24,Math.hypot(dx,dz),'#c0b9a6');m.rotation.y=Math.atan2(dx,dz);}}
+ const local=p=>route.worldToLocal(entrance.node.localToWorld(new THREE.Vector3(...p)));
+ const candidato=data.architecture?.accessPath;
+ const puntos=structuredClone(Array.isArray(candidato)&&candidato.length>=2&&candidato.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250))?candidato:[[-23,-167],[-43,-155],[-43,-72],[-20,-55],[0,-44]]);
+ const corredor=(pts,width)=>{for(let i=1;i<pts.length;i++){const wa=route.localToWorld(new THREE.Vector3(pts[i-1][0],0,pts[i-1][1])),wb=route.localToWorld(new THREE.Vector3(pts[i][0],0,pts[i][1]));roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}};
+ const porche=entrance?local([0,0,-6]):null, enSitio=porche&&porche.x>-29&&porche.x<-20&&porche.z<-172&&porche.z>-184;
+ const andadores=Array.isArray(data.architecture?.walkways)?data.architecture.walkways:[], caminos=Array.isArray(data.architecture?.roads)?data.architecture.roads:[];
+ const canchaCentral=andadores.find(w=>w?.id==='camino_en_medio'), lateral=andadores.find(w=>w?.id==='andador_lateral');
+ const firmeNorte=acabarPatioNorte(route,anillo,caminos.find(r=>r?.id==='camino_poniente'),canchaCentral);
+ if(firmeNorte)for(const auto of world.getObjectByName('Canchas_y_caminos_aproximados').getObjectByName('Vida_decorativa').children){
+  if(auto.name==='Auto_decorativo'&&Math.abs(auto.position.z+155.6)<.25)auto.position.y=auto.position.x>=-5.34?.322:COTA_PATIO_NORTE;
+ }
+ if(porche){
+  const paso=enSitio&&canchaCentral?[[porche.x,porche.z,.30],[-30,-171,.32],[-33.7,-160,.34],[-34.6,-151,.35],[-36.4,-140.5,.35],[-36.4,-94.5,.35],[-36.1,-82.65,.35],[-34.25,-82.65,.35]]:puntos.map(([x,z],i)=>i===0?[porche.x,porche.z,.30]:[x,z,.35]);
+  pavimentoContinuo(route,'Andador_peatonal_aproximado',paso,3,'#c0b9a6',BASE_FIRME);corredor(paso,3);
+  // El ramal discurre por dentro, al sur del volumen auxiliar, y no crea
+  // aperturas de acceso. 0088 soporta su relación con la franja roja.
+  if(enSitio&&canchaCentral?.points?.[0]){
+   const [x,z]=canchaCentral.points[0],paso=[[-34.6,-151,.35],[-25.9,-152.7,.35],[x,-154.2,.35],[x,z+.15,.35]];
+   pavimentoContinuo(route,'Union_interior_porteria_camino_en_medio',paso,3.2,'#a15e58',BASE_FIRME);corredor(paso,3.2);
+  }
+ }
+ const banqueta=andadores.find(w=>w?.id==='banqueta_frente_sede');
+ if(banqueta?.points?.at(-1)&&lateral?.points?.[0]){
+  const [u,v]=banqueta.points.at(-1),[x,z]=lateral.points[0];
+  const enlace=[[u-.35,v,.351],[35,-46.05,.352],[x,z,.35],[x+.3,z+.42,.35]];
+  pavimentoContinuo(route,'Union_banqueta_andador_lateral',enlace,3.7,'#c9c3b5',BASE_FIRME);corredor(enlace,3.7);
+ }
+ const sede=data.buildings.find(b=>b.id==='TORRE_III');
+ if(lateral?.points?.length>=2&&sede&&Math.hypot(sede.offsetX||0,sede.offsetZ||0)<5){
+  const [x,z]=lateral.points.at(-1), remate=new THREE.Vector3(sede.offsetX||0,0,sede.offsetZ||0).applyAxisAngle(UP,-CU_FRAME.angle);
+  const enlace=[[x+.55,z-.38,.352],[x,z,.35],[35.6+remate.x,47.25+remate.z,.341]];
+  pavimentoContinuo(route,'Union_andador_lateral_plaza_trasera',enlace,3.5,'#c9c3b5',BASE_FIRME);corredor(enlace,3.5);
+ }
+ const sur=andadores.find(w=>w?.id==='explanada_sur_canchas'), frente=caminos.find(r=>r?.id==='calle_frente_sede');
+ acabarLlegadaTorre(route,banqueta,lateral,frente,sede,cerros);
+ if(sur?.points?.[0]&&frente?.points?.[0]&&canchaCentral?.points?.at(-1)){
+  const [x]=canchaCentral.points.at(-1), borde=sur.points[0][1]+sur.width/2, calzada=frente.points[0][1]-frente.width/2;
+  if(calzada>borde&&calzada-borde<1)pavimentoContinuo(route,'Remate_a_ras_explanada_y_vialidad',[[x,borde-.02,.35],[x,calzada+.09,.31]],3.2,'#cdc6b8',BASE_FIRME);
+ }
  // Caminos vehiculares trazados sobre imagen satelital (aproximados): architecture.roads = [{id,name,width,points:[[x,z],…]}] en el marco local.
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250);
- for(const road of Array.isArray(data.architecture?.roads)?data.architecture.roads:[]){const pts=road?.points;if(!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=Number.isFinite(road.width)&&road.width>=2&&road.width<=20?road.width:6;
-  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;const m=box(route,'Camino_vehicular_aproximado',(ax+bx)/2,.21,(az+bz)/2,width,.2,len+width*.5,'#8f918b');m.rotation.y=Math.atan2(dx,dz);m.castShadow=false;const wa=new THREE.Vector3(ax,0,az).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle).add(route.position),wb=new THREE.Vector3(bx,0,bz).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle).add(route.position);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+3]);}}
+ for(const road of caminos){const pts=road?.points;if(!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=Number.isFinite(road.width)&&road.width>=2&&road.width<=20?road.width:6;
+  // El trazo histórico de oriente queda bajo la losa y el montecito. No se
+  // representa como una calzada flotante ni se comunica con Vasco.
+  if(road.id==='camino_oriente'&&cerros.some(c=>c.id==='montecito_oriente'))continue;
+  if(road.id==='camino_poniente'&&enSitio&&pts.length>=3){
+   const referencia=new THREE.Group();referencia.name='Umbral_exterior_porteria_Vasco';referencia.userData.fueraDelPredio=true;route.add(referencia);
+   pavimentoContinuo(referencia,'Aproximacion_exterior_Vasco',[[-44.75,Math.min(pts[0][1],-190.3),.31],[-44.75,-181.8,.31]],6.1,'#8f918b',BASE_FIRME);
+   const entrada=[[-44.75,-181.8,.31],[-44.75,-181,.31],[pts[1][0],pts[1][1],.31]];
+   const calzada=pts.slice(1).map(([x,z])=>[Math.max(x,-46.15),z,.31]);calzada.unshift([-44.75,-179,.31]);
+   // Mantener la huella anterior de la base del camino como hombro a
+   // ras del terreno, sin conservar la calzada ancha delante del filtro.
+   for(let i=1;i<pts.length;i++){
+    const [ax,az]=pts[i-1],[bx,bz]=pts[i],largo=Math.hypot(bx-ax,bz-az);if(largo<.1)continue;
+    const hombro=box(route,'Base_existente_del_camino_poniente',(ax+bx)/2,.08,(az+bz)/2,width,.1,largo+width*.5,'#a3a498');
+    hombro.rotation.y=Math.atan2(bx-ax,bz-az);hombro.castShadow=false;
+   }
+   // Bajo la aleta y la caseta solo se estrecha el tramo exterior. La
+   // explanada de la portería mantiene sus propios portones y torniquetes.
+   pavimentoContinuo(route,'Umbral_vehicular_Vasco_de_Quiroga',entrada,6.1,'#8f918b',BASE_FIRME);corredor(entrada,6.1);
+   pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b',BASE_FIRME);corredor(calzada,width);
+  }else{
+   const calzada=pts.map(([x,z])=>[x,z,.31]);pavimentoContinuo(route,'Camino_vehicular_aproximado',calzada,width,'#8f918b',BASE_FIRME);corredor(calzada,width);
+  }
+ }
+ const contorno=new THREE.Group();contorno.name='Perimetro_Cuajimalpa';route.add(contorno);
+ const torre=entrance?local([-13.9,0,-.2]):null;
+ construirPerimetro(contorno,anillo,cerros,torre?[torre.x,torre.z]:null,material);
  const north=new THREE.Vector3(-23,0,-222).applyAxisAngle(new THREE.Vector3(0,1,0),CU_FRAME.angle);label('Vasco de Quiroga',X(CU_FRAME.x)+north.x,2,Z(CU_FRAME.z)+north.z,'place');
 }
 // Parte de atrás y costado de la unidad (Práctica 3): Ágora de Daniela Nava Martínez (issue #37, PR #45), plaza trasera,
@@ -162,38 +361,117 @@ function cuajimalpaFacades(parent,height){
    {const z=side<0?-39.85:x<-16.5?40.95:x>15.3?41.44:null;if(z!==null)box(g,'Junta_panel_terracota',x,y,z,.045,3.2,.035,seam);}
   for(let y=3.3;y<height;y+=3.3){if(side<0)box(g,'Junta_horizontal',-2,y,-39.85,70,.045,.035,seam);else{box(g,'Junta_horizontal',-27.7,y,40.95,22.3,.045,.035,seam);box(g,'Junta_horizontal',23.9,y,41.44,17.1,.045,.035,seam);}}
  }
- // Fachada acristalada opuesta: bandas de corredores retranqueados y atrio central.
- for(let f=0;f<data.buildings.find(b=>b.id==='TORRE_III').floors;f++){
-  const y=f*data.storeyHeight;
-  box(g,'Corredor_acristalado_nivel_'+f,-2,y+1.7,-40,47,2.15,.2,dark);
-  box(g,'Vidrio_corredores_nivel_'+f,-2,y+1.8,-40.15,43,1.55,.12,glass);
-  box(g,'Borde_losa_nivel_'+f,-2,y+.45,-40.45,47,.42,.9,concrete);
-  for(let x=-24;x<23;x+=3.8)box(g,'Barandal_montante',x,y+1,-40.6,.055,1.1,.06,'#c3cdca');
-  box(g,'Barandal_horizontal',-2,y+1.45,-40.6,47,.065,.06,'#c3cdca');
+ const floors=data.buildings.find(b=>b.id==='TORRE_III').floors,piso=data.storeyHeight;
+ // 0163 y 0013: tres campos vidriados, no una columna azul maciza. Las bandas azul verdoso siguen las losas.
+ // La capa exterior es un relieve de fachada. No dibuja un atrio ni un recorrido transitable.
+ const bandas=new Combinador(),paños=new Combinador(),marcoFrente=new Combinador(),reflejo=new Combinador();
+ for(let f=3;f<floors;f++){
+  const y=f*piso,alto=Math.min(piso-.09,height-y-.3);
+  for(const [a,b,z] of [[-25.8,-14.8,-40.17],[-14.8,8.2,-40.54],[8.2,18.5,-40.17]]){
+   const w=b-a,cx=(a+b)/2,n=Math.ceil(w/2.6);
+   paños.caja(cx,y+alto/2,z,w,alto,.06);
+   bandas.caja(cx,y+.41,z-.05,w,.78,.085);
+   reflejo.caja(cx,y+1.02,z-.06,w,.035,.03);
+   for(let i=0;i<=n;i++)marcoFrente.caja(a+w*i/n,y+alto/2,z-.078,.035,alto,.045);
+   marcoFrente.caja(cx,y+alto-.05,z-.078,w,.04,.04);
+  }
+  for(const [x,color] of [[-14.35,'#618080'],[-3.5,'#567977'],[7.75,'#648887']])
+   box(g,'Columna_visible_tras_vidrio',x,y+1.47,-40.608,.26,Math.min(1.26,alto-.85),.025,f<5?'#a97058':f===5?'#77717c':color);
+  // Siluetas de los tramos blancos reconocibles en 0163, aplicadas al relieve y no abiertas al interior.
+  if(f<floors-1)reflejo.viga([-7.5,y+1.14,-40.62],[2.7,y+Math.min(2.88,alto-.06),-40.62],.25,.028);
  }
- box(g,'Atrio_central_vidrio',-2,height/2,-40.8,15,height-.6,.16,'#6b939b');
- for(let x=-9.5;x<6;x+=2.5)box(g,'Montante_atrio',x,height/2,-40.94,.09,height,.1,'#bccbc8');
- for(let y=0;y<height;y+=1.65)box(g,'Travesano_atrio',-2,y,-40.94,15,.09,.1,'#bac7c3');
- for(let f=0;f<data.buildings.find(b=>b.id==='TORRE_III').floors;f++){
-  const y=f*data.storeyHeight+1.85;
-  // La toma aérea muestra huecos separados, no franjas continuas en estos lados.
-  for(let z=-23;z<29;z+=5.3){box(g,'Ventana_modular_lateral_nivel_'+f,-38.9,y,z,.12,1.3,2.7,glass);box(g,'Parteluz_lateral',-39,y,z,.13,1.3,.07,'#d0c4b2');}
+ paños.malla(g,'Vidrio_modulado_superior',material('#4c656b'));
+ bandas.malla(g,'Bandas_verdigris_losas_frente',material('#a1c4c1'));
+ marcoFrente.malla(g,'Montantes_cristal_Torre_III',material('#465659'));
+ reflejo.malla(g,'Reflejos_y_silueta_circulacion',material('#aabdbb'));
+ // 0013, 0086, 0163: galerías abiertas, pasamanos rojos y visera transparente sobre la banqueta.
+ const galerias=new Combinador(),perfiles=new Combinador();
+ const galeriaH=Math.min(height-.25,piso*2.4);
+ if(galeriaH>piso){
+  const planta=new Combinador(),pilares=new Combinador(),arriostres=new Combinador();
+  const z=-40.35, alto=Math.min(piso-.22,2.96);
+  planta.caja(-3.1,alto/2,z,45.8,alto,.10);
+  planta.caja(-30.2,alto/2,z,7.4,alto,.10);
+  for(let x=-25.9;x<=20.1;x+=2.3)perfiles.caja(x,alto/2,z-.076,.065,alto,.05);
+  for(const y of [.11,1.08,2.16,alto-.07])perfiles.caja(-3.05,y,z-.076,45.9,.073,.055);
+  for(let f=1;f<=2&&f<floors;f++){
+   const y=f*piso;
+   planta.caja(-7.1,y+1.4,z,54.5,2.32,.10);
+   perfiles.caja(-7.1,y+.29,-40.78,54.5,.32,.68);
+   arriostres.viga([-33.6,y+.45,-40.72],[-28.9,y+2.91,-40.72],.36,.17);
+  }
+  for(const x of [-34,-25.9,-16.2,-5.7,5.5,15.6,20.1]){
+   if(x===-5.7)box(g,'Columna_amarilla_acceso',x,galeriaH/2,-40.92,.37,galeriaH,.46,'#d4a537');
+   else pilares.cilindro([x,0,-40.87],[x,galeriaH,-40.87],.24,10);
+  }
+  planta.malla(g,'Canceleria_y_fondo_galerias',material('#435453'));
+  pilares.malla(g,'Columnas_redondas_galerias_frente',material(concrete));
+  arriostres.malla(g,'Diagonales_estructura_visible_frente',material('#bfc9c8'));
+  for(const y of [piso+.7,piso*2+.55]){
+   if(y+.45>height)continue;
+   for(const dy of [0,.33])galerias.caja(-2,y+dy,-41.48,47,.13,.13);
+   for(let x=-25;x<=21;x+=2.8)perfiles.caja(x,y-.05,-41.47,.055,.9,.055);
+  }
+  const techoY=Math.min(3.15,piso-.15);
+  const vidrio=new THREE.Mesh(new THREE.BoxGeometry(45.4,.08,2.76),railInfill);
+  vidrio.name='Visera_acristalada_frente';vidrio.position.set(-2,techoY,-42.65);g.add(vidrio);
+  for(let x=-24;x<=20;x+=4){
+   perfiles.caja(x,techoY-.06,-42.65,.1,.12,2.85);
+   perfiles.viga([x,techoY+1.08,-41.1],[x,techoY,-43.95],.055);
+  }
+  perfiles.caja(-2,techoY-.06,-44.03,45.4,.13,.12);
+ }
+ galerias.malla(g,'Pasamanos_rojos_galerias_frente',material('#9b453a'));
+ perfiles.malla(g,'Perfiles_y_tirantes_visera',material('#a8ada6'));
+ // 0165: costado -u del lado de la subida, con vanos separados y remate de concreto hacia la plaza.
+ // Interpolar el canto oblicuo de la huella, para que los marcos no floten.
+ const canto=z=>-37.29+(z+25.16)*(-38.62+37.29)/(31.39+25.16);
+ const huecosPoniente=new Combinador(),ventanasPoniente=new Combinador(),marcosPoniente=new Combinador(),galeriaPoniente=new Combinador();
+ for(let f=0;f<floors;f++){
+  const y=f*piso+1.85;
+  for(let i=0;i<12;i++){
+   const z=-28+i*5.15,x=canto(z);
+   if(f<2){
+    huecosPoniente.caja(x-.085,y,z,.12,1.88,4.92);
+    galeriaPoniente.caja(x-.27,y-.81,z,.29,.1,5.14);
+    galeriaPoniente.caja(x-.37,y-.53,z,.06,.07,5.14);
+   }else{
+    const w=i===7&&f<5?1.55:3.36;
+    huecosPoniente.caja(x-.085,y,z,.17,1.52,w);
+    ventanasPoniente.caja(x-.19,y-.045,z,.045,1.26,w-.26);
+    for(const d of [-w/2,0,w/2])marcosPoniente.caja(x-.225,y,z+d,.09,1.47,.067);
+    marcosPoniente.caja(x-.225,y-.72,z,.16,.1,w);
+   }
+  }
   for(const x of [-30,-24,21,27])box(g,'Ventana_modular_extremo_nivel_'+f,x,y,x<0?41.06:41.55,2.8,1.3,.12,glass);
  }
+ huecosPoniente.malla(g,'Vanos_y_galerias_costado_poniente',material(dark));
+ ventanasPoniente.malla(g,'Vidrios_retranqueados_costado_poniente',material(glass));
+ marcosPoniente.malla(g,'Marcos_costado_poniente',material('#b0aea1'));
+ galeriaPoniente.malla(g,'Pasamanos_galeria_costado_poniente',material('#9c554c'));
  // Celosía en el remetimiento trasero, frente a la plaza del Ágora y las letras «soy uam» (fotos de campo 1 y 5, 23 oct 2026).
  // Antes estaba en la cara +u, donde las fotos muestran vidrio con parasoles y las torres de escaleras. Paño oscuro con pliegues claros.
  // Baja hasta la plaza (foto 1: la retícula y las cadenas llegan al piso, con un marco delgado a ras); el grupo ya está a +0.25.
  const screenBottom=.18,screenHeight=Math.max(.8,height-screenBottom-1.6),cx=(-16.53+15.32)/2,span=31.35,zc=34.05;
- box(g,'Celosia_fondo_oscuro',cx,screenBottom+screenHeight/2,zc,span,screenHeight,.18,'#3b474b');
+ box(g,'Celosia_fondo_oscuro',cx,screenBottom+screenHeight/2,33.675,span,screenHeight,.12,'#3a4447');
+ const vidrioTrasero=new Combinador(),soportesTraseros=new Combinador();
+ for(let y=screenBottom+.95;y<screenHeight+screenBottom-.75;y+=1.95){
+  vidrioTrasero.caja(cx,y,33.77,span-.1,1.83,.035);
+  soportesTraseros.caja(cx,y-.945,33.83,span,.05,.09);
+ }
+ for(let i=0;i<=20;i++)soportesTraseros.caja(cx-span/2+i*span/20,screenBottom+screenHeight/2,33.83,.052,screenHeight,.09);
+ vidrioTrasero.malla(g,'Vidrio_detras_celosia',material('#5c6d70'));
+ soportesTraseros.malla(g,'Bastidor_retranqueado_celosia',material('#384044'));
  // Pliegues claros: textura de repetición (foto 1) sobre un plano; las UV van escaladas en la geometría (sin KHR_texture_transform).
  const pliegues=new THREE.Mesh(new THREE.PlaneGeometry(span,screenHeight),materialCelosia());const uv=pliegues.geometry.attributes.uv;
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*span/CELOSIA.ancho,uv.getY(i)*screenHeight/CELOSIA.alto);
  pliegues.name='Celosia_pliegues_claros';pliegues.position.set(cx,screenBottom+screenHeight/2,zc+.17);pliegues.castShadow=true;g.add(pliegues);
  const marco=new Combinador();for(let x=cx-span/2;x<=cx+span/2+.01;x+=span/10)marco.caja(x,screenBottom+screenHeight/2,zc+.22,.12,screenHeight,.1);
  for(const y of [screenBottom,screenBottom+screenHeight])marco.caja(cx,y,zc+.22,span,.16,.12);marco.malla(g,'Marco_celosia',material('#2b2f2f'));
+ box(g,'Perfil_inferior_celosia_plaza',cx,.133,zc+.215,span,.087,.19,'#7c8380');
  // Cara +u entre las torres de escaleras (foto 4): niveles bajos de terracota con ventanas verticales angostas,
  // niveles altos de vidrio con parasoles horizontales grises que salen más arriba, y un volado de parasoles sobre la azotea.
- const floors=data.buildings.find(b=>b.id==='TORRE_III').floors,ventanas=new Combinador(),vidrioU=new Combinador(),parasoles=new Combinador();
+ const ventanas=new Combinador(),vidrioU=new Combinador(),parasoles=new Combinador();
  for(let f=0;f<floors;f++){const y0=f*data.storeyHeight;
   if(f<Math.ceil(floors/2))for(let z=-22;z<=22.01;z+=4.4){ventanas.caja(35.06,y0+1.75,z-.6,.1,2.1,.45);ventanas.caja(35.06,y0+1.75,z+.6,.1,2.1,.45);}
   else{vidrioU.caja(35.06,y0+1.75,0,.1,2.5,47);const fondo=.9+(f-Math.ceil(floors/2))*.35;for(const dy of [2.35,3.05])parasoles.caja(35.1+fondo/2,y0+dy,0,fondo,.07,47.4);}
@@ -226,8 +504,15 @@ function cuajimalpaFacades(parent,height){
   box(g,'Lucernario_vidrio',x,height+.92,0,6.7,.18,44,'#89a5a3');
   for(let z=-21;z<=21;z+=3.5)box(g,'Lucernario_travesano',x,height+1.04,z,6.9,.07,.08,'#d3d8cf');
   for(let z=-21;z<=21;z+=7){box(g,'Soporte_cubierta_elevada',x-3.3,height+1.6,z,.14,2,.14,'#c0b995');box(g,'Soporte_cubierta_elevada',x+3.3,height+1.6,z,.14,2,.14,'#c0b995');}
-  box(g,'Cubierta_elevada_verde',x,height+2.65,0,8.3,.16,46,'#8c9675');
-  for(let z=-21;z<=21;z+=3.5)box(g,'Costilla_cubierta_elevada',x,height+2.76,z,8.4,.05,.07,'#bcb699');
+  // 0165: cubiertas claras nervadas sobre los dos zócalos longitudinales.
+  const pendiente=.38,medio=4.15,marcos=new Combinador();
+  for(const lado of [-1,1]){
+   const panel=box(g,'Cubierta_elevada_verde',x+lado*medio/2,height+2.64,0,Math.hypot(medio,pendiente),.11,46,'#a8b9b5');
+   panel.rotation.z=-lado*Math.atan2(pendiente,medio);
+   for(let k=0;k<4;k++){const d=(k+.5)*medio/4;marcos.caja(x+lado*d,height+2.88-pendiente*d/medio,0,.07,.07,46);}
+   for(let z=-21;z<=21;z+=3.5)marcos.viga([x,height+2.88,z],[x+lado*medio,height+2.5,z],.09);
+  }
+  marcos.malla(g,'Costilla_cubierta_elevada',material('#d2d9d5'));
  }
  // El costado +u ya no lleva plaza rayada, rampa ni letrero: ahí sigue el andador (foto 4, Esri z19). Las letras y las jardineras
  // circulares están en la plaza trasera (plaza_trasera.js).
@@ -246,7 +531,21 @@ function courtLines(parent,name,paths,y,w,mat=courtLineMat){const v=[];for(const
 function keepTreesOff(cx,cz,rot,w,l){const W=w+4,L=l+4,n=Math.ceil(W/4),r=W/(2*n),h=Math.max(0,L/2-r),c=Math.cos(rot),s=Math.sin(rot);for(let i=0;i<n;i++){const x=-W/2+r*(2*i+1);roadCorridors.push([cx+x*c-h*s,cz-x*s-h*c,cx+x*c+h*s,cz-x*s+h*c,r+.05]);}}
 function courtGoal(g,s,z,w,h,depth,base){for(const x of [-w/2,w/2])box(g,'Poste_porteria',x,base+h/2,z,.12,h,.12,'#f4f4ee');box(g,'Travesano_porteria',0,base+h-.06,z,w+.12,.12,.12,'#f4f4ee');
  courtPiece(g,'Red_porteria',courtNetMat,0,base+h/2,z+s*depth,w,h,.02);courtPiece(g,'Red_porteria',courtNetMat,0,base+h,z+s*depth/2,w,.02,depth);for(const x of [-w/2,w/2])courtPiece(g,'Red_porteria',courtNetMat,x,base+h/2,z+s*depth/2,.02,h,depth);}
-function courtHoop(g,s,hl,base){const z=s*hl;box(g,'Poste_canasta',0,base+1.7,z+s,.2,3.4,.2,'#f1f1ea');box(g,'Brazo_canasta',0,base+3.35,z-s*.1,.12,.12,2.2,'#f1f1ea');box(g,'Tablero_canasta',0,base+3.42,z-s*1.2,1.8,1.05,.05,'#f4f4ee');
+function courtHoop(g,s,hl,base){
+ const z=s*hl,alero=z-s*1.2,trasera=z+s*.74,delantera=z+s*.17,estructura=new Combinador();
+ const punto=(x,y,pz)=>[x,base+y,pz];
+ // 0162: bastidor blanco, brazo inclinado y contrapeso dentro del fondo de cancha.
+ for(const x of [-.4,.4]){
+  estructura.viga(punto(x,.25,trasera),punto(x,2.13,trasera),.1);
+  estructura.viga(punto(x,.28,delantera),punto(x,2.13,trasera),.075);
+  estructura.viga(punto(x,2.13,trasera),punto(x,3.37,alero),.105);
+  estructura.viga(punto(x,2.53,trasera-.58*s),punto(x,3.92,alero),.038);
+  estructura.viga(punto(x,.2,delantera),punto(x,.2,trasera),.12);
+ }
+ estructura.viga(punto(-.4,2.13,trasera),punto(.4,2.13,trasera),.1);
+ estructura.malla(g,'Brazo_canasta',material('#e3e6df'));
+ box(g,'Poste_canasta',0,base+.24,trasera,.94,.38,.42,'#d2d4cc');
+ box(g,'Tablero_canasta',0,base+3.42,alero,1.8,1.05,.075,'#c3ceca');
  const rim=new THREE.Mesh(new THREE.TorusGeometry(.225,.02,6,18),material('#d9572b'));rim.name='Aro_canasta';rim.rotation.x=Math.PI/2;rim.position.set(0,base+3.05,z-s*1.575);g.add(rim);}
 // Carpa del andador junto al camino de los coches: una fila de columnas blancas al centro y membrana en «ala»,
 // con los bordes más altos que el centro y arcos entre columnas (foto desde el camino poniente).
@@ -260,9 +559,26 @@ function canopy(parent,name,ax,az,bx,bz,w,h,bay){const dx=bx-ax,dz=bz-az,L=Math.
 function assemblyMark(g,x,z,y){box(g,'Punto_de_reunion',x,y-.035,z,3,.03,3,'#2f8a55');const marks=[arc2(x,z,.12)];for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const t=[x+.42*sx,z+.42*sz];marks.push([[x+1.2*sx,z+1.2*sz],t],[[t[0]+.42*sx,t[1]],t,[t[0],t[1]+.42*sz]]);}courtLines(g,'Flechas_punto_de_reunion',marks,y,.2);}
 function arc2(cx,cz,r){return Array.from({length:11},(_,i)=>[cx+r*Math.cos(i*Math.PI/5),cz+r*Math.sin(i*Math.PI/5)]);}
 // Techumbre ligera: losa de cubierta sobre columnas, con muro opcional en un lado (frontón o banca techada).
-function shelter(parent,name,x,z,w,l,h,wall,bench){const g=new THREE.Group();g.name=name;g.position.set(x,0,z);parent.add(g);box(g,'Cubierta_techumbre',0,h,0,w+.4,.22,l+.4,'#e9e8e2');
+function shelter(parent,name,x,z,w,l,h,wall,bench){const g=new THREE.Group();g.name=name;g.position.set(x,0,z);parent.add(g);
+ const frente=name==='Techumbre_sur_futbol';
+ box(g,'Cubierta_techumbre',0,h,0,w+.4,.22,l+.4,frente?'#984e48':'#e9e8e2');
  const nx=Math.max(1,Math.ceil(w/6)),nz=Math.max(1,Math.ceil(l/6));for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++)if(i===0||i===nx||k===0||k===nz)box(g,'Columna_techumbre',-w/2+w*i/nx,h/2,-l/2+l*k/nz,.18,h,.18,'#8f9692');
- const walls={n:[0,-l/2,w,.25],s:[0,l/2,w,.25],e:[w/2,0,.25,l],o:[-w/2,0,.25,l]};if(walls[wall]){const [wx,wz,ww,wd]=walls[wall];box(g,'Muro_techumbre',wx,h/2,wz,ww,h,wd,'#8a8d8a');}
+ const walls={n:[0,-l/2,w,.25],s:[0,l/2,w,.25],e:[w/2,0,.25,l],o:[-w/2,0,.25,l]};if(walls[wall]){const [wx,wz,ww,wd]=walls[wall];box(g,'Muro_techumbre',wx,h/2,wz,ww,h,wd,frente?'#aa8878':'#8a8d8a');}
+ if(frente){
+  // 0088, paño color vino y lucecillas rectangulares sobre el mismo frontón al pie de la Torre.
+  const peto=new Combinador(),lucernas=new Combinador();
+  for(const s of [-1,1]){
+   peto.caja(0,h+.18,s*l/2,w+.36,.21,.13);
+   peto.caja(s*w/2,h+.18,0,.13,.21,l+.36);
+   for(const v of [-.26,0,.26]){
+    const x=s*w*.19,z=v*l;
+    peto.caja(x,h+.17,z,w*.145,.12,l*.145);
+    lucernas.caja(x,h+.255,z,w*.13,.05,l*.13);
+   }
+  }
+  peto.malla(g,'Pretil_y_zocalos_fronton',material('#78453f'));
+  lucernas.malla(g,'Lucernas_claras_fronton',material('#bfc6c2'));
+ }
  if(bench)box(g,'Banca_techada',0,.45,0,Math.min(w,.5),.45,l-.6,'#b9b4a8');return g;}
 // Gradas de tres escalones; la fila alta queda del lado contrario a la cancha.
 function grada(g,x,z,len,rot){const s=new THREE.Group();s.name='Gradas';s.position.set(x,0,z);s.rotation.y=rot;g.add(s);for(let k=0;k<3;k++){const y=.45+k*.4;box(s,'Asiento_grada',0,y,(k-1)*.7,len,.06,.6,'#e9e9e3');box(s,'Base_grada',0,y/2,(k-1)*.7-.25,len,y-.03,.08,'#a7aca7');}}
@@ -277,21 +593,47 @@ function hill(parent,name,stations,slope,plateau,rise,face='muro'){const secs=st
  for(const [arr,color,part] of [[wall,face==='pasto'?'#7c9b55':'#8e8f89',face==='pasto'?'Cara_talud_pasto':'Muro_contencion'],[earth,face==='pasto'?'#86a35e':'#93a873',face==='pasto'?'Ladera_talud':'Ladera_montecito']]){const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geom.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({color,roughness:.95,side:THREE.DoubleSide});if(part!=='Muro_contencion'){addDetail(mat,'pasto',9);relieveParaDetalle(mat,'pasto',9);}else{addDetail(mat,'muro',5);relieveParaDetalle(mat,'muro',5);}const m=new THREE.Mesh(geom,mat);m.name=part;m.userData.disposeMaterial=true;m.castShadow=true;m.receiveShadow=true;g.add(m);}
  // at(z): sección interpolada; y(x) da la altura del terreno en esa sección (0 fuera del montecito).
  return {g,at:z=>{const j=secs.findIndex(s=>s.z>=z),b=secs[j<1?(j<0?secs.length-1:1):j],a=secs[secs.indexOf(b)-1],t=Math.max(0,Math.min(1,(z-a.z)/((b.z-a.z)||1))),pts=a.pts.map((p,k)=>[p[0]+(b.pts[k][0]-p[0])*t,p[1]+(b.pts[k][1]-p[1])*t]);
-  return {h:pts[1][1],top:pts[1][0],plat:pts[2][0],y:x=>{for(let k=0;k<3;k++){const [x0,y0]=pts[k],[x1,y1]=pts[k+1];if(x>=x0&&x<=x1)return y0+(y1-y0)*(x-x0)/((x1-x0)||1);}return 0;}};}};}
+  return {h:pts[1][1],top:pts[1][0],plat:pts[2][0],y:x=>{for(let k=0;k<3;k++){const [x0,y0]=pts[k],[x1,y1]=pts[k+1];if(x>=x0-1e-6&&x<=x1+1e-6)return y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/((x1-x0)||1)));}return 0;}};}};}
 function courtLight(g,x,z,h,base,head){box(g,'Poste_luminaria',x,base+h/2,z,head>1?.26:.14,h,head>1?.26:.14,'#6f7671');box(g,'Lampara_luminaria',x,base+h+.2,z,head,.35,head>1?.7:.35,'#ecebdf');}
-function cuajimalpaCourts(){
+function cuajimalpaCourts(anillo){
  const arch=data.architecture||{},UP=new THREE.Vector3(0,1,0),list=v=>Array.isArray(v)?v:[],num=(n,min,max,fallback)=>Number.isFinite(n)&&n>=min&&n<=max?n:fallback;
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<250),validId=id=>typeof id==='string'&&/^[a-z0-9_]{3,40}$/.test(id);
  const arc=(cx,cz,r,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+r*Math.cos(a),cz+r*Math.sin(a)];});
  const rrect=(hw,hl,r)=>(r=Math.min(r,hw,hl))>0?[...arc(hw-r,hl-r,r,0,Math.PI/2,6),...arc(-hw+r,hl-r,r,Math.PI/2,Math.PI,6),...arc(-hw+r,-hl+r,r,Math.PI,1.5*Math.PI,6),...arc(hw-r,-hl+r,r,1.5*Math.PI,2*Math.PI,6),[hw,hl-r]]:[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl],[-hw,-hl]];
  const sector=new THREE.Group();sector.name='Canchas_y_caminos_aproximados';sector.position.set(X(CU_FRAME.x),0,Z(CU_FRAME.z));sector.rotation.y=CU_FRAME.angle;sector.userData.approximate=true;world.add(sector);
  const toWorld=(x,z)=>new THREE.Vector3(x,0,z).applyAxisAngle(UP,CU_FRAME.angle).add(sector.position),toPx=(x,z)=>{const p=toWorld(x,z);return [+(p.x/S()+895).toFixed(2),+(p.z/S()+390).toFixed(2)];};
- const lamp=(x,z)=>courtLight(sector,x,z,7,.35,.8),center=pts=>toWorld(pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length);
+ const lamp=(x,z)=>courtLight(sector,x,z,7,.35,.8),center=pts=>toWorld(pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length),cerros=[];
  // Andadores y explanadas: polilíneas con ancho (como los caminos), un poco más altas que el asfalto.
- for(const w of list(arch.walkways)){const pts=w?.points;if(!validId(w?.id)||!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=num(w.width,1,30,4),color=/^#[0-9a-f]{6}$/i.test(w.color)?w.color:'#c8c3b5';
+ for(const w of list(arch.walkways)){const pts=w?.points;if(!validId(w?.id)||!Array.isArray(pts)||pts.length<2||!pts.every(validPoint))continue;const width=num(w.width,1,30,4),storedColor=/^#[0-9a-f]{6}$/i.test(w.color)?w.color:'#c8c3b5';
+  // 0088. Se conservan los acabados distintos que el equipo haya elegido en datos editados.
+  const sueloRojo=(w.id==='camino_en_medio'&&storedColor==='#c8c3b5')||(w.id==='franja_sur_futbol_rapido'&&storedColor==='#cdc6b8');
+  const color=sueloRojo?'#a15e58':storedColor;
   // Con quiebres (andador lateral): una sola franja con uniones a inglete, sin escalones en el borde exterior.
-  if(pts.length>2){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(trazo(pts,width).map(([x,z])=>new THREE.Vector2(x,-z))),{depth:.2,bevelEnabled:false}),material(color));m.name='Andador_'+w.id;m.rotation.x=-Math.PI/2;m.position.y=.15;m.receiveShadow=true;sector.add(m);}
-  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;if(pts.length===2){const m=box(sector,'Andador_'+w.id,(ax+bx)/2,.25,(az+bz)/2,width,.2,len,color);m.rotation.y=Math.atan2(dx,dz);}const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}
+  if(pts.length>2){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(trazo(pts,width).map(([x,z])=>new THREE.Vector2(x,-z))),{depth:.35-BASE_FIRME,bevelEnabled:false}),material(color));m.name='Andador_'+w.id;m.rotation.x=-Math.PI/2;m.position.y=BASE_FIRME;m.receiveShadow=true;sector.add(m);}
+  for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.1)continue;if(pts.length===2){const m=box(sector,'Andador_'+w.id,(ax+bx)/2,(.35+BASE_FIRME)/2,(az+bz)/2,width,.35-BASE_FIRME,len,color);m.rotation.y=Math.atan2(dx,dz);}const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,width/2+2]);}
+  if(w.id==='explanada_sur_canchas'&&pts.length===2){
+   // 0088. Banda roja en la cabecera y borde amarillo a ras de la transición con la explanada gris.
+   const [[ax,az],[bx,bz]]=pts,dx=bx-ax,dz=bz-az,largo=Math.hypot(dx,dz);
+   if(largo>1){
+    const borde=new THREE.Group();borde.name='Remate_explanada_deportiva';
+    borde.position.set((ax+bx)/2,0,(az+bz)/2);borde.rotation.y=-Math.atan2(dz,dx);sector.add(borde);
+    const fondo=width*.28,zCabeza=-width/2+fondo;
+    box(borde,'Pavimento_rojo_cabecera',0,.352,-width/2+fondo/2,largo,.004,fondo,'#a15e58');
+    box(borde,'Borde_pintado_explanada',0,.369,zCabeza,largo,.014,.18,'#d8ae52');
+    // 0088: retícula en el pavimento claro entre la banda roja y la calle. No identifica cajones actuales.
+    const a=-largo/2+4.65,b=largo/2-5.4,c=zCabeza+.31,d=Math.min(width/2-1.1,c+5.3);
+    if(a<b&&c<d){
+     box(borde,'Paño_claro_reticular_explanada',(a+b)/2,.354,(c+d)/2,b-a,.004,d-c,'#b8b8a8');
+     const juntas=new Combinador(),rayas=new Combinador();
+     for(let x=a+.26;x<b-.12;x+=.38)juntas.caja(x,.36,(c+d)/2,.032,.01,d-c);
+     for(let z=c+.2;z<d-.12;z+=.33)juntas.caja((a+b)/2,.36,z,b-a,.01,.03);
+     for(const z of [c,d])rayas.caja((a+b)/2,.372,z,b-a,.014,.068);
+     for(let i=0;i<=7;i++)rayas.caja(a+(b-a)*i/7,.372,(c+d)/2,.07,.014,d-c);
+     juntas.malla(borde,'Juntas_menudas_explanada',material('#969c8e'),{sombra:false});
+     rayas.malla(borde,'Lineas_ocres_explanada',material('#c6a552'),{sombra:false});
+    }
+   }
+  }
   for(const t of list(w.trees))if(validPoint(t))tree(...toPx(...t),.55);for(const l of list(w.lamps))if(validPoint(l))lamp(...l);for(const a of list(w.assemblyPoints))if(validPoint(a))assemblyMark(sector,a[0],a[1],.38);
   if(typeof w.label==='string'){const c=center(pts);label(w.label.slice(0,40),c.x,3,c.z,'place');}}
  // Techumbres: frontón al sur de la cancha de fútbol y banca techada del camino de en medio.
@@ -301,16 +643,59 @@ function cuajimalpaCourts(){
   for(let i=1;i<pts.length;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i];if(Math.hypot(bx-ax,bz-az)<1)continue;canopy(sector,'Carpa_'+k.id.replace(/^carpa_/,''),ax,az,bx,bz,w,h,bay);const wa=toWorld(ax,az),wb=toWorld(bx,bz);roadCorridors.push([wa.x,wa.z,wb.x,wb.z,w/2]);}}
  // Montecito al oriente: muro de contención, andador elevado con lámparas tipo hongo y escaleras desde la cancha de básquetbol.
  for(const t of list(arch.terrain)){const st=list(t?.stations).filter(s=>Array.isArray(s)&&s.length===4&&s.every(n=>Number.isFinite(n)&&Math.abs(n)<250)&&s[1]<s[3]&&s[2]>=0&&s[2]<=20).sort((a,b)=>a[0]-b[0]);if(!validId(t?.id)||st.length<2)continue;
-  const hl=hill(sector,/^talud_/.test(t.id)?'Talud_'+t.id.replace(/^talud_/,''):'Montecito_'+t.id.replace(/^montecito_/,''),st,num(t.wallSlope,.2,3,.9),num(t.plateau,1,30,10),num(t.rise,0,2,.4),t.face==='pasto'?'pasto':'muro'),z0=st[0][0],z1=st[st.length-1][0];
+  const z1=st.at(-1)[0],z0=st[0][0];
+  const alza=num(t.rise,0,2,.4),estaciones=[...new Set([...st.map(s=>s[0]),...anillo.map(p=>p[1]).filter(z=>z>z0&&z<z1)])].sort((a,b)=>a-b);
+  const ajustadas=estaciones.map(z=>{const k=Math.max(1,st.findIndex(s=>s[0]>=z)),a=st[k-1],b=st[k],f=(z-a[0])/(b[0]-a[0]||1),pie=a[1]+(b[1]-a[1])*f,h=a[2]+(b[2]-a[2])*f,borde=bordeOriente(anillo,z);
+   // Conservar el borde anterior donde sobresale del predio. El nuevo
+   // ajuste solo rellena hacia el cerco, por dentro de la poligonal.
+   const previo=a[3]+(b[3]-a[3])*f;
+   return [z,pie,h,Number.isFinite(borde)&&borde>pie+5?Math.max(previo,borde-.13):previo];});
+  const hl=hill(sector,/^talud_/.test(t.id)?'Talud_'+t.id.replace(/^talud_/,''):'Montecito_'+t.id.replace(/^montecito_/,''),ajustadas,num(t.wallSlope,.2,3,.9),num(t.plateau,1,30,10),alza,t.face==='pasto'?'pasto':'muro');
+  cerros.push({id:t.id,estaciones:[z0-.35,...estaciones,z1+.35],cota:(x,z)=>z>=z0-1e-6&&z<=z1+1e-6?hl.at(z).y(x):0});
   for(let x=Math.min(...st.map(s=>s[1]));x<Math.max(...st.map(s=>s[3]));x+=8){const a=toWorld(x+4,z0),b=toWorld(x+4,z1);roadCorridors.push([a.x,a.z,b.x,b.z,6]);}
   const path=t.path,pw=num(path?.width,1,8,3),off=num(path?.offset,0,30,6);
-  if(path){let prev=null,i=0;for(let z=z0;z<=z1+.01;z+=4,i++){const s=hl.at(z),p=new THREE.Vector3(Math.min(s.top+off,s.plat-pw/2),s.h+.08,z);if(prev){const d=p.clone().sub(prev),m=box(sector,'Andador_montecito',0,0,0,pw,.12,d.length()+.3,'#cfc4ab');m.position.copy(prev).add(p).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize());}
-   if(i%3===1&&s.h>.5){box(sector,'Lampara_hongo',p.x+pw/2+.4,p.y+.45,p.z,.25,.9,.25,'#f3f2ec');box(sector,'Lampara_hongo_sombrero',p.x+pw/2+.4,p.y+.95,p.z,.6,.14,.6,'#f3f2ec');}prev=p;}
+  if(t.id==='montecito_oriente'){
+   // 0162 y 0164. Placas de anclaje sobre el hormigón y cerco sobre su coronación.
+   const placas=new Combinador(),metal=new Combinador(),pendiente=num(t.wallSlope,.2,3,.9);
+   const cresta=z=>{const s=hl.at(z);return [s.top,s.h,z];};
+   const primero=Math.max(z0,-145),ultimo=Math.min(z1,-82);
+   for(let z=primero;z<ultimo;z+=4){
+    const fin=Math.min(z+4,ultimo),a=cresta(z),b=cresta(fin);
+    metal.cilindro(a,[a[0],a[1]+1.05,z],.042);
+    for(const alto of [.48,1.04])metal.cilindro([a[0],a[1]+alto,z],[b[0],b[1]+alto,fin],.023);
+    const s=hl.at((z+fin)/2),pie=s.top-Math.max(.6,s.h*pendiente),pz=(z+fin)/2;
+    for(let y=.85;y<s.h-.4;y+=1.35){
+     const x=pie+pendiente*y-.085;
+     placas.cuadro([x-.15*pendiente,y-.15,pz-.18],[x-.15*pendiente,y-.15,pz+.18],
+       [x+.15*pendiente,y+.15,pz+.18],[x+.15*pendiente,y+.15,pz-.18]);
+     metal.cilindro([x-.12,y,pz],[x+.02,y,pz],.075);
+    }
+    if(fin===ultimo)metal.cilindro(b,[b[0],b[1]+1.05,b[2]],.042);
+   }
+   placas.malla(hl.g,'Placas_anclaje_muro_canchas',material('#b9b8a9'));
+   metal.malla(hl.g,'Cerco_y_pernos_muro_canchas',material('#737b70'));
+  }
+  const puntoAlto=z=>{const s=hl.at(z);return [Math.min(s.top+off,s.plat-pw/2),z,Math.max(.35,s.h+.14)];};
+  if(path){
+   const muestras=[...new Set([...estaciones,...Array.from({length:Math.ceil((z1-z0)/4)},(_,i)=>z0+4*i)])].sort((a,b)=>a-b),paso=muestras.map(puntoAlto);
+   const lateral=list(arch.walkways).find(w=>w.id==='andador_lateral');
+   if(t.id==='montecito_oriente'&&validPoint(lateral?.points?.[1])){
+    const [x,z]=lateral.points[1];paso.push([x,z,.351]);
+   }
+   pavimentoContinuo(sector,'Andador_montecito',paso,pw,'#cfc4ab');
+   for(let z=z0+4;z<z1;z+=12){const [x,,y]=puntoAlto(z);if(y>.64){box(sector,'Lampara_hongo',x+pw/2+.4,y+.38,z,.25,.9,.25,'#f3f2ec');box(sector,'Lampara_hongo_sombrero',x+pw/2+.4,y+.88,z,.6,.14,.6,'#f3f2ec');}}
    if(typeof path.label==='string'){const c=toWorld(off+st[0][1],(z0+z1)/2);label(path.label.slice(0,40),c.x,8,c.z,'place');}}
   // Escaleras [x0,z0,x1,z1,ancho]: de (x0,z0) a nivel de cancha hasta (x1,z1) sobre el montecito.
   for(const s of list(t.stairs))if(Array.isArray(s)&&s.length===5&&s.every(n=>Number.isFinite(n)&&Math.abs(n)<250)){const [xa,za,xb,zb,w]=s,h=hl.at(zb).y(xb),len=Math.hypot(xb-xa,zb-za),n=Math.max(2,Math.ceil(h/.18)),rot=Math.atan2(xb-xa,zb-za);if(h<.3||len<1)continue;
    // Cada escalón queda por encima del muro en su borde alto, para que no se entierre donde el muro es más empinado.
-   for(let k=0;k<n;k++){const f=(k+.5)/n,e=(k+1)/n,top=Math.max((k+1)*h/n,hl.at(za+(zb-za)*e).y(xa+(xb-xa)*e)+.05)+(k===n-1?.04:0),m=box(sector,'Escalon_montecito',xa+(xb-xa)*f,top/2,za+(zb-za)*f,Math.min(6,Math.max(1,w)),top,len/n+.02,'#c8c4b8');m.rotation.y=rot;}}
+   const can=list(arch.sportsFields).find(f=>f.id==='cancha_basquetbol'),base=.35;
+   const topFinal=h+.14,ancho=Math.min(6,Math.max(1,w));
+   for(let k=0;k<n;k++){const f=(k+.5)/n,e=(k+1)/n,top=Math.max(base+(topFinal-base)*e,hl.at(za+(zb-za)*e).y(xa+(xb-xa)*e)+.07),m=box(sector,'Escalon_montecito',xa+(xb-xa)*f,top/2,za+(zb-za)*f,ancho,top,len/n+.02,'#c8c4b8');m.rotation.y=rot;}
+   if(path){const [x,z,y]=puntoAlto(zb);pavimentoContinuo(sector,'Descanso_superior_escalera_montecito',[[xb-.08,zb,topFinal],[x-.32,z,y+.003]],ancho,'#cfc4ab');}
+   if(t.id==='montecito_oriente'&&validPoint(can?.center)&&Number.isFinite(can.width)&&!(data.removedElements||[]).includes(can.id)&&!data.elementEdits?.[can.id]){
+    const borde=can.center[0]+can.width/2;
+    if(xa>borde&&xa-borde<4)pavimentoContinuo(sector,'Descanso_inferior_escalera_montecito',[[borde-.12,za,base+.003],[xa+.06,za,base]],ancho,'#c8c4b8');
+   }}
   const ts=num(t.treeSize,.4,1.6,.7);for(const p of list(t.trees))if(validPoint(p))tree(...toPx(...p),ts,false,hl.at(p[1]).y(p[0]));}
  // Jardineras: polígono con guarnición, arbustos, rótulo, árboles y luminarias opcionales.
  for(const p of list(arch.planters)){const pts=p?.points;if(!validId(p?.id)||!Array.isArray(pts)||pts.length<3||pts.length>64||!pts.every(validPoint))continue;
@@ -351,15 +736,46 @@ function cuajimalpaCourts(){
    courtLines(g,'Lineas_cancha',paths,.47,.25);
    const goal=Array.isArray(f.goal)&&f.goal.length===2&&f.goal.every(n=>Number.isFinite(n)&&n>=1&&n<=8)?f.goal:big?[6,2]:[5,2.1],boards=num(f.boards,0,3.5,0),net=num(f.netHeight,0,12,0);for(const s of [-1,1])courtGoal(g,s,s*hl,goal[0],goal[1],big?1.2:boards?.45:1,.42);
    // Muro blanco de tableros alrededor del pasto (fútbol rápido) y red sobre postes altos, siguiendo las esquinas redondeadas.
-   if(boards){const ring=rrect(W/2+.08,L/2+.08,r?r+.08:0);let run=0;for(let i=1;i<ring.length;i++){const [ax,az]=ring[i-1],[bx,bz]=ring[i],len=Math.hypot(bx-ax,bz-az);if(len<.01)continue;const rot=Math.atan2(bx-ax,bz-az),m=box(g,'Muro_tableros',(ax+bx)/2,.42+boards/2,(az+bz)/2,.12,boards,len+.1,'#efeee8');m.rotation.y=rot;
-     if(net>boards){const p=courtPiece(g,'Red_perimetral',courtNetMat,(ax+bx)/2,.42+(boards+net)/2,(az+bz)/2,.03,net-boards,len+.05);p.rotation.y=rot;if((run+=len)>=6||i===1){run=0;box(g,'Poste_red',ax,.42+net/2,az,.12,net,.12,'#8f9692');}}}}
+   if(boards){
+    const ring=rrect(W/2+.08,L/2+.08,r?r+.08:0);
+    // 0088. En los tramos rectos se leen las juntas y costillas exteriores bajo la malla.
+    const travesaños=new Combinador(),costillas=new Combinador();
+    for(let i=1;i<ring.length;i++){
+     const [ax,az]=ring[i-1],[bx,bz]=ring[i],len=Math.hypot(bx-ax,bz-az);if(len<.01)continue;
+     const rot=Math.atan2(bx-ax,bz-az),m=box(g,'Muro_tableros',(ax+bx)/2,.42+boards/2,(az+bz)/2,.12,boards,len+.06,'#e2e8e1');m.rotation.y=rot;
+     if(net>boards){const p=courtPiece(g,'Red_perimetral',courtNetMat,(ax+bx)/2,.42+(boards+net)/2,(az+bz)/2,.03,net-boards,len+.05);p.rotation.y=rot;}
+     const ex=(bz-az)/len*.068,ez=-(bx-ax)/len*.068;
+     for(const y of [.53,.42+boards])travesaños.viga([ax+ex,y,az+ez],[bx+ex,y,bz+ez],.065);
+     const n=len>2?Math.ceil(len/2.7):1;
+     for(let k=0;k<n;k++){
+      const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;
+      costillas.caja(x+ex,.42+boards/2,z+ez,.075,boards,.075);
+      if(net>boards&&len>2&&k%2===0)costillas.caja(x,.42+net/2,z,.095,net,.095);
+     }
+    }
+    travesaños.malla(g,'Perfiles_muro_futbol_rapido',material('#a8b5ab'));
+    costillas.malla(g,'Montantes_muro_y_red_futbol_rapido',material('#8c9d99'));
+   }
    // Red alta detrás de la portería (fútbol grande: lado de la cancha de básquetbol).
    if(!boards&&net)for(const s of list(f.endNets))if(s===1||s===-1){const z=s*(L/2+.4),k=Math.ceil(W/6);courtPiece(g,'Red_fondo',courtNetMat,0,.42+net/2,z,W,net,.03);for(let i=0;i<=k;i++)box(g,'Poste_red',-W/2+W*i/k,.42+net/2,z,.12,net,.12,'#8f9692');}
+   if(big){
+    // 0088, frente a la explanada se ve otro cierre. Añadir postes y dos perfiles bajos
+    // dentro del margen de la cancha, sin barrer los andadores contiguos.
+    const marcos=new Combinador(),z=L/2-.08,span=W-.4,h=2.5,k=Math.ceil(span/4.15);
+    for(let i=0;i<=k;i++){
+     const x=-span/2+span*i/k;
+     marcos.caja(x,.42+h/2,z,.072,h,.072);
+    }
+    for(const y of [.52,1.38,2.86])marcos.caja(0,y,z,span,.052,.052);
+    courtPiece(g,'Malla_cabecera_junto_explanada',courtNetMat,0,.42+h/2,z,span,h,.03);
+    marcos.malla(g,'Montantes_y_perfiles_cabecera_cancha_grande',material('#aeb9b1'));
+   }
   }
   for(const b of list(f.bleachers))if(Array.isArray(b)&&b.length===3&&validPoint(b.slice(0,2))&&b[2]>=1&&b[2]<=30)grada(g,b[0],b[1],b[2],Math.abs(b[0])/W>Math.abs(b[1])/L?Math.sign(b[0])*Math.PI/2:b[1]>0?0:Math.PI);
   for(const p of list(f.lights))if(validPoint(p))courtLight(g,p[0],p[1],basket?9:10,basket?.35:.1,basket?.9:2);
  }
  colocarVida(sector); // autos y personas del campus (marco local CU_FRAME)
+ return cerros;
 }
 
 // Marca que pertenece a la maqueta y viaja en GLB; bandera persistente en JSON.
@@ -412,13 +828,13 @@ function generate(){
  for(const b of data.buildings)building(b);
  cuajimalpaEntrance();
  roadCorridors=[];
- cuajimalpaCourts();
- cuajimalpaAccessPath();
+ const anillo=anilloLocal(),cerros=cuajimalpaCourts(anillo);
+ cuajimalpaAccessPath(anillo,cerros);
  cuajimalpaAgora();
  cuajimalpaPlazaTrasera();
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py)&&!nearRoad(X(px),Z(py)))tree(px,py,.6);}
- verArboles($('trees').checked);labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);selectBuilding(selected);refreshEditor();
+ verArboles($('trees').checked);labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -607,10 +1023,10 @@ async function planoBlob(){
  const w=(PLANO.xMax-PLANO.xMin)*PLANO.pxPorMetro,h=(PLANO.zMax-PLANO.zMin)*PLANO.pxPorMetro;
  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0,0);
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),sky,editHelper,highlight,...(()=>{const vida=[];world.traverse(o=>{if(o.name==='Vida_decorativa')vida.push(o);});return vida;})()].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),sky,editHelper,highlight,...(()=>{const contexto=[];world.traverse(o=>{if(o.name==='Vida_decorativa'||o.userData.fueraDelPredio)contexto.push(o);});return contexto;})()].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;verArboles(true);scene.fog=null;grid.visible=false;
  const salirPlano=efectos.modoPlano(); // luz original, sin cielo ni entorno: el plano no depende de la hora del visor
- try{r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;r.render(scene,cam);salirPlano();return await watermarkedPlan(r.domElement);}
+ try{r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;alumbrado.renderPlano(()=>r.render(scene,cam));salirPlano();return await watermarkedPlan(r.domElement);}
  finally{salirPlano();for(const o of ocultos)o.node.visible=o.visible;verArboles(was);scene.fog=fog;grid.visible=g;r.dispose();}
 }
 async function saveEditorChanges(withModel=true){
@@ -638,7 +1054,7 @@ async function startCampus(){
  efectos.setNorte(campusNorth(georeference));data.version=8;savedData=JSON.stringify(data);generate();view('approved');resize();updateSaveState();message(notice);
 }
 startCampus();
-const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();efectos.render();const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+const v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);efectos.render();const w=mount.clientWidth,h=mount.clientHeight;for(const l of labels){v.copy(l.p).project(camera);l.el.style.display=v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
  // Escala local en el plano del suelo: varía con cámara y perspectiva.
  const a=new THREE.Vector3(0,0,0).project(camera),b=new THREE.Vector3(50,0,0).project(camera);const px=Math.abs(b.x-a.x)*w/2;mount.querySelector('.scale').style.width=Math.max(2,px)+'px';$('scaleText').textContent='50 m aprox. · Referencia local en el centro del terreno';}
 animate();

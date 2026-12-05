@@ -2,6 +2,10 @@
 
 Carpeta canónica independiente de las cinco UAM. No sustituye `campus/`. Abre `Abrir_visor.cmd` o ejecuta `node server.mjs` y visita http://127.0.0.1:8782/Visor_UAM_autonomo.html.
 
+## Cotejo de diciembre de 2026
+
+El [registro de 100 zonas](CONTRASTE_MAPS_100_ZONAS.md) relaciona las aulas y servicios con las siete láminas del IPN y distingue los dos pines que el SIC enlaza en Google Maps. Desde la explanada se lee el nombre de la escuela en la fachada de Laboratorios.
+
 ## Archivos compartidos con la app
 
 | Archivo | Uso |
@@ -44,3 +48,7 @@ ESCOM ya está integrado en las apps; ver la memoria compartida para el trabajo 
 [Decisiones, pasos PB, puertas, distancias y verificación](RUTAS.md). Se preservan los 19 IDs de destino y todos los X/Z. Acceso principal → Edificio 5: **169,25 m** frente a **353,56 m** del JSON previo (los 443 m observados en móvil no corresponden a ese par de nodos en el archivo respaldado). Puertas aproximadas junto al acceso de referencia; comprobación de campo pendiente. Los puentes P1/P2 permanecen visuales: no se simulan como conexiones PB.
 
 El pasillo interior de Laboratorios conecta 3 y 4: **56,44 m** entre sus destinos, frente a 74,53 m por el exterior. Se conservan el destino LAB, los demás IDs y X/Z. Su existencia está confirmada por Gabriel; eje y ancho se representan de forma aproximada.
+
+## Revisión visual del 29 de noviembre
+
+Se detallaron nueve zonas fotográficas, entre ellas la plataforma de mástiles de Laboratorios, tres frentes de aulas, los puentes altos, la cancha verde, las mesas del sector sur, el exterior de Gobierno y Auditorio y el marco del acceso principal. La red PB y las huellas se mantienen. [Cambios, fuentes y límites por zona](FUENTES.md#segunda-revisión-visual--29-de-noviembre-de-2026).

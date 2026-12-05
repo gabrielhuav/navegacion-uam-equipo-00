@@ -43,7 +43,23 @@ const pole=descendants(asta).find(n=>n.name==='Mástil');const polePosition=gltf
 const flag=descendants(asta).find(n=>n.name==='Bandera_México');assert.ok(flag);const flagMat=gltf.materials[gltf.meshes[flag.mesh].primitives[0].material];const flagTexture=gltf.textures[flagMat.pbrMetallicRoughness.baseColorTexture.index];assert.ok(Number.isInteger(gltf.images[flagTexture.source].bufferView),'La textura de la bandera no está incrustada en el GLB');
 const html=await fs.readFile(new URL('./Visor_UAM_autonomo.html',import.meta.url),'utf8');
 const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-assert.deepEqual(Object.keys(imports).sort(),['three','orbit','exporter','texture-utils','model-data','copyright-layout','route-space','route-data','route-editor'].sort());assert.ok(Object.values(imports).every(v=>v.startsWith('data:text/javascript;base64,')));
+const embeddedSources=['site-clearance','detalles-corpus','accesos-modelados','detalles-arquitectura-corpus','detalles-entorno-corpus','interiores-biblioteca-g','interior-cafeteria','interior-c-revision360','interior-g-puente-360','interiores-w-r','detalles-academicos-maps','detalles-deportivos-maps','jardin-tres-gracias','paisaje-h-hp','plaza-egresados',
+ 'paisaje-academico','llegada-puerta6','escultura-piel-del-mar','escultura-dos-soluciones','escultura-primavera','sector-acceso-plaza',
+ 'revision-zonas-poniente','revision-zonas-centro','revision-zonas-oriente','revision-zonas-cafeteria-deportes',
+ 'accesos-zonas-poniente','accesos-zonas-centro','accesos-zonas-oriente',
+ 'detalle-zonas-san-pablo','detalle-zonas-academicas','detalle-zonas-deportivas','sector-talleres-deportes','plazas-ajedrez','recintos-deportivos',
+ 'caminos-de-puertas','cuarta-pasada-poniente','cuarta-pasada-centro','cuarta-pasada-oriente',
+ 'revision-50-poniente','revision-50-centro','revision-50-oriente','zonas-azc',
+ 'refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
+ 'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural','alumbrado'];
+assert.deepEqual(Object.keys(imports).sort(),['three','orbit','exporter','texture-utils','model-data','copyright-layout','route-space','route-data','route-editor',...embeddedSources].sort());assert.ok(Object.values(imports).every(v=>v.startsWith('data:text/javascript;base64,')));
+for(const name of embeddedSources){
+ const source=Buffer.from(imports[name].split(',')[1],'base64').toString();
+ const archivo=name==='alumbrado'?'iluminacion-nocturna':name;
+ const original=(await fs.readFile(new URL('./'+archivo+'.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+ assert.equal(source,original,'Módulo portátil distinto de la fuente: '+name);
+ assert.ok(!/from\s*['"]\.{1,2}\//.test(source),'Import relativo no resoluble en módulo incrustado: '+name);
+}
 const exporter=Buffer.from(imports.exporter.split(',')[1],'base64').toString();assert.ok(exporter.includes("from 'texture-utils'"));
 const png=await fs.readFile(new URL('./Vista_actual.png',import.meta.url));assert.equal(png.subarray(1,4).toString(),'PNG');
 console.log('Verificado: GLB 2 con asta de 18 m, bandera con textura incrustada, seis escalones que alcanzan la plataforma COSEI y dos jardineras; biblioteca I, conexiones, Plaza Roja y cubiertas conservadas; visor autónomo y PNG.');
@@ -52,5 +68,18 @@ const reinforced=gltf.nodes.find(n=>n.name==='Refuerzos_estructurales_G');assert
 assert.equal(ORIGINAL.buildings.filter(b=>b.reinforced).length,1);assert.equal(ORIGINAL.buildings.find(b=>b.reinforced).id,'G');
 const sculpture=gltf.nodes.find(n=>n.name==='Escultura_lado_COSEI_G');assert.equal(sculpture.extras.side,'COSEI');assert.ok(ORIGINAL.sculpture.position[0]>footprint('G')[2]);
 const rear=[0,1,2,5,6],seen=new Set([0]);let changed=true;while(changed){changed=false;for(const i of rear)if(!seen.has(i)&&[...seen].some(j=>{const a=ORIGINAL.parking[i],b=ORIGINAL.parking[j];return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];})){seen.add(i);changed=true;}}assert.equal(seen.size,rear.length,'Estacionamientos desconectados');
-assert.ok(gltf.nodes.some(n=>n.name==='Carril_estacionamientos_conectados'));
-console.log('Versión 7 verificada: HO/HP hacia estacionamiento, estacionamientos conectados, refuerzos de G en ambos lados y escultura hacia COSEI.');
+// Un carril situado sobre un paño ya no tiene una segunda malla que lo cubra.
+// Comprobar la rasante y el acabado en los paños y en las conexiones que completan su contorno.
+const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']);
+const piezas=gltf.nodes.filter(n=>pavimentos.has(n.name));
+for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']){
+ assert.ok(piezas.some(n=>n.name===nombre),'Falta pavimento '+nombre);
+}
+const rasante=n=>n.matrix?.[13]??n.translation?.[1]??0;
+const acabado=n=>gltf.materials[gltf.meshes[n.mesh].primitives[0].material].pbrMetallicRoughness.baseColorFactor;
+for(const pieza of piezas){
+ assert.ok(Math.abs(rasante(pieza)-.306)<1e-5,'Pavimento desnivelado: '+pieza.name);
+ assert.deepEqual(acabado(pieza),acabado(piezas[0]),'El empalme debe usar el mismo asfalto: '+pieza.name);
+}
+assert.ok(!gltf.nodes.some(n=>['Carril_circulacion_interna','Paso_peatonal_estacionamiento'].includes(n.name)));
+console.log('HO/HP, pavimentos de estacionamiento enrasados, refuerzos de G y escultura hacia COSEI verificados.');
