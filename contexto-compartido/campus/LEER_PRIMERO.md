@@ -7,9 +7,9 @@ Este paquete permite continuar en una conversación nueva sin reconstruir el his
 1. `METODO_CONSTRUCCION.md`: investigación, modelado, georreferencia, editor, exportaciones y comprobaciones.
 2. `DATOS_DEL_NUEVO_CAMPUS.md`: información inicial y decisiones que debe registrar la nueva sesión.
 3. `../../AGENTS.md` y `../../MEMORIA_COMPARTIDA_CAMPUS.md`: reglas del repositorio y estado compartido con Claude. Leer las últimas secciones y comprobar el estado actual con Git; las rutas/rama descritas aquí son una fotografía del 20 de octubre.
-4. `../../campus-escom/README.md`, `../../campus-escom/FUENTES.md` y el código del ejemplo: referencia funcional completa, con sus limitaciones declaradas.
+4. Las referencias vigentes son [UAM Azcapotzalco](../../campus/README.md) y [ESCOM en Salones IPN](https://github.com/gabrielhuav/Salones-IPN/tree/main/campus-escom) (requiere acceso), cada una con sus fuentes y limitaciones.
 
-## Dónde está el proyecto
+## Dónde se escribió el contexto (referencia histórica)
 
 - Copia donde se escribió este paquete: **C:/dev/navegacion-uam-escom/**, worktree de la rama **feature/campus-escom**.
 - Checkout habitual del equipo: **C:/dev/navegacion-uam-equipo-00/**. Ambas copias comparten el repositorio Git; no son dos diseños independientes.
@@ -17,7 +17,7 @@ Este paquete permite continuar en una conversación nueva sin reconstruir el his
 - Visor ESCOM en esta entrega: http://127.0.0.1:8782/Visor_UAM_autonomo.html. Un servidor iniciado en otra sesión puede estar cerrado o sirviendo archivos de una copia antigua: comprobarlo.
 - Respaldo ESCOM: **C:/Users/gabri/Downloads/1151055 Administracion/_respaldos/2026-10-20_checkpoint_escom/**.
 
-Si sólo se proporciona esta carpeta como contexto, seguir los enlaces relativos hacia el repositorio para leer el código real. La guía no reemplaza los fuentes ni autoriza sobrescribir cambios de otras personas. Si el proyecto fue movido o integrado, localizar los archivos antes de editar y actualizar estas referencias.
+Si sólo se proporciona esta carpeta como contexto, seguir los enlaces de lectura para comprobar el código vigente en el repositorio correspondiente. La guía no reemplaza los fuentes ni autoriza sobrescribir cambios de otras personas. Si el proyecto fue movido o integrado, localizar los archivos antes de editar y actualizar estas referencias.
 
 ## Acuerdos con Gabriel
 

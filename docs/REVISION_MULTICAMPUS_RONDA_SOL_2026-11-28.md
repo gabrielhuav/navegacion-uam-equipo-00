@@ -1,8 +1,8 @@
-# Ronda visual ampliada · seis sedes
+# Ronda visual ampliada · cinco unidades UAM
 
-Base compartida y publicada en el PR #23: `a900e6c`. La nueva pasada reúne 52 lugares modelados adicionales, revisados por sede con GPT-6.2 Sol en nivel medio. Las cámaras de referencia son iguales en los pares. Las láminas son renders del modelo, no copias de fotografías.
+Base compartida y publicada en el PR #23: `a900e6c`. La pasada reúne 43 lugares modelados adicionales en la UAM, revisados por sede con GPT-6.2 Sol en nivel medio. Las cámaras de referencia son iguales en los pares. Las láminas son renders del modelo, no copias de fotografías.
 
-[Resumen visual](capturas/ronda-sol-antes-despues.jpg) · [Manifiesto de encuadres](capturas/encuadres-ronda-sol.json).
+[Resumen visual histórico de seis sedes](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/capturas/ronda-sol-antes-despues.jpg) · [Manifiesto de encuadres](capturas/encuadres-ronda-sol.json).
 
 | Sede y evidencia | Cambios modelados | Qué se revisó |
 |---|---:|---|
@@ -11,9 +11,8 @@ Base compartida y publicada en el PR #23: `a900e6c`. La nueva pasada reúne 52 l
 | [Iztapalapa](../campus-iztapalapa/FUENTES.md#ronda-ampliada-del-28-de-noviembre-de-2026) | 6 | Rectoría, Teatro del Fuego Nuevo, mural oeste de E, pieza de la plaza de G, letras junto a Biblioteca L y campo norte. Ocho lugares más quedan documentados sin modelo nuevo. |
 | [Lerma](../campus-lerma/INVESTIGACION.md#segunda-pasada-ampliada-del-28-de-noviembre-de-2026) | 8 | Caseta de Las Garzas, envolvente de A2, módulos B6/B7, arco de canchas, marquesina de F, fachada de G, solado y jardín. |
 | [Xochimilco](../campus-xochimilco/FUENTES.md#segunda-revisión-por-zonas--28-de-noviembre-de-2026) | 8 | Biblioteca J, patio de Cafetería C, galerías de D, Ruta de la Palabra, gimnasio Z, talleres S, Espacio Sonoro y Jardín Picnic. |
-| [ESCOM](../campus-escom/FUENTES.md#segunda-revisión-visual--28-de-noviembre-de-2026) | 9 | Mástiles de LAB, tres alas de aulas, puentes, cancha, área de estudio, Gobierno/Auditorio y marco del acceso. |
 
-Se conservaron los ID, las georreferencias, los marcos y la transparencia de los doce PNG. Se regeneraron también los seis visores y las variantes de los seis GLB. Todos los cambios de esta ronda dejan iguales los JSON editables y las redes existentes.
+Se conservaron los ID, las georreferencias, los marcos y la transparencia de los diez PNG de UAM. Se regeneraron también los cinco visores y ambas variantes GLB de cada unidad. Todos los cambios de esta ronda dejan iguales los JSON editables y las redes existentes.
 
 En AZC se conservan el Caracol junto a Cafetería J, ambas canchas de fútbol dentro del predio y los accesos de Puertas 2, 4, 5, 6 y 7. J–K conserva la ruta exterior y no se cambió la llegada del buscador en Q. En el gimnasio Z de Xochimilco se documenta la rampa como referencia visual, sin declarar un enlace verificado con la circulación.
 
@@ -77,21 +76,10 @@ En AZC se conservan el Caracol junto a Cafetería J, ambas canchas de fútbol de
 - [Espacio Sonoro · estructura y plazoleta](capturas/ronda-sol-xochimilco-Espacio_Sonoro-antes-despues.jpg)
 - [Jardín Picnic · Día de campo](capturas/ronda-sol-xochimilco-Jardin_Picnic-antes-despues.jpg)
 
-### ESCOM
-
-- [ESCOM · Plataforma de mástiles frente a Laboratorios](capturas/ronda-sol-escom-escom-mastiles-lab-antes-despues.jpg)
-- [ESCOM · Zócalo de la planta baja del Edificio 1](capturas/ronda-sol-escom-escom-aulas1-pb-antes-despues.jpg)
-- [ESCOM · Juntas de las bandas del Edificio 2](capturas/ronda-sol-escom-escom-aulas2-antepechos-antes-despues.jpg)
-- [ESCOM · Retorno de las galerías del Edificio 4](capturas/ronda-sol-escom-escom-aulas4-retorno-antes-despues.jpg)
-- [ESCOM · Antepechos de los puentes altos](capturas/ronda-sol-escom-escom-puentes-patios-antes-despues.jpg)
-- [ESCOM · Cancha verde junto a cafetería](capturas/ronda-sol-escom-escom-cancha-sur-antes-despues.jpg)
-- [ESCOM · Mesas redondas del área de estudio sur](capturas/ronda-sol-escom-escom-estudio-sur-antes-despues.jpg)
-- [ESCOM · Exterior de Gobierno y Auditorio](capturas/ronda-sol-escom-escom-gobierno-auditorio-antes-despues.jpg)
-- [ESCOM · Marco fijo del acceso principal](capturas/ronda-sol-escom-escom-marco-principal-antes-despues.jpg)
+Las láminas de ESCOM se consultan en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) (requiere acceso).
 
 ## Verificación
 
-- Contrato de las seis sedes contra `a900e6c` aprobado por `verificar-revision-sedes.py`. Los doce PNG conservan sus máscaras alfa píxel por píxel.
+- Contrato de las cinco UAM contra `a900e6c` comprobado en la revisión. Los diez PNG UAM conservan sus máscaras alfa píxel por píxel.
 - En AZC la auditoría triangular revisó 70 mallas nuevas por variante de GLB, 136 tramos, cuatro llegadas de banqueta y tres segmentos vehiculares. Cero contactos nuevos en la franja de 1,8 m a alturas de 1, 1,8 y 2,2 m. Pasaron las comprobaciones geométricas, incluidas ambas superficies de fútbol dentro del predio.
-- En ESCOM las 229 779 muestras por altura, sobre la franja de la red 173/233/19 en la variante sin marca, registraron cero nuevas ocupaciones. La prueba no certifica accesibilidad. La cancha conserva un cruce de andador heredado, por encima de la pintura nueva.
-- Las 52 láminas tienen cambios visibles y se examinaron contra su base. La cota exacta, la operación real de los accesos y los elementos no anclados se dejan como pendientes en cada registro.
+- Las 43 láminas UAM tienen cambios visibles y se examinaron contra su base. La cota exacta, la operación real de los accesos y los elementos no anclados se dejan como pendientes en cada registro.

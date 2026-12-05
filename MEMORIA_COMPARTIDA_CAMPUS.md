@@ -1,5 +1,16 @@
 # Memoria compartida del campus · Web y app móvil
 
+## Separación de Salones UAM y Salones IPN
+
+Salones UAM mantiene sus cinco unidades, el paquete Android `ovh.gabrielhuav.salones` y la [trazabilidad de la versión 0.6.0 (11)](docs/publicacion/0.6.0/PUBLICACION.md). ESCOM y los siete croquis web del IPN tienen su fuente y distribución en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). Ambas apps compilan sus recursos locales y no dependen una de otra en tiempo de ejecución. La [memoria común de funcionalidades y diseño](https://github.com/gabrielhuav/Salones-IPN/blob/main/MEMORIA_COMPARTIDA.md) y el [plan de separación](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/SEPARACION_SALONES_UAM_IPN.md) requieren acceso al repositorio de Salones IPN.
+
+- **Sede y vistas.** Se conservan las preferencias de sede y tema. Moverse por el mapa no cambia por sí solo la sede guardada. El mapa, el plano y el visor 3D usan el encuadre de referencia de la maqueta.
+- **Día y noche.** Los visores distinguen el tema de la app y la iluminación del modelo. Documentar qué efectos existen en web y cuáles en móvil.
+- **Rutas y reconocimiento.** Usar el grafo y las galerías de la sede activa. Distinguir el acceso al edificio del trayecto interior aproximado, permitir el rechazo de una predicción con poca confianza y ofrecer rutas solo a destinos existentes. En UAM, las rutas y el reconocimiento corresponden a Azcapotzalco.
+- **Fuentes y entregas.** Conservar identificadores, georreferencias y encuadres. Cuando cambia un recurso, verificar las exportaciones y los archivos realmente empacados en cada app.
+
+El resto de esta memoria conserva antecedentes de las dos apps anteriores a la separación. Los nombres de ramas, comandos y rutas locales de esos apartados describen su fecha de registro, no archivos vigentes. La [instantánea al integrar el PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/MEMORIA_COMPARTIDA_CAMPUS.md) preserva las referencias históricas. La [evolución de ESCOM](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) continúa en Salones IPN.
+
 ## COSEI: letras, palmeras y Caracol · 22 octubre 2026
 
 Referencia: dos fotografías nuevas de Gabriel. Se añadieron letras volumétricas simplificadas SOY UAM sobre base roja, editables con ID `letters_SOY_UAM_COSEI`; Caracol con tres bancas curvas de concreto, pavimento y jardín central, ID `caracol_COSEI`. Campos `cosei.soyUam` y `cosei.caracol`. Se incorporaron tres palmeras a las tres existentes y el asta pasó a `[870,516]`, junto al borde de la plataforma/escaleras. Distribución, dimensiones y forma del Caracol aproximadas: pendientes de ajuste preciso del usuario. Las letras vistas desde atrás se leen invertidas, como en las fotos.
@@ -609,10 +620,10 @@ El usuario autorizó commit y push al PR #23 existente; no autorizó aprobación
 
 ## 2026-11-28 · método de revisión por zonas en seis sedes
 
-- El [registro multicampus](docs/REVISION_MULTICAMPUS_2026-11-28.md) enlaza la evidencia, los pendientes y 40 comparativas a cámara fija. Incluye 10 zonas de AZC, 6 de Cuajimalpa, 10 de Iztapalapa, 6 de Lerma, 6 de Xochimilco y 7 de ESCOM. El directorio A2 de Lerma es una aclaración de identificación, no una ruta nueva.
+- El [registro multicampus original](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/REVISION_MULTICAMPUS_2026-11-28.md) enlaza la evidencia, los pendientes y 40 comparativas a cámara fija. Incluye 10 zonas de AZC, 6 de Cuajimalpa, 10 de Iztapalapa, 6 de Lerma, 6 de Xochimilco y 7 de ESCOM. El directorio A2 de Lerma es una aclaración de identificación, no una ruta nueva.
 - En Cuajimalpa se detallaron portería, andador, básquet, muro de contención y Torre III. Iztapalapa usa el plano CSE y el informe PRUI para distinguir G, M/M_CAF, edificios de aulas y biblioteca. Se representó el patio de F sin afirmar circulación interior verificable.
 - Lerma distinguió la plaza de G, SOY uam, canchas y el manchón del hábitat de Los Capulines. Xochimilco partió de las tomas del recorrido virtual para recuperar la velaria abierta, los espacios deportivos, Edén, CyAD y el hito de F. ESCOM contrastó fotos de ambos corpus y planos del IPN para mejorar LAB, Gobierno, explanada, galerías y los dos servicios de comida.
-- Los seis visores, doce GLB y doce PNG se reconstruyeron. Se preservaron IDs, huellas de referencia, georreferencias, tamaños y máscaras alfa. `verificar-revision-sedes.py` comprueba las seis sedes contra `5d9c817`. Se conservaron exactamente las redes AZC y ESCOM. Las pruebas de corredor no certifican accesibilidad. Se quedaron fuera del commit los corpus y las imágenes de terceros.
+- Los seis visores, doce GLB y doce PNG se reconstruyeron. Se preservaron IDs, huellas de referencia, georreferencias, tamaños y máscaras alfa. `verificar-revision-sedes.py` comprobaba las seis sedes contra `5d9c817`. Tras la separación, se limita a las cinco UAM. Se conservaron exactamente las redes AZC y ESCOM. Las pruebas de corredor no certifican accesibilidad. Se quedaron fuera del commit los corpus y las imágenes de terceros.
 
 ## 2026-11-28 · bardas y continuidad de las cinco unidades UAM
 
@@ -627,7 +638,7 @@ El usuario autorizó commit y push al PR #23 existente; no autorizó aprobación
 - En AZC se unificó el pavimento de los estacionamientos y sus colectores, se despejaron las reservas de los andadores y jardines, y se suprimieron las cebras genéricas sin desembarco peatonal. Se conservaron las llegadas modeladas y las dos canchas. El visor tiene ocho cámaras del conjunto y sus encuentros.
 - En Cuajimalpa el trabajo principal enlaza el patio norte, los taludes y la Torre III. Iztapalapa enlaza sus vanos con el eje de explanadas. Lerma une las llegadas de Las Garzas con la caseta y la secuencia F–G, sin bardear Los Capulines. Xochimilco une las llegadas de Hueso y Bombas con las plazas y estacionamientos, sin cambiar el acceso de servicio de Hacienda.
 - La revisión visual compara cada encuadre con la misma cámara. Las cinco unidades conservan sus datos, georreferencias, encuadres del plano y máscaras alfa. No cambia la red de AZC ni se registra una red nueva en las demás unidades.
-# Revisión de 250 zonas UAM y siete mapas del IPN · diciembre de 2026
+## Revisión de 250 zonas UAM · diciembre de 2026
 
 Las cinco unidades cuentan con inventarios de 50 zonas con anclas verificables, enlazados en el [README](README.md). La base de comparación es `1b6ff90`. Se regeneraron las dos variantes del modelo y el visor de cada unidad. Los planos mantienen su georreferencia y transparencia. El de Iztapalapa también conserva los colores del anterior, según la comparación de ambas proyecciones.
 
@@ -641,10 +652,10 @@ Las cinco unidades cuentan con inventarios de 50 zonas con anclas verificables, 
 
 En conjunto, los 25 archivos distribuidos de la UAM (dos GLB, dos planos y un visor por unidad) pasan de 99 552 569 a 97 845 497 bytes de Git. El exportador de Xochimilco comparte las secuencias idénticas de índices y atributos que se repiten en las rejas y en las juntas. Cada vista de esos datos conserva sus bytes, longitud y alineación originales. Las medidas de paso, altura y ubicación de esta revisión proceden del modelo.
 
-El [selector de mapas del IPN](mapas-ipn/index.html) abre ESCOM y siete mapas nuevos con un visor compartido, sin instalar dependencias. Las cuatro ESIME se identifican por sede. Las otras unidades son UPIBI, UPIICSA y UPIITA. Los 126 lugares seleccionables proceden de los croquis y directorios del IPN. UPIITA documenta además las huellas de OpenStreetMap y su atribución. El relieve representa volúmenes aproximados. Las fuentes y límites están en la carpeta de cada plantel.
+El [selector de mapas del IPN](https://github.com/gabrielhuav/Salones-IPN/tree/main/mapas-ipn) y los registros de sus ocho planteles continúan en Salones IPN.
 
 ## 4 de diciembre de 2026 — 100 zonas por campus y alumbrado en la UAM
 
-La [revisión de 1,300 zonas](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.
+La [revisión de 500 zonas UAM](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.
 
-La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM crecen en conjunto 363,953 bytes. Los siete croquis ligeros del IPN suman 132 lugares seleccionables. Los trece registros detallan 100 zonas de revisión por plantel, con sectores y recintos que pueden compartir el mismo edificio seleccionable.
+La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM crecen en conjunto 363,953 bytes. Los cinco registros UAM detallan 100 zonas de revisión por unidad, con sectores y recintos que pueden compartir el mismo edificio seleccionable.

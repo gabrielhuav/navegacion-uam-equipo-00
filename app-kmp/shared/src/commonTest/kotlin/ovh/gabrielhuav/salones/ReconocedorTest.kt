@@ -6,8 +6,7 @@ import kotlin.test.assertNull
 
 class ReconocedorTest {
     @Test
-    fun cadaCampusTieneSuObjetivo() {
-        assertEquals("laboratorios", reconocedorDe(Unidad.ESCOM)?.objetivo)
+    fun azcapotzalcoReconoceElEdificioT() {
         assertEquals("T", reconocedorDe(Unidad.AZCAPOTZALCO)?.objetivo)
     }
 
@@ -18,7 +17,6 @@ class ReconocedorTest {
 
     @Test
     fun laMascotaDependeDeLaSede() {
-        assertEquals("burrito.png", mascotaDe(Unidad.ESCOM))
         assertEquals("uamito_azcapotzalco.png", mascotaDe(Unidad.AZCAPOTZALCO))
         assertEquals("uamito_iztapalapa.png", mascotaDe(Unidad.IZTAPALAPA))
     }
