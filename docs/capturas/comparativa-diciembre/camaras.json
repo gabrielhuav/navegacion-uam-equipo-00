@@ -1,0 +1,208 @@
+{
+  "uam-azc-estacionamientos": [
+    {
+      "id": "parking-norte",
+      "title": "Eje norte de estacionamientos",
+      "camera": [
+        -198.35928143712573,
+        206.5,
+        -254.7305389221557
+      ],
+      "target": [
+        -102.35928143712574,
+        4.5,
+        -52.73053892215569
+      ],
+      "fov": 48,
+      "antes": "2e01b12",
+      "despues": "2355ddd",
+      "pixeles": 23336,
+      "pixeles_centrales": 11526,
+      "nota": "El pavimento de accesos, cajones y vialidad del norte queda integrado."
+    },
+    {
+      "id": "parking-h-hp",
+      "title": "Estacionamiento junto a H y HP",
+      "camera": [
+        -75.64071856287424,
+        44.6,
+        -103.21556886227545
+      ],
+      "target": [
+        -45.64071856287425,
+        0.6,
+        -76.21556886227545
+      ],
+      "fov": 48,
+      "antes": "2e01b12",
+      "despues": "2355ddd",
+      "pixeles": 30152,
+      "pixeles_centrales": 22335,
+      "nota": "El pavimento llega a los andadores y mantiene sus reservas peatonales."
+    },
+    {
+      "id": "parking-puerta-2",
+      "title": "Llegada de Puerta 2 desde San Pablo",
+      "camera": [
+        -380.05988023952096,
+        21.65,
+        -52.54491017964072
+      ],
+      "target": [
+        -350.05988023952096,
+        0.65,
+        -77.54491017964072
+      ],
+      "fov": 52,
+      "antes": "2e01b12",
+      "despues": "2355ddd",
+      "pixeles": 123004,
+      "pixeles_centrales": 58309,
+      "nota": "El acceso se integra con las superficies de circulación del estacionamiento."
+    },
+    {
+      "id": "parking-sur",
+      "title": "Encuentro de los dos paños del sur",
+      "camera": [
+        -247.31736526946108,
+        42.45,
+        147.46107784431138
+      ],
+      "target": [
+        -227.31736526946108,
+        0.45,
+        105.46107784431138
+      ],
+      "fov": 49,
+      "antes": "2e01b12",
+      "despues": "2355ddd",
+      "pixeles": 85124,
+      "pixeles_centrales": 46317,
+      "nota": "Los paños comparten nivel y tratamiento, con las banquetas visibles."
+    }
+  ],
+  "uam-azc-cuajimalpa-iztapalapa": [
+    {
+      "id": "galeria-b",
+      "title": "Azcapotzalco · galería superior del edificio B",
+      "camera": [
+        -219.89999999999998,
+        4.800000000000001,
+        35.74
+      ],
+      "target": [
+        -220.2,
+        3.45,
+        37.53
+      ],
+      "fov": 60,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 16310,
+      "pixeles_centrales": 2573,
+      "nota": "La junta al pie de la puerta desaparece al prolongar la losa hasta la fachada."
+    },
+    {
+      "id": "plaza-trasera",
+      "title": "Cuajimalpa · macetones de la plaza trasera",
+      "camera": [
+        -69.0,
+        2.0,
+        55.199999999999996
+      ],
+      "target": [
+        -65.25,
+        1.15,
+        55.97
+      ],
+      "fov": 47,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 19450,
+      "pixeles_centrales": 19209,
+      "nota": "La boca del macetón queda más ancha que el pie."
+    },
+    {
+      "id": "biblioteca-l",
+      "title": "Iztapalapa · fachada norte de la biblioteca L",
+      "camera": [
+        -47.0,
+        5.6,
+        27.0
+      ],
+      "target": [
+        -54,
+        7.6,
+        52.0
+      ],
+      "fov": 51,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 24797,
+      "pixeles_centrales": 16007,
+      "nota": "Las diagonales siguen la altura de cada piso de la biblioteca."
+    }
+  ],
+  "uam-lerma-xochimilco": [
+    {
+      "id": "modulos",
+      "title": "Lerma · cubiertas de los módulos de aulas",
+      "camera": [
+        -314.0,
+        63.0,
+        -146.0
+      ],
+      "target": [
+        -328,
+        3,
+        -120
+      ],
+      "fov": 49,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 20467,
+      "pixeles_centrales": 7408,
+      "nota": "Los faldones y cumbreras siguen las huellas de los módulos."
+    },
+    {
+      "id": "tablero",
+      "title": "Lerma · tablero de la cancha",
+      "camera": [
+        -165.57,
+        4.470000000000001,
+        -119.43
+      ],
+      "target": [
+        -168.37,
+        3.47,
+        -128.03
+      ],
+      "fov": 34,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 11686,
+      "pixeles_centrales": 11686,
+      "nota": "El marco y el recuadro destacan sobre el paño transparente."
+    },
+    {
+      "id": "velaria",
+      "title": "Xochimilco · estructura de la velaria",
+      "camera": [
+        73.19999999999999,
+        3.2,
+        -205.5
+      ],
+      "target": [
+        43.8,
+        7,
+        -230.5
+      ],
+      "fov": 51,
+      "antes": "1b6ff90",
+      "despues": "2355ddd",
+      "pixeles": 2581,
+      "pixeles_centrales": 1830,
+      "nota": "La cubierta incorpora una doble armadura de metal."
+    }
+  ]
+}

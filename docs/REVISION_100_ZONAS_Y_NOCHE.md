@@ -2,6 +2,8 @@
 
 Se revisaron 100 zonas por plantel. Cada registro permite volver a un edificio, patio, acceso, tramo de andador o recinto interior y consultar la fuente de la observación. Varias zonas pueden pertenecer al mismo edificio. En las cinco UAM se retomaron las primeras 50 y se amplió el recorrido a 100.
 
+Las [comparativas antes y después](COMPARATIVA_DICIEMBRE.md) muestran los estacionamientos de Azcapotzalco, los cambios de las cinco UAM y los mapas del IPN.
+
 ## Las cinco unidades UAM
 
 Abre `Visor_UAM_autonomo.html` en la carpeta de una unidad. En el panel del visor, elige **Noche** y acércate a un andador o una plaza para ver el alcance de las lámparas. **Día** recupera la vista anterior. En Cuajimalpa también se recupera la hora solar que estaba seleccionada. La iluminación se calcula en el visor y los planos se exportan con luz diurna.
