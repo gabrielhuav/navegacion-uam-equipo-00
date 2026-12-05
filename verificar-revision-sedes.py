@@ -1,7 +1,10 @@
-"""Regresión de las maquetas de la revisión por sedes contra su punto de partida.
+"""Comprueba que la separación conserva las cinco maquetas UAM de main.
 
 Requiere Pillow. Ejecutar desde cualquier directorio con Python 3:
-    python verificar-revision-sedes.py [--base 5d9c817] [--sede azcapotzalco]
+    python verificar-revision-sedes.py [--base be57da2] [--sede azcapotzalco]
+
+Para repetir la comparación visual previa a la separación, indicar la base
+histórica con --base y añadir --revision-historica.
 """
 from collections import Counter
 import argparse
@@ -20,10 +23,9 @@ SEDES = {
     "iztapalapa": ("campus-iztapalapa", "UAM_Iztapalapa", 18, (1920, 2000)),
     "lerma": ("campus-lerma", "UAM_Lerma", 20, (1800, 1240)),
     "xochimilco": ("campus-xochimilco", "UAM_Xochimilco", 37, (800, 2120)),
-    "escom": ("campus-escom", "ESCOM_IPN", 10, (1220, 1420)),
 }
-REDES = {"azcapotzalco": (129, 136, 109), "escom": (173, 233, 19)}
-BASE = "5d9c81728e9de985b33e37c630b4e8d2c18875ed"
+REDES = {"azcapotzalco": (129, 136, 109)}
+BASE = "be57da299208cd365de152937f0089ee619a7092"
 
 
 def gltf(content):
@@ -44,7 +46,7 @@ def editables(info):
     )
 
 
-def checks(slug, base):
+def checks(slug, base, revision_historica=False):
     directory, prefix, count, size = SEDES[slug]
     root = ROOT / directory
 
@@ -74,7 +76,10 @@ def checks(slug, base):
     for suffix in ("", "_sin_marca"):
         variant = "sinMarca" if suffix else "conMarca"
         png = f"plano_2d{suffix}.png"
-        with Image.open(root / png) as after, Image.open(BytesIO(baseline(png))) as before:
+        now_png, old_png = (root / png).read_bytes(), baseline(png)
+        if not revision_historica:
+            assert now_png == old_png, (slug, png)
+        with Image.open(BytesIO(now_png)) as after, Image.open(BytesIO(old_png)) as before:
             assert after.mode == before.mode == "RGBA"
             assert after.size == before.size == size
             assert ImageChops.difference(after.getchannel("A"), before.getchannel("A")).getbbox() is None
@@ -82,12 +87,13 @@ def checks(slug, base):
             changed = difference.split()
             mask = ImageChops.lighter(ImageChops.lighter(changed[0], changed[1]), changed[2])
             pixels = size[0] * size[1] - mask.histogram()[0]
-            assert pixels, f"Plano sin cambios: {slug} ({variant})"
+            if revision_historica:
+                assert pixels, f"Plano sin cambios: {slug} ({variant})"
             stats["pixelesCambiados"][variant] = pixels
         model = f"{prefix}{suffix}.glb"
         now = (root / model).read_bytes()
         old = baseline(model)
-        assert now != old, f"Modelo sin cambios: {slug} ({variant})"
+        assert (now != old) == revision_historica, f"Modelo fuera del contrato: {slug} ({variant})"
         after, before = gltf(now), gltf(old)
         names = {n.get("name", "") for n in after["nodes"]}
         assert buildings <= names, (slug, buildings - names)
@@ -99,7 +105,10 @@ def checks(slug, base):
         counts.append((len(after["nodes"]), marks))
     assert counts[0][0] - counts[1][0] == counts[0][1] + 1
     assert counts[1][1] == 0
-    assert (root / "Visor_UAM_autonomo.html").read_bytes() != baseline("Visor_UAM_autonomo.html")
+    visor = "Visor_UAM_autonomo.html"
+    now = (root / visor).read_bytes().replace(b"\r\n", b"\n")
+    old = baseline(visor).replace(b"\r\n", b"\n")
+    assert (now != old) == revision_historica, (slug, visor)
     return stats
 
 
@@ -107,6 +116,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--base", default=BASE)
     cli.add_argument("--sede", choices=SEDES, action="append")
+    cli.add_argument("--revision-historica", action="store_true")
     args = cli.parse_args()
+    if args.revision_historica and args.base == BASE:
+        cli.error("--revision-historica requiere indicar la base histórica con --base")
     for slug in args.sede or SEDES:
-        print(json.dumps(checks(slug, args.base), ensure_ascii=True), flush=True)
+        print(json.dumps(checks(slug, args.base, args.revision_historica), ensure_ascii=True), flush=True)

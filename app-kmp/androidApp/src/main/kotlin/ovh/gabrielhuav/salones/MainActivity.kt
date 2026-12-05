@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
         // adb shell am start -n ovh.gabrielhuav.salones/.MainActivity --ez demo_reconocer true --es demo_sede AZCAPOTZALCO
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
             intent.getBooleanExtra("demo_reconocer", false) && savedInstanceState == null) {
-            reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("demo", true).putExtra("sede", intent.getStringExtra("demo_sede") ?: Unidad.ESCOM.name))
+            reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("demo", true).putExtra("sede", intent.getStringExtra("demo_sede") ?: Unidad.AZCAPOTZALCO.name))
         }
         when {
             tienePermiso() -> ubicar()

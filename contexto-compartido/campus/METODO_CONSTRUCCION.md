@@ -50,7 +50,7 @@ No copiar la arquitectura de otra escuela cambiando sólo el nombre. Reutilizar 
 
 ## 5. Reutilizar el editor sin arrastrar supuestos particulares
 
-Ejemplo de trabajo: `campus-escom/`. Leer `app.js`, `index.html`, `model-data.js`, `architecture.js`, `copyright-layout.js`, `server.mjs` y `build.mjs`. Copiar sólo infraestructura necesaria y vendor/licencias; reemplazar completamente datos, arquitectura y referencias específicas.
+Ejemplo de trabajo: [campus de ESCOM en Salones IPN](https://github.com/gabrielhuav/Salones-IPN/tree/main/campus-escom) (requiere acceso). Leer `app.js`, `index.html`, `model-data.js`, `architecture.js`, `copyright-layout.js`, `server.mjs` y `build.mjs`. Copiar sólo infraestructura necesaria y vendor/licencias; reemplazar completamente datos, arquitectura y referencias específicas.
 
 Configurar `unit.name`, `slug`, `glb`, `port`, `plan`, `accent`, coordenadas, cámaras y nombres de grupos. Revisar textos en HTML, mensajes, nombres de descarga, rutas de guardado y el HTML portátil. Un nombre GLB olvidado puede pasar desapercibido por HTTP si el servidor impone su propio nombre, pero fallar al descargar el HTML portátil.
 

@@ -75,8 +75,7 @@ import kotlin.math.round
  * Todo ocurre en el teléfono: no se guardan ni se envían imágenes. Devuelve a [MainActivity] el edificio
  * reconocido (clase, destino, puntaje) cuando el usuario pulsa «Ir a este edificio».
  *
- * Si reconoce el edificio objetivo, dibuja sobre la cámara a la mascota: en la ESCOM, el burro blanco del IPN ante las letras
- * del Edificio de Laboratorios; en la UAM, UAMito con la playera de su unidad ante el Edificio T.
+ * Si reconoce el Edificio T, dibuja sobre la cámara a UAMito con la playera de su unidad.
  * Con la brújula y el GPS lo coloca hacia donde está el edificio y dice desde qué lado se le ve, y cuántas
  * fotos de referencia hay de ese lado (las que guardaron GPS en el entrenamiento).
  */
@@ -106,7 +105,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     private var camaraIniciada = false
     private val preferencias by lazy { getSharedPreferences("reconocimiento", MODE_PRIVATE) }
 
-    private val sede by lazy { Unidad.valueOf(intent.getStringExtra("sede") ?: Unidad.ESCOM.name) }
+    private val sede by lazy { Unidad.desdeNombre(intent.getStringExtra("sede")) }
     // Sin galería propia (sólo pasa en la demo) se usa la de Azcapotzalco, para ver la playera de cualquier unidad.
     private val reconocedor by lazy { reconocedorDe(sede) ?: reconocedorDe(Unidad.AZCAPOTZALCO)!! }
 
@@ -149,13 +148,9 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                                     }
                                 }
                                 if (corpus != CorpusReconocimiento.ACTUAL) Text(
-                                    when {
-                                        sede == Unidad.AZCAPOTZALCO && corpus == CorpusReconocimiento.COMBINADO ->
-                                            "En la prueba de Azcapotzalco, Actual dio mejores resultados. Esta opción solo confirma el Edificio T."
-                                        sede == Unidad.AZCAPOTZALCO -> "En la prueba de Azcapotzalco, Actual dio mejores resultados."
-                                        corpus == CorpusReconocimiento.MAESTRO -> "Amplía las clases confirmadas; reconoce menos casos con suficiente similitud."
-                                        else -> "Mejoró en la prueba interna; falta comprobarlo en el campus. Esta opción solo confirma Laboratorios."
-                                    },
+                                    if (corpus == CorpusReconocimiento.COMBINADO)
+                                        "En la prueba de Azcapotzalco, Actual dio mejores resultados. Esta opción solo confirma el Edificio T."
+                                    else "En la prueba de Azcapotzalco, Actual dio mejores resultados.",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
@@ -192,7 +187,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                 Modifier.align(Alignment.Center).offset(x = (mitad - 110.dp) * x, y = (-60 + vaiven).dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Image(imagen.asImageBitmap(), if (sede == Unidad.ESCOM) "Burro blanco del IPN" else "UAMito, pantera negra de la UAM", Modifier.width(160.dp))
+                Image(imagen.asImageBitmap(), "UAMito, pantera negra de la UAM", Modifier.width(160.dp))
                 when {
                     desvio == null -> {}
                     desvio > 30 -> Text("Gira a la derecha →", color = MaterialTheme.colorScheme.onSurface)
@@ -248,6 +243,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         hilo.execute {
             val resultado = runCatching {
                 if (interprete == null) {
+                    // El extractor congelado fue exportado con este nombre. Azcapotzalco usa los mismos bytes.
                     val bytes = assets.open("reconocimiento/escom_embeddings.tflite").use { it.readBytes() }
                     val modelo = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).also { it.rewind() }
                     interprete = Interpreter(modelo, Interpreter.Options().setNumThreads(4))
@@ -460,11 +456,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     companion object {
         private val NOMBRES = mapOf(
-            "edificio_1" to "Edificio 1", "edificio_2" to "Edificio 2", "edificio_3" to "Edificio 3",
-            "edificio_4" to "Edificio 4", "edificio_5" to "Edificio 5", "gobierno" to "Gobierno · Biblioteca",
-            "laboratorios" to "Laboratorios", "biblioteca" to "Biblioteca", "cafeteria" to "Cafetería",
-            "COSEI" to "Plaza COSEI", "plaza_roja" to "Plaza Roja", "auditorio" to "Auditorio",
-            "explanada_principal" to "Explanada principal", "otro" to "otra zona",
+            "COSEI" to "Plaza COSEI", "plaza_roja" to "Plaza Roja", "otro" to "otra zona",
         )
     }
 }
