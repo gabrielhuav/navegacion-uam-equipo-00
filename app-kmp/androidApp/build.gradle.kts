@@ -14,6 +14,7 @@ val keystoreProperties = Properties().apply {
         keystorePropertiesFile.inputStream().use { load(it) }
     }
 }
+val salonesPrueba = providers.gradleProperty("salonesPrueba").map(String::toBoolean).getOrElse(false)
 
 android {
     namespace = "ovh.gabrielhuav.salones"
@@ -25,6 +26,15 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 11
         versionName = "0.6.0"
+        manifestPlaceholders["appLabel"] = "Salones UAM"
+    }
+
+    buildTypes.getByName("debug") {
+        if (salonesPrueba) {
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba"
+            manifestPlaceholders["appLabel"] = "Salones UAM Prueba"
+        }
     }
 
     compileOptions {

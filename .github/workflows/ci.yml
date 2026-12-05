@@ -102,4 +102,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       # En Windows, Git guarda gradlew sin permiso de ejecución: se lo damos aquí.
       - run: chmod +x gradlew
-      - run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
+      - if: github.event_name == 'push'
+        run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
+      - if: github.event_name == 'pull_request'
+        run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug -PsalonesPrueba=true
+      - name: Preparar el APK que se instala junto a la app de Google Play
+        if: github.event_name == 'pull_request'
+        run: |
+          python -c "import json; from pathlib import Path; assert json.loads(Path('androidApp/build/outputs/apk/debug/output-metadata.json').read_text())['applicationId'] == 'ovh.gabrielhuav.salones.prueba'"
+          mkdir -p entrega
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk entrega/Salones-UAM-Prueba.apk
+          cd entrega
+          sha256sum Salones-UAM-Prueba.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: Salones-UAM-Prueba
+          path: app-kmp/entrega/
+          if-no-files-found: error
+          retention-days: 14
