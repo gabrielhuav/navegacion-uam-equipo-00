@@ -2,7 +2,9 @@
 
 App Android para orientarse en las cinco unidades de la UAM, con planos 2D, modelos 3D y rutas peatonales en Azcapotzalco.
 
-Los mapas y datos del IPN se mantienen en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN), un proyecto independiente. Las dos apps mantienen una [memoria común de funcionalidades y diseño](https://github.com/gabrielhuav/Salones-IPN/blob/main/MEMORIA_COMPARTIDA.md) (requiere acceso a Salones IPN). Para los acuerdos que aplican aquí, consulta la [memoria local del campus](MEMORIA_COMPARTIDA_CAMPUS.md#separación-de-salones-uam-y-salones-ipn).
+Los mapas y datos del IPN se mantienen en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN), un proyecto independiente. Las dos apps mantienen una [memoria común de funcionalidades y diseño](https://github.com/gabrielhuav/Salones-IPN/blob/main/MEMORIA_COMPARTIDA.md). Para los acuerdos que aplican aquí, consulta la [memoria local del campus](MEMORIA_COMPARTIDA_CAMPUS.md#separación-de-salones-uam-y-salones-ipn).
+
+Para continuar con un asistente, usa el [README para IAs](README_PARA_IAS.md) como punto de entrada al contexto y a las comprobaciones.
 
 ## Publicación en Google Play
 

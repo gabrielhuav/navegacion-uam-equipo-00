@@ -31,6 +31,6 @@ Los planos no son levantamientos topográficos ni certificados de accesibilidad.
 
 La red de AZC sigue en 129 nodos, 136 tramos y 109 destinos. Puertas 2, 4, 5 y 6 conservan continuidad peatonal y la 7 vehicular. Los dos GLB no añaden contactos con la red ni los accesos a las alturas y el ancho ensayados. El Caracol sigue junto a Cafetería J y las dos canchas de fútbol quedan íntegramente dentro del predio modelado.
 
-Las otras cuatro unidades UAM no incorporan rutas sintéticas en esta entrega. La documentación de las rutas y la revisión de ESCOM está en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) (requiere acceso).
+Las otras cuatro unidades UAM no incorporan rutas sintéticas en esta entrega. La documentación de las rutas y la revisión de ESCOM está en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md).
 
 Se validaron los contratos de esta revisión. Algunos verificadores históricos se detienen ya en la base `5d9c817` por guardas de pasadas previas. Por ejemplo, la rampa anterior de Cuajimalpa, formatos LF/CRLF o la exigencia de que solo cambiara una sede. No se relajaron esas pruebas para aceptar la nueva entrega.

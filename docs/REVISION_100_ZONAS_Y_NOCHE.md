@@ -22,7 +22,7 @@ Los faroles añadidos en Iztapalapa y Xochimilco tienen posición aproximada. El
 
 Las capturas se tomaron en Chrome con la misma cámara antes y después de pulsar **Noche**. También se probó el regreso a **Día** en los cinco visores autónomos. Los 25 archivos de distribución UAM (dos modelos, dos planos y un visor por unidad) pasan de 97.85 a 98.21 MB frente a `8eb9eb4`. El incremento es de 0.36 MB en total. Los modelos y las imágenes de los planos conservan su encuadre y georreferencia.
 
-Los registros de las ocho escuelas del IPN continúan en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN) (requiere acceso). El [informe original del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/REVISION_100_ZONAS_Y_NOCHE.md) conserva el inventario conjunto.
+Los registros de las ocho escuelas del IPN continúan en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). El [informe original del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/REVISION_100_ZONAS_Y_NOCHE.md) conserva el inventario conjunto.
 
 ## Alcance de las fuentes
 

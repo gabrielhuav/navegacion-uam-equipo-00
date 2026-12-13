@@ -13,4 +13,4 @@ Las capturas comparan el mismo espacio con la misma cámara. El estado final de 
 
 Las primeras tres láminas se renderizaron desde los modelos GLB de Git. [Posiciones de las cámaras](capturas/comparativa-diciembre/camaras.json)
 
-Las [comparativas de ESCOM y los croquis del IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) se consultan en Salones IPN (requiere acceso). La [comparativa original del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/COMPARATIVA_DICIEMBRE.md) conserva el registro de ambas instituciones.
+Las [comparativas de ESCOM y los croquis del IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) se consultan en Salones IPN. La [comparativa original del PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/be57da299208cd365de152937f0089ee619a7092/docs/COMPARATIVA_DICIEMBRE.md) conserva el registro de ambas instituciones.

@@ -76,7 +76,7 @@ En AZC se conservan el Caracol junto a Cafetería J, ambas canchas de fútbol de
 - [Espacio Sonoro · estructura y plazoleta](capturas/ronda-sol-xochimilco-Espacio_Sonoro-antes-despues.jpg)
 - [Jardín Picnic · Día de campo](capturas/ronda-sol-xochimilco-Jardin_Picnic-antes-despues.jpg)
 
-Las láminas de ESCOM se consultan en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md) (requiere acceso).
+Las láminas de ESCOM se consultan en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/EVOLUCION_ESCOM.md).
 
 ## Verificación
 
