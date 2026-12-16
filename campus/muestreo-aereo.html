@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Muestreo aéreo · UAM Azcapotzalco</title>
+<style>body{margin:0;background:#222;color:#fff;font:12px sans-serif}canvas{display:block;transform-origin:0 0}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// Herramienta de consulta: deriva de Esri World Imagery el color de azotea por edificio y las manchas de arbolado.
+// Uso: abrir con campus/server.mjs (http://127.0.0.1:8768/muestreo-aereo.html); window.resultado contiene {azoteas, arboles}
+// y la superposición magenta/cian permite revisar a ojo la alineación. La imagen sólo se consulta: no se guarda ni se redistribuye.
+// Con esos valores se escribe referencia-aerea.js (colores en hexadecimal; x, z y radio en decímetros).
+const z=19,x0=117685,x1=117698,y0=233173,y1=233179,T=256,W=(x1-x0+1)*T,H=(y1-y0+1)*T;
+const c=document.getElementById('c');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+await Promise.all([...Array(x1-x0+1).keys()].flatMap(i=>[...Array(y1-y0+1).keys()].map(j=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*T,j*T);ok();};im.onerror=no;im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y0+j}/${x0+i}`;}))));
+const [d,geo]=await Promise.all(['campus_editado.json','georreferencia.json'].map(f=>fetch(f).then(r=>r.json())));
+const S=d.metersPerPixel,X=px=>(px-895)*S,Z=py=>(py-390)*S;
+const n=2**z,UL=geo.superiorIzquierda,UR=geo.superiorDerecha,LL=geo.inferiorIzquierda;
+// mundo (X,Z) → píxel del mosaico
+function aPixel(wx,wz){const u=(wx+390)*2/geo.ancho,v=(wz+150)*2/geo.alto;const lat=UL[0]+u*(UR[0]-UL[0])+v*(LL[0]-UL[0]),lon=UL[1]+u*(UR[1]-UL[1])+v*(LL[1]-UL[1]);
+ const tx=(lon+180)/360*n,ty=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;return [(tx-x0)*T,(ty-y0)*T];}
+const img=g.getImageData(0,0,W,H).data;
+const px=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return null;const k=(y*W+x)*4;return [img[k],img[k+1],img[k+2]];};
+const mediana=a=>{a.sort((p,q)=>p-q);return a[a.length>>1];};
+// 1) Azoteas: mediana de color dentro de cada rectángulo (encogido 18 %).
+const azoteas={};
+for(const b of d.buildings){const rs=[],gs=[],bs=[];for(const r of b.rects){const ox=b.offsetX||0,oz=b.offsetZ||0,ax=X(r[0])+ox,bx=X(r[2])+ox,az=Z(r[1])+oz,bz=Z(r[3])+oz,mx=(bx-ax)*.18,mz=(bz-az)*.18;
+  for(let wx=ax+mx;wx<=bx-mx;wx+=.8)for(let wz=az+mz;wz<=bz-mz;wz+=.8){const p=px(...aPixel(wx,wz));if(p){rs.push(p[0]);gs.push(p[1]);bs.push(p[2]);}}}
+ azoteas[b.id]=[mediana(rs),mediana(gs),mediana(bs)];}
+// 2) Arbolado: celdas de 2 m con verde oscuro y textura.
+const dentro=(x,y,poly)=>{let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;};
+const predio=d.site.map(p=>[X(p[0]),Z(p[1])]);
+const rects=d.buildings.flatMap(b=>b.rects.map(r=>[X(r[0])+(b.offsetX||0)-1.5,Z(r[1])+(b.offsetZ||0)-1.5,X(r[2])+(b.offsetX||0)+1.5,Z(r[3])+(b.offsetZ||0)+1.5]));
+const enEdificio=(x,z)=>rects.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]);
+const P=window.P={exg:.045,lumMax:105,lumMin:28,paso:2};
+function celda(wx,wz){let r=0,gg=0,b=0,k=0,l2=0;for(let dx=-1;dx<=1;dx+=.5)for(let dz=-1;dz<=1;dz+=.5){const p=px(...aPixel(wx+dx,wz+dz));if(!p)continue;r+=p[0];gg+=p[1];b+=p[2];const l=(p[0]+p[1]+p[2])/3;l2+=l*l;k++;}
+ if(!k)return null;r/=k;gg/=k;b/=k;const lum=(r+gg+b)/3,s=r+gg+b||1;return {exg:(2*gg-r-b)/s,lum,var:Math.sqrt(Math.max(0,l2/k-lum*lum))};}
+window.calcular=()=>{const copa=new Map(),clave=(i,j)=>i+','+j;
+ for(let wx=-388;wx<=388;wx+=P.paso)for(let wz=-148;wz<=168;wz+=P.paso){if(!dentro(wx,wz,predio)||enEdificio(wx,wz))continue;const q=celda(wx,wz);if(q&&q.exg>P.exg&&q.lum<P.lumMax&&q.lum>P.lumMin)copa.set(clave(Math.round(wx/P.paso),Math.round(wz/P.paso)),q);}
+ // Árboles: rejilla triangular de 5 m con desplazamiento determinista; exige copa en la mayoría de las celdas vecinas.
+ let semilla=1151055;const azar=()=>(semilla=(semilla*1664525+1013904223)>>>0)/4294967296;const arboles=[];
+ for(let fila=0,wz=-148;wz<=168;wz+=4.6,fila++)for(let wx=-388+(fila%2?2.65:0);wx<=388;wx+=5.3){const x=wx+(azar()-.5)*2.6,zz=wz+(azar()-.5)*2.6;let dentroCopa=0,total=0;
+   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){total++;if(copa.has(clave(Math.round(x/P.paso)+i,Math.round(zz/P.paso)+j)))dentroCopa++;}
+   const f=dentroCopa/total;if(f>.5&&copa.has(clave(Math.round(x/P.paso),Math.round(zz/P.paso))))arboles.push([+x.toFixed(1),+zz.toFixed(1),+(2.6+f*2.6+azar()*1.2).toFixed(1)]);}
+ window.resultado={azoteas,arboles,celdasCopa:copa.size};
+ // Superposición para revisar a ojo.
+ g.putImageData(new ImageData(new Uint8ClampedArray(img),W,H),0,0);g.strokeStyle='#ff0';g.lineWidth=2;g.beginPath();predio.forEach((p,i)=>{const q=aPixel(...p);i?g.lineTo(...q):g.moveTo(...q);});g.closePath();g.stroke();
+ g.fillStyle='rgba(255,0,255,.55)';for(const a of arboles){const q=aPixel(a[0],a[1]);g.beginPath();g.arc(q[0],q[1],a[2]/.2815*.6,0,7);g.fill();}
+ g.lineWidth=3;for(const b of d.buildings)for(const r of b.rects){const pts=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(p=>aPixel(X(p[0])+(b.offsetX||0),Z(p[1])+(b.offsetZ||0)));g.strokeStyle='#0ff';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.stroke();g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText(b.id,(pts[0][0]+pts[2][0])/2-8,(pts[0][1]+pts[2][1])/2+8);}
+ return {arboles:arboles.length,celdasCopa:copa.size};};
+window.ver=(cx=.5,cy=.5,s=innerWidth/W)=>{c.style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px) scale(${s}) rotate(180deg) translate(${-(1-cx)*W}px,${-(1-cy)*H}px)`;};
+window.listo=calcular();ver();
+</script>

@@ -1,5 +1,17 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Capa de vista · 16 diciembre 2026
+
+El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al GLB, al plano 2D ni a las rutas**:
+
+- `efectos.js`, `efectos-solar.js` y add-ons de three r160 (MIT) en `vendor/`: cielo, hora del día, nublado y efectos opcionales.
+- `lotes-vista.js`: dibujo por lotes de piezas repetidas (rendimiento).
+- `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
+- `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
+- `vida-vista.js` + `referencia-aerea.js`: arbolado y autos decorativos. Los datos de `referencia-aerea.js` se estiman con `muestreo-aereo.html` a partir de Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG); la imagen sólo se consulta, no se guarda ni se redistribuye.
+
+Regla para ampliarla: colgar de `scene` (nunca de `world`) o inyectar por sombreador, y comprobar que una exportación completa sale idéntica a la del código anterior. Detalle y evidencia en `MEMORIA_COMPARTIDA_CAMPUS.md`.
+
 ## Estacionamientos y llegadas
 
 El conjunto usa paños de pavimento enrasados, con los andadores y jardines como bordes visibles. La entrada desde San Pablo, el entorno de H y HP, los paños del sur y el vado de Puerta 7 se pueden recorrer desde **Sectores del campus → Estacionamientos y llegadas**. [Comparativas de cámara fija y alcance](../docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md).

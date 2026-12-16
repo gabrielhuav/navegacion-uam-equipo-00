@@ -1,0 +1,136 @@
+// vida-vista.js · Arbolado observado en la imagen aérea y autos en los cajones del modelo.
+// Sólo vista: todo es instanciado y cuelga de `scene`; nada entra al GLB ni al plano 2D.
+//  · Arbolado: puntos de copa de referencia-aerea.js, plantados sólo donde el modelo tiene área verde (ver `esVerde`).
+//    No es un inventario: da la densidad y la distribución que se observan desde arriba.
+//  · Autos: decorativos y deterministas, uno por tope de cajón con una ocupación parcial. No son un conteo de plazas.
+import * as THREE from 'three';
+
+function azarDe(semilla) { let s = semilla >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+/** Copa irregular: icosaedro con los vértices desplazados (misma geometría para todas las copas; cada una gira y se escala distinto). */
+function geometriaCopa() {
+  const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, v = new THREE.Vector3(), azar = azarDe(4711), bultos = new Map();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const clave = v.x.toFixed(3) + ',' + v.y.toFixed(3) + ',' + v.z.toFixed(3);
+    if (!bultos.has(clave)) bultos.set(clave, .8 + azar() * .42);
+    v.multiplyScalar(bultos.get(clave)); if (v.y < 0) v.y *= .72;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const VERDES = ['#2f5630', '#3a6634', '#35602f', '#44703a', '#2c4f2d', '#4d7440', '#3f6a3c', '#5a7a3e', '#36592b', '#476f36'];
+const AUTOS = ['#e8e8e4', '#e8e8e4', '#c9ccd0', '#c9ccd0', '#8e9399', '#55595f', '#2c2f33', '#2c2f33', '#8c1f24', '#b3262b', '#1f3f73', '#3a5f8f', '#d8d2c2', '#6e2a2a', '#3d5a45'];
+
+export function crearVida({scene, vestir = null}) {
+  const grupo = new THREE.Group(); grupo.name = 'Vida_del_visor'; scene.add(grupo);
+  const arboles = new THREE.Group(); arboles.name = 'Arbolado_observado'; grupo.add(arboles);
+  const autos = new THREE.Group(); autos.name = 'Autos_decorativos'; grupo.add(autos);
+  const copa = geometriaCopa(), tronco = new THREE.CylinderGeometry(.75, 1, 1, 6), caja = new THREE.BoxGeometry(1, 1, 1);
+  const matCopa = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: .95, metalness: 0});
+  const matTronco = new THREE.MeshStandardMaterial({color: '#5b4a3a', roughness: .97, metalness: 0});
+  const matCarro = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: .38, metalness: .35});
+  const matCabina = new THREE.MeshStandardMaterial({color: '#1d2429', roughness: .12, metalness: .6});
+  const matBajo = new THREE.MeshStandardMaterial({color: '#17181a', roughness: .9, metalness: 0});
+  vestir?.(matCopa, 'copa');
+  let cuenta = {arboles: 0, autos: 0};
+
+  function vaciar(g) { for (const m of g.children) m.dispose?.(); g.clear(); }
+
+  /**
+   * puntos: Int16Array con x, z, radio en decímetros. esVerde(x, z) → true donde el modelo tiene área verde.
+   * evitar: [[x, z, distancia]…] (árboles del modelo, autos…) para no encimar troncos.
+   */
+  function plantar(puntos, esVerde, evitar = []) {
+    vaciar(arboles);
+    const azar = azarDe(20261216), lista = [];
+    const celdas = new Map(), clave = (x, z) => Math.round(x / 6) + ',' + Math.round(z / 6);
+    for (const e of evitar) { const k = clave(e[0], e[1]); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(e); }
+    const ocupado = (x, z) => { const cx = Math.round(x / 6), cz = Math.round(z / 6);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const e of celdas.get((cx + i) + ',' + (cz + j)) || []) if (Math.hypot(e[0] - x, e[1] - z) < e[2]) return true;
+      return false; };
+    for (let i = 0; i < puntos.length; i += 3) {
+      let x = puntos[i] / 10, z = puntos[i + 1] / 10;
+      const r = puntos[i + 2] / 10 * .82, a = [azar(), azar(), azar(), azar()];
+      if (!esVerde(x, z)) {
+        // La copa se observa sobre pavimento: el tronco va en el verde más próximo (camellón, jardinera), si lo hay.
+        const c = esVerde.cercano?.(x, z, 4.5); if (!c) continue;
+        [x, z] = c;
+        if (ocupado(x, z)) continue;
+        const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, 3.4]);   // no encimar los que se acercan al mismo camellón
+      } else if (ocupado(x, z)) continue;
+      lista.push({x, z, r, a});
+    }
+    const M = 5, nCopas = lista.length * M, mTroncos = new THREE.InstancedMesh(tronco, matTronco, lista.length), mCopas = new THREE.InstancedMesh(copa, matCopa, nCopas);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
+    lista.forEach((t, i) => {
+      const alto = 3.7 + t.r * .5 + t.a[0] * 2.2, grueso = .2 + t.r * .05;                        // fuste alto: la copa empieza arriba de la vista peatonal
+      m.compose(p.set(t.x, alto / 2, t.z), q.identity(), s.set(grueso, alto, grueso)); mTroncos.setMatrixAt(i, m);
+      const base = VERDES[Math.floor(t.a[1] * VERDES.length) % VERDES.length];
+      for (let k = 0; k < M; k++) {
+        // Una mancha central y cuatro alrededor a distinta altura: silueta irregular también de cerca.
+        const u = t.a[k % 4], w = t.a[(k + 1) % 4], giro = t.a[2] * 6.283 + k * 1.571, fuera = k ? t.r * (.4 + u * .16) : 0, rr = t.r * (k ? .5 + w * .16 : .8);
+        e.set((u - .5) * .6, giro * 1.7, (w - .5) * .6); q.setFromEuler(e);
+        m.compose(p.set(t.x + Math.cos(giro) * fuera, alto + rr * (k ? .25 + u * .5 : .7), t.z + Math.sin(giro) * fuera), q, s.set(rr, rr * (.72 + u * .22), rr));
+        mCopas.setMatrixAt(i * M + k, m);
+        mCopas.setColorAt(i * M + k, c.set(base).multiplyScalar(.8 + ((u * 7.3 + k * .37) % 1) * .38));
+      }
+    });
+    for (const malla of [mTroncos, mCopas]) { malla.castShadow = true; malla.receiveShadow = true; malla.frustumCulled = false; malla.instanceMatrix.needsUpdate = true; arboles.add(malla); }
+    mTroncos.name = 'Troncos_observados'; mCopas.name = 'Copas_observadas';
+    if (mCopas.instanceColor) mCopas.instanceColor.needsUpdate = true;
+    cuenta.arboles = lista.length;
+    return lista.length;
+  }
+
+  /** Coloca un auto por cada tope de cajón del modelo (nodos `Tope_cajon` y líneas `Cajón`), con ocupación parcial y determinista. */
+  function estacionar(mundo, ocupacion = .68) {
+    vaciar(autos);
+    mundo.updateMatrixWorld(true);
+    const topes = [], lineas = [], v = new THREE.Vector3();
+    mundo.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.name === 'Tope_cajon') topes.push(o);
+      else if (o.name === 'Cajón') lineas.push(v.setFromMatrixPosition(o.matrixWorld).clone());
+    });
+    const celdas = new Map(), clave = (x, z) => Math.round(x / 5) + ',' + Math.round(z / 5);
+    for (const l of lineas) { const k = clave(l.x, l.z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(l); }
+    const azar = azarDe(1151055), lista = [], ex = new THREE.Vector3(), ez = new THREE.Vector3(), u = new THREE.Vector3(), t = new THREE.Vector3();
+    for (const tope of topes) {
+      const e = tope.matrixWorld.elements;
+      ex.set(e[0], 0, e[2]); ez.set(e[8], 0, e[10]); t.setFromMatrixPosition(tope.matrixWorld);
+      u.copy(ex.lengthSq() < ez.lengthSq() ? ex : ez).normalize();           // el lado corto del tope apunta al fondo del cajón
+      let cerca = null, dist = 16;
+      const cx = Math.round(t.x / 5), cz = Math.round(t.z / 5);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const l of celdas.get((cx + i) + ',' + (cz + j)) || []) {
+        const d = (l.x - t.x) ** 2 + (l.z - t.z) ** 2; if (d < dist) { dist = d; cerca = l; }
+      }
+      const a = [azar(), azar(), azar(), azar()];
+      if (!cerca || a[0] > ocupacion) continue;
+      const lado = Math.sign((cerca.x - t.x) * u.x + (cerca.z - t.z) * u.z) || 1;
+      lista.push({x: t.x + u.x * lado * 2.25, z: t.z + u.z * lado * 2.25, giro: Math.atan2(u.x * lado, u.z * lado), a});
+    }
+    const mBajo = new THREE.InstancedMesh(caja, matBajo, lista.length), mCarro = new THREE.InstancedMesh(caja, matCarro, lista.length), mCabina = new THREE.InstancedMesh(caja, matCabina, lista.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
+    lista.forEach((auto, i) => {
+      const largo = 3.9 + auto.a[1] * .8, ancho = 1.68 + auto.a[2] * .14, alta = auto.a[3] > .7;      // algunos son camionetas
+      const frente = (auto.a[2] - .5) * .5;                                                           // no todos quedan igual de metidos
+      const cx = auto.x + Math.sin(auto.giro) * frente, cz = auto.z + Math.cos(auto.giro) * frente;
+      q.setFromAxisAngle(eje, auto.giro);
+      m.compose(p.set(cx, .5, cz), q, s.set(ancho * .98, .5, largo * .94)); mBajo.setMatrixAt(i, m);
+      m.compose(p.set(cx, alta ? .98 : .86, cz), q, s.set(ancho, alta ? .78 : .6, largo)); mCarro.setMatrixAt(i, m);
+      const atras = alta ? -.1 : -.18;
+      m.compose(p.set(cx + Math.sin(auto.giro) * largo * atras, alta ? 1.62 : 1.38, cz + Math.cos(auto.giro) * largo * atras), q, s.set(ancho * .88, alta ? .56 : .48, largo * (alta ? .62 : .5))); mCabina.setMatrixAt(i, m);
+      mCarro.setColorAt(i, c.set(AUTOS[Math.floor(auto.a[1] * 97) % AUTOS.length]));
+    });
+    for (const malla of [mBajo, mCarro, mCabina]) { malla.castShadow = true; malla.receiveShadow = true; malla.frustumCulled = false; malla.instanceMatrix.needsUpdate = true; autos.add(malla); }
+    mBajo.name = 'Autos_bajos'; mCarro.name = 'Autos_carroceria'; mCabina.name = 'Autos_cabina';
+    if (mCarro.instanceColor) mCarro.instanceColor.needsUpdate = true;
+    cuenta.autos = lista.length;
+    return lista.map(a => [a.x, a.z, 3.2]);
+  }
+
+  return {grupo, arboles, autos, plantar, estacionar, get cuenta() { return {...cuenta}; }};
+}
