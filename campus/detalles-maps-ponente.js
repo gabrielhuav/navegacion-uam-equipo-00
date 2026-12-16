@@ -251,7 +251,8 @@ export function crearDetallesMapsPonente(THREE, data, encuentros, vuelta) {
 
     for (const gate of data.gates) {
       const portico = encuentros.get(gate.id);
-      const sobreElLado = (lado === 3 && portico) || (lado === 2 && gate.id === 'P3') ||
+      // V2 es la entrada vehicular junto a la Puerta 5 (palabra del usuario, 16 dic 2026): abre un vano en el paño acanalado.
+      const sobreElLado = (lado === 3 && (portico || gate.id === 'V2')) || (lado === 2 && gate.id === 'P3') ||
         (lado === 0 && gate.id === 'V3');
       if (!sobreElLado) continue;
 

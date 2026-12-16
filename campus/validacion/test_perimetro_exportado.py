@@ -104,7 +104,8 @@ class PerimetroExportado(unittest.TestCase):
                 self.cargar(archivo)
                 canchas = [self.superficie(nombre)[2] for nombre in ('Campo_futbol', 'Cancha_futbol_7_sintetica')]
                 self.assertEqual(len(self.piezas.get('Pilastra_de_esquina_perimetral', [])), 8)
-                self.assertEqual(len(self.piezas.get('Poste_terminal_de_reja', [])), 10)
+                # Dos postes por vano: P1, P2, P3, V1, V3 y, desde el 16 dic 2026, V2 (entrada vehicular de la Puerta 5).
+                self.assertEqual(len(self.piezas.get('Poste_terminal_de_reja', [])), 12)
                 self.assertTrue(self.piezas.get('Montante_de_transicion_perimetral'))
                 for nombre in ('Pilastra_de_esquina_perimetral', 'Montante_de_transicion_perimetral', 'Poste_terminal_de_reja'):
                     for nodo, matriz in self.piezas[nombre]:

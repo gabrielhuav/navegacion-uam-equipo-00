@@ -159,5 +159,47 @@ export function crearVida({scene, vestir = null}) {
     return lista.map(a => [a.x, a.z, 3.2]);
   }
 
-  return {grupo, arboles, autos, plantar, estacionar, get cuenta() { return {...cuenta}; }};
+  /**
+   * Vehículos que no ocupan cajón de auto: autobuses y motos, bajo el mismo interruptor que los autos.
+   * Autobús: {x, z, giro, largo, alto, color, franja, techo, moderno}; moto: {x, z, giro, tono}. El largo corre sobre el eje local z.
+   */
+  function estacionarEspeciales({autobuses = [], motos = []} = {}) {
+    for (const viejo of autos.children.filter(n => n.userData.especial)) { viejo.dispose?.(); autos.remove(viejo); }
+    const color = [], vidrio = [], bajo = [];
+    const pieza = (lista, v, dl, y, ancho, alto, largo, tono) => lista.push([v.x + Math.sin(v.giro) * dl, y, v.z + Math.cos(v.giro) * dl, v.giro, ancho, alto, largo, tono]);
+    for (const b of autobuses) {
+      const L = b.largo, faldon = 1.15, banda = b.moderno ? 1.3 : .92, base = .5 + faldon;
+      pieza(bajo, b, 0, .32, 2.42, .56, L * .9);                                       // chasis y ruedas
+      pieza(color, b, 0, .5 + faldon / 2, 2.55, faldon, L, b.color);                   // faldón
+      pieza(color, b, 0, .5 + faldon * .78, 2.57, .2, L * .985, b.franja);             // franja
+      pieza(vidrio, b, 0, base + banda / 2, 2.5, banda, L * (b.moderno ? .97 : .9));   // ventanillas
+      pieza(color, b, 0, (base + banda + b.alto) / 2, 2.55, b.alto - base - banda, L, b.techo);
+      pieza(vidrio, b, L / 2 - .03, base + banda / 2 - .18, 2.36, banda + .5, .1);     // parabrisas
+      if (!b.moderno) for (let t = -L * .36; t <= L * .36; t += 1.5) pieza(color, b, t, base + banda / 2, 2.53, banda, .16, b.color); // postes entre ventanillas
+      if (b.moderno) pieza(color, b, -L * .12, b.alto + .14, 1.7, .28, 3.2, '#e4e4df'); // equipo de aire en la azotea
+    }
+    for (const mo of motos) {
+      const tono = AUTOS[Math.floor(mo.tono * 97) % AUTOS.length];
+      for (const dl of [-.6, .6]) pieza(bajo, mo, dl, .3, .13, .6, .6);
+      pieza(color, mo, 0, .62, .3, .42, 1.25, tono);
+      pieza(bajo, mo, -.18, .88, .32, .12, .7);
+      pieza(bajo, mo, .52, 1.02, .62, .06, .08);
+    }
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
+    for (const [nombre, lista, material] of [['Especiales_carroceria', color, matCarro], ['Especiales_vidrio', vidrio, matCabina], ['Especiales_bajos', bajo, matBajo]]) {
+      if (!lista.length) continue;
+      const malla = new THREE.InstancedMesh(caja, material, lista.length);
+      lista.forEach(([x, y, z, giro, ancho, alto, largo, tono], i) => {
+        q.setFromAxisAngle(eje, giro); m.compose(p.set(x, y, z), q, s.set(ancho, alto, largo)); malla.setMatrixAt(i, m);
+        if (tono) malla.setColorAt(i, c.set(tono));
+      });
+      malla.name = nombre; malla.userData.especial = true; malla.castShadow = true; malla.receiveShadow = true; malla.frustumCulled = false; malla.instanceMatrix.needsUpdate = true;
+      if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
+      autos.add(malla);
+    }
+    cuenta.autobuses = autobuses.length; cuenta.motos = motos.length;
+    return autobuses.map(b => [b.x, b.z, b.largo / 2 + .6]);
+  }
+
+  return {grupo, arboles, autos, plantar, estacionar, estacionarEspeciales, get cuenta() { return {...cuenta}; }};
 }

@@ -138,9 +138,10 @@ for (const {gltf} of [marked, plain]) {
   const cierre = gltf.nodes.find(nodo => nodo.name === 'Cierres_Maps_poniente');
   assert.ok(cierre?.children?.length, 'Falta el cierre perimetral exportado');
   const vanos = cierre.extras.vanos;
-  assert.deepEqual(vanos.map(vano => vano.id).sort(), ['P1', 'P2', 'P3', 'V1', 'V3']);
+  // V2 abre desde el 16 dic 2026: es la entrada vehicular de la Puerta 5 (corrección de campo del usuario).
+  assert.deepEqual(vanos.map(vano => vano.id).sort(), ['P1', 'P2', 'P3', 'V1', 'V2', 'V3']);
   const libres = new Set(vanos.flatMap(vano => vano.extremosXZ.map(claveExtremo)));
-  assert.equal(libres.size, 10);
+  assert.equal(libres.size, 12); // dos extremos por cada uno de los seis vanos
   const incidencias = new Map();
   const paños = cierre.children.map(indice => gltf.nodes[indice]);
   for (const paño of paños) {

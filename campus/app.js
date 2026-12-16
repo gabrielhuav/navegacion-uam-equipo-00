@@ -1432,10 +1432,8 @@ function generate(){
  for(const [i,p] of (data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  vialidadEstacionamientos();
  for(const gate of data.gates){
-  // V2 permanece reservado en el croquis. La lámina se ve continua en Street View.
-  if(gate.id==='V2')continue;
   const vehicular=gate.type==='vehicle';
-  const puertas={V1:'Puerta 2',P1:'Puerta 4',P2:'Puerta 5',P3:'Puerta 6',V3:'Puerta 7 · Vehicular'};
+  const puertas={V1:'Puerta 2',V2:'Puerta 5 · Vehicular',P1:'Puerta 4',P2:'Puerta 5',P3:'Puerta 6',V3:'Puerta 7 · Vehicular'};
   label(puertas[gate.id]||(vehicular?'Auto':'Peatón'),X(gate.x),5,Z(gate.y),gate.type);
  }
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -1727,12 +1725,18 @@ function registerEditable(id,title,kind,node,size){
 }
 // Las reservas son visuales/conservadoras: no son un levantamiento ni certifican accesibilidad.
 let parkingObstaclesCache=null;
-// V2 no abre en el cierre modelado: el carril meridional remata dentro del
-// paño existente, no continúa por la lámina hasta San Pablo.
+// V2 es la entrada vehicular de la Puerta 5: el carril meridional sale a San Pablo por llegadaVehicularV2.
 const parkingRoadRects=[[1114,193,1134,242],[1120,224,1488,242],[1289,240,1307,338],[80,618,640,636]];
 const parkingAsphalt='#565c59', parkingAsphaltY=.306;
 // Entre W, P y R no hay estacionamiento: es una jardinera corrida, bordeada al norte por el camino de cemento que llega a HP.
 const jardineraWPR=[1187,338,1427,372.1];
+const llegadaVehicularV2=[[[48,618],[80,618],[80,636],[48,636]]];
+// Zonas sin cajones de auto (correcciones de campo, 16 dic 2026), en px del croquis: frente a A, motos al sur y
+// camiones foráneos en la mitad pegada a la Puerta 4; junto a la Puerta 5, los autobuses rojos de la UAM; frente a
+// la Plaza de Egresados, la caseta que separa el estacionamiento de trabajadores del de alumnos.
+const bahiasSinCajones={camionesA:[76,388,170.5,436],motosA:[76,333.5,170.5,388],autobusesUAM:[168.5,578.2,245,589.5],casetaEgresados:[733.5,193,746,223]};
+const motosA={filas:[[-362.6,-360.3],[-344.3,-342],[-342,-339.7],[-323.6,-321.3]],z0:-24,z1:-2};
+const camionesA={x0:-362.6,x1:-349.6,z0:2.5,paso:3.6,bahias:4};
 const llegadaVehicularV1=[
  [[48,211],[72,211],[72,229],[48,229]],
  [[72,211],[100,193],[100,211],[72,229]],
@@ -1755,8 +1759,10 @@ function parkingObstacles(){
   ...[andadorHHP,andadorAcademico].map(r=>parkingWorldRect(r)),
   ...(world.getObjectByName('Detalles_Maps_accesos_y_jardin_B_D')?.userData.reservasAparcamiento||[]),
  ];
- const hard=[...gardens,...pavimentosPeatonales,...data.paths.map(r=>parkingWorldRect(r))],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
- const roads=[...(data.driveAisles||[]),...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(entradaV1);
+ const hard=[...gardens,...pavimentosPeatonales,...data.paths.map(r=>parkingWorldRect(r))],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)}))),entradaV2=llegadaVehicularV2.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
+ // Nada del estacionamiento se dibuja fuera de la barda sur: parking_1 rebasaba el lindero oblicuo del predio.
+ {const [a,b]=data.site,m=(b[1]-a[1])/(b[0]-a[0]),yDe=x=>a[1]+(x-a[0])*m+2;hard.push([[40,yDe(40)],[1600,yDe(1600)],[1600,40],[40,40]].map(([x,z])=>({x:X(x),z:Z(z)})));}
+ const roads=[...(data.driveAisles||[]),...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(entradaV1,entradaV2,Object.values(bahiasSinCajones).map(r=>parkingWorldRect(r)));
  for(const b of data.buildings){
   const node=buildingGroups.get(b.id),own=[];if(!node)continue;
   for(const r of b.rects){const diagonal=b.diamond?Math.SQRT1_2:1;
@@ -1786,7 +1792,7 @@ function parkingObstacles(){
  const vado=world.getObjectByName('Continuidad_vehicular_Puerta_7')?.userData.superficieEstacionamiento||[];
  // No reservar cebras genéricas en mitad del césped. Se conservan las
  // llegadas peatonales observadas dibujadas por los módulos de accesos.
- return parkingObstaclesCache={hard,pedestrian,roads,entradaV1,pedestrianOutsideCrossings:pedestrian,
+ return parkingObstaclesCache={hard,pedestrian,roads,entradaV1,entradaV2,pedestrianOutsideCrossings:pedestrian,
   gardens,pavimentosPeatonales,paved:[...vado],
   panosPuerta2:accesos?.userData.panosVehiculares||[],reservaPuerta2:accesos?.userData.reservaTrazadoPuerta2};
 }
@@ -1927,6 +1933,7 @@ function vialidadEstacionamientos(){
  for(const r of data.driveAisles||[])draw.pavement('Carril_estacionamientos_conectados',parkingWorldRect(r),site,site.hard);
  for(const r of parkingRoadRects)draw.pavement('Carril_vial_conexion',parkingWorldRect(r),site,site.hard);
  for(const tramo of site.entradaV1)draw.pavement('Carril_vial_conexion_V1',tramo,site,site.hard);
+ for(const tramo of site.entradaV2)draw.pavement('Carril_vial_conexion',tramo,site,site.hard);
  // Rematar el puente de asfalto entre los dos paños sur. Los labios cierran
  // las guarniciones existentes, no abren una ruta sobre las isletas verdes.
  for(const [x,z,interior] of [[383,618,1],[400,618,1],[383,636,-1],[400,636,-1]]){
@@ -1960,6 +1967,28 @@ function vialidadEstacionamientos(){
   box(g,'Base_pluma_'+gate.id,x,.65,z+2.1,.35,1.1,.35,'#be5f42');
   box(g,'Pluma_vehicular_'+gate.id,x,1.05,z+4.2,.12,.12,3.8,'#e9e6d8');
   for(const dz of [3.05,3.95,4.85,5.75])box(g,'Banda_pluma_'+gate.id,x,1.05,z+dz,.13,.125,.26,'#aa4337');
+ }
+ // Correcciones de campo del 16 dic 2026: bahías especiales, entrada vehicular de la Puerta 5 y caseta frente a la Plaza de Egresados.
+ {const amarillo='#d8bc62',raya=(n,x0,z0,x1,z1,col)=>box(g,n,(x0+x1)/2,.318,(z0+z1)/2,Math.abs(x1-x0),.016,Math.abs(z1-z0),col);
+  const marco=(n,x0,z0,x1,z1,col)=>{raya(n,x0,z0,x1,z0+.16,col);raya(n,x0,z1-.16,x1,z1,col);raya(n,x0,z0,x0+.16,z1,col);raya(n,x1-.16,z0,x1,z1,col);};
+  const c=camionesA;for(let k=0;k<=c.bahias;k++)raya('Bahia_camion_foraneo',c.x0,c.z0+k*c.paso-.08,c.x1,c.z0+k*c.paso+.08,amarillo);
+  raya('Bahia_camion_foraneo',c.x1-.16,c.z0,c.x1,c.z0+c.bahias*c.paso,amarillo);
+  for(const [x0,x1] of motosA.filas)for(let z=motosA.z0;z<=motosA.z1+.001;z+=1)raya('Cajon_moto',x0,z-.04,x1,z+.04,lineCol);
+  raya('Cajon_moto',-342.04,motosA.z0,-341.96,motosA.z1,lineCol);
+  {const [x0,z0,x1,z1]=bahiasSinCajones.autobusesUAM;marco('Bahia_autobuses_UAM',X(x0)+.3,Z(z0)+.3,X(x1)-.3,Z(z1)-.3,amarillo);}
+  const caseta=(id,x,z)=>{
+   box(g,'Plinto_caseta_'+id,x,.206,z,2.68,.212,2.42,'#a09f91');box(g,'Caseta_vigilancia_'+id,x,1.45,z,2.4,2.28,2.2,'#b8b7aa');
+   box(g,'Anillo_de_alero_'+id,x,2.60,z,2.64,.13,2.44,'#414340');box(g,'Techo_caseta_'+id,x,2.71,z,2.8,.13,2.6,'#a13332');
+   for(const s of [-1,1]){box(g,'Ventana_caseta_'+id,x,1.53,z+s*1.114,1.82,.88,.036,'#344950');box(g,'Ventana_lateral_caseta_'+id,x+s*1.214,1.53,z,.036,.88,1.62,'#344950');}
+  };
+  const pluma=(id,x,zBase,sentido)=>{box(g,'Base_pluma_'+id,x,.65,zBase,.35,1.1,.35,'#be5f42');box(g,'Pluma_vehicular_'+id,x,1.05,zBase+sentido*2.1,.12,.12,3.8,'#e9e6d8');
+   for(const dz of [.95,1.85,2.75,3.65])box(g,'Banda_pluma_'+id,x,1.05,zBase+sentido*dz,.13,.125,.26,'#aa4337');};
+  // Caseta entre el estacionamiento de trabajadores y el de alumnos, sobre el carril que los une.
+  caseta('Egresados',-68.7,-76.6);pluma('Egresados',-68.7,-79.0,-1);pluma('Egresados',-68.7,-87.6,1);
+  // Puerta 5 vehicular: plumas dentro del vano y hoja corrediza abierta contra el paño.
+  pluma('V2',-365.6,Z(618)-.1,1);pluma('V2',-365.6,Z(636)+.1,-1);
+  {const x=-369.55,z0=Z(636)+.4,largo=7.2;for(const y of [.28,1.86])box(g,'Porton_corredizo_V2',x,y,z0+largo/2,.07,.08,largo,'#763d39');
+   for(let i=0;i<=24;i++)box(g,'Porton_corredizo_V2',x,1.07,z0+largo*i/24,.05,1.58,.05,'#873e39');}
  }
  const a=data.buildings.find(b=>b.id==='A');if(a?.construction){
   const r=a.rects[0],ax=X((r[0]+r[2])/2)+(a.offsetX||0),az=Z((r[1]+r[3])/2)+(a.offsetZ||0),aw=(r[2]-r[0])*S()+1.8,ad=(r[3]-r[1])*S()+1.8;
@@ -2114,7 +2143,18 @@ function mapaDeSuelo(){
 function vestirCampus(){
  const huella=(b,r)=>[X(r[0])+(b.offsetX||0),Z(r[1])+(b.offsetZ||0),X(r[2])+(b.offsetX||0),Z(r[3])+(b.offsetZ||0)];
  acabado.azoteas(data.buildings.map(b=>({id:b.id,color:AZOTEAS[b.id],rects:b.rects.map(r=>huella(b,r))})),PLANO);
- const autos=vida.estacionar(world),delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
+ const autos=vida.estacionar(world);
+ // Vehículos que no ocupan cajón de auto: autobuses rojos de la UAM junto a la Puerta 5, camiones foráneos y motos frente a A.
+ {const medio=Math.PI/2,c=camionesA,cx=(c.x0+c.x1)/2,zB=k=>c.z0+(k+.5)*c.paso,motos=[];
+  motosA.filas.forEach(([x0,x1],f)=>{for(let z=motosA.z0+.5,i=0;z<motosA.z1;z+=1,i++){const h=((i*37+f*101)*2654435761>>>0)/4294967296;if(h<.58)motos.push({x:(x0+x1)/2,z,giro:f%2?-medio:medio,tono:h});}});
+  autos.push(...vida.estacionarEspeciales({motos,autobuses:[
+   {x:-312.4,z:85.9,giro:medio,largo:12.6,alto:3.5,color:'#b3202a',franja:'#f2f2ee',techo:'#f2f2ee',moderno:true},
+   {x:-297.2,z:85.9,giro:medio,largo:10.8,alto:3.05,color:'#9d2a2c',franja:'#e3dccb',techo:'#9d2a2c',moderno:false},
+   {x:cx,z:zB(0),giro:medio,largo:12,alto:3.3,color:'#ecece8',franja:'#2f7d4f',techo:'#ecece8',moderno:false},
+   {x:cx,z:zB(1),giro:medio,largo:12,alto:3.3,color:'#ecece8',franja:'#2a5ea8',techo:'#ecece8',moderno:false},
+   {x:cx,z:zB(3),giro:medio,largo:11.4,alto:3.2,color:'#c9ccd0',franja:'#d0762a',techo:'#c9ccd0',moderno:false},
+  ]}));}
+ const delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
  const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
