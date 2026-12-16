@@ -557,21 +557,28 @@ function azcBuildingT(part,b,w,d,h){
  // Escalera exterior hacia el patio interior (lado -Z), sin abrir el perímetro sur.
  const count=18,tread=run/count;
  for(let i=1;i<=count;i++)box(details,'T_peldano_exterior',stairsX,rise*i/count/2,front-run+(i-.5)*tread,stairsWidth,rise*i/count,tread+.01,'#b8957b');
- for(const side of [-1,1]){
+ // El barandal rojo va sólo del lado del jardín; del otro lado cierra el muro macizo de terracota (imagen_0097, 0099 y 0114).
+ for(const side of [-1]){
   const x=stairsX+side*(stairsWidth/2-.12);
   beam('T_pasamanos_rojo_escalera',[x,.95,front-run],[x,rise+.95,front],.1,red);
   beam('T_barra_intermedia_escalera',[x,.5,front-run],[x,rise+.5,front],.07,red);
   for(let i=0;i<=count;i+=3)box(details,'T_poste_rojo_escalera',x,rise*i/count+.5,front-run+run*i/count,.08,1,.08,red);
  }
- const shape=new THREE.Shape();shape.moveTo(-(front-run),0);shape.lineTo(-front,0);shape.lineTo(-front,rise+1);shape.lineTo(-(front-run),.28);shape.closePath();
+ const shape=new THREE.Shape();shape.moveTo(-(front-run),0);shape.lineTo(-front,0);shape.lineTo(-front,rise+1.9);shape.lineTo(-(front-run),.6);shape.closePath(); // el muro rebasa la galería y baja hasta el pie (imagen_0114)
  const wall=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.4,bevelEnabled:false}),material(terra));wall.name='T_muro_inclinado_terracota';wall.rotation.y=Math.PI/2;wall.position.x=stairsX+stairsWidth/2;wall.castShadow=true;wall.receiveShadow=true;details.add(wall);
  // Cicloestacionamiento techado rojo y tótem junto al muro inclinado (imagen_0008, imagen_0113, imagen_0114, imagen_0137).
- const bikeX=stairsX+stairsWidth/2+1.75,bikeZ=front-run*.55;
- box(details,'T_totem_cicloestacionamiento',bikeX+1.05,1.35,front-run-.4,.65,2.7,.16,'#d42338');
- const bikeRoof=box(details,'T_cubierta_cicloestacionamiento',bikeX,2.32,bikeZ,2.6,.14,5.2,'#c82936');bikeRoof.rotation.z=-.12;
- for(const dz of [-1.9,0,1.9]){
+ // La cubierta cuelga de la mitad alta del muro, clara por arriba y con cantos rojos; el tótem remata su extremo (imagen_0097 y 0114).
+ const bikeX=stairsX+stairsWidth/2+1.75,bikeZ=front-2.55,bikeL=4.4;
+ box(details,'T_totem_cicloestacionamiento',bikeX+.95,1.35,bikeZ-bikeL/2-.45,.16,2.7,.6,'#d42338');
+ const bikeRoof=box(details,'T_cubierta_cicloestacionamiento',bikeX,2.32,bikeZ,2.6,.1,bikeL,'#d6d3c8');bikeRoof.rotation.z=-.12;
+ for(const s of [-1,1]){const canto=box(details,'T_canto_rojo_cicloestacionamiento',bikeX+s*1.3*Math.cos(.12),2.32-s*1.3*Math.sin(.12),bikeZ,.09,.16,bikeL+.04,'#c82936');canto.rotation.z=-.12;}
+ for(const dz of [-1.45,0,1.45]){
   beam('T_tirante_cicloestacionamiento',[stairsX+stairsWidth/2+.35,2.95,bikeZ+dz],[bikeX+.95,2.22,bikeZ+dz],.05,'#4b4e50');
-  box(details,'T_rack_bicicletas',bikeX-.15,.48,bikeZ+dz,1.05,.68,.12,'#c82936');
+ }
+ // Caballetes rojos en «A» para las bicicletas (imagen_0114), no tableros macizos.
+ for(let dz=-bikeL/2+.5;dz<=bikeL/2-.4;dz+=.68){const rx=bikeX-.1,rz=bikeZ+dz;
+  for(const s of [-1,1])beam('T_rack_bicicletas',[rx+s*.3,.2,rz],[rx,.86,rz],.05,'#c82936');
+  box(details,'T_rack_bicicletas',rx,.5,rz,.34,.045,.05,'#c82936');
  }
  const railStart=stairsX+stairsWidth/2+.5,railEnd=w*.48;
  for(const y of [rise+.5,rise+1])box(details,'T_barandal_rojo_galeria',(railStart+railEnd)/2,y,front-1.9,railEnd-railStart,.08,.08,red);

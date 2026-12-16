@@ -6,7 +6,9 @@ export const jardinesAcademicos = [
   [[920,600],[937,600],[943,606],[940,614],[919,614]],
 ];
 
-const jardineras = [[955,587,2.25],[955,607,2.12],[916,588,1.92]];
+// La segunda jardinera quedaba bajo la cubierta del cicloestacionamiento de T; las fotos 0106 y 0109 las muestran en fila
+// hacia el pie de la escalera, así que se alinea al sur de la primera (posición aproximada).
+const jardineras = [[955,587,2.25],[955,567,2.12],[916,588,1.92]];
 
 export function construirPaisajeAcademico({THREE,world,box,slab,meshPoly,material,tree,X,Z,S}) {
   const group = new THREE.Group();
