@@ -643,6 +643,18 @@ En conjunto, los 25 archivos distribuidos de la UAM (dos GLB, dos planos y un vi
 
 El [selector de mapas del IPN](mapas-ipn/index.html) abre ESCOM y siete mapas nuevos con un visor compartido, sin instalar dependencias. Las cuatro ESIME se identifican por sede. Las otras unidades son UPIBI, UPIICSA y UPIITA. Los 126 lugares seleccionables proceden de los croquis y directorios del IPN. UPIITA documenta además las huellas de OpenStreetMap y su atribución. El relieve representa volúmenes aproximados. Las fuentes y límites están en la carpeta de cada plantel.
 
+## 16 de diciembre de 2026 — mapas web en GitHub Pages con aviso de copyright fijo
+
+Rama `feature/web-github-pages`, desde `main` en `be57da2`. Los cinco visores UAM se publican en <https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/>. [Direcciones, bloqueo del aviso y comandos](sitio-web/README.md).
+
+- **Dónde se publica.** Pages sigue sirviendo la rama `gh-pages`. Su raíz conserva la página de la app y `privacidad.html`, la política enlazada desde Google Play. Los mapas ocupan sólo `mapas/`. `sitio-web/construir.mjs` arma esa carpeta y `.github/workflows/pages.yml` la actualiza al integrar en `main`.
+- **Qué se publica.** El `Visor_UAM_autonomo.html` de cada unidad, que genera la maqueta en el navegador con el estado guardado, más `georreferencia.json` y, en Azcapotzalco, `rutas.json`. No se publican GLB, PNG ni variantes sin marca. ESCOM y los croquis del IPN quedan fuera porque el PR #24 los traslada a Salones IPN.
+- **Aviso fijo.** `copyrightLocked()` en los cinco `app.js` fija «copyright @gabrielhuav» cuando la página lleva `<html data-copyright="fijo">` o se sirve fuera de `localhost`, `127.0.0.1` y `file:`. En ese modo se retira la casilla, `showCopyright: false` no apaga el aviso y Azcapotzalco no exporta las variantes sin marca. En local la casilla y `showCopyright` funcionan igual que antes. En las cámaras de detalle de Azcapotzalco el mosaico de la maqueta se sigue ocultando, como en local, y permanece el rótulo de esquina.
+- **Georreferencia.** Los visores leen `georreferencia.json` también por HTTPS, para que el norte de la copia publicada coincida con el local. Azcapotzalco lee igual su `rutas.json`.
+- **Visores autónomos.** En Cuajimalpa, Iztapalapa, Lerma y Xochimilco los módulos incrustados mezclan saltos CRLF y LF según el equipo donde se generaron. Ejecutar su `build.mjs` en Windows reescribe todo el archivo. Aquí sólo se sustituyó el `app.js` incrustado. El `build.mjs` de `campus/` ya normaliza a LF y reproduce su visor byte a byte.
+- **Pruebas.** `node sitio-web/verificar.mjs` y los doce comprobadores de mapas del CI pasan sobre una copia con LF. En el navegador, una copia con `showCopyright: false` cargada como datos guardados y parámetros en la URL no ocultaron el aviso. La casilla local sigue apagándolo y encendiéndolo en Azcapotzalco y Lerma. No se exportó ni guardó ningún GLB, PNG o JSON de campus.
+- **Pendientes.** En teléfono el panel ocupa 235 px y el mapa queda angosto hasta tocar **Ampliar vista**, igual que en local. La web dibuja la maqueta con código y la app empaqueta el GLB al compilar: falta decidir si la web debe cargar el mismo GLB que la app.
+
 ## 4 de diciembre de 2026 — 100 zonas por campus y alumbrado en la UAM
 
 La [revisión de 1,300 zonas](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.

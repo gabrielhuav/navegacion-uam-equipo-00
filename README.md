@@ -35,6 +35,8 @@ El archivo generado queda en `app-kmp/androidApp/build/outputs/apk/debug/android
 
 Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<Unidad>.glb`), su plano 2D (`plano_2d.png`) y su georreferencia (`georreferencia.json`). Al compilar, Gradle copia esos archivos a las dos apps: nadie edita copias.
 
+Los cinco visores UAM también están publicados en la web, con el aviso de copyright siempre visible. [Abrir los mapas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Cómo se publican](sitio-web/README.md)
+
 | Unidad | Carpeta |
 |---|---|
 | Azcapotzalco | [`campus/`](campus/README.md), con la red de caminos de las rutas (`rutas.json`) |

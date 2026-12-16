@@ -1,0 +1,76 @@
+# Mapas web de las cinco unidades UAM en GitHub Pages.
+# El sitio se sirve desde la rama gh-pages. Este flujo sólo reemplaza su carpeta mapas/:
+# la página de la app y privacidad.html (la política enlazada desde Google Play) no se tocan.
+name: Mapas web
+
+on:
+  pull_request:
+    paths:
+      - 'campus/**'
+      - 'campus-cuajimalpa/**'
+      - 'campus-iztapalapa/**'
+      - 'campus-lerma/**'
+      - 'campus-xochimilco/**'
+      - 'sitio-web/**'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'campus/**'
+      - 'campus-cuajimalpa/**'
+      - 'campus-iztapalapa/**'
+      - 'campus-lerma/**'
+      - 'campus-xochimilco/**'
+      - 'sitio-web/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapas-web
+  cancel-in-progress: false
+
+jobs:
+  comprobar:
+    name: Sitio · aviso de copyright fijo y enlaces
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node sitio-web/verificar.mjs
+
+  publicar:
+    name: Publicar mapas/ en gh-pages
+    needs: comprobar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: publicado
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node sitio-web/construir.mjs publicado/mapas
+      - name: Subir sólo si el sitio cambió
+        working-directory: publicado
+        run: |
+          git add mapas
+          if git diff --cached --quiet; then
+            echo "El sitio ya estaba al día."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Mapas web desde ${GITHUB_SHA::7}"
+          git push origin gh-pages

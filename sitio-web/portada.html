@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapas de la UAM · Salones UAM</title>
+<meta name="description" content="Maquetas 3D de las cinco unidades de la UAM: Azcapotzalco, Cuajimalpa, Iztapalapa, Lerma y Xochimilco.">
+<style>
+:root{--tinta:#1f2328;--suave:#59636e;--fondo:#ffffff;--caja:#f6f8fa;--borde:#d1d9e0;--enlace:#a80226}
+@media (prefers-color-scheme:dark){:root{--tinta:#e6edf3;--suave:#9198a1;--fondo:#0d1117;--caja:#151b23;--borde:#3d444d;--enlace:#ff7a8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 48px}
+.etiqueta{margin:0;color:var(--enlace);font-weight:700;letter-spacing:.06em;font-size:.8rem;text-transform:uppercase}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em;text-wrap:balance}
+.suave{color:var(--suave)}
+a{color:var(--enlace)}
+.unidades{list-style:none;margin:28px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.unidades a{display:block;height:100%;padding:16px 18px;border:1px solid var(--borde);border-left:6px solid var(--color);border-radius:10px;background:var(--caja);color:var(--tinta);text-decoration:none}
+.unidades a:hover{border-color:var(--color)}
+.unidades a:focus-visible{outline:3px solid var(--color);outline-offset:2px}
+.unidades strong{display:block;font-size:1.15rem}
+.unidades span{display:block;color:var(--suave);font-size:.92rem;line-height:1.45;margin-top:2px}
+footer{margin-top:2.5em;padding-top:1em;border-top:1px solid var(--borde);color:var(--suave);font-size:.9rem}
+footer p{margin:.5em 0}
+</style>
+</head>
+<body>
+<main>
+<p class="etiqueta">Salones UAM</p>
+<h1>Mapas de las cinco unidades</h1>
+<p class="suave">Maquetas 3D para orientarte en cada campus. Gira el modelo, acércate a un lugar y cambia entre día y noche.</p>
+<nav aria-label="Elegir una unidad">
+<ul class="unidades">
+<li><a href="azcapotzalco/" style="--color:#CD032E"><strong>Azcapotzalco</strong><span>Recorrido de 50 zonas, interiores y red de caminos.</span></a></li>
+<li><a href="cuajimalpa/" style="--color:#F08200"><strong>Cuajimalpa</strong><span>Torre III, Ágora, canchas y portería.</span></a></li>
+<li><a href="iztapalapa/" style="--color:#57A519"><strong>Iztapalapa</strong><span>Biblioteca, edificios de aulas y explanadas.</span></a></li>
+<li><a href="lerma/" style="--color:#AD25A8"><strong>Lerma</strong><span>Conjunto F y G, aulas y Los Capulines.</span></a></li>
+<li><a href="xochimilco/" style="--color:#0072CE"><strong>Xochimilco</strong><span>Jardín Edén, velaria y accesos.</span></a></li>
+</ul>
+</nav>
+<p class="suave">En el teléfono, toca <b>Ampliar vista</b> dentro del mapa para verlo a pantalla completa.</p>
+<footer>
+<p><a href="../">Salones UAM</a> · <a href="https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&amp;hl=es_MX&amp;gl=MX">App en Google Play</a> · <a href="../privacidad.html">Política de privacidad</a> · <a href="https://github.com/gabrielhuav/navegacion-uam-equipo-00">Código fuente</a></p>
+<p>Proyecto docente de la UAM Azcapotzalco. No es un sitio oficial de la UAM. Los croquis, las alturas y los caminos son aproximados. Los datos derivados de OpenStreetMap son © de sus colaboradores (ODbL).</p>
+<p>copyright @gabrielhuav</p>
+</footer>
+</main>
+</body>
+</html>
