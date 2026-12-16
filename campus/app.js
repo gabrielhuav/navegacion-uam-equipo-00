@@ -62,7 +62,7 @@ import {createEfectos,formatoHora} from 'efectos';
 import {crearLotes,CAPA_PIEZAS} from 'lotes-vista';
 import {crearAcabado} from 'acabado-vista';
 import {crearVida} from 'vida-vista';
-import {AZOTEAS,ARBOLADO,HILERAS} from 'referencia-aerea';
+import {AZOTEAS,ARBOLADO,HILERAS,ARBOLES,CLAROS,SETOS} from 'referencia-aerea';
 
 const $=id=>document.getElementById(id);
 const editables=new Map();
@@ -2118,9 +2118,9 @@ function vestirCampus(){
  acabado.azoteas(data.buildings.map(b=>({id:b.id,color:AZOTEAS[b.id],rects:b.rects.map(r=>huella(b,r))})),PLANO);
  const autos=vida.estacionar(world),delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
  const esVerde=mapaDeSuelo();
- // Hileras observadas a mano (x, z y radio en decímetros, como ARBOLADO), con un vaivén fijo para que no queden en línea recta.
- const hileras=[];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso));for(let i=0;i<=n;i++)hileras.push(Math.round((x0+(x1-x0)*i/n)*10),Math.round((z0+(z1-z0)*i/n+((i*7)%3-1)*.9)*10),Math.round(radio*(.9+((i*5)%4)*.06)*10));}
- vida.plantar([...ARBOLADO,...hileras],esVerde,[...autos,...delModelo]);
+ // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
+ const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
+ vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
  vida.arboles.visible=$('trees').checked;vida.autos.visible=$('autos').checked;
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
  for(const capa of [fachadas,gente])try{capa?.construir(ctx);}catch(error){console.error('Capa de vista con error',error);}
@@ -2164,7 +2164,8 @@ async function startCampus(){
   }
   $('zonaAzc').append(group);
  }
- view('approved');resize();updateSaveState();$('interior').disabled=false;$('sectorDetalle').disabled=false;$('zonaAzc').disabled=false;message(notice);
+ view('approved');resize();
+updateSaveState();$('interior').disabled=false;$('sectorDetalle').disabled=false;$('zonaAzc').disabled=false;message(notice);
 }
 startCampus();
 const v=new THREE.Vector3(),scaleA=new THREE.Vector3(),scaleB=new THREE.Vector3(),scaleRight=new THREE.Vector3();

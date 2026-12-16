@@ -42,8 +42,10 @@ export function crearVida({scene, vestir = null}) {
   /**
    * puntos: Int16Array con x, z, radio en decímetros. esVerde(x, z) → true donde el modelo tiene área verde.
    * evitar: [[x, z, distancia]…] (árboles del modelo, autos…) para no encimar troncos.
+   * fijos: [[x, z, radio]…] en metros, observados a mano: se plantan tal cual (sólo se omiten si chocan con `evitar`).
+   * claros: [[x0, z0, x1, z1]…] donde no se plantan puntos automáticos. setos: [[x0, z0, x1, z1, ancho, alto]…].
    */
-  function plantar(puntos, esVerde, evitar = []) {
+  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = []} = {}) {
     vaciar(arboles);
     const azar = azarDe(20261216), lista = [];
     const celdas = new Map(), clave = (x, z) => Math.round(x / 6) + ',' + Math.round(z / 6);
@@ -51,8 +53,15 @@ export function crearVida({scene, vestir = null}) {
     const ocupado = (x, z) => { const cx = Math.round(x / 6), cz = Math.round(z / 6);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const e of celdas.get((cx + i) + ',' + (cz + j)) || []) if (Math.hypot(e[0] - x, e[1] - z) < e[2]) return true;
       return false; };
+    const registrar = (x, z, d) => { const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, d]); };
+    const enClaro = (x, z) => claros.some(c => x >= Math.min(c[0], c[2]) && x <= Math.max(c[0], c[2]) && z >= Math.min(c[1], c[3]) && z <= Math.max(c[1], c[3]));
+    for (const [x, z, radio] of fijos) {
+      if (ocupado(x, z)) continue;
+      lista.push({x, z, r: radio * .9, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
+    }
     for (let i = 0; i < puntos.length; i += 3) {
       let x = puntos[i] / 10, z = puntos[i + 1] / 10;
+      if (enClaro(x, z)) continue;
       const r = puntos[i + 2] / 10 * .82, a = [azar(), azar(), azar(), azar()];
       if (!esVerde(x, z)) {
         // La copa se observa sobre pavimento: el tronco va en el verde más próximo (camellón, jardinera), si lo hay.
@@ -82,6 +91,24 @@ export function crearVida({scene, vestir = null}) {
     mTroncos.name = 'Troncos_observados'; mCopas.name = 'Copas_observadas';
     if (mCopas.instanceColor) mCopas.instanceColor.needsUpdate = true;
     cuenta.arboles = lista.length;
+    // Setos bajos: una fila de manchas de follaje achatadas a lo largo de cada trazo.
+    const piezas = [];
+    for (const [x0, z0, x1, z1, ancho = 1.2, alto = 1.1] of setos) {
+      const largo = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(largo / (ancho * .8)));
+      for (let i = 0; i <= n; i++) piezas.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, ancho, alto, azar(), azar()]);
+    }
+    if (piezas.length) {
+      const mSetos = new THREE.InstancedMesh(copa, matCopa, piezas.length);
+      piezas.forEach(([x, z, ancho, alto, u, w], i) => {
+        e.set(0, u * 6.283, 0); q.setFromEuler(e);
+        m.compose(p.set(x, alto * .5, z), q, s.set(ancho * (.6 + u * .12), alto * (.62 + w * .14), ancho * (.6 + w * .12))); mSetos.setMatrixAt(i, m);
+        mSetos.setColorAt(i, c.set(VERDES[Math.floor(u * VERDES.length) % VERDES.length]).multiplyScalar(.78 + w * .3));
+      });
+      mSetos.name = 'Setos_observados'; mSetos.castShadow = true; mSetos.receiveShadow = true; mSetos.frustumCulled = false; mSetos.instanceMatrix.needsUpdate = true;
+      if (mSetos.instanceColor) mSetos.instanceColor.needsUpdate = true;
+      arboles.add(mSetos);
+    }
+    cuenta.setos = piezas.length;
     return lista.length;
   }
 

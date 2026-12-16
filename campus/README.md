@@ -8,6 +8,7 @@ El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **n
 - `lotes-vista.js`: dibujo por lotes de piezas repetidas (rendimiento).
 - `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
 - `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
+- `referencia-zona-1/2/3.js`: vegetación observada a mano por franja (hileras, árboles, claros y setos); `referencia-aerea.js` las reúne.
 - `vida-vista.js` + `referencia-aerea.js`: arbolado y autos decorativos. Los datos de `referencia-aerea.js` se estiman con `muestreo-aereo.html` a partir de Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG); la imagen sólo se consulta, no se guarda ni se redistribuye.
 
 Regla para ampliarla: colgar de `scene` (nunca de `world`) o inyectar por sombreador, y comprobar que una exportación completa sale idéntica a la del código anterior. Detalle y evidencia en `MEMORIA_COMPARTIDA_CAMPUS.md`.

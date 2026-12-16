@@ -12,6 +12,14 @@ export const ARBOLADO = new Int16Array([-3589,-1338,47,-3679,-1296,47,-3625,-129
 // Hileras de árboles que el muestreo automático no detecta (copas tan oscuras que se confunden con sombra) y que sí se ven
 // en la vista satelital de Google Maps consultada el 16 dic 2026. Cada entrada: [x0, z0, x1, z1, separación, radio de copa] en metros.
 // Son trazos aproximados de la hilera, no la posición de cada árbol.
+import * as Z1 from 'referencia-zona-1';
+import * as Z2 from 'referencia-zona-2';
+import * as Z3 from 'referencia-zona-3';
 export const HILERAS = [
   [3, -9.5, 113, -9.5, 5.6, 4.3],   // seto arbolado continuo entre el edificio K y su estacionamiento
+  ...Z1.HILERAS, ...Z2.HILERAS, ...Z3.HILERAS,
 ];
+// Observaciones a mano por franja (referencia-zona-1/2/3.js): árboles sueltos, claros sin árboles y setos bajos.
+export const ARBOLES = [...Z1.ARBOLES, ...Z2.ARBOLES, ...Z3.ARBOLES];
+export const CLAROS = [...Z1.CLAROS, ...Z2.CLAROS, ...Z3.CLAROS];
+export const SETOS = [...Z1.SETOS, ...Z2.SETOS, ...Z3.SETOS];
