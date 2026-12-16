@@ -74,9 +74,12 @@ const sculpture=gltf.nodes.find(n=>n.name==='Escultura_lado_COSEI_G');assert.equ
 const rear=[0,1,2,5,6],seen=new Set([0]);let changed=true;while(changed){changed=false;for(const i of rear)if(!seen.has(i)&&[...seen].some(j=>{const a=ORIGINAL.parking[i],b=ORIGINAL.parking[j];return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];})){seen.add(i);changed=true;}}assert.equal(seen.size,rear.length,'Estacionamientos desconectados');
 // Un carril situado sobre un paño ya no tiene una segunda malla que lo cubra.
 // Comprobar la rasante y el acabado en los paños y en las conexiones que completan su contorno.
-const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']);
+const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1']);
+// Entre W, P y R hay una jardinera, no un estacionamiento (corrección del 16 dic 2026).
+assert.ok(!gltf.nodes.some(n=>n.name==='Estacionamiento_W_R'),'Reapareció el estacionamiento entre W, P y R');
+assert.ok(gltf.nodes.some(n=>n.name==='Tierra_jardinera_W_P_R'),'Falta la jardinera entre W, P y R');
 const piezas=gltf.nodes.filter(n=>pavimentos.has(n.name));
-for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']){
+for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1']){
  assert.ok(piezas.some(n=>n.name===nombre),'Falta pavimento '+nombre);
 }
 const rasante=n=>n.matrix?.[13]??n.translation?.[1]??0;
