@@ -23,7 +23,8 @@ export const ARBOLES = [
 /** Rectángulos [x0, z0, x1, z1] donde la imagen NO muestra árboles y el muestreo automático sí los puso. */
 export const CLAROS = [
   [-319, -32, -268.5, 25],  // Edificio A en su sitio real (huella del modelo desde el 16 dic 2026: x −315.9…−271.6, z −25.3…21.7) con 3 m de margen: sin árboles
-  [-341, 56, -328, 77],     // claro de tierra con andador al sur del estacionamiento nororiente
+  [-293, 78.6, -205, 84.1], // andador de la Puerta 5 al norte de B, hasta la fachada de C (paths[9] desde el 16 dic 2026) con 1.2 m de margen: sin troncos
+  [-341, 56, -328, 77],    // claro de tierra con andador al sur del estacionamiento nororiente
   [-362, 120, -336, 136],   // esquina nororiente: rampa y losa de concreto junto al puente, sin árboles
 ];
 
