@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Edificio A en su sitio real · 16 diciembre 2026
+
+La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 m al poniente, donde la imagen aérea (Esri y Google Maps) muestra el edificio, al sur del extremo de B. El andador norte-sur (`paths[1]`) corre ahora por su costado oriente, `[164,240,181,447]`, y los nodos de ruta `n4`, `n25` y `n26` se alinearon con él sin cambiar ningún ID. Para mover un edificio conviene cambiar su rectángulo y no `offsetX`: el arbolado ambiental de `app.js` no suma desplazamientos. Detalle, evidencia y pendientes en `MEMORIA_COMPARTIDA_CAMPUS.md`.
+
 ## Capa de vista · 16 diciembre 2026
 
 El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al GLB, al plano 2D ni a las rutas**:

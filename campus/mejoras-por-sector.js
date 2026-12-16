@@ -11,7 +11,7 @@ export const mejorasPorSector = [
     {"id":"integracion-puerta-7","title":"Puerta 7 · Vado y caseta","target":[1469,0.45,229],"offset":[12,19,-15],"fov":47}
   ]},
   {sector:"Mejoras de Poniente",vistas:[
-    {"id":"cicte-tapial","title":"CICTE · tapial corrugado de la obra","target":[151,1.25,332.35],"offset":[3,1.85,-11.8],"fov":43,"focus":"Refinar_poniente_tapial_CICTE"},
+    {"id":"cicte-tapial","title":"CICTE · tapial corrugado de la obra","target":[213,1.25,332.35],"offset":[3,1.85,-11.8],"fov":43,"focus":"Refinar_poniente_tapial_CICTE"},
     {"id":"bd-mesas","title":"Jardín B–D · encuentro de la tierra y el césped","target":[359,0.42,426],"offset":[4,4,-6],"fov":42,"focus":"Refinar_poniente_suelo_mesas_B_D"},
     {"id":"roja-papeleras","title":"Plaza Roja · papeleras junto al borde del jardín","target":[508.25,0.73,432],"offset":[3,1.46,4.8],"fov":43,"focus":"Refinar_poniente_papeleras_Plaza_Roja"}
   ]},

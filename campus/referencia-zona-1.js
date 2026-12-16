@@ -22,7 +22,7 @@ export const ARBOLES = [
 
 /** Rectángulos [x0, z0, x1, z1] donde la imagen NO muestra árboles y el muestreo automático sí los puso. */
 export const CLAROS = [
-  [-308, -32, -274, 22],    // Google Maps muestra aquí el edificio nuevo (A real, ~30 m al poniente de la huella del modelo): sin árboles
+  [-319, -32, -268.5, 25],  // Edificio A en su sitio real (huella del modelo desde el 16 dic 2026: x −315.9…−271.6, z −25.3…21.7) con 3 m de margen: sin árboles
   [-341, 56, -328, 77],     // claro de tierra con andador al sur del estacionamiento nororiente
   [-362, 120, -336, 136],   // esquina nororiente: rampa y losa de concreto junto al puente, sin árboles
 ];
