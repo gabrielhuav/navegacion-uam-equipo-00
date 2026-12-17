@@ -751,7 +751,9 @@ Petición de Gabriel: aplicar a Cuajimalpa, Iztapalapa, Lerma y Xochimilco la re
 - `verificar-campus-unidades.mjs`, `verificar-copyright-campus.mjs`, `verificar-campus-lerma.mjs`, `verificar-campus-xochimilco.mjs` y `verificar-revision-sedes.py` **ya fallaban en `f639e63`** antes de este trabajo (comprobado en una copia limpia) y no están en la integración continua. Quedan como pendiente aparte.
 
 **Pendientes.**
-- Lerma y Xochimilco: capa integrada y zonas revisadas en el árbol de trabajo; faltan su revisión de conjunto, capturas, README y commit.
+- Xochimilco: capa integrada y zonas revisadas en el árbol de trabajo; faltan su revisión de conjunto, capturas, README y commit.
 - Cuajimalpa: sólo existe `referencia-zona-1.js`; su `app.js` se integra a mano porque ya tiene efectos, relieve y vegetación propios.
 - Las alturas de las huellas son supuestas. Los giros de los estacionamientos observados son estimados.
 - No se publicó nada nuevo en GitHub Pages: la publicación vigente sigue siendo la de Azcapotzalco.
+
+**Lerma (entregada, 16 dic 2026).** 192 teselas, 19 de 20 azoteas con tono, 3,286 manchas de copa; tres zonas con 2 hileras, 4 árboles, 13 claros y 69 superficies, de ellas 22 construcciones sin modelar. Sin ajustes de conjunto. Exportación idéntica a la de `f639e63` (GLB, plano y JSON byte a byte), visor autónomo sin errores de consola y `campus-lerma/verificar-perimetro.mjs` en verde. Discrepancias a decisión en `campus-lerma/README.md`.
