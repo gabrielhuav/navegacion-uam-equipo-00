@@ -36,5 +36,5 @@ Estado al 17 de diciembre de 2026: **paquete compilado y firmado; enviado a revi
 
 ## Pendiente
 
-- El 17 de diciembre de 2026 el propietario aprobó el envío y se pulsó «Enviar 1 cambio a revisión». Falta que Google apruebe y, con la publicación administrada activa, publicar el cambio desde «Descripción general de la publicación».
+- El 17 de diciembre de 2026 el propietario aprobó el envío y se pulsó «Enviar 1 cambio a revisión». Ese mismo día, a petición del propietario, se desactivó la publicación administrada: la versión se publicará sola cuando Google la apruebe.
 - Sustituir este archivo por `PUBLICACION.md` cuando la versión esté en la tienda.
