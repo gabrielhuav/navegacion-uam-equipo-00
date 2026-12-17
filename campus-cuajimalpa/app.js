@@ -1,5 +1,7 @@
 import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
+import {crearVistaUnidad} from 'vista-unidad';
+import * as REFERENCIA from 'referencia-aerea';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
 import {ORIGINAL} from 'model-data';
@@ -30,6 +32,13 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamp
 // Cielo físico (Preetham), hora del día, nublado y efectos AO/brillo/SMAA: sólo vista; ver efectos.js.
 const efectos=createEfectos({renderer,scene,getCamera:()=>camera,getSun:()=>sun,hemi,fog:scene.fog});const sky=efectos.sky;
 const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos});
+// Capa de vista compartida (campus/vista-unidad.js): arbolado y suelo observados en la imagen aérea. No entra al GLB ni al plano 2D.
+// Cuajimalpa conserva sus propios efectos, materiales, autos y vegetación: aquí sólo se añade lo observado.
+const vista=crearVistaUnidad({renderer,scene,hemi,sun,getCamera:()=>camera,plano:UNIT.plan,referencia:REFERENCIA,efectos,opciones:{acabado:false,autosDelModelo:false}});
+// Cota del terreno para esa capa: primer cruce de un rayo vertical con el modelo, sin contar árboles, vida decorativa ni la marca.
+const rayoSuelo=new THREE.Raycaster();let mallasSuelo=[];
+function prepararSuelo(){mallasSuelo=[];world.traverse(o=>{if(!o.isMesh)return;for(let n=o;n&&n!==world;n=n.parent)if(n===vegetation||n.userData.arbol||n.userData.decorativo||n.name==='Marca_copyright_modelo'||n.name==='Vida_decorativa')return;mallasSuelo.push(o);});}
+function cotaTerreno(x,z){rayoSuelo.set(new THREE.Vector3(x,400,z),new THREE.Vector3(0,-1,0));const h=rayoSuelo.intersectObjects(mallasSuelo,false)[0];return h?h.point.y:0;}
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 // Detalle fotográfico (texturas CC0 de ambientCG en texturas/): se proyecta en coordenadas del mundo dentro del shader y no es material.map,
@@ -838,6 +847,7 @@ function generate(){
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py)&&!nearRoad(X(px),Z(py)))tree(px,py,.6);}
  verArboles($('trees').checked);labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
+ prepararSuelo();vista.vestir({world,vegetation,data,X,Z,ocultar:[editHelper,highlight,grid].filter(Boolean),altura:cotaTerreno});
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -885,6 +895,7 @@ $('courts').onclick=()=>view('courts');
 $('agora').onclick=()=>view('agora');
 $('spin').onclick=()=>{if(topMode)view('maps');controls.autoRotate=!controls.autoRotate;$('spin').classList.toggle('active',controls.autoRotate);};
 $('trees').onchange=()=>verArboles($('trees').checked);$('names').onchange=()=>labelLayer.hidden=!$('names').checked;$('grid').onchange=()=>grid.visible=$('grid').checked;
+vista.conectarControles(message,{ambiente:false});
 // Ambiente (efectos.js): hora del día, nublado y efectos AO/brillo; sólo cambian la vista, no el GLB ni el plano 2D.
 {const hh=$('hora'),nn=$('nublado'),pp=$('efectosPost'),sync=()=>{$('horaTxt').textContent=formatoHora(Number(hh.value));$('nubladoTxt').textContent=Math.round(nn.value*100)+' %';};
  if(hh&&nn&&pp){hh.value=efectos.getHora();nn.value=efectos.getNublado();sync();
@@ -1028,8 +1039,8 @@ async function planoBlob(){
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
  const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),sky,editHelper,highlight,...(()=>{const contexto=[];world.traverse(o=>{if(o.name==='Vida_decorativa'||o.userData.fueraDelPredio)contexto.push(o);});return contexto;})()].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;verArboles(true);scene.fog=null;grid.visible=false;
- const salirPlano=efectos.modoPlano(); // luz original, sin cielo ni entorno: el plano no depende de la hora del visor
- try{r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;alumbrado.renderPlano(()=>r.render(scene,cam));salirPlano();return await watermarkedPlan(r.domElement);}
+ const salirPlano=vista.modoPlano(); // luz original, sin cielo, entorno ni capa de vista: el plano no depende de la hora del visor
+ try{r.outputColorSpace=renderer.outputColorSpace;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;alumbrado.renderPlano(()=>vista.crudo(()=>r.render(scene,cam)));salirPlano();return await watermarkedPlan(r.domElement);}
  finally{salirPlano();for(const o of ocultos)o.node.visible=o.visible;verArboles(was);scene.fog=fog;grid.visible=g;r.dispose();}
 }
 async function saveEditorChanges(withModel=true){

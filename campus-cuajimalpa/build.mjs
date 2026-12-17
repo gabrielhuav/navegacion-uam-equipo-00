@@ -7,6 +7,9 @@ imports.perimetro=uri(await read('./perimetro.js'));
 // Efectos (cielo físico y postproceso): módulos propios + add-ons de three r160 con nombres planos (vendor/), inlinados como el resto.
 const EFECTOS={efectos:'./efectos.js','efectos-solar':'./efectos-solar.js',sky:'./vendor/Sky.js','post-composer':'./vendor/EffectComposer.js','post-pass':'./vendor/Pass.js','post-shader':'./vendor/ShaderPass.js','post-mask':'./vendor/MaskPass.js','post-render':'./vendor/RenderPass.js','post-gtao':'./vendor/GTAOPass.js','post-bloom':'./vendor/UnrealBloomPass.js','post-output':'./vendor/OutputPass.js','post-smaa':'./vendor/SMAAPass.js','shader-copy':'./vendor/CopyShader.js','shader-gtao':'./vendor/GTAOShader.js','shader-poisson':'./vendor/PoissonDenoiseShader.js','shader-luminosity':'./vendor/LuminosityHighPassShader.js','shader-output':'./vendor/OutputShader.js','shader-smaa':'./vendor/SMAAShader.js','simplex-noise':'./vendor/SimplexNoise.js'};
 for(const [nombre,ruta] of Object.entries(EFECTOS))imports[nombre]=uri(await read(ruta));
+// Capa de vista compartida (campus/vista-unidad.js) y referencia aérea de la unidad: no entran al GLB ni al plano.
+const VISTA={"vista-unidad":"../campus/vista-unidad.js","acabado-vista":"../campus/acabado-vista.js","vida-vista":"../campus/vida-vista.js","referencia-aerea":"./referencia-aerea.js","referencia-zona-1":"./referencia-zona-1.js"};
+for(const [nombre,ruta] of Object.entries(VISTA))imports[nombre]=uri((await read(ruta)).replace(/\r\n/g,'\n'));
 // Sin servidor, el navegador bloquea texturas y JSON locales: se incrustan las texturas (data: URI), los últimos
 // datos guardados (campus_editado.json) y la georreferencia. «<» se escapa para no cerrar el <script>.
 const texturas={};for(const f of await fs.readdir(new URL('./texturas/',import.meta.url)))if(f.endsWith('.jpg'))texturas[f.slice(0,-4)]='data:image/jpeg;base64,'+(await fs.readFile(new URL('./texturas/'+f,import.meta.url))).toString('base64');

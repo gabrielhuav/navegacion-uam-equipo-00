@@ -35,7 +35,8 @@ const azarDe = semilla => { let s = semilla >>> 0; return () => (s = (s * 166452
  * renderer, scene, hemi, sun: los del visor. getCamera(): cámara activa. plano: {xMin, xMax, zMin, zMax}.
  * referencia: módulo referencia-aerea.js de la unidad ({AZOTEAS, ARBOLADO, HILERAS, ARBOLES, CLAROS, SETOS, SUELOS, TONOS_HUELLA}).
  * efectos: instancia propia de createEfectos si la unidad ya la tiene (Cuajimalpa); si no, se crea aquí.
- * opciones: {efectos: {...createEfectos}, ocupacion, alturaSuelos}.
+ * opciones: {efectos: {...createEfectos}, ocupacion, alturaSuelos, acabado, autosDelModelo}. Con `acabado: false` no se tocan los
+ * materiales ni las azoteas del modelo y con `autosDelModelo: false` no se llenan sus cajones (Cuajimalpa ya trae ambos).
  */
 export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, referencia = {}, efectos = null, opciones = {}}) {
   efectos = efectos || createEfectos({renderer, scene, getCamera, getSun: () => sun, hemi, fog: scene.fog,
@@ -44,13 +45,14 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
   const vida = crearVida({scene, vestir: acabado.vestir});
   const suelos = new THREE.Group(); suelos.name = 'Suelo_observado_del_visor'; scene.add(suelos);
   const materiales = new Map();
-  const material = tipo => {
-    if (!materiales.has(tipo)) {
+  const material = (tipo, tono) => {   // `tono`: color observado de esa superficie, si difiere del habitual de su tipo
+    const clave = tipo + (tono || '');
+    if (!materiales.has(clave)) {
       const [color, clase] = SUELO[tipo] || SUELO.pavimento;
-      const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6});
-      acabado.vestir(m, clase); materiales.set(tipo, m);
+      const m = new THREE.MeshStandardMaterial({color: tono || color, roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6});
+      acabado.vestir(m, tono ? 'terracota' : clase); materiales.set(clave, m);   // con tono propio, grano neutro de concreto
     }
-    return materiales.get(tipo);
+    return materiales.get(clave);
   };
   let resumen = {};
 
@@ -84,7 +86,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
         malla.position.y = piso; malla.castShadow = true;
         malla.userData = {aproximado: true, uso: 'Construcción observada en la imagen aérea y sin levantamiento: volumen de contexto con altura supuesta. No forma parte del modelo exportado.'};
       } else {
-        malla = new THREE.Mesh(new THREE.ShapeGeometry(forma), material(s.tipo));
+        malla = new THREE.Mesh(new THREE.ShapeGeometry(forma), material(s.tipo, s.color));
         malla.position.y = piso + (opciones.alturaSuelos ?? .125) + i * .0006; malla.renderOrder = 1;
         malla.userData = {aproximado: true, uso: 'Superficie observada en la imagen aérea; no forma parte del modelo exportado.'};
       }
@@ -138,18 +140,22 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
    * altura(x, z): cota del terreno si la unidad tiene relieve.
    */
   function vestir({world, vegetation, data, X, Z, ocultar = [], altura = null}) {
-    const cuenta = acabado.aplicar(world);
-    const huella = (b, p) => [X(p[0]) + (b.offsetX || 0), Z(p[1]) + (b.offsetZ || 0)];
-    acabado.azoteas(data.buildings.map(b => ({id: b.id, color: referencia.AZOTEAS?.[b.id] || b.roof,
-      poligonos: (b.polygons || []).map(poly => poly.map(p => huella(b, p))),
-      rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
+    let cuenta = 0;
+    if (opciones.acabado !== false) {
+      cuenta = acabado.aplicar(world);
+      const huella = (b, p) => [X(p[0]) + (b.offsetX || 0), Z(p[1]) + (b.offsetZ || 0)];
+      acabado.azoteas(data.buildings.map(b => ({id: b.id, color: referencia.AZOTEAS?.[b.id] || b.roof,
+        poligonos: (b.polygons || []).map(poly => poly.map(p => huella(b, p))),
+        rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
+    }
     const observados = referencia.SUELOS || [];
     tenderSuelos(observados, altura);
-    const autos = vida.estacionar(world, opciones.ocupacion ?? .62, {altura});
+    const autos = opciones.autosDelModelo === false ? [] : vida.estacionar(world, opciones.ocupacion ?? .62, {altura});
     autos.push(...vida.autosEn(autosObservados(observados), {altura}));
     // Árboles del modelo: no se enciman con los observados.
     const caja = new THREE.Box3(), centro = new THREE.Vector3(), delModelo = [];
-    for (const n of vegetation?.children || []) { caja.setFromObject(n); if (!caja.isEmpty()) { caja.getCenter(centro); delModelo.push([centro.x, centro.z, 3.2]); } }
+    const arboles = new Set(vegetation?.children || []); world.traverse(o => { if (o.userData?.arbol) arboles.add(o); });   // también los de los conjuntos (userData.arbol)
+    for (const n of arboles) { caja.setFromObject(n); if (!caja.isEmpty()) { caja.getCenter(centro); delModelo.push([centro.x, centro.z, 3.2]); } }
     const modeloVerde = mapaDeSuelo(world, [vegetation, ...ocultar]);
     const vedados = [...observados.filter(s => !(SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos), ...(data.courts || []).map(poly => poly.map(p => [X(p[0]), Z(p[1])]))];
     const admitidos = observados.filter(s => (SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos);
@@ -177,13 +183,14 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
   }
 
   /** Conecta los controles de «Ambiente» y «Capas» que existan en la página (hora, nublado, efectosPost, autos, trees). */
-  function conectarControles(mensaje = () => {}) {
+  function conectarControles(mensaje = () => {}, {ambiente = true} = {}) {
+    for (const id of ['trees', 'autos']) casilla(id)?.addEventListener('change', sincronizar);
+    if (!ambiente) return;   // la unidad ya conecta sus propios controles de hora, nublado y efectos
     const hh = casilla('hora'), nn = casilla('nublado'), pp = casilla('efectosPost');
     const pintar = () => { if (casilla('horaTxt') && hh) casilla('horaTxt').textContent = formatoHora(Number(hh.value)); if (casilla('nubladoTxt') && nn) casilla('nubladoTxt').textContent = Math.round(nn.value * 100) + ' %'; };
     if (hh) { hh.value = efectos.getHora(); hh.oninput = () => { efectos.setHora(Number(hh.value)); pintar(); }; hh.onchange = () => efectos.actualizarEntorno(); }
     if (nn) { nn.value = efectos.getNublado(); nn.oninput = () => { efectos.setNublado(Number(nn.value)); pintar(); }; nn.onchange = () => efectos.actualizarEntorno(); }
     if (pp) pp.onchange = () => { efectos.usePost = pp.checked; pp.checked = efectos.usePost; mensaje(efectos.usePost ? 'Efectos activados: más carga de GPU.' : 'Efectos desactivados.'); };
-    for (const id of ['trees', 'autos']) casilla(id)?.addEventListener('change', sincronizar);
     pintar();
   }
 

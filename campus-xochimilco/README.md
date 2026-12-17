@@ -70,7 +70,7 @@ El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones d
 Capa **sólo de vista** (no entra al GLB, al plano 2D ni a `campus_editado.json`; la app no cambia). La monta `../campus/vista-unidad.js` desde `app.js`: cielo con hora y nublado, acabados, azoteas con el tono observado, arbolado, autos y el suelo que la imagen muestra y el modelo no trae.
 
 - `referencia-aerea.js`: generado con `python campus/muestreo_aereo.py campus-xochimilco` (Esri World Imagery z19, consulta del 16 de diciembre de 2026). Un tono por azotea (32 de 37; W, AP_1, AP_2, AP_4 y AB conservan el del modelo), 3,449 manchas de copa y el tono de cubierta de cada construcción observada. La imagen no se guarda en el repositorio.
-- `referencia-zona-1/2/3.js`: observaciones a mano por tercio (norte, centro, sur): 17 árboles, 14 claros y 32 superficies (7 estacionamientos, vialidades, la trotapista de tierra, una cancha, plazas y 8 construcciones sin modelar).
+- `referencia-zona-1/2/3.js`: observaciones a mano por tercio (norte, centro, sur): 17 árboles, 13 claros y 32 superficies (7 estacionamientos, vialidades, la trotapista de tierra, una cancha, plazas y 8 construcciones sin modelar).
 - Las 8 construcciones que la imagen muestra y el modelo no tiene se dibujan como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m). No son edificios del modelo: no tienen ID, no se seleccionan y no se exportan.
 - Controles nuevos: Hora, Nublado, Efectos y la casilla «Autos estacionados».
 
