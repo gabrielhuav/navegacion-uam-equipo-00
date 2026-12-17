@@ -23,6 +23,10 @@ Encargo del usuario con el plan de Fable: base `release/0.6.1`, rama `feature/re
 
 **Iztapalapa.** Quince zonas de 124 × 157 m sobre el área real del campus. Cambio: 2 283 → 2 280 árboles observados; salen los que caían bajo dos cubiertas ligeras (Z04, Z06) y sobre la azotea de W (Z13); el de la cancha aproximada 2 y uno vecino se corren < 1 m al verde. Los 13 troncos de la plaza y la jardinera de L se conservan (un primer umbral de 1.5 m quitaba uno junto a un seto: corregido). Exportación base y rama: JSON y planos idénticos; GLB con los mismos 3 086 / 3 030 nodos, sólo cambian `Troncos_observados` y 3 `Copas_observadas_*`. Comprobadores como en las anteriores. Pendientes y troncos sobre pavimento de plazas (posibles cajetes) en `campus-iztapalapa/REVISION_ZONAS_2_2026-12-17.md`.
 
+**Xochimilco.** Doce zonas de 156 × 154 m sobre el área real del campus. Cambio: 1 936 → 1 919 árboles observados; salen 13 sobre la azotea de C (Z06, franja junto a su fachada sur), 1 sobre la cancha aproximada 0 (Z01), los que caían bajo las cubiertas de los pórticos de Bombas (Z02) y norte (Z12) y 1 bajo el paño volado de «Árbol de peces» en F (Z10). Exportación base y rama: JSON y planos idénticos; mismos nodos; sólo cambian `Troncos_observados` y las copas que los contenían. Pendiente para Gabriel: la huella de C (los 13 árboles sugieren que se extiende de más al sur o que ahí hay un patio). Detalle en `campus-xochimilco/REVISION_ZONAS_2_2026-12-17.md`.
+
+**Lerma.** Quince zonas de 160 × 172 m. El vedado no quita nada: 1 750 árboles antes y después, exportaciones idénticas byte a byte, GLB sin tocar; sólo se reconstruye el visor autónomo. Pendiente: cuatro árboles sobre la línea de la malla perimetral (Z06, Z07). Detalle en `campus-lerma/REVISION_ZONAS_2_2026-12-17.md`.
+
 ## Azcapotzalco · correcciones de campo del usuario · 16 diciembre 2026
 
 Correcciones dictadas por el usuario (conoce el plantel); se aplican por lotes y cada una anota qué es palabra del usuario y qué se pudo ver en la imagen aérea.

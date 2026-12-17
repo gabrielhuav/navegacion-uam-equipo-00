@@ -1,5 +1,9 @@
 # UAM Xochimilco · croquis editable
 
+## Revisión por zonas, segunda ronda · 17 diciembre 2026
+
+Doce zonas sobre el área real del campus, con capturas antes y después. Salen 17 árboles observados que caían sobre la azotea de C, una cancha, las cubiertas de dos pórticos y el paño volado de F. Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. La huella de C queda para decisión y lo que requiere la imagen aérea, pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+
 ## Revisión de diciembre de 2026
 
 El recorrido desde Bombas incorpora un ensanche donde se separan el andador deportivo y el corredor entre J y C. Otro paño marca la bifurcación hacia la biblioteca. La [revisión de 50 zonas](REVISION_50_ZONAS_DICIEMBRE.md) permite localizar ambos encuentros y contrastarlos con el inventario.
