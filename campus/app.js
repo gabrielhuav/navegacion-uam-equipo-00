@@ -2167,8 +2167,14 @@ function vestirCampus(){
  const delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
- const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
- vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
+ const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06),true]);}}
+ // Ningún tronco sobre huellas de edificios ni canchas; las copas no envuelven el ojo de las vistas fijas (revisión por zonas, 17 dic 2026).
+ const huellas=data.buildings.flatMap(b=>b.rects.map(r=>huella(b,r))),canchas=[];world.updateMatrixWorld(true);
+ world.traverse(o=>{if(o.isMesh&&/^(Cancha_|Campo_futbol$|Campo_transicion|Multicanchas_)/.test(o.name)&&!/murete|linea|línea|red|poste/i.test(o.name))canchas.push(o);});
+ const rayo=new THREE.Raycaster(),abajo=new THREE.Vector3(0,-1,0),desde=new THREE.Vector3();
+ const vedado=(x,z)=>huellas.some(h=>x>Math.min(h[0],h[2])&&x<Math.max(h[0],h[2])&&z>Math.min(h[1],h[3])&&z<Math.max(h[1],h[3]))||(rayo.set(desde.set(x,40,z),abajo),rayo.intersectObjects(canchas,false).length>0);
+ const camaras=[...zonaViews.values(),...Object.values(sectorViews)].filter(v=>v?.target&&v?.offset).map(({target:[x,y,z],offset:[ox,oy,oz]})=>[X(x)+ox,y+oy,Z(z)+oz]);
+ vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS,vedado,camaras});
  vida.arboles.visible=$('trees').checked;vida.autos.visible=$('autos').checked;
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
  for(const capa of [fachadas,gente])try{capa?.construir(ctx);}catch(error){console.error('Capa de vista con error',error);}

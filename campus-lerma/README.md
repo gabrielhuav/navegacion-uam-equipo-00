@@ -1,5 +1,9 @@
 # UAM Lerma · visor y editor 2D/3D
 
+## Revisión por zonas, segunda ronda · 17 diciembre 2026
+
+Quince zonas sobre el área real del campus, con capturas antes. El modelo no cambia: ningún árbol observado cae sobre azotea, cubierta ni cancha, y las exportaciones salen idénticas byte a byte. Sólo se reconstruye el visor autónomo. Lo que requiere la imagen aérea quedó pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+
 ## Explanada de G, canchas y Los Capulines
 
 La cámara «SOY uam · detalle» muestra las seis letras macizas, el zócalo violeta, el borde de la plaza y los atrios de vidrio de la fachada larga. En las canchas bajo el arco se distinguen los tableros suspendidos y las marcas de voleibol. Al sur, el suelo y las copas distinguen el manchón de capulines del arbolado más abierto. El selector de A2 incluye la equivalencia de los laboratorios G12 y G17.
