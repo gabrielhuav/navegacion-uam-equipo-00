@@ -4,7 +4,7 @@ Rama `feature/revision-zonas-2` (base `release/0.6.1`). Esri World Imagery no se
 
 ## Zonas
 
-Rejilla de 2 × 6 sobre el área ocupada por edificios y arbolado (x −158…154, z −446…477; celdas de 156 × 154 m). Cada zona tiene cenital e inclinada; las que tienen edificio, también una vista a 1.7 m frente al mayor. Todas se tomaron antes; después, sólo las que cambian (Z01, Z02, Z06, Z10, Z12; en las demás el arbolado es idéntico árbol por árbol).
+Rejilla de 2 × 6 sobre el área ocupada por edificios y arbolado (x −158…154, z −446…477; celdas de 156 × 154 m). Cada zona tiene cenital e inclinada; las que tienen edificio, también una vista a 1.7 m frente al mayor. Antes se tomaron todas las vistas de las zonas que cambian y la cenital de las demás; después, sólo las que cambian (Z01, Z02, Z06, Z10, Z12; en las demás el arbolado es idéntico árbol por árbol).
 
 | Zona | Edificios | Revisión sin imagen aérea | Cambio |
 |---|---|---|---|
