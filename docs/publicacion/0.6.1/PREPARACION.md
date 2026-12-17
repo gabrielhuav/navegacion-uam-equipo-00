@@ -1,6 +1,6 @@
 # Salones UAM 0.6.1 (12): candidata para Producción
 
-Estado al 17 de diciembre de 2026: **paquete compilado y firmado; todavía no se ha subido a Play Console**. Este archivo se sustituye por `PUBLICACION.md` cuando la versión esté en la tienda.
+Estado al 17 de diciembre de 2026: **paquete compilado y firmado; subido a Play Console y guardado en Producción, sin enviar a revisión**. Este archivo se sustituye por `PUBLICACION.md` cuando la versión esté en la tienda.
 
 | Dato | Valor |
 | --- | --- |
@@ -27,8 +27,14 @@ Estado al 17 de diciembre de 2026: **paquete compilado y firmado; todavía no se
 - APK de publicación instalado en un emulador (API 36, x86_64): abre, el menú lista sólo las cinco unidades, Xochimilco muestra su plano 2D y su 3D con el arbolado nuevo, sin cierres. Captura en `docs/presentaciones/app-0.6.1-emulador.jpg` (sin versionar).
 - **No se probó en un teléfono físico.** El emulador tarda decenas de segundos en el primer cuadro del 3D con cualquier versión, así que no sirve para medir rendimiento.
 
-## Pendiente antes de enviar
+## Estado en Play Console (17 de diciembre de 2026)
 
-- Iniciar sesión en Play Console (lo hace el propietario) y subir `entrega-play/Salones-UAM-0.6.1-12.aab`.
-- Aprobar el texto de `novedades-es-419.txt` (320 caracteres).
-- Revisar en Console que la ficha y «Seguridad de los datos» sigan siendo válidas sin ESCOM.
+- El propietario subió `Salones-UAM-0.6.1-12.aab`; Play lo reconoce como `12 (0.6.1)`, API 24 o posterior, SDK de destino 36.
+- Versión de Producción guardada con el nombre «0.6.1 (12) - Mapas renovados de las cinco unidades», las novedades es-419 de `novedades-es-419.txt`, lanzamiento al 100 % y los países de destino ya configurados (54 instalaciones activas).
+- Única advertencia de Play: falta el archivo de desofuscación (la app no usa R8). No hay errores ni cambios en los dispositivos admitidos.
+- La versión está en «Descripción general de la publicación» como **cambio que aún no se envió a revisión**. La publicación administrada está activa: tras la aprobación de Google hace falta publicar desde esa misma página.
+
+## Pendiente
+
+- Pulsar «Enviar 1 cambio a revisión» y, cuando Google apruebe, publicar el cambio.
+- Sustituir este archivo por `PUBLICACION.md` cuando la versión esté en la tienda.
