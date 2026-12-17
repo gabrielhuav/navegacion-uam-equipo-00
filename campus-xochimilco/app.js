@@ -32,6 +32,9 @@ const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.Orth
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=30;controls.maxDistance=1500;controls.maxPolarAngle=THREE.MathUtils.degToRad(78);controls.target.set(0,0,10);
 // Capa de vista (cielo con hora, acabados, azoteas, arbolado, autos y suelo observados): no entra al GLB ni al plano 2D.
 const vista=crearVistaUnidad({renderer,scene,hemi,sun,getCamera:()=>camera,plano:UNIT.plan,referencia:REFERENCIA});
+// El GLB lleva además la capa observada en versión ligera (arbolado, suelo y construcciones de contexto), que es lo que la app
+// puede mostrar: se añade al modelo sólo mientras dura la exportación. El plano 2D y los datos no la incluyen.
+async function exportarGLB(){const capa=vista.exportable();world.add(capa);try{return await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});}finally{world.remove(capa);vista.liberar(capa);}}
 const alumbrado=crearAlumbrado({scene,hemi,sun,solar:vista.efectos});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
@@ -170,7 +173,7 @@ function message(text){$('status').textContent=text;clearTimeout(message.timer);
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),6000);}
 async function save(blob,kind,name){if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){const res=await fetch('/guardar/'+kind,{method:'POST',body:blob});if(!res.ok)throw Error('No se pudo guardar');const r=await res.json();message('Guardado en la carpeta del modelo: '+r.saved);}else{download(blob,name);message('Archivo preparado para descargar.');}}
 async function exportarModeloGLB(){
-  const resultado=await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});
+  const resultado=await exportarGLB();
   return new Blob([compactarGLB(resultado)],{type:'model/gltf-binary'});
 }
 $('saveglb').onclick=async()=>{if(isSaving)return;const btn=$('saveglb');btn.disabled=true;message('Preparando modelo GLB…');const was=vegetation.visible;try{vegetation.visible=true;await save(await exportarModeloGLB(),'glb',UNIT.glb);}catch(e){$('error').textContent=e.message;}finally{vegetation.visible=was;btn.disabled=false;}};

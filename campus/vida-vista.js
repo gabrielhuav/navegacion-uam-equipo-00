@@ -24,6 +24,41 @@ function geometriaCopa() {
 const VERDES = ['#2f5630', '#3a6634', '#35602f', '#44703a', '#2c4f2d', '#4d7440', '#3f6a3c', '#5a7a3e', '#36592b', '#476f36'];
 const AUTOS = ['#e8e8e4', '#e8e8e4', '#c9ccd0', '#c9ccd0', '#8e9399', '#55595f', '#2c2f33', '#2c2f33', '#8c1f24', '#b3262b', '#1f3f73', '#3a5f8f', '#d8d2c2', '#6e2a2a', '#3d5a45'];
 
+/**
+ * Acumula primitivas sueltas en pocas mallas fusionadas (posición, normal e índice de 16 bits; parte nueva al llegar a 65 535
+ * vértices). Sirve para la versión ligera de la capa que entra al GLB de la app: glTF básico, sin instancias ni extensiones.
+ */
+export function crearAcumulador() {
+  const partes = [];
+  let actual = null;
+  return {
+    /** vertices: [x, y, z, nx, ny, nz, …]; indices relativos a esos vértices. */
+    agregar(vertices, indices) {
+      const n = vertices.length / 6;
+      if (!actual || actual.n + n > 65535) { actual = {pos: [], nor: [], idx: [], n: 0}; partes.push(actual); }
+      for (let i = 0; i < vertices.length; i += 6) { actual.pos.push(vertices[i], vertices[i + 1], vertices[i + 2]); actual.nor.push(vertices[i + 3], vertices[i + 4], vertices[i + 5]); }
+      for (const k of indices) actual.idx.push(actual.n + k);
+      actual.n += n;
+    },
+    get vacio() { return !partes.length; },
+    mallas(nombre, material) {
+      return partes.map((q, i) => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q.pos), 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(q.nor), 3));
+        geo.setIndex(new THREE.BufferAttribute(new Uint16Array(q.idx), 1));
+        const malla = new THREE.Mesh(geo, material); malla.name = partes.length > 1 ? nombre + '_' + (i + 1) : nombre;
+        return malla;
+      });
+    },
+  };
+}
+
+// Icosaedro unitario indexado (12 vértices, 20 caras): la copa ligera de la exportación.
+const ICO = (() => { const t = (1 + Math.sqrt(5)) / 2, n = Math.hypot(1, t);
+  return {v: [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(p => p.map(c => c / n)),
+    i: [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]}; })();
+
 export function crearVida({scene, vestir = null}) {
   const grupo = new THREE.Group(); grupo.name = 'Vida_del_visor'; scene.add(grupo);
   const arboles = new THREE.Group(); arboles.name = 'Arbolado_observado'; grupo.add(arboles);
@@ -36,6 +71,7 @@ export function crearVida({scene, vestir = null}) {
   const matBajo = new THREE.MeshStandardMaterial({color: '#17181a', roughness: .9, metalness: 0});
   vestir?.(matCopa, 'copa');
   let cuenta = {arboles: 0, autos: 0};
+  let plantado = {lista: [], piezas: [], cota: () => 0};   // lo último que plantó `plantar`, para `exportable`
 
   function vaciar(g) { for (const m of g.children) m.dispose?.(); g.clear(); }
 
@@ -112,7 +148,49 @@ export function crearVida({scene, vestir = null}) {
       arboles.add(mSetos);
     }
     cuenta.setos = piezas.length;
+    plantado = {lista, piezas, cota};
     return lista.length;
+  }
+
+  /**
+   * Versión ligera del arbolado y los setos observados para el GLB que empaqueta la app: por árbol, una copa de 20 caras y un
+   * fuste de 4 lados (≈0.65 kB), fusionados en pocas mallas por tono. Mismas posiciones, radios y alturas que en la vista.
+   * Devuelve un grupo nuevo en coordenadas del mundo; quien lo pide lo añade al modelo sólo mientras exporta.
+   */
+  function exportable() {
+    const g = new THREE.Group(); g.name = 'Arbolado_observado_ligero';
+    const {lista, piezas, cota} = plantado, troncos = crearAcumulador(), copas = new Map(), c = new THREE.Color();
+    const copaDe = (tono, brillo) => { const k = tono + '|' + brillo; if (!copas.has(k)) copas.set(k, {tono, brillo, acc: crearAcumulador()}); return copas.get(k).acc; };
+    // Mancha elipsoidal con bultos fijos por vértice y giro propio: (cx, cy, cz) centro, (rx, ry, rz) radios.
+    const mancha = (acc, cx, cy, cz, rx, ry, rz, giro, semilla) => {
+      const co = Math.cos(giro), si = Math.sin(giro), v = [];
+      ICO.v.forEach((p, k) => {
+        const b = 1 + (((semilla * 9.7 + k * .618) % 1) - .5) * .26, x = (p[0] * co - p[2] * si) * b, y = p[1] * b, z = (p[0] * si + p[2] * co) * b;
+        const nx = x / rx, ny = y / ry, nz = z / rz, nl = Math.hypot(nx, ny, nz) || 1;
+        v.push(cx + x * rx, cy + y * ry, cz + z * rz, nx / nl, ny / nl, nz / nl);
+      });
+      acc.agregar(v, ICO.i);
+    };
+    for (const t of lista) {
+      const alto = 3.7 + t.r * .5 + t.a[0] * 2.2, grueso = .2 + t.r * .05, y0 = cota(t.x, t.z), R = t.r * .95, ry = R * (.72 + t.a[3] * .22);
+      const v = [], giro = t.a[2] * 6.283, cima = y0 + alto + ry * .3;
+      for (let k = 0; k < 4; k++) { const a = giro + k * 1.5708, co = Math.cos(a), si = Math.sin(a);
+        v.push(t.x + co * grueso, y0, t.z + si * grueso, co, 0, si, t.x + co * grueso * .75, cima, t.z + si * grueso * .75, co, 0, si); }
+      const idx = []; for (let k = 0; k < 4; k++) { const a = k * 2, b = ((k + 1) % 4) * 2; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+      troncos.agregar(v, idx);
+      mancha(copaDe(VERDES[Math.floor(t.a[1] * VERDES.length) % VERDES.length], t.a[0] < .5 ? .88 : 1.1), t.x, y0 + alto + ry * .8, t.z, R, ry, R, giro, t.a[1] + t.a[2]);
+    }
+    for (const [x, z, ancho, alto, u, w] of piezas)
+      mancha(copaDe(VERDES[Math.floor(u * VERDES.length) % VERDES.length], w < .5 ? .84 : 1.02), x, cota(x, z) + alto * .5, z, ancho * (.6 + u * .12), alto * (.62 + w * .14), ancho * (.6 + w * .12), u * 6.283, u + w);
+    const matFuste = new THREE.MeshStandardMaterial({color: '#5b4a3a', roughness: .97, metalness: 0}); matFuste.name = 'Fuste_observado';
+    g.add(...troncos.mallas('Troncos_observados', matFuste));
+    let n = 0;
+    for (const {tono, brillo, acc} of [...copas.values()].sort((a, b) => (a.tono + a.brillo).localeCompare(b.tono + b.brillo))) {
+      const m = new THREE.MeshStandardMaterial({color: c.set(tono).multiplyScalar(brillo).clone(), roughness: .95, metalness: 0}); m.name = 'Follaje_observado_' + (++n);
+      g.add(...acc.mallas('Copas_observadas_' + n, m));
+    }
+    g.userData = {aproximado: true, uso: 'Arbolado observado en la imagen aérea (' + lista.length + ' árboles): referencia visual, no es un inventario.'};
+    return g;
   }
 
   /** Coloca un auto por cada tope de cajón del modelo (nodos `Tope_cajon` y líneas `Cajón`), con ocupación parcial y determinista. */
@@ -252,5 +330,5 @@ export function crearVida({scene, vestir = null}) {
     return autobuses.map(b => [b.x, b.z, b.largo / 2 + .6]);
   }
 
-  return {grupo, arboles, autos, plantar, estacionar, autosEn, estacionarEspeciales, get cuenta() { return {...cuenta}; }};
+  return {grupo, arboles, autos, plantar, exportable, estacionar, autosEn, estacionarEspeciales, get cuenta() { return {...cuenta}; }};
 }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import {createEfectos, formatoHora} from 'efectos';
 import {crearAcabado} from 'acabado-vista';
-import {crearVida} from 'vida-vista';
+import {crearVida, crearAcumulador} from 'vida-vista';
 
 // Suelo observado: superficies que la imagen aérea muestra y el modelo no trae (estacionamientos, plazas, canchas…).
 // tipo → [color, clase de acabado, admite árboles observados].
@@ -55,6 +55,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     return materiales.get(clave);
   };
   let resumen = {};
+  let ultimo = {world: null, vegetation: null, altura: null, observados: []};   // lo último que vistió `vestir`, para `exportable`
 
   const cubiertas = new Map();
   const cubierta = color => {
@@ -149,6 +150,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
         rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
     }
     const observados = referencia.SUELOS || [];
+    ultimo = {world, vegetation, altura, observados};
     tenderSuelos(observados, altura);
     const autos = opciones.autosDelModelo === false ? [] : vida.estacionar(world, opciones.ocupacion ?? .62, {altura});
     autos.push(...vida.autosEn(autosObservados(observados), {altura}));
@@ -205,8 +207,85 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     return () => { if (listo) return; listo = true; for (const o of ocultos) o.node.visible = o.visible; acabado.activar(true); salir(); };
   }
 
+  /**
+   * Capa observada en versión ligera para el GLB que empaqueta la app: arbolado fusionado de pocos polígonos, suelos como
+   * láminas y construcciones de contexto como volúmenes. Materiales planos, glTF básico. No lleva cielo, acabados ni autos.
+   * Devuelve un grupo nuevo: el visor lo añade a `world` sólo mientras exporta y luego llama a `liberar`.
+   * Las láminas no tienen `polygonOffset` en glTF: cada una se apoya 2 cm sobre el suelo bajo del modelo en ese sitio
+   * (cuartil inferior de un muestreo por rayos), las que se enciman se escalonan 1.2 cm en el orden de SUELOS y ninguna
+   * queda a menos de 1 cm de una superficie del modelo que pise (se sube lo necesario).
+   */
+  function exportable() {
+    const {world, vegetation, altura, observados} = ultimo;
+    const g = new THREE.Group(); g.name = 'Entorno_observado';
+    g.userData = {aproximado: true, uso: 'Arbolado, suelo y construcciones observados en la imagen aérea, en versión ligera. Referencia visual sin levantamiento: no son elementos del modelo.'};
+    g.add(vida.exportable());
+    if (!world) return g;
+    const rayo = new THREE.Raycaster(), origen = new THREE.Vector3(), abajo = new THREE.Vector3(0, -1, 0), mallas = [];
+    world.updateMatrixWorld(true);
+    world.traverse(o => { if (!o.isMesh) return;
+      for (let n = o; n && n !== world; n = n.parent) if (n === vegetation || n.userData?.arbol || n.userData?.decorativo || n.name === 'Marca_copyright_modelo' || n.name === 'Vida_decorativa') return;
+      mallas.push(o); });
+    // Sólo cuentan las mallas que llegan al suelo y, por punto, las que lo tienen dentro de su caja: así el muestreo puede ser denso.
+    const bajas = mallas.map(o => ({o, b: new THREE.Box3().setFromObject(o)})).filter(q => q.b.min.y <= 1.2);
+    const cotaBaja = (x, z, cerca) => { rayo.set(origen.set(x, 400, z), abajo);
+      for (const h of rayo.intersectObjects(cerca.filter(q => q.b.min.x <= x && q.b.max.x >= x && q.b.min.z <= z && q.b.max.z >= z).map(q => q.o), false)) if (h.point.y <= 1.2) return h.point.y;
+      return 0; };
+    const planos = new Map(), cajas = [], plano_ = (clave, color) => { if (!planos.has(clave)) planos.set(clave, {color, acc: crearAcumulador()}); return planos.get(clave).acc; };
+    const materiales = new Map(), material = (nombre, color, roughness = .92) => { const k = nombre + color;
+      if (!materiales.has(k)) { const m = new THREE.MeshStandardMaterial({color, roughness, metalness: 0}); m.name = nombre; materiales.set(k, m); }
+      return materiales.get(k); };
+    const construcciones = new THREE.Group(); construcciones.name = 'Construcciones_observadas';
+    let nHuella = 0;
+    observados.forEach(s => {
+      if (!s.puntos || s.puntos.length < 3) return;
+      const cx = s.puntos.reduce((a, p) => a + p[0], 0) / s.puntos.length, cz = s.puntos.reduce((a, p) => a + p[1], 0) / s.puntos.length;
+      if (s.tipo === 'huella') {
+        const tono = s.color || referencia.TONOS_HUELLA?.[nHuella] || SUELO.huella[0]; nHuella++;
+        const forma = new THREE.Shape(); s.puntos.forEach((p, k) => k ? forma.lineTo(p[0], -p[1]) : forma.moveTo(p[0], -p[1])); forma.closePath();
+        const geo = new THREE.ExtrudeGeometry(forma, {depth: s.alto ?? 3.6, bevelEnabled: false}); geo.deleteAttribute('uv');
+        geo.rotateX(-Math.PI / 2); geo.translate(0, altura ? altura(cx, cz) || 0 : 0, 0);
+        const malla = new THREE.Mesh(geo, [material('Cubierta_observada', tono, .9), material('Muro_observado', '#c4c1b6', .95)]); malla.name = 'Construccion_observada_' + nHuella;
+        malla.userData = {aproximado: true, uso: 'Construcción observada en la imagen aérea y sin levantamiento: volumen de contexto con altura supuesta.'};
+        construcciones.add(malla); return;
+      }
+      const xs = s.puntos.map(p => p[0]), zs = s.puntos.map(p => p[1]), caja = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+      const capa = cajas.reduce((m, q) => q.caja[0] < caja[2] && q.caja[2] > caja[0] && q.caja[1] < caja[3] && q.caja[3] > caja[1] ? Math.max(m, q.capa + 1) : m, 0);
+      let y;
+      if (altura) y = (altura(cx, cz) || 0) + (opciones.alturaSuelos ?? .125) + capa * .012;
+      else {
+        // Muestras: el centro, los vértices hacia dentro y una rejilla (~150 puntos, a no menos de 1.5 m) dentro del polígono.
+        const muestras = [[cx, cz], ...s.puntos.map(p => [cx + (p[0] - cx) * .85, cz + (p[1] - cz) * .85])], paso = Math.max(1.5, Math.sqrt((caja[2] - caja[0]) * (caja[3] - caja[1]) / 150));
+        for (let x = caja[0] + paso / 2; x < caja[2]; x += paso) for (let z = caja[1] + paso / 2; z < caja[3]; z += paso) muestras.push([x, z]);
+        const cerca = bajas.filter(q => q.b.min.x < caja[2] && q.b.max.x > caja[0] && q.b.min.z < caja[3] && q.b.max.z > caja[1]);
+        const cotas = muestras.filter(q => dentro(q[0], q[1], s.puntos)).map(q => cotaBaja(q[0], q[1], cerca)).sort((a, b) => a - b);
+        y = (cotas.length ? cotas[Math.floor((cotas.length - 1) * .25)] : 0) + .02;
+        for (const q of cajas) if (q.caja[0] < caja[2] && q.caja[2] > caja[0] && q.caja[1] < caja[3] && q.caja[3] > caja[1]) y = Math.max(y, q.y + .012);
+        // A menos de 1 cm de una superficie del modelo que pisa, la lámina parpadearía (misma profundidad): se sube hasta librarlas todas.
+        const pisadas = [...new Set(cotas.map(c => Math.round(c * 1000) / 1000))];
+        for (let k = 0; k < 40; k++) { const h = pisadas.find(h => Math.abs(y - h) < .0099); if (h === undefined) break; y = h + .01; }
+      }
+      cajas.push({caja, capa, y});
+      const contorno = s.puntos.map(p => new THREE.Vector2(p[0], p[1])), v = [], idx = [];
+      for (const p of s.puntos) v.push(p[0], y, p[1], 0, 1, 0);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(contorno, [])) {
+        const arriba = (s.puntos[b][1] - s.puntos[a][1]) * (s.puntos[c][0] - s.puntos[a][0]) - (s.puntos[b][0] - s.puntos[a][0]) * (s.puntos[c][1] - s.puntos[a][1]) > 0;
+        idx.push(a, arriba ? b : c, arriba ? c : b); }
+      const color = s.color || (SUELO[s.tipo] || SUELO.pavimento)[0];
+      plano_(s.tipo + (s.color || ''), color).agregar(v, idx);
+      plano_(s.tipo + (s.color || ''), color).tipo = s.tipo;
+    });
+    const laminas = new THREE.Group(); laminas.name = 'Suelo_observado';
+    for (const {color, acc} of planos.values()) laminas.add(...acc.mallas('Suelo_observado_' + acc.tipo, material('Suelo_observado_' + acc.tipo, color)));
+    if (laminas.children.length) g.add(laminas);
+    if (construcciones.children.length) g.add(construcciones);
+    return g;
+  }
+  /** Libera la geometría y los materiales de un grupo devuelto por `exportable`. */
+  function liberar(grupo) { grupo.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); }); }
+
   return {
-    efectos, acabado, vida, suelos, vestir, conectarControles, modoPlano,
+    efectos, acabado, vida, suelos, vestir, conectarControles, modoPlano, exportable, liberar,
     /** Dibuja con otro renderer (el del plano 2D) sin la inyección del acabado: sus sombreadores son los originales. */
     crudo(dibujar) { acabado.sinInyeccion(true); try { return dibujar(); } finally { acabado.sinInyeccion(false); } },
     render() { efectos.render(); },

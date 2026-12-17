@@ -6,13 +6,13 @@ La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 
 
 ## Capa de vista · 16 diciembre 2026
 
-El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al GLB, al plano 2D ni a las rutas**:
+El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al plano 2D ni a las rutas**. Del GLB sólo forma parte una versión ligera del arbolado observado (grupo `Entorno_observado`, ver «Capa observada dentro del GLB»):
 
 - `efectos.js`, `efectos-solar.js` y add-ons de three r160 (MIT) en `vendor/`: cielo, hora del día, nublado y efectos opcionales.
 - `lotes-vista.js`: dibujo por lotes de piezas repetidas (rendimiento).
 - `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
 - `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
-- `vista-unidad.js`: capa de vista común de las otras cuatro unidades (cielo, acabados, azoteas, arbolado, autos y suelo observado); sólo vista, no entra al GLB ni al plano.
+- `vista-unidad.js`: capa de vista común de las otras cuatro unidades (cielo, acabados, azoteas, arbolado, autos y suelo observado); no entra al plano; al exportar, `exportable()` añade al GLB la versión ligera de arbolado, suelo y construcciones observadas.
 - `muestreo_aereo.py`: genera `referencia-aerea.js` de cualquier unidad sin navegador y, con `--laminas`, los pares «aérea | plano» por zona para la revisión (siempre fuera del repositorio).
 - `referencia-zona-1/2/3.js`: vegetación observada a mano por franja (hileras, árboles, claros y setos); `referencia-aerea.js` las reúne.
 - `vida-vista.js` + `referencia-aerea.js`: arbolado y autos decorativos. Los datos de `referencia-aerea.js` se estiman con `muestreo-aereo.html` a partir de Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG); la imagen sólo se consulta, no se guarda ni se redistribuye.
@@ -194,3 +194,14 @@ Para Claude: las apps pueden usar el GLB con el grupo integrado o regenerarlo co
 ## Marca de agua repetida · cinco unidades
 
 El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones distribuidas por la maqueta, en el color oficial de esta unidad y con opacidad 0,84. Se conserva la casilla `showCopyright`; Guardar cambios actualiza GLB, PNG y JSON. Configuración en `copyrightStyle`; distribución en `copyright-layout.js`. Detalles, colores, pruebas e instrucciones para móvil en `../COPYRIGHT_CAMPUS.md`. No cambia la georreferencia, escala ni encuadre del plano.
+
+## Capa observada dentro del GLB · 16 diciembre 2026
+
+La app (KMP con Filament, Flutter con model-viewer) sólo empaqueta el GLB, así que «Guardar cambios» y «Guardar modelo .GLB» añaden al exportar una **versión ligera** de lo observado en la imagen aérea, bajo el grupo `Entorno_observado` al final del modelo: 1,178 árboles (sin suelos ni construcciones: aquí no hay `SUELOS`).
+
+- **Árboles**: mallas fusionadas por tono (`Troncos_observados`, `Copas_observadas_N`); por árbol, una copa de 20 caras y un fuste de 4 lados, con la misma posición, radio y altura que en el visor. glTF básico: sin instancias, texturas ni extensiones.
+- **Suelos**: láminas por tipo (`Suelo_observado_<tipo>`), apoyadas 2 cm sobre el suelo bajo del modelo, escalonadas 1.2 cm donde se enciman y nunca a menos de 1 cm de una superficie del modelo que pisen, porque glTF no tiene `polygonOffset` y dos caras a la misma altura parpadean.
+- **Construcciones sin modelar**: `Construccion_observada_N`, con la planta y el tono observados y la altura supuesta.
+- No viajan el cielo, los acabados, los tonos de azotea ni los autos. El plano 2D y `campus_editado.json` no cambian.
+- Aquí: 29 nodos y 33,144 triángulos más; el GLB pasa de 11.5 → 12.3 MB (+0.8 MB, igual en la variante sin marca). El resto del modelo queda idéntico nodo por nodo.
+- Son referencias visuales sin levantamiento (`extras.aproximado`): no tienen ID de edificio ni entran a rutas o búsquedas.

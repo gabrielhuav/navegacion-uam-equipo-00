@@ -67,11 +67,11 @@ El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones d
 
 ## Revisión por zonas contra la imagen aérea · 16 diciembre 2026
 
-Capa **sólo de vista** (no entra al GLB, al plano 2D ni a `campus_editado.json`; la app no cambia). La monta `../campus/vista-unidad.js` desde `app.js`: cielo con hora y nublado, acabados, azoteas con el tono observado, arbolado, autos y el suelo que la imagen muestra y el modelo no trae.
+Capa de vista (no entra al plano 2D ni a `campus_editado.json`). **Desde el 16 de diciembre de 2026 el GLB lleva una versión ligera de su arbolado, suelo y construcciones observadas** para que la app los muestre (ver «Capa observada dentro del GLB» más abajo); el cielo, los acabados y los autos siguen siendo sólo del visor. La monta `../campus/vista-unidad.js` desde `app.js`: cielo con hora y nublado, acabados, azoteas con el tono observado, arbolado, autos y el suelo que la imagen muestra y el modelo no trae.
 
 - `referencia-aerea.js`: generado con `python campus/muestreo_aereo.py campus-xochimilco` (Esri World Imagery z19, consulta del 16 de diciembre de 2026). Un tono por azotea (32 de 37; W, AP_1, AP_2, AP_4 y AB conservan el del modelo), 3,449 manchas de copa y el tono de cubierta de cada construcción observada. La imagen no se guarda en el repositorio.
 - `referencia-zona-1/2/3.js`: observaciones a mano por tercio (norte, centro, sur): 17 árboles, 13 claros y 32 superficies (7 estacionamientos, vialidades, la trotapista de tierra, una cancha, plazas y 8 construcciones sin modelar).
-- Las 8 construcciones que la imagen muestra y el modelo no tiene se dibujan como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m). No son edificios del modelo: no tienen ID, no se seleccionan y no se exportan.
+- Las 8 construcciones que la imagen muestra y el modelo no tiene se dibujan como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m). No son edificios del modelo: no tienen ID, no se seleccionan; en el GLB viajan como contexto bajo `Entorno_observado`.
 - Controles nuevos: Hora, Nublado, Efectos y la casilla «Autos estacionados».
 
 ### Discrepancias del modelo que quedan a decisión (no se movió nada)
@@ -86,3 +86,14 @@ Coordenadas en metros del modelo (x al oriente, z al sur), precisión ±3 m.
 6. **Vialidades**: el andador del modelo en x 60…68, z 215…440 es una vialidad con vehículos; la vialidad oriente va en x 100…115 entre z −110 y −40 (modelo: 112…126); el carril poniente sigue pegado a la barda hasta z ≈ 300.
 7. **Huellas**: ALMACEN es más corto (su techo termina en z ≈ −62, la huella en −53); U está simplificado (son varios cuerpos de teja y dos cubiertas blancas); AP_4 y el borde poniente de H difieren 3–5 m, en el límite de la precisión.
 8. **Otros**: la plaza del modelo al norte de C (x 42…79, z −110…−97) y la glorieta ajardinada en (75, 400) no se distinguen; la franja de pavimento en x −140…−132, z 80…460 cae fuera del predio; los jardines H–M y G–B son irregulares, con andadores curvos y una glorieta en (−40, −95).
+
+## Capa observada dentro del GLB · 16 diciembre 2026
+
+La app (KMP con Filament, Flutter con model-viewer) sólo empaqueta el GLB, así que «Guardar cambios» y «Guardar modelo .GLB» añaden al exportar una **versión ligera** de lo observado en la imagen aérea, bajo el grupo `Entorno_observado` al final del modelo: 1,936 árboles, 24 superficies y 8 construcciones de contexto.
+
+- **Árboles**: mallas fusionadas por tono (`Troncos_observados`, `Copas_observadas_N`); por árbol, una copa de 20 caras y un fuste de 4 lados, con la misma posición, radio y altura que en el visor. glTF básico: sin instancias, texturas ni extensiones.
+- **Suelos**: láminas por tipo (`Suelo_observado_<tipo>`), apoyadas 2 cm sobre el suelo bajo del modelo, escalonadas 1.2 cm donde se enciman y nunca a menos de 1 cm de una superficie del modelo que pisen, porque glTF no tiene `polygonOffset` y dos caras a la misma altura parpadean.
+- **Construcciones sin modelar**: `Construccion_observada_N`, con la planta y el tono observados y la altura supuesta.
+- No viajan el cielo, los acabados, los tonos de azotea ni los autos. El plano 2D y `campus_editado.json` no cambian.
+- Aquí: 38 nodos y 54,394 triángulos más; el GLB pasa de 12.3 → 13.3 MB (+1.1 MB, igual en la variante sin marca). El resto del modelo queda idéntico nodo por nodo.
+- Son referencias visuales sin levantamiento (`extras.aproximado`): no tienen ID de edificio ni entran a rutas o búsquedas.
