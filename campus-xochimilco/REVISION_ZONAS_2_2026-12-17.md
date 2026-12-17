@@ -11,7 +11,7 @@ Rejilla de 2 × 6 sobre el área ocupada por edificios y arbolado (x −158…15
 | Z01 | — (lindero sur) | 1 tronco sobre la cancha aproximada 0 | Se quita |
 | Z02 | AP_1, AP_2, AP_4, AP_5 | 1 tronco bajo la cubierta del pórtico de Bombas (3.5 m) | Se quita |
 | Z03–Z05 | Z, BA_BB, T, J, AP_3, Velaria, E, H, Almacén, A | Sin troncos sobre azotea, cubierta ni cancha | — |
-| Z06 | C, M | 13 troncos sobre la azotea de C (6.7–7.7 m), en una franja de unos 11 m junto a su fachada sur | Se quitan; ver pendientes |
+| Z06 | C, M | 13 troncos sobre el cuerpo bajo de C con tragaluces (6.7–7.7 m), en una franja de unos 11 m | Se quitan; ver pendientes |
 | Z07–Z09 | D, G, W bis, U, B, K, I, V, F, W, Cómputo, O | Sin problemas | — |
 | Z10 | P | 1 tronco bajo el paño volado de «Árbol de peces» en F (13.8 m) | Se quita |
 | Z11 | N, R, Máquinas, S, Q | Sin problemas | — |
@@ -32,6 +32,6 @@ Lo comparte con las otras unidades: `campus/vista-unidad.js` pasa a `vida.planta
 
 ## Pendiente (requiere imagen aérea, fotos o decisión de Gabriel)
 
-- **C (Z06):** 13 árboles observados caen dentro de la huella de C, en fila junto a su fachada sur. O la huella de C se extiende de más hacia el sur, o C tiene ahí un patio o una parte baja que el modelo no tiene. Mover o recortar la huella no es decisión mía: queda para Gabriel con esta evidencia (troncos entre z −105 y −94, x 47–81; azotea a 6.7–7.7 m).
+- **C (Z06):** 13 árboles observados caen sobre el cuerpo bajo de C con tragaluces. O ese cuerpo está más grande de lo real, o ahí hay un patio o jardín que el modelo no tiene, o las copas reales sólo lo cubren desde fuera. Mover o recortar la huella no es decisión mía: queda para Gabriel con esta evidencia (troncos entre z −105 y −94, x 47–81; azotea a 6.7–7.7 m).
 - Contrastar huellas, alturas, estacionamientos, construcciones de contexto y bordes zona por zona.
 - Confirmar qué troncos sobre pavimento son árboles en cajete.

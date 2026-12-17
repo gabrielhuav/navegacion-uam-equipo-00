@@ -2,7 +2,7 @@
 
 ## Revisión por zonas, segunda ronda · 17 diciembre 2026
 
-Doce zonas sobre el área real del campus, con capturas antes y después. Salen 17 árboles observados que caían sobre la azotea de C, una cancha, las cubiertas de dos pórticos y el paño volado de F. Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. La huella de C queda para decisión y lo que requiere la imagen aérea, pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+Doce zonas sobre el área real del campus, con capturas antes y después. Salen 17 árboles observados que caían sobre el cuerpo bajo de C, una cancha, las cubiertas de dos pórticos y el paño volado de F. Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. El cuerpo bajo de C queda para decisión y lo que requiere la imagen aérea, pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
 
 ## Revisión de diciembre de 2026
 
