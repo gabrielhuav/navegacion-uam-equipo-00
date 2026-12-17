@@ -12,6 +12,8 @@ El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **n
 - `lotes-vista.js`: dibujo por lotes de piezas repetidas (rendimiento).
 - `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
 - `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
+- `vista-unidad.js`: capa de vista común de las otras cuatro unidades (cielo, acabados, azoteas, arbolado, autos y suelo observado); sólo vista, no entra al GLB ni al plano.
+- `muestreo_aereo.py`: genera `referencia-aerea.js` de cualquier unidad sin navegador y, con `--laminas`, los pares «aérea | plano» por zona para la revisión (siempre fuera del repositorio).
 - `referencia-zona-1/2/3.js`: vegetación observada a mano por franja (hileras, árboles, claros y setos); `referencia-aerea.js` las reúne.
 - `vida-vista.js` + `referencia-aerea.js`: arbolado y autos decorativos. Los datos de `referencia-aerea.js` se estiman con `muestreo-aereo.html` a partir de Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG); la imagen sólo se consulta, no se guarda ni se redistribuye.
 

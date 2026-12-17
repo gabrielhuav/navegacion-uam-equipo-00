@@ -1,0 +1,210 @@
+// vista-unidad.js · Capa de vista común de Cuajimalpa, Iztapalapa, Lerma y Xochimilco.
+// Reúne lo que en Azcapotzalco está repartido en app.js: cielo con hora del día (efectos.js), acabados y azoteas observadas
+// (acabado-vista.js), arbolado y autos (vida-vista.js) y el suelo observado en la imagen aérea.
+// Sólo vista: todo cuelga de `scene` o se inyecta en el sombreador. Nada entra a `world`, de modo que el GLB, el plano 2D y
+// campus_editado.json salen igual que antes y la app móvil no cambia.
+import * as THREE from 'three';
+import {createEfectos, formatoHora} from 'efectos';
+import {crearAcabado} from 'acabado-vista';
+import {crearVida} from 'vida-vista';
+
+// Suelo observado: superficies que la imagen aérea muestra y el modelo no trae (estacionamientos, plazas, canchas…).
+// tipo → [color, clase de acabado, admite árboles observados].
+const SUELO = {
+  asfalto:         ['#4b4e51', 'asfalto',   false],
+  estacionamiento: ['#505356', 'asfalto',   false],
+  pavimento:       ['#c8c1ad', 'concreto',  true],
+  concreto:        ['#b7b4a8', 'concreto',  true],
+  adoquin:         ['#a8776a', 'terracota', true],
+  tierra:          ['#9c8660', 'pasto',     true],
+  pasto:           ['#86a474', 'pasto',     true],
+  cancha:          ['#3f8a5c', 'pintura',   false],
+  tartan:          ['#a5533f', 'pintura',   false],
+  duela:           ['#4d7fb0', 'pintura',   false],
+  agua:            ['#5d8a95', 'pintura',   false],
+  huella:          ['#b4b5ad', 'concreto',  false],   // construcción visible en la imagen y ausente del modelo: volumen bajo de contexto
+};
+
+const dentro = (x, z, poly) => { let v = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j];
+    if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) v = !v; }
+  return v; };
+const azarDe = semilla => { let s = semilla >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+
+/**
+ * renderer, scene, hemi, sun: los del visor. getCamera(): cámara activa. plano: {xMin, xMax, zMin, zMax}.
+ * referencia: módulo referencia-aerea.js de la unidad ({AZOTEAS, ARBOLADO, HILERAS, ARBOLES, CLAROS, SETOS, SUELOS, TONOS_HUELLA}).
+ * efectos: instancia propia de createEfectos si la unidad ya la tiene (Cuajimalpa); si no, se crea aquí.
+ * opciones: {efectos: {...createEfectos}, ocupacion, alturaSuelos}.
+ */
+export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, referencia = {}, efectos = null, opciones = {}}) {
+  efectos = efectos || createEfectos({renderer, scene, getCamera, getSun: () => sun, hemi, fog: scene.fog,
+    opciones: {exposicion: .8, ambiente: .62, exposicionNoche: 1.9, ambienteNoche: 2.6, entornoIntensidad: .2, ...(opciones.efectos || {})}});
+  const acabado = crearAcabado({scene});
+  const vida = crearVida({scene, vestir: acabado.vestir});
+  const suelos = new THREE.Group(); suelos.name = 'Suelo_observado_del_visor'; scene.add(suelos);
+  const materiales = new Map();
+  const material = tipo => {
+    if (!materiales.has(tipo)) {
+      const [color, clase] = SUELO[tipo] || SUELO.pavimento;
+      const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6});
+      acabado.vestir(m, clase); materiales.set(tipo, m);
+    }
+    return materiales.get(tipo);
+  };
+  let resumen = {};
+
+  const cubiertas = new Map();
+  const cubierta = color => {
+    if (!cubiertas.has(color)) { const m = new THREE.MeshStandardMaterial({color, roughness: .9, metalness: 0}); acabado.vestir(m, 'concreto'); cubiertas.set(color, m); }
+    return cubiertas.get(color);
+  };
+  const muro = new THREE.MeshStandardMaterial({color: '#c4c1b6', roughness: .95, metalness: 0}); acabado.vestir(muro, 'concreto');
+
+  /**
+   * Dibuja las superficies observadas como láminas a ras de suelo, en el orden dado (las últimas quedan encima).
+   * Las «huellas» (construcciones que la imagen muestra y el modelo no tiene) se levantan como volúmenes bajos de contexto:
+   * planta y tono de cubierta observados, altura supuesta (`alto`, 3.6 m si no se indica). No son edificios del modelo.
+   */
+  function tenderSuelos(lista, altura) {
+    for (const m of suelos.children) m.geometry.dispose();
+    suelos.clear();
+    let nHuella = 0;
+    lista.forEach((s, i) => {
+      if (!s.puntos || s.puntos.length < 3) return;
+      const forma = new THREE.Shape();
+      s.puntos.forEach((p, k) => k ? forma.lineTo(p[0], -p[1]) : forma.moveTo(p[0], -p[1]));
+      forma.closePath();
+      const cx = s.puntos.reduce((a, p) => a + p[0], 0) / s.puntos.length, cz = s.puntos.reduce((a, p) => a + p[1], 0) / s.puntos.length;
+      const piso = altura ? altura(cx, cz) || 0 : 0;
+      let malla;
+      if (s.tipo === 'huella') {
+        const tono = s.color || referencia.TONOS_HUELLA?.[nHuella] || SUELO.huella[0]; nHuella++;
+        malla = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {depth: s.alto ?? 3.6, bevelEnabled: false}), [cubierta(tono), muro]);
+        malla.position.y = piso; malla.castShadow = true;
+        malla.userData = {aproximado: true, uso: 'Construcción observada en la imagen aérea y sin levantamiento: volumen de contexto con altura supuesta. No forma parte del modelo exportado.'};
+      } else {
+        malla = new THREE.Mesh(new THREE.ShapeGeometry(forma), material(s.tipo));
+        malla.position.y = piso + (opciones.alturaSuelos ?? .125) + i * .0006; malla.renderOrder = 1;
+        malla.userData = {aproximado: true, uso: 'Superficie observada en la imagen aérea; no forma parte del modelo exportado.'};
+      }
+      malla.rotation.x = -Math.PI / 2; malla.receiveShadow = true; malla.name = 'Suelo_observado_' + s.tipo;
+      suelos.add(malla);
+    });
+  }
+
+  /** Autos decorativos en los estacionamientos observados: hileras dobles con pasillo, sólo dentro del contorno. */
+  function autosObservados(lista) {
+    const azar = azarDe(771199), salida = [];
+    for (const s of lista) {
+      if (s.tipo !== 'estacionamiento' || !s.puntos || s.puntos.length < 3) continue;
+      const giro = (s.giro || 0) * Math.PI / 180, c = Math.cos(giro), sn = Math.sin(giro);   // giro: eje de las hileras respecto a +x, en grados
+      const local = s.puntos.map(([x, z]) => [x * c + z * sn, -x * sn + z * c]);
+      const u0 = Math.min(...local.map(p => p[0])), u1 = Math.max(...local.map(p => p[0])), v0 = Math.min(...local.map(p => p[1])), v1 = Math.max(...local.map(p => p[1]));
+      const ocupacion = s.ocupacion ?? .6, pasillo = s.pasillo ?? 6.4;
+      for (let v = v0 + 2.9, fila = 0; v < v1 - 2.6; v += fila % 2 ? pasillo + 5.2 : 5.2, fila++) {
+        for (let u = u0 + 1.6; u < u1 - 1.4; u += 2.55) {
+          const a = [azar(), azar(), azar(), azar()];
+          if (a[0] > ocupacion) continue;
+          const esquinas = [[u - 1, v - 2.4], [u + 1, v - 2.4], [u + 1, v + 2.4], [u - 1, v + 2.4]];
+          if (!esquinas.every(q => dentro(q[0], q[1], local))) continue;
+          salida.push({x: u * c - v * sn, z: u * sn + v * c, giro: Math.atan2(-sn, c) + (fila % 2 ? Math.PI : 0), a});
+        }
+      }
+    }
+    return salida;
+  }
+
+  /** Mapa cenital del suelo del modelo (2 px = 1 m, colores planos): dónde hay área verde o tierra para el arbolado. */
+  function mapaDeSuelo(world, ocultar) {
+    const E = 2, ancho = Math.round((plano.xMax - plano.xMin) * E), fondo = Math.round((plano.zMax - plano.zMin) * E);
+    const destino = new THREE.WebGLRenderTarget(ancho, fondo), px = new Uint8Array(ancho * fondo * 4);
+    const cam = new THREE.OrthographicCamera(plano.xMin, plano.xMax, -plano.zMin, -plano.zMax, 1, 2500);
+    cam.position.set(0, 1000, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+    const ocultos = [...ocultar, world.getObjectByName('Marca_copyright_modelo'), vida.grupo, suelos].filter(Boolean).map(node => ({node, visible: node.visible}));
+    const salir = efectos.modoPlano(), fog = scene.fog; acabado.activar(false);
+    for (const o of ocultos) o.node.visible = false; scene.fog = null;
+    try { renderer.setRenderTarget(destino); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(destino, 0, 0, ancho, fondo, px); }
+    finally { renderer.setRenderTarget(null); for (const o of ocultos) o.node.visible = o.visible; scene.fog = fog; salir(); acabado.activar(true); destino.dispose(); }
+    const tono = v => Math.pow(v / 255, 1 / 2.2), verde = new Uint8Array(ancho * fondo);
+    for (let k = 0, n = 0; n < verde.length; k += 4, n++) { const R = tono(px[k]), G = tono(px[k + 1]), B = tono(px[k + 2]);
+      verde[n] = (G > R * 1.03 && G > B * 1.06) || (R > B * 1.2 && G > R * .8 && G > B * 1.1 && R + G + B < 2.25) ? 1 : 0; }
+    return (x, z) => { const i = Math.floor((x - plano.xMin) * E), j = Math.floor((plano.zMax - z) * E); return i >= 0 && j >= 0 && i < ancho && j < fondo && verde[j * ancho + i] === 1; };
+  }
+
+  /**
+   * Llamar al terminar de generar el campus. world: raíz del modelo; vegetation: grupo de árboles del modelo;
+   * data, X, Z: datos y conversión de la unidad; ocultar: nodos que no deben salir en el mapa de suelo (ayudas de edición…);
+   * altura(x, z): cota del terreno si la unidad tiene relieve.
+   */
+  function vestir({world, vegetation, data, X, Z, ocultar = [], altura = null}) {
+    const cuenta = acabado.aplicar(world);
+    const huella = (b, p) => [X(p[0]) + (b.offsetX || 0), Z(p[1]) + (b.offsetZ || 0)];
+    acabado.azoteas(data.buildings.map(b => ({id: b.id, color: referencia.AZOTEAS?.[b.id] || b.roof,
+      poligonos: (b.polygons || []).map(poly => poly.map(p => huella(b, p))),
+      rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
+    const observados = referencia.SUELOS || [];
+    tenderSuelos(observados, altura);
+    const autos = vida.estacionar(world, opciones.ocupacion ?? .62, {altura});
+    autos.push(...vida.autosEn(autosObservados(observados), {altura}));
+    // Árboles del modelo: no se enciman con los observados.
+    const caja = new THREE.Box3(), centro = new THREE.Vector3(), delModelo = [];
+    for (const n of vegetation?.children || []) { caja.setFromObject(n); if (!caja.isEmpty()) { caja.getCenter(centro); delModelo.push([centro.x, centro.z, 3.2]); } }
+    const modeloVerde = mapaDeSuelo(world, [vegetation, ...ocultar]);
+    const vedados = [...observados.filter(s => !(SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos), ...(data.courts || []).map(poly => poly.map(p => [X(p[0]), Z(p[1])]))];
+    const admitidos = observados.filter(s => (SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos);
+    const esVerde = (x, z) => !vedados.some(poly => dentro(x, z, poly)) && (modeloVerde(x, z) || admitidos.some(poly => dentro(x, z, poly)));
+    esVerde.cercano = (x, z, radio = 4) => { let mejor = null, d2 = radio * radio;
+      for (let dz = -radio; dz <= radio; dz += .5) for (let dx = -radio; dx <= radio; dx += .5) { const d = dx * dx + dz * dz; if (d < d2 && esVerde(x + dx, z + dz)) { d2 = d; mejor = [x + dx, z + dz]; } }
+      return mejor; };
+    // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
+    const fijos = [...(referencia.ARBOLES || [])];
+    for (const [x0, z0, x1, z1, paso, radio] of referencia.HILERAS || []) {
+      const largo = Math.hypot(x1 - x0, z1 - z0) || 1, n = Math.max(1, Math.round(largo / paso)), nx = -(z1 - z0) / largo, nz = (x1 - x0) / largo;
+      for (let i = 0; i <= n; i++) { const d = ((i * 7) % 3 - 1) * .9; fijos.push([x0 + (x1 - x0) * i / n + nx * d, z0 + (z1 - z0) * i / n + nz * d, radio * (.9 + ((i * 5) % 4) * .06)]); }
+    }
+    vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura});
+    sincronizar();
+    resumen = {materiales: cuenta, suelos: suelos.children.length, ...vida.cuenta};
+    return resumen;
+  }
+
+  const casilla = id => typeof document === 'undefined' ? null : document.getElementById(id);
+  function sincronizar() {
+    const arboles = casilla('trees'), autos = casilla('autos');
+    if (arboles) vida.arboles.visible = arboles.checked;
+    if (autos) vida.autos.visible = autos.checked;
+  }
+
+  /** Conecta los controles de «Ambiente» y «Capas» que existan en la página (hora, nublado, efectosPost, autos, trees). */
+  function conectarControles(mensaje = () => {}) {
+    const hh = casilla('hora'), nn = casilla('nublado'), pp = casilla('efectosPost');
+    const pintar = () => { if (casilla('horaTxt') && hh) casilla('horaTxt').textContent = formatoHora(Number(hh.value)); if (casilla('nubladoTxt') && nn) casilla('nubladoTxt').textContent = Math.round(nn.value * 100) + ' %'; };
+    if (hh) { hh.value = efectos.getHora(); hh.oninput = () => { efectos.setHora(Number(hh.value)); pintar(); }; hh.onchange = () => efectos.actualizarEntorno(); }
+    if (nn) { nn.value = efectos.getNublado(); nn.oninput = () => { efectos.setNublado(Number(nn.value)); pintar(); }; nn.onchange = () => efectos.actualizarEntorno(); }
+    if (pp) pp.onchange = () => { efectos.usePost = pp.checked; pp.checked = efectos.usePost; mensaje(efectos.usePost ? 'Efectos activados: más carga de GPU.' : 'Efectos desactivados.'); };
+    for (const id of ['trees', 'autos']) casilla(id)?.addEventListener('change', sincronizar);
+    pintar();
+  }
+
+  /**
+   * Para exportar el plano 2D o el modelo: luz original, colores planos y sin capas de vista. Devuelve la función que lo deshace.
+   * Llamar antes de copiar renderer.toneMappingExposure al render del plano.
+   */
+  function modoPlano() {
+    const salir = efectos.modoPlano(), ocultos = [vida.grupo, suelos].map(node => ({node, visible: node.visible}));
+    acabado.activar(false); for (const o of ocultos) o.node.visible = false;
+    let listo = false;
+    return () => { if (listo) return; listo = true; for (const o of ocultos) o.node.visible = o.visible; acabado.activar(true); salir(); };
+  }
+
+  return {
+    efectos, acabado, vida, suelos, vestir, conectarControles, modoPlano,
+    /** Dibuja con otro renderer (el del plano 2D) sin la inyección del acabado: sus sombreadores son los originales. */
+    crudo(dibujar) { acabado.sinInyeccion(true); try { return dibujar(); } finally { acabado.sinInyeccion(false); } },
+    render() { efectos.render(); },
+    resize(w, h, pr = renderer.getPixelRatio()) { efectos.resize(w, h, pr); },
+    norte(n) { if (n && Number.isFinite(n.x) && Number.isFinite(n.z)) { efectos.setNorte(n); acabado.orientar(n); } },
+    get resumen() { return {...resumen}; },
+  };
+}

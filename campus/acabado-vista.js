@@ -15,7 +15,7 @@ function textura(nombre) {
   const t = {tex: {value: blanca}, media: {value: new THREE.Vector3(1, 1, 1)}, lista: {value: 0}};
   texturas.set(nombre, t);
   if (typeof document === 'undefined') return t;
-  new THREE.TextureLoader().load(globalThis.TEXTURAS_EMBEBIDAS?.[nombre] || './texturas/' + nombre + '.jpg', img => {
+  new THREE.TextureLoader().load(globalThis.TEXTURAS_EMBEBIDAS?.[nombre] || (globalThis.TEXTURAS_BASE || './texturas/') + nombre + '.jpg', img => {
     img.wrapS = img.wrapT = THREE.RepeatWrapping; img.colorSpace = THREE.SRGBColorSpace; img.anisotropy = 8;
     const c = document.createElement('canvas'); c.width = c.height = 8;
     const x = c.getContext('2d'); x.drawImage(img.image, 0, 0, 8, 8);
@@ -188,7 +188,7 @@ function pintarAzoteas(huellas, marco, porDefecto = '#8f9479') {
   const px = 2, lienzo = document.createElement('canvas');
   lienzo.width = Math.round((marco.xMax - marco.xMin) * px); lienzo.height = Math.round((marco.zMax - marco.zMin) * px);
   const g = lienzo.getContext('2d'), c = new THREE.Color(), tono = {h: 0, s: 0, l: 0};
-  for (const {id, color, rects} of huellas) {
+  for (const {id, color, rects = [], poligonos = []} of huellas) {
     let semilla = 7; for (const ch of id) semilla = (semilla * 131 + ch.charCodeAt(0)) >>> 0;
     const azar = () => (semilla = (semilla * 1664525 + 1013904223) >>> 0) / 4294967296;
     c.set(color || porDefecto).getHSL(tono, THREE.SRGBColorSpace);
@@ -210,6 +210,33 @@ function pintarAzoteas(huellas, marco, porDefecto = '#8f9479') {
         g.fillStyle = azar() < .5 ? '#b9bbb3' : '#8d8f88'; g.fillRect(ex, ey, ew, eh);
       }
       g.strokeStyle = hsl(.16, -.08); g.lineWidth = 2; g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); // pretil
+    }
+    // Huellas poligonales (unidades trazadas desde OSM): el mismo tratamiento, recortado al contorno.
+    for (const poly of poligonos) {
+      if (poly.length < 3) continue;
+      const pts = poly.map(([px0, pz0]) => [(px0 - marco.xMin) * px, (pz0 - marco.zMin) * px]);
+      const x = Math.min(...pts.map(q => q[0])), y = Math.min(...pts.map(q => q[1])), w = Math.max(...pts.map(q => q[0])) - x, h = Math.max(...pts.map(q => q[1])) - y;
+      const trazo = () => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); };
+      g.save(); trazo(); g.lineWidth = 4; g.strokeStyle = hsl(0); g.stroke(); g.clip();
+      g.fillStyle = hsl(0); g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      for (let i = 0, n = Math.round(w * h / 26); i < n; i++) {
+        g.fillStyle = hsl((azar() - .55) * .16, 0, .35); const r = 1 + azar() * 5;
+        g.beginPath(); g.arc(x + azar() * w, y + azar() * h, r, 0, Math.PI * 2); g.fill();
+      }
+      // Las juntas siguen el lado más largo del contorno.
+      let lado = [1, 0], largo = 0;
+      pts.forEach((q, i) => { const s = pts[(i + 1) % pts.length], d = Math.hypot(s[0] - q[0], s[1] - q[1]); if (d > largo) { largo = d; lado = [(s[0] - q[0]) / d, (s[1] - q[1]) / d]; } });
+      const cx = x + w / 2, cy = y + h / 2, alcance = Math.hypot(w, h) / 2;
+      g.strokeStyle = hsl(-.07, 0, .5); g.lineWidth = 1;
+      for (let k = -alcance + 8 + azar() * 6; k < alcance; k += 15 + azar() * 4) {
+        g.beginPath(); g.moveTo(cx + lado[0] * k - lado[1] * alcance, cy + lado[1] * k + lado[0] * alcance); g.lineTo(cx + lado[0] * k + lado[1] * alcance, cy + lado[1] * k - lado[0] * alcance); g.stroke();
+      }
+      for (let i = 0, n = Math.round(w * h / 2600); i < n; i++) {
+        const ex = x + 6 + azar() * Math.max(1, w - 14), ey = y + 6 + azar() * Math.max(1, h - 14), ew = 3 + azar() * 4, eh = 3 + azar() * 3;
+        g.fillStyle = 'rgba(40,42,38,.45)'; g.fillRect(ex + 1.5, ey + 1.5, ew, eh);
+        g.fillStyle = azar() < .5 ? '#b9bbb3' : '#8d8f88'; g.fillRect(ex, ey, ew, eh);
+      }
+      g.restore(); trazo(); g.strokeStyle = hsl(.16, -.08); g.lineWidth = 2; g.stroke();   // pretil
     }
   }
   const mapa = new THREE.CanvasTexture(lienzo);
@@ -271,7 +298,7 @@ export function crearAcabado({scene, norte = null} = {}) {
     },
     /** Da acabado de una clase ('follaje', 'pintura', 'metal'…) a un material propio de la vista. */
     vestir(material, clase) { if (!tratados.has(material) && CLASES[clase]) { inyectar(material, clase); tratados.add(material); } return material; },
-    /** huellas: [{id, color, rects: [[x0, z0, x1, z1]…]}] en metros del modelo; marco: {xMin, xMax, zMin, zMax}. */
+    /** huellas: [{id, color, rects: [[x0, z0, x1, z1]…], poligonos: [[[x, z]…]…]}] en metros del modelo; marco: {xMin, xMax, zMin, zMax}. */
     azoteas(huellas, marco) { if (typeof document !== 'undefined') pintarAzoteas(huellas, marco); },
     /** false mientras se exporta el plano 2D: colores planos y sin suelo de entorno. */
     activar(valor) { interruptor.value = valor ? 1 : 0; if (entorno) entorno.visible = !!valor; },

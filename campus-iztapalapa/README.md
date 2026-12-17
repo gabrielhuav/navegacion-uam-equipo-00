@@ -78,3 +78,24 @@ Para Claude: las apps pueden usar el GLB con el grupo integrado o regenerarlo co
 ## Marca de agua repetida · cinco unidades
 
 El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones distribuidas por la maqueta, en el color oficial de esta unidad y con opacidad 0,84. Se conserva la casilla `showCopyright`; Guardar cambios actualiza GLB, PNG y JSON. Configuración en `copyrightStyle`; distribución en `copyright-layout.js`. Detalles, colores, pruebas e instrucciones para móvil en `../COPYRIGHT_CAMPUS.md`. No cambia la georreferencia, escala ni encuadre del plano.
+
+## Revisión por zonas contra la imagen aérea · 16 diciembre 2026
+
+Capa **sólo de vista** (no entra al GLB, al plano 2D ni a `campus_editado.json`; la app no cambia). La monta `../campus/vista-unidad.js` desde `app.js`: cielo con hora y nublado, acabados, azoteas con el tono observado, arbolado, autos y el suelo que la imagen muestra y el modelo no trae.
+
+- `referencia-aerea.js`: generado con `python campus/muestreo_aereo.py campus-iztapalapa` (Esri World Imagery z19, consulta del 16 de diciembre de 2026). Guarda un tono por azotea (9 de 18; el resto estaba en sombra o bajo copas y conserva el color del modelo), 2,657 manchas de copa y el tono de cubierta de cada construcción observada. La imagen no se guarda en el repositorio.
+- `referencia-zona-1/2/3.js`: observaciones a mano por franja (norte, núcleo, sur): 3 hileras, 17 árboles, 13 claros y 71 superficies (8 estacionamientos, 6 vialidades, pista, canchas, plazas, baldíos y 31 construcciones sin modelar).
+- Las 31 construcciones que la imagen muestra y el modelo no tiene se dibujan como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m). No son edificios del modelo: no tienen ID, no se seleccionan y no se exportan.
+- Controles nuevos: Hora, Nublado, Efectos y la casilla «Autos estacionados».
+
+### Discrepancias del modelo que quedan a decisión (no se movió nada)
+
+Coordenadas en metros del modelo (x al oriente, z al sur), precisión ±3 m.
+
+1. **Edificios grandes sin huella**: tragaluces azules x −147…−66, z −99…−39; cuadrado con paneles solares x −162…−112, z −53…14; azotea roja con lucernario x −54…−1, z 151…217; cuerpo blanco x −71…−44, z 141…194; techo claro x −73…−31, z 222…260; nave abovedada x −88…−54, z 326…392; dos naves ocres x −107…−52, z −119…−93. Entre z 140 y 395 hay unas 20 construcciones más.
+2. **Huellas corridas hacia el oriente**: A unos 7–8 m (imagen x 48…101; modelo 54…111), H unos 9 m (imagen x 75…116; modelo 83…126), AS unos 5 m, R unos 3 m y 8 m al sur. Junto con la calle de 12 m que corre dentro del lindero oriente (de x 144, z 58 a x 86, z 250), sugiere que el lindero oriente está 8–12 m de más o que esa calle es vialidad interna.
+3. **Huellas incompletas**: T tiene una barra sur (x −143…−70, z 128…158) que sobresale 14 m; E tiene un cuerpo oriente hasta x −5; F llega a x −50; H tiene un cuerpo nororiente (x 115…139, z 6…24); AT y W se ven 4–6 m al sur.
+4. **Zona deportiva**: al campo del estadio le faltan 28 m al norte (imagen ≈ (−7,−393), (48,−379), (14,−273), (−39,−287)); falta la pista; la cancha sintética sur es 15–20 m más ancha al poniente que la real e invade el estacionamiento; faltan cuatro canchas azules (x 79…125, z −254…−185) y dos de arena (x 21…66, z −232…−196); el trapecio verde x −114…−40, z < −120 cae sobre estacionamiento y naves.
+5. **Vialidades**: el acceso poniente real entra en z −273 (el modelo lo pone en z −245, dentro del estacionamiento); la vialidad gris del modelo en x 28…35, z −120…−30 no existe: la real cruza en diagonal de (−122, −100) a (84, −46).
+6. **Estacionamientos**: el modelo no trae ninguno. Se observaron el poniente (x −183…−85, z −262…−97), el oriente (x 47…105, z −123…−50) y cuatro al sur.
+7. **Dudas**: la nave blanca del brazo suroriente (x −15…40, z 290…333) puede ser del vecino; los techos de la esquina nororiente (x 151…174, z −420…−398) quedan sobre el lindero; la pista podría ser tezontle.

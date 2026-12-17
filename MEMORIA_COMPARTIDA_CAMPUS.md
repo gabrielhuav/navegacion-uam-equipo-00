@@ -730,3 +730,28 @@ Rama `feature/web-github-pages`, desde `main` en `be57da2`. Los cinco visores UA
 La [revisión de 1,300 zonas](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.
 
 La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM crecen en conjunto 363,953 bytes. Los siete croquis ligeros del IPN suman 132 lugares seleccionables. Los trece registros detallan 100 zonas de revisión por plantel, con sectores y recintos que pueden compartir el mismo edificio seleccionable.
+
+## 16 de diciembre de 2026 — revisión por zonas contra la imagen aérea en las demás unidades (Iztapalapa entregada)
+
+Petición de Gabriel: aplicar a Cuajimalpa, Iztapalapa, Lerma y Xochimilco la revisión por zonas hecha en Azcapotzalco, con commit y push por unidad y un antes/después de cada una.
+
+**Decisiones.**
+- La mejora es una **capa sólo de vista** común, `campus/vista-unidad.js`, que cada `app.js` monta con `crearVistaUnidad(...)`: cielo con hora (`efectos.js`), acabados y azoteas (`acabado-vista.js`), arbolado y autos (`vida-vista.js`) y el suelo observado. Cuelga de `scene`, nunca de `world`: el GLB, el plano 2D y `campus_editado.json` salen iguales y la app no cambia.
+- La referencia aérea se genera sin navegador con `python campus/muestreo_aereo.py campus-<unidad>` (Esri World Imagery z19): un tono por azotea, manchas de copa y, con `--laminas <carpeta fuera del repo>`, pares «aérea | plano» por zona con rejilla en metros del modelo. El raster y las láminas no se guardan en el repositorio.
+- Cada zona la revisa un subagente que sólo mira láminas y escribe `referencia-zona-N.js`. Además de hileras, árboles, claros y setos hay una lista nueva, `SUELOS`: polígonos de lo que la imagen muestra y el modelo no trae (estacionamiento, asfalto, pavimento, concreto, adoquín, tierra, pasto, cancha, tartán, duela, agua y **huella**).
+- Una **huella** es una construcción visible que el modelo no tiene. Se dibuja como volumen bajo de contexto: planta y tono de cubierta observados (`TONOS_HUELLA`), altura supuesta de 3.6 m salvo `alto`. No es un edificio del modelo. Agregar, mover o corregir huellas del modelo lo decide Gabriel; las discrepancias quedan listadas en el README de cada unidad.
+- En `acabado-vista.js` las azoteas aceptan huellas poligonales y las texturas pueden venir de otra carpeta (`TEXTURAS_BASE`) o incrustadas; en `vida-vista.js` los autos se colocan entre rayas `Cajón` cuando no hay topes y admiten cota de terreno. El camino de Azcapotzalco no cambia.
+
+**Iztapalapa (entregada).** 289 teselas, 9 de 18 azoteas con tono, 2,657 manchas de copa; tres zonas con 3 hileras, 17 árboles, 13 claros y 71 superficies, de ellas 31 construcciones sin modelar. Ajustes de conjunto tras ver el visor: claro frente al oriente de T (los árboles tapaban la fachada documentada) y la explanada entre L y A como concreto en vez de asfalto.
+
+**Evidencia.**
+- «Guardar cambios» con el código anterior (copia de `f639e63`) y con el nuevo: `UAM_Iztapalapa.glb`, `plano_2d.png` y `campus_editado.json` idénticos byte a byte. Lo mismo en Lerma y Xochimilco. Entre dos corridas del mismo código el plano puede variar en 2 píxeles: es ruido del render, no de la capa.
+- Comprobadores en verde: los 9 de Azcapotzalco, `verificar-alumbrado-uam.mjs`, `sitio-web/verificar.mjs`, los cuatro de perímetro/empalmes de las unidades, 19 pruebas de `campus/validacion` y sus seis auditorías.
+- Visores autónomos reconstruidos (`campus`, `campus-iztapalapa`, `campus-lerma`, `campus-xochimilco`); el de Iztapalapa abre sin errores de consola.
+- `verificar-campus-unidades.mjs`, `verificar-copyright-campus.mjs`, `verificar-campus-lerma.mjs`, `verificar-campus-xochimilco.mjs` y `verificar-revision-sedes.py` **ya fallaban en `f639e63`** antes de este trabajo (comprobado en una copia limpia) y no están en la integración continua. Quedan como pendiente aparte.
+
+**Pendientes.**
+- Lerma y Xochimilco: capa integrada y zonas revisadas en el árbol de trabajo; faltan su revisión de conjunto, capturas, README y commit.
+- Cuajimalpa: sólo existe `referencia-zona-1.js`; su `app.js` se integra a mano porque ya tiene efectos, relieve y vegetación propios.
+- Las alturas de las huellas son supuestas. Los giros de los estacionamientos observados son estimados.
+- No se publicó nada nuevo en GitHub Pages: la publicación vigente sigue siendo la de Azcapotzalco.
