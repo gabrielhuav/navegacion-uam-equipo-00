@@ -1,6 +1,6 @@
 # Salones UAM 0.6.1 (12): candidata para Producción
 
-Estado al 17 de diciembre de 2026: **paquete compilado y firmado; subido a Play Console y guardado en Producción, sin enviar a revisión**. Este archivo se sustituye por `PUBLICACION.md` cuando la versión esté en la tienda.
+Estado al 17 de diciembre de 2026: **paquete compilado y firmado; enviado a revisión de Google para Producción el 17 de diciembre de 2026; todavía no publicado**. Este archivo se sustituye por `PUBLICACION.md` cuando la versión esté en la tienda.
 
 | Dato | Valor |
 | --- | --- |
@@ -36,5 +36,5 @@ Estado al 17 de diciembre de 2026: **paquete compilado y firmado; subido a Play 
 
 ## Pendiente
 
-- Pulsar «Enviar 1 cambio a revisión» y, cuando Google apruebe, publicar el cambio.
+- El 17 de diciembre de 2026 el propietario aprobó el envío y se pulsó «Enviar 1 cambio a revisión». Falta que Google apruebe y, con la publicación administrada activa, publicar el cambio desde «Descripción general de la publicación».
 - Sustituir este archivo por `PUBLICACION.md` cuando la versión esté en la tienda.
