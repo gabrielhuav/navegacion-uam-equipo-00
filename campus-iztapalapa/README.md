@@ -2,7 +2,7 @@
 
 ## Revisión por zonas, segunda ronda · 17 diciembre 2026
 
-Quince zonas sobre el área real del campus, con capturas antes y después. Salen los árboles observados que caían bajo dos cubiertas ligeras, sobre las azoteas de L y W y sobre una cancha (dos se corren menos de 1 m al verde). Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. Lo que requiere la imagen aérea quedó pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+Quince zonas sobre el área real del campus, con capturas antes y después. Salen los árboles observados que caían bajo dos cubiertas ligeras y sobre la azotea de W; el de una cancha y uno vecino se corren menos de 1 m al verde. Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. Lo que requiere la imagen aérea quedó pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
 
 ## Perímetro y andadores exteriores · 29 noviembre 2026
 

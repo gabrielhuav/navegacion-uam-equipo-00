@@ -15,7 +15,7 @@ Rejilla de 2 × 2 sobre el área ocupada por edificios y arbolado (x −122…13
 
 ## Cambio
 
-`campus/vista-unidad.js` pasa a `vida.plantar()` un `vedado`: ningún tronco observado bajo una azotea (más de 1.5 m sobre el terreno), bajo una cubierta ni sobre una superficie deportiva. 257 → 245 árboles observados. Los demás árboles no se mueven.
+`campus/vista-unidad.js` pasa a `vida.plantar()` un `vedado`: ningún tronco observado bajo una azotea (más de 2.5 m sobre el terreno; setos y jardineras no cuentan), bajo una cubierta ni sobre una superficie deportiva. 257 → 245 árboles observados. Los demás árboles no se mueven.
 
 ## Evidencia
 
