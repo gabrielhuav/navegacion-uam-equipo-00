@@ -64,10 +64,10 @@ fun App(
     val sistemaOscuro = isSystemInDarkTheme()
     // Lo último que se eligió en «Tema ▾»; la primera vez, claro u oscuro como el teléfono.
     var oscuro by rememberSaveable { mutableStateOf(Preferencias.leer("oscuro")?.toBoolean() ?: sistemaOscuro) }
-    var unidad by rememberSaveable { mutableStateOf(Preferencias.leerEnum("unidad", Unidad.AZCAPOTZALCO)) }
+    var unidad by rememberSaveable { mutableStateOf(Unidad.desdeNombre(Preferencias.leer("unidad"))) }
     var iluminacion by rememberSaveable { mutableStateOf(Preferencias.leerEnum("iluminacion", Iluminacion.AUTOMATICA)) }
     // La unidad cuyo campus se ve; puede ser otra que la del color (se pregunta al cambiar de unidad).
-    var sede by rememberSaveable { mutableStateOf(Preferencias.leerEnum("sede", Unidad.AZCAPOTZALCO)) }
+    var sede by rememberSaveable { mutableStateOf(Unidad.desdeNombre(Preferencias.leer("sede"))) }
     var preguntar by remember { mutableStateOf<Unidad?>(null) }
     // Configuración: el modo desarrollador permite quitar la marca de agua del plano, del 3D y de la app.
     var desarrollador by rememberSaveable { mutableStateOf(Preferencias.leer("desarrollador")?.toBoolean() ?: false) }
@@ -185,7 +185,7 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                // Rutas: sólo donde hay red de caminos (por ahora Azcapotzalco y ESCOM); desde el P4 también en 3D.
+                // Rutas en las vistas disponibles donde hay red de caminos (Azcapotzalco).
                 if (red != null && (vista != Vista.TRES_D || sede.carpeta != null)) {
                     ExtendedFloatingActionButton(onClick = {
                         rutaTexto = ""

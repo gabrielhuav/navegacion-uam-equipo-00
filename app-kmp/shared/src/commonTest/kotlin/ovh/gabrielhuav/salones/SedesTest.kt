@@ -4,12 +4,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Las cinco unidades y la ESCOM: cuáles tienen croquis y qué dice el mensaje en cada una. */
+/** Las cinco unidades UAM: cuáles tienen croquis y qué dice el mensaje en cada una. */
 class SedesTest {
     @Test
-    fun lasCincoUnidadesYLaEscomTienenCroquis() {
+    fun lasCincoUnidadesTienenCroquis() {
         assertEquals(
-            listOf("azcapotzalco", "cuajimalpa", "iztapalapa", "lerma", "xochimilco", "escom"),
+            listOf("azcapotzalco", "cuajimalpa", "iztapalapa", "lerma", "xochimilco"),
             Unidad.entries.map { it.carpeta },
         )
     }
@@ -26,8 +26,9 @@ class SedesTest {
     }
 
     @Test
-    fun laEscomEsDelIpnNoDeLaUam() {
-        assertEquals("Estás en la ESCOM (IPN).", describir(Unidad.ESCOM.centro, Unidad.ESCOM))
-        assertEquals("Estás en la UAM Lerma.", describir(Unidad.LERMA.centro, Unidad.LERMA))
+    fun unPlantelRetiradoVuelveAAzcapotzalcoYSigueRecordandoLasUnidadesUam() {
+        assertEquals(Unidad.AZCAPOTZALCO, Unidad.desdeNombre("ESCOM"))
+        assertEquals(Unidad.AZCAPOTZALCO, Unidad.desdeNombre(null))
+        Unidad.entries.forEach { assertEquals(it, Unidad.desdeNombre(it.name)) }
     }
 }

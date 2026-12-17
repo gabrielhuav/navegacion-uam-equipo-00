@@ -20,7 +20,7 @@ internal fun cargarGaleria(
             FloatArray(a.length()) { a.getDouble(it).toFloat() }
         } }
     }
-    val d = json.optJSONObject("destinos") ?: json.getJSONObject("destinos_escom")
+    val d = json.getJSONObject("destinos")
     val destinos = clases.filter { d.has(it) }.associateWith { d.getString(it) }
     val configuracion = if (corpus == CorpusReconocimiento.ACTUAL) null else json.getJSONObject("configuracion")
     if (configuracion == null) {
@@ -29,8 +29,7 @@ internal fun cargarGaleria(
         return Galeria(clases, prototipos, destinos, json.getDouble("umbral_no_se").toFloat(), umbrales)
     }
     // Las etiquetas nuevas no crean automáticamente destinos: sólo se admiten los IDs del mapa del campus.
-    val carpeta = if (reconocedor.prefijo == "escom") "escom" else "azcapotzalco"
-    val idsDestino = leerRed(assets.open("campus/$carpeta/rutas.json").use { it.readBytes().decodeToString() })
+    val idsDestino = leerRed(assets.open("campus/azcapotzalco/rutas.json").use { it.readBytes().decodeToString() })
         .destinos.map { it.id }.toSet()
     require(destinos.values.all { it in idsDestino }) { "Destino ajeno al mapa del campus" }
     val fotos = json.optJSONObject("identificadores_foto")?.let { ids ->

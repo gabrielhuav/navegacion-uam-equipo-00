@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:salones_uam/tema.dart';
 import 'package:salones_uam/ubicacion.dart';
@@ -12,7 +13,6 @@ void main() {
       'iztapalapa',
       'lerma',
       'xochimilco',
-      'escom',
     ]);
   });
 
@@ -28,7 +28,18 @@ void main() {
     expect(texto, endsWith(' km de la UAM Cuajimalpa.'));
   });
 
-  test('la ESCOM es del IPN, no de la UAM', () {
-    expect(describir(Unidad.escom.centro, Unidad.escom), 'Estás en la ESCOM (IPN).');
+  test('un plantel retirado vuelve a Azcapotzalco y conserva el tema guardado', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({
+      'sede': 'escom',
+      'unidad': 'lerma',
+      'oscuro': true,
+      'iluminacion': 'noche',
+    });
+    await cargarAjustesTema();
+    expect(ajustesTema.value.sede, Unidad.azcapotzalco);
+    expect(ajustesTema.value.unidad, Unidad.lerma);
+    expect(ajustesTema.value.oscuro, isTrue);
+    expect(ajustesTema.value.iluminacion, Iluminacion.noche);
   });
 }

@@ -12,11 +12,13 @@ class GaleriaCorpusTest {
     private val y = floatArrayOf(0f, 1f)
 
     @Test
-    fun laOpcionInicialConservaLosArchivosOriginalesDeCadaCampus() {
+    fun lasTresOpcionesConservanLosArchivosDeAzcapotzalco() {
         assertEquals(CorpusReconocimiento.ACTUAL, CorpusReconocimiento.desdeId(null))
         assertEquals(CorpusReconocimiento.ACTUAL, CorpusReconocimiento.desdeId("opcion_antigua"))
-        assertEquals("reconocimiento/escom_galeria.json", CorpusReconocimiento.ACTUAL.archivo(reconocedorDe(Unidad.ESCOM)!!))
-        assertEquals("reconocimiento/corpus/maestro/uam_azcapotzalco.json", CorpusReconocimiento.MAESTRO.archivo(reconocedorDe(Unidad.AZCAPOTZALCO)!!))
+        val reconocedor = assertNotNull(reconocedorDe(Unidad.AZCAPOTZALCO))
+        assertEquals("reconocimiento/uam_azcapotzalco_galeria.json", CorpusReconocimiento.ACTUAL.archivo(reconocedor))
+        assertEquals("reconocimiento/corpus/maestro/uam_azcapotzalco.json", CorpusReconocimiento.MAESTRO.archivo(reconocedor))
+        assertEquals("reconocimiento/corpus/combinado/uam_azcapotzalco.json", CorpusReconocimiento.COMBINADO.archivo(reconocedor))
     }
 
     @Test

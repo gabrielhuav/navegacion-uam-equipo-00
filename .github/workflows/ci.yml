@@ -86,6 +86,7 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      - run: python3 ../verificar-apk-uam.py flutter build/app/outputs/flutter-apk/app-debug.apk
 
   kmp:
     name: KMP · pruebas y APK de Android
@@ -106,6 +107,7 @@ jobs:
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
       - if: github.event_name == 'pull_request'
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug -PsalonesPrueba=true
+      - run: python3 ../verificar-apk-uam.py kmp androidApp/build/outputs/apk/debug/androidApp-debug.apk
       - name: Preparar el APK que se instala junto a la app de Google Play
         if: github.event_name == 'pull_request'
         run: |
