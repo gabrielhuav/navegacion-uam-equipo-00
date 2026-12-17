@@ -1,5 +1,9 @@
 # UAM Cuajimalpa · Croquis inicial de Práctica 3
 
+## Revisión por zonas, segunda ronda · 17 diciembre 2026
+
+Cuatro zonas sobre el área real del campus, con capturas antes y después. Salen los 12 árboles observados que caían sobre la cancha de fútbol de pasto sintético; nada más cambia (JSON y planos iguales, mismos nodos en los GLB). Lo que requiere la imagen aérea quedó pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+
 ## Revisión por zonas de noviembre de 2026
 
 Desde Vasco de Quiroga se distingue el filtro de la portería, la franja roja que une las canchas con la explanada y el frente de vidrio que recibe al peatón. La cancha de básquetbol, el muro de contención y las dos cubiertas longitudinales tienen detalles nuevos referidos a sus propias huellas. [Comparativas, fuentes y pendientes de las seis zonas](REVISION_POR_ZONAS.md).

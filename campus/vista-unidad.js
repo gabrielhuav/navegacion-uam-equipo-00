@@ -171,7 +171,22 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
       const largo = Math.hypot(x1 - x0, z1 - z0) || 1, n = Math.max(1, Math.round(largo / paso)), nx = -(z1 - z0) / largo, nz = (x1 - x0) / largo;
       for (let i = 0; i <= n; i++) { const d = ((i * 7) % 3 - 1) * .9; fijos.push([x0 + (x1 - x0) * i / n + nx * d, z0 + (z1 - z0) * i / n + nz * d, radio * (.9 + ((i * 5) % 4) * .06)]); }
     }
-    vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura});
+    // Ningún tronco bajo la azotea de un edificio, bajo una cubierta ni sobre una cancha (revisión por zonas, 17 dic 2026).
+    // Los pisos bajos de un conjunto (patios, atrios a menos de 1.5 m) sí admiten árboles.
+    const ids = new Set(data.buildings.map(b => b.id)), techos = [], canchas = [];
+    world.updateMatrixWorld(true);
+    world.traverse(o => {
+      if (!o.isMesh) return;
+      let edificio = false; for (let n = o; n && n !== world; n = n.parent) { if (n.userData?.arbol || n.userData?.decorativo || n === vegetation) return; if (ids.has(n.userData?.id) && n.userData.floors !== undefined) edificio = true; }
+      const caja = new THREE.Box3().setFromObject(o);
+      if (edificio || /^Cubierta/i.test(o.name)) techos.push([o, caja]);
+      else if (/^(Pasto_sintetico|Cancha_|Campo_futbol|Multicancha|Duela)/i.test(o.name) && !/murete|linea|línea|red|poste/i.test(o.name)) canchas.push([o, caja]);
+    });
+    const rayo = new THREE.Raycaster(), abajo = new THREE.Vector3(0, -1, 0), desde = new THREE.Vector3();
+    const bajo = (lista, x, z) => { const m = lista.filter(([, c]) => x >= c.min.x && x <= c.max.x && z >= c.min.z && z <= c.max.z).map(([o]) => o);
+      if (!m.length) return null; rayo.set(desde.set(x, 600, z), abajo); return rayo.intersectObjects(m, false)[0]; };
+    const vedado = (x, z) => { if (bajo(canchas, x, z)) return true; const h = bajo(techos, x, z); return !!h && h.point.y > (altura?.(x, z) ?? 0) + 1.5; };
+    vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura, vedado});
     sincronizar();
     resumen = {materiales: cuenta, suelos: suelos.children.length, ...vida.cuenta};
     return resumen;
