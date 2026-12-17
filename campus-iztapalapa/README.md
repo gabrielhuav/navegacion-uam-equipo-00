@@ -1,5 +1,9 @@
 # UAM Iztapalapa · Croquis inicial de Práctica 3
 
+## Revisión por zonas, segunda ronda · 17 diciembre 2026
+
+Quince zonas sobre el área real del campus, con capturas antes y después. Salen los árboles observados que caían bajo dos cubiertas ligeras, sobre las azoteas de L y W y sobre una cancha (dos se corren menos de 1 m al verde). Nada más cambia: JSON y planos iguales, mismos nodos en los GLB. Lo que requiere la imagen aérea quedó pendiente. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_2026-12-17.md).
+
 ## Perímetro y andadores exteriores · 29 noviembre 2026
 
 El croquis incluye reja continua sobre zócalo bajo en los cinco frentes, con vanos esquemáticos de las casetas 4, 5 y 6 y el NAO. El eje peatonal visual enlaza las llegadas de las plazas de F, Cuicacalli G y Biblioteca L. El Gallito queda como aproximación vehicular separada. Son referencias exteriores, no rutas operativas. El acceso poniente futuro y el anexo IA no se habilitan.
