@@ -15,7 +15,7 @@ Después se miró de cerca cada caso señalado.
 | Unidad | Piezas revisadas | Señaladas | Flotaban de verdad |
 | --- | --- | --- | --- |
 | Azcapotzalco | 26 120 | 106 | 2: el barandal de la rampa del pórtico de W (sin postes) y la tubería amarilla de P3 (24 cm sobre la cubierta del andador) |
-| Lerma | 28 758 | 425 | 23: el panel de cada luminaria solar quedaba 11 cm sobre su poste |
+| Lerma | 28 758 | 427 | 23: el panel de cada luminaria solar quedaba 11 cm sobre su poste |
 | Cuajimalpa | 4 212 | 0 | 0 |
 | Iztapalapa | 32 640 | 9 | 0 |
 | Xochimilco | 46 496 | 41 | 0 |
