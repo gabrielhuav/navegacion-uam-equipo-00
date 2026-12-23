@@ -24,6 +24,8 @@ En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o poste
 
 En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en las tres vistas. **Reconocer edificio** utiliza la cámara del iPhone, el modelo y las tres galerías compartidas con Android. Al aceptar una sugerencia de edificio, la app abre el selector de rutas con el destino preseleccionado.
 
+Para probar **Reconocer edificio** en un iPhone físico con Xcode 27, detén la visualización del teléfono en Device Hub y abre la cámara directamente en el iPhone. Durante el control remoto, iOS puede entregar fotogramas vacíos a las apps que usan la cámara. [Documentación de Device Hub](https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub)
+
 ## Qué cambió respecto a HolaMundoKMP
 
 | Archivo | Cambio |
