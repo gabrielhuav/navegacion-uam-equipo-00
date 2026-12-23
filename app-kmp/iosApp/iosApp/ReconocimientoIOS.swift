@@ -6,9 +6,12 @@ import CoreMotion
 import CoreVideo
 import Foundation
 import LiteRT
+import OSLog
 @preconcurrency import Shared
 import SwiftUI
 import UIKit
+
+private nonisolated let registroCamara = Logger(subsystem: "ovh.gabrielhuav.salones", category: "reconocimiento-camara")
 
 struct ReconocimientoIOS: View {
     let sede: Unidad
@@ -64,21 +67,26 @@ struct ReconocimientoIOS: View {
             .padding()
         }
         .task(id: escena) {
-            if escena == .active { modelo.iniciar(sede: sede) }
-            else { modelo.detener() }
+            if escena == .active { modelo.activar(sede: sede) }
+            else if escena == .background { modelo.detener() }
         }
         .onDisappear { modelo.detener() }
         .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.wasInterruptedNotification,
-                                                         object: modelo.motor.sesion)) { _ in
-            modelo.pausarCamara()
+                                                         object: modelo.motor.sesion)
+            .receive(on: DispatchQueue.main)) { nota in
+            let motivo = (nota.userInfo?[AVCaptureSessionInterruptionReasonKey] as? NSNumber)?.intValue
+            modelo.pausarCamara(motivo: motivo)
         }
         .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.interruptionEndedNotification,
-                                                         object: modelo.motor.sesion)) { _ in
-            if escena == .active { modelo.iniciar(sede: sede) }
+                                                         object: modelo.motor.sesion)
+            .receive(on: DispatchQueue.main)) { _ in
+            modelo.reanudarCamara()
         }
         .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.runtimeErrorNotification,
-                                                         object: modelo.motor.sesion)) { _ in
-            modelo.errorDeCamara()
+                                                         object: modelo.motor.sesion)
+            .receive(on: DispatchQueue.main)) { nota in
+            let error = nota.userInfo?[AVCaptureSessionErrorKey] as? NSError
+            modelo.errorDeCamara(codigo: error?.code)
         }
     }
 
@@ -117,7 +125,7 @@ struct ReconocimientoIOS: View {
                 .foregroundStyle(.secondary)
             }
             if let aviso = modelo.aviso { Text(aviso).font(.footnote) }
-            Text(modelo.texto).font(.subheadline)
+            Text(modelo.problemaCamara ?? modelo.texto).font(.subheadline)
             if let angulo = modelo.angulo {
                 Text(angulo).font(.footnote).foregroundStyle(.secondary)
             }
@@ -125,7 +133,7 @@ struct ReconocimientoIOS: View {
                 Link("Abrir Ajustes", destination: url)
             }
             if modelo.reintentoDisponible {
-                Button("Reintentar") { modelo.iniciar(sede: sede) }
+                Button("Reintentar") { modelo.reintentar(sede: sede) }
             }
             HStack {
                 Button("Cancelar", role: .cancel) { dismiss() }
@@ -149,6 +157,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
     @Published private(set) var cargando = true
     @Published private(set) var texto = "Cargando reconocimiento…"
     @Published private(set) var aviso: String?
+    @Published private(set) var problemaCamara: String?
     @Published private(set) var resultado: Reconocido?
     @Published private(set) var mascota: UIImage?
     @Published private(set) var angulo: String?
@@ -164,11 +173,22 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
     private var galeria: GaleriaReconocimientoIOS?
     private var generacion = UUID()
     private var activa = false
-    private var capturando = false
+    private var camaraSolicitada = false
+    private var camaraInterrumpida = false
 
     var mostrarMascota: Bool { resultado?.clase == galeria?.edificioObjetivo && resultado != nil }
 
-    func iniciar(sede: Unidad) {
+    func activar(sede: Unidad) {
+        if !activa { iniciar(sede: sede) }
+    }
+
+    func reintentar(sede: Unidad) {
+        camaraSolicitada = false
+        motor.restablecerSesion()
+        iniciar(sede: sede)
+    }
+
+    private func iniciar(sede: Unidad) {
         activa = true
         cambiarCorpus(CorpusReconocimiento.companion.desdeId(id: UserDefaults.standard.string(forKey: clave(sede))),
                       sede: sede)
@@ -185,25 +205,42 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
         ubicacion = nil
     }
 
-    func pausarCamara() {
-        guard capturando else { return }
-        invalidarCamara()
-        cargando = false
-        texto = "La cámara está temporalmente en uso."
+    func pausarCamara(motivo: Int?) {
+        guard activa, camaraSolicitada else { return }
+        registroCamara.notice("Captura interrumpida. Motivo AVFoundation: \(motivo ?? -1, privacy: .public)")
+        camaraInterrumpida = true
+        resultado = nil
+        actualizarGuia()
+        if motivo == AVCaptureSession.InterruptionReason.videoDeviceInUseByAnotherClient.rawValue {
+            problemaCamara = "Otra app está usando la cámara. Cierra esa app y vuelve a intentarlo."
+        } else if motivo == AVCaptureSession.InterruptionReason.videoDeviceNotAvailableDueToSystemPressure.rawValue {
+            problemaCamara = "El iPhone suspendió la cámara temporalmente. Vuelve a intentarlo."
+        } else {
+            problemaCamara = "La cámara no está disponible en este momento. Vuelve a intentarlo desde el iPhone."
+        }
         reintentoDisponible = true
     }
 
-    func errorDeCamara() {
-        guard capturando else { return }
-        invalidarCamara()
-        cargando = false
-        texto = "La cámara se detuvo. Vuelve a intentarlo."
+    func reanudarCamara() {
+        guard activa, camaraSolicitada, camaraInterrumpida else { return }
+        camaraInterrumpida = false
+        problemaCamara = "Restableciendo la imagen de la cámara…"
+        motor.vigilarReanudacion()
+    }
+
+    func errorDeCamara(codigo: Int?) {
+        guard activa, camaraSolicitada else { return }
+        registroCamara.error("Falló la captura. Código AVFoundation: \(codigo ?? -1, privacy: .public)")
+        resultado = nil
+        actualizarGuia()
+        problemaCamara = "La cámara se detuvo. Vuelve a intentarlo."
         reintentoDisponible = true
     }
 
     private func invalidarCamara() {
         generacion = UUID()
-        capturando = false
+        camaraSolicitada = false
+        camaraInterrumpida = false
         resultado = nil
         galeria = nil
         actualizarGuia()
@@ -213,7 +250,6 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
     func cambiarCorpus(_ elegido: CorpusReconocimiento, sede: Unidad) {
         let numero = UUID()
         generacion = numero
-        capturando = false
         corpus = elegido
         resultado = nil
         galeria = nil
@@ -222,6 +258,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
         permisoDenegado = false
         reintentoDisponible = false
         aviso = nil
+        problemaCamara = nil
         texto = "Cargando \(elegido.titulo)…"
         if mascota == nil,
            let url = Bundle.main.resourceURL?.appendingPathComponent("reconocimiento/\(ReconocimientoKt.mascotaDe(sede: sede))") {
@@ -236,10 +273,18 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
             default: permitido = false
             }
             guard self.activa, self.generacion == numero else { return }
+            self.camaraSolicitada = permitido
+            self.camaraInterrumpida = false
             self.motor.preparar(sede: sede, elegido: elegido, grabar: permitido) { [weak self] evento in
                 guard let self, self.activa, self.generacion == numero else { return }
                 switch evento {
-                case let .preparada(galeria, problema):
+                case let .camara(problema):
+                    self.permisoDenegado = !permitido
+                    if self.problemaCamara == nil {
+                        self.problemaCamara = problema
+                        self.reintentoDisponible = permitido && problema != nil
+                    }
+                case let .preparada(galeria):
                     self.cargando = false
                     self.galeria = galeria
                     self.corpus = galeria.corpus
@@ -247,11 +292,18 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                     if galeria.corpus != elegido {
                         self.aviso = "No se pudo cargar \(elegido.titulo). Se ha restaurado Actual (0.5.0)."
                     }
-                    self.permisoDenegado = !permitido
-                    self.capturando = permitido && problema == nil
-                    self.reintentoDisponible = permitido && problema != nil
-                    self.texto = problema ?? "Apunta a la fachada de un edificio de \(sede.titulo)."
+                    self.texto = "Apunta a la fachada de un edificio de \(sede.titulo)."
+                case .primerFotograma:
+                    if !self.camaraInterrumpida {
+                        self.problemaCamara = nil
+                        if self.galeria != nil { self.reintentoDisponible = false }
+                    }
+                case .sinFotogramas:
+                    guard !self.camaraInterrumpida else { return }
+                    self.problemaCamara = "El iPhone no está enviando imagen de la cámara. Vuelve a intentarlo."
+                    self.reintentoDisponible = true
                 case let .analizada(estado):
+                    guard !self.camaraInterrumpida, self.problemaCamara == nil else { return }
                     self.resultado = estado.resultado
                     self.texto = self.textoDeEstado(estado)
                     self.actualizarGuia()
@@ -351,7 +403,10 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
 
 private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     enum Evento {
-        case preparada(GaleriaReconocimientoIOS, String?)
+        case camara(String?)
+        case preparada(GaleriaReconocimientoIOS)
+        case primerFotograma
+        case sinFotogramas
         case analizada(EstadoReconocimientoIOS)
         case fallida(String)
     }
@@ -365,6 +420,9 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private var ultimo = -Double.infinity
     private var informar: (@MainActor (Evento) -> Void)?
     private var camaraConfigurada = false
+    private var revisionFotogramas = UUID()
+    private var recibioFotograma = false
+    private var cuadrosDesdeReanudacion = 7
 
     func preparar(sede: Unidad, elegido: CorpusReconocimiento, grabar: Bool,
                   informar: @escaping @MainActor (Evento) -> Void) {
@@ -372,16 +430,21 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             self.informar = informar
             self.galeria = nil
             self.ultimo = -.infinity
+            self.revisionFotogramas = UUID()
+            self.recibioFotograma = false
+            self.cuadrosDesdeReanudacion = 7
+            let problema = grabar
+                ? self.iniciarCamara()
+                : "Da permiso a la cámara en Ajustes para reconocer edificios."
+            self.publicar(.camara(problema))
+            if problema == nil { self.vigilarFotogramas() }
             do {
                 if self.extractor == nil { self.extractor = try ExtractorReconocimientoIOS() }
                 let cargada = Reconocimiento_iosKt.cargarGaleriaIOS(sede: sede, corpus: elegido)
                     ?? (elegido == .actual ? nil : Reconocimiento_iosKt.cargarGaleriaIOS(sede: sede, corpus: .actual))
                 guard let cargada else { throw ErrorReconocimientoIOS.archivo }
                 self.galeria = cargada
-                let problema = grabar
-                    ? self.iniciarCamara()
-                    : "Da permiso a la cámara en Ajustes para reconocer edificios."
-                self.publicar(.preparada(cargada, problema))
+                self.publicar(.preparada(cargada))
             } catch {
                 self.publicar(.fallida("No se pudo cargar el reconocimiento. Vuelve a elegir un corpus o usa «Ruta»."))
             }
@@ -392,7 +455,41 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
         cola.async {
             self.informar = nil
             self.galeria = nil
+            self.revisionFotogramas = UUID()
             if self.sesion.isRunning { self.sesion.stopRunning() }
+        }
+    }
+
+    func vigilarReanudacion() {
+        cola.async {
+            self.cuadrosDesdeReanudacion = 0
+            self.vigilarFotogramas()
+        }
+    }
+
+    func restablecerSesion() {
+        cola.async {
+            self.informar = nil
+            self.revisionFotogramas = UUID()
+            if self.sesion.isRunning { self.sesion.stopRunning() }
+            guard self.camaraConfigurada else { return }
+            self.sesion.beginConfiguration()
+            self.salida.setSampleBufferDelegate(nil, queue: nil)
+            self.sesion.removeOutput(self.salida)
+            self.sesion.inputs.forEach { self.sesion.removeInput($0) }
+            self.sesion.commitConfiguration()
+            self.camaraConfigurada = false
+        }
+    }
+
+    private func vigilarFotogramas() {
+        let revision = UUID()
+        revisionFotogramas = revision
+        recibioFotograma = false
+        cola.asyncAfter(deadline: .now() + 5) {
+            guard self.revisionFotogramas == revision, !self.recibioFotograma else { return }
+            registroCamara.notice("Ningún fotograma. Sesión en marcha: \(self.sesion.isRunning, privacy: .public). Interrumpida: \(self.sesion.isInterrupted, privacy: .public)")
+            self.publicar(.sinFotogramas)
         }
     }
 
@@ -410,19 +507,33 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
 
     private func iniciarCamara() -> String? {
         if !camaraConfigurada {
-            guard let dispositivo = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-                  let entrada = try? AVCaptureDeviceInput(device: dispositivo) else {
+            guard let dispositivo = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+                registroCamara.notice("No hay dispositivo de captura trasero disponible")
                 return "No hay una cámara trasera disponible en este dispositivo."
+            }
+            let entrada: AVCaptureDeviceInput
+            do {
+                entrada = try AVCaptureDeviceInput(device: dispositivo)
+            } catch {
+                registroCamara.error("No se pudo abrir la cámara. Código AVFoundation: \((error as NSError).code, privacy: .public)")
+                return "No se pudo abrir la cámara trasera. Vuelve a intentarlo."
             }
             sesion.beginConfiguration()
             if sesion.canSetSessionPreset(.hd1280x720) { sesion.sessionPreset = .hd1280x720 }
             salida.alwaysDiscardsLateVideoFrames = true
             salida.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-            guard sesion.canAddInput(entrada), sesion.canAddOutput(salida) else {
+            guard sesion.canAddInput(entrada) else {
                 sesion.commitConfiguration()
+                registroCamara.error("La sesión rechazó la entrada de video")
                 return "No se pudo configurar la cámara trasera."
             }
             sesion.addInput(entrada)
+            guard sesion.canAddOutput(salida) else {
+                sesion.removeInput(entrada)
+                sesion.commitConfiguration()
+                registroCamara.error("La sesión rechazó la salida de video")
+                return "No se pudo configurar la cámara trasera."
+            }
             sesion.addOutput(salida)
             salida.setSampleBufferDelegate(self, queue: cola)
             aplicarOrientacion()
@@ -430,13 +541,20 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             camaraConfigurada = true
         }
         if !sesion.isRunning { sesion.startRunning() }
+        registroCamara.notice("Inicio de sesión. En marcha: \(self.sesion.isRunning, privacy: .public). Interrumpida: \(self.sesion.isInterrupted, privacy: .public)")
+        if sesion.isInterrupted { return "La cámara no está disponible en este momento. Vuelve a intentarlo desde el iPhone." }
         return sesion.isRunning ? nil : "No se pudo iniciar la cámara trasera."
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard informar != nil, let cuadro = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        if !recibioFotograma {
+            recibioFotograma = true
+            registroCamara.notice("Se recibió el primer fotograma")
+            publicar(.primerFotograma)
+        }
         let ahora = ProcessInfo.processInfo.systemUptime
-        guard ahora - ultimo >= 0.3, let galeria, let extractor,
-              let cuadro = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        guard ahora - ultimo >= 0.3, let galeria, let extractor else { return }
         ultimo = ahora
         do {
             let vistas = MuestreoReconocimientoIOS.vistas(cuadro, cantidad: Int(galeria.vistasConsulta))
@@ -444,6 +562,10 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             let vectores = try vistas.map { try extractor.extraer($0) }
             guard let estado = galeria.registrar(vectores: vectores, momento: Int64(Date().timeIntervalSince1970 * 1000)) else {
                 throw ErrorReconocimientoIOS.forma
+            }
+            if cuadrosDesdeReanudacion < 7 {
+                cuadrosDesdeReanudacion += 1
+                if cuadrosDesdeReanudacion < 7 { return }
             }
             publicar(.analizada(estado))
         } catch {
@@ -532,8 +654,8 @@ private struct VistaPreviaReconocimiento: UIViewRepresentable {
             case .portraitUpsideDown: .portraitUpsideDown
             default: .portrait
             }
-            if previa.connection?.isVideoOrientationSupported == true {
-                previa.connection?.videoOrientation = orientacion
+            if let conexion = previa.connection, conexion.isVideoOrientationSupported, conexion.videoOrientation != orientacion {
+                conexion.videoOrientation = orientacion
             }
             if ultimaOrientacion != orientacion {
                 ultimaOrientacion = orientacion
