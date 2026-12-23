@@ -73,11 +73,14 @@ function iniciarVisor() {
   const centro = new Vector3();
   const desplazamientoCamara = new Vector3();
   const punto = new Vector3();
+  const encuadres = new Map();
   let configuracion;
   let estadoAplicado;
   let archivoSolicitado;
   let modelo;
   let abortarPeticion;
+  let cargaEnCurso = Promise.resolve();
+  let falloCarga = false;
   let coloresOriginales = new Map();
   let escalaPlano = 1;
   let ancho = 1;
@@ -156,17 +159,26 @@ function iniciarVisor() {
     });
   }
 
-  function encuadrar() {
+  function guardarEncuadre({ sede, inclinada }) {
+    encuadres.set(sede, { inclinada, posicion: camara.position.clone(), objetivo: controles.target.clone() });
+  }
+
+  function encuadrar(encuadreAnterior) {
     if (!modelo) return;
-    const [norteX, norteZ] = configuracion.norte;
-    const elevacion = (configuracion.inclinada ? 39 : 80) * Math.PI / 180;
+    const { norte: [norteX, norteZ], inclinada } = estadoAplicado;
+    const elevacion = (inclinada ? 39 : 80) * Math.PI / 180;
     const semiFov = camara.fov * Math.PI / 360;
     const fovLimitante = Math.min(semiFov, Math.atan(Math.tan(semiFov) * camara.aspect));
     const distancia = escalaPlano * 1.03 / Math.sin(fovLimitante);
     const alSur = distancia * Math.cos(elevacion);
     desplazamientoCamara.set(-norteX * alSur, distancia * Math.sin(elevacion), -norteZ * alSur);
-    controles.target.copy(centro);
-    camara.position.copy(centro).add(desplazamientoCamara);
+    if (encuadreAnterior?.inclinada === inclinada) {
+      controles.target.copy(encuadreAnterior.objetivo);
+      camara.position.copy(encuadreAnterior.posicion);
+    } else {
+      controles.target.copy(centro);
+      camara.position.copy(centro).add(desplazamientoCamara);
+    }
     controles.maxDistance = Math.max(distancia * 4, escalaPlano * 8);
     controles.minDistance = escalaPlano * 0.06;
     camara.near = Math.max(0.05, escalaPlano * 0.0005);
@@ -218,13 +230,22 @@ function iniciarVisor() {
     for (const geometria of geometrias) geometria.dispose();
   }
 
-  async function cargarModelo(conservarCamara) {
+  function solicitarModelo(archivo) {
     abortarPeticion?.abort();
     const peticion = new AbortController();
     abortarPeticion = peticion;
-    const estadoInicial = configuracion;
+    archivoSolicitado = archivo;
+    falloCarga = false;
+    // GLTFLoader no puede cancelar una decodificación iniciada. Esperar evita retener dos escenas a la vez.
+    cargaEnCurso = cargaEnCurso.then(() => {
+      if (!peticion.signal.aborted) return cargarModelo(archivo, peticion.signal);
+    });
+  }
+
+  async function cargarModelo(archivo, signal) {
     if (modelo) {
       escena.remove(modelo);
+      renderer.renderLists.dispose();
       soltarModelo(modelo);
       modelo = null;
       coloresOriginales.clear();
@@ -234,10 +255,10 @@ function iniciarVisor() {
     pedirDibujo();
 
     try {
-      const respuesta = await fetch(estadoInicial.archivo, { signal: peticion.signal });
+      const respuesta = await fetch(archivo, { signal });
       if (!respuesta.ok) throw new Error('El paquete no contiene el modelo.');
       const gltf = await lectorGLB.parseAsync(await respuesta.arrayBuffer(), '');
-      if (peticion.signal.aborted) {
+      if (signal.aborted) {
         soltarModelo(gltf.scene);
         return;
       }
@@ -261,11 +282,11 @@ function iniciarVisor() {
       });
       escena.add(modelo);
       iluminar();
-      if (!conservarCamara || configuracion.inclinada !== estadoInicial.inclinada
-          || configuracion.reinicio !== estadoInicial.reinicio) encuadrar();
+      encuadrar(encuadres.get(estadoAplicado.sede));
       pedirDibujo();
     } catch (error) {
-      if (peticion.signal.aborted) return;
+      if (signal.aborted) return;
+      falloCarga = true;
       mostrarEstado('No se pudo abrir el modelo 3D de esta unidad.');
       console.error(error);
     }
@@ -289,16 +310,18 @@ function iniciarVisor() {
 
   return nuevoEstado => {
     if (configuracion?.secuencia > nuevoEstado.secuencia) return;
+    const estabaVisible = configuracion?.visible;
     configuracion = nuevoEstado;
     if (!nuevoEstado.visible) return;
     const anterior = estadoAplicado;
-    const reencuadrar = anterior?.inclinada !== nuevoEstado.inclinada || anterior?.reinicio !== nuevoEstado.reinicio;
+    const reencuadrar = anterior?.sede === nuevoEstado.sede
+      && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio);
     estadoAplicado = nuevoEstado;
+    if (reencuadrar) encuadres.delete(nuevoEstado.sede);
     iluminar();
-    if (archivoSolicitado !== nuevoEstado.archivo) {
-      const conservarCamara = modelo && !reencuadrar && anterior.tituloModelo === nuevoEstado.tituloModelo;
-      archivoSolicitado = nuevoEstado.archivo;
-      cargarModelo(conservarCamara);
+    if (archivoSolicitado !== nuevoEstado.archivo || (!estabaVisible && falloCarga)) {
+      if (modelo && !reencuadrar) guardarEncuadre(anterior);
+      solicitarModelo(nuevoEstado.archivo);
       return;
     }
     if (reencuadrar) encuadrar();

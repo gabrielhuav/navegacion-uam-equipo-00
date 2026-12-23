@@ -102,6 +102,7 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
         secuencia += 1
         let estado: [String: Any] = [
             "secuencia": secuencia,
+            "sede": carpeta,
             "archivo": "/campus/\(carpeta)/\(archivo)",
             "tituloModelo": tituloModelo,
             "norte": norte,

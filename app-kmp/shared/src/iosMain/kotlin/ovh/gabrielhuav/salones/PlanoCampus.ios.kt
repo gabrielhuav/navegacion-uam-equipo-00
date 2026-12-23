@@ -113,7 +113,7 @@ internal fun PlanoCampus(
             val puntosRuta = remember(proyeccion, ruta) { ruta?.puntos.orEmpty().map(proyeccion::punto) }
             val puntoUbicacion = remember(proyeccion, ubicacion) { ubicacion?.let(proyeccion::punto) }
             val puntoEnfocado = remember(proyeccion, enfocar) {
-                enfocar?.let(proyeccion::punto)?.takeIf { it.x in 0f..ancho && it.y in 0f..alto }
+                enfocar?.let(proyeccion::punto)?.takeIf(proyeccion::contiene)
             }
             val ancla = (puntoEnfocado ?: Offset(ancho / 2f, alto / 2f)) - Offset(ancho / 2f, alto / 2f)
             val anclaGirada = Offset(
@@ -175,6 +175,12 @@ internal fun PlanoCampus(
 }
 
 /** Invierte el mismo ajuste afín de las tres esquinas que se usa sobre el mapa base. */
+fun ubicacionEnPlanoIos(sede: Unidad, ubicacion: Ubicacion): Boolean {
+    val geo = leerGeorreferenciaCampus(sede) ?: return false
+    val proyeccion = ProyeccionPlano(geo)
+    return proyeccion.contiene(proyeccion.punto(ubicacion))
+}
+
 private class ProyeccionPlano(private val geo: Georreferencia) {
     private val origen = posicionEnTeselas(geo.superiorIzquierda)
     private val derecha = posicionEnTeselas(geo.superiorDerecha)
@@ -184,6 +190,9 @@ private class ProyeccionPlano(private val geo: Georreferencia) {
     private val bx = abajo.first - origen.first
     private val by = abajo.second - origen.second
     private val determinante = ax * by - ay * bx
+
+    fun contiene(punto: Offset): Boolean =
+        punto.x in 0f..geo.ancho.toFloat() && punto.y in 0f..geo.alto.toFloat()
 
     fun punto(ubicacion: Ubicacion): Offset {
         val (x, y) = posicionEnTeselas(ubicacion)

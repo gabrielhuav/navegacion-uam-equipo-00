@@ -221,12 +221,12 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
     private var ultimaNoche: Boolean? = null
     private var regionCampus: CValue<MKMapRect>? = null
     private var requiereCentrar = false
-    private var tamanoEncuadrado: Pair<Double, Double>? = null
     private var anotacion: MKPointAnnotation? = null
 
     init {
         delegate = delegadoMapa
         pitchEnabled = false
+        rotateEnabled = false
     }
 
     fun mostrar(sede: Unidad, centro: Ubicacion, centrar: Int, proveedor: Int, noche: Boolean, conMarca: Boolean) {
@@ -273,13 +273,12 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
     }
 
     private fun aplicarEncuadre() {
+        if (!requiereCentrar) return
         val encuadre = regionCampus ?: return
-        val tamano = bounds.useContents { size.width to size.height }
-        val (ancho, alto) = tamano
-        if (ancho < 80.0 || alto < 80.0 || (!requiereCentrar && tamano == tamanoEncuadrado)) return
+        val (ancho, alto) = bounds.useContents { size.width to size.height }
+        if (ancho < 80.0 || alto < 80.0) return
 
         requiereCentrar = false
-        tamanoEncuadrado = tamano
         val margenes = UIEdgeInsetsMake(24.0, 24.0, 30.0, 24.0)
         setVisibleMapRect(encuadre, edgePadding = margenes, animated = false)
     }

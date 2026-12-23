@@ -300,6 +300,8 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                     }
                 case .sinFotogramas:
                     guard !self.camaraInterrumpida else { return }
+                    self.resultado = nil
+                    self.actualizarGuia()
                     self.problemaCamara = "El iPhone no está enviando imagen de la cámara. Vuelve a intentarlo."
                     self.reintentoDisponible = true
                 case let .analizada(estado, pocaLuz):
@@ -314,6 +316,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                 case let .fallida(mensaje):
                     self.cargando = false
                     self.resultado = nil
+                    self.galeria = nil
                     self.texto = mensaje
                     self.reintentoDisponible = true
                     self.actualizarGuia()
@@ -377,11 +380,12 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                 self.actualizarGuia()
                 return
             }
-            let rumbo = atan2(este, norte) * 180 / .pi
+            let rumbo = (atan2(este, norte) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
             if let anterior = self.rumboCamara {
                 let cambio = ReconocimientoKt.diferenciaAngulo(a: rumbo, b: anterior)
-                guard abs(cambio) > 0.5 else { return }
-                self.rumboCamara = anterior + cambio * 0.2
+                let suave = (anterior + 0.2 * cambio + 360).truncatingRemainder(dividingBy: 360)
+                guard abs(ReconocimientoKt.diferenciaAngulo(a: suave, b: anterior)) > 0.5 else { return }
+                self.rumboCamara = suave
             } else {
                 self.rumboCamara = rumbo
             }
@@ -425,7 +429,8 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private var informar: (@MainActor (Evento) -> Void)?
     private var camaraConfigurada = false
     private var revisionFotogramas = UUID()
-    private var recibioFotograma = false
+    private let toleranciaSinFotogramas: TimeInterval = 5
+    private var ultimoFotograma: TimeInterval?
     private var cuadrosDesdeReanudacion = 7
     private var cuadrosOscuros = 0
 
@@ -436,7 +441,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             self.galeria = nil
             self.ultimo = -.infinity
             self.revisionFotogramas = UUID()
-            self.recibioFotograma = false
+            self.ultimoFotograma = nil
             self.cuadrosDesdeReanudacion = 7
             self.cuadrosOscuros = 0
             let problema = grabar
@@ -492,9 +497,24 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private func vigilarFotogramas() {
         let revision = UUID()
         revisionFotogramas = revision
-        recibioFotograma = false
-        cola.asyncAfter(deadline: .now() + 5) {
-            guard self.revisionFotogramas == revision, !self.recibioFotograma else { return }
+        ultimoFotograma = nil
+        verificarFotogramas(revision: revision, tras: toleranciaSinFotogramas)
+    }
+
+    private func verificarFotogramas(revision: UUID, tras espera: TimeInterval) {
+        cola.asyncAfter(deadline: .now() + espera) { [weak self] in
+            guard let self, self.revisionFotogramas == revision else { return }
+            if let ultimoFotograma = self.ultimoFotograma {
+                let tiempoSinCuadros = ProcessInfo.processInfo.systemUptime - ultimoFotograma
+                if tiempoSinCuadros < self.toleranciaSinFotogramas {
+                    let restante = self.toleranciaSinFotogramas - tiempoSinCuadros
+                    self.verificarFotogramas(revision: revision, tras: max(0.1, restante))
+                    return
+                }
+            }
+            self.ultimoFotograma = nil
+            self.cuadrosDesdeReanudacion = 0
+            self.cuadrosOscuros = 0
             registroCamara.notice("Ningún fotograma. Sesión en marcha: \(self.sesion.isRunning, privacy: .public). Interrumpida: \(self.sesion.isInterrupted, privacy: .public)")
             self.publicar(.sinFotogramas)
         }
@@ -555,17 +575,20 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard informar != nil, let cuadro = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        if !recibioFotograma {
-            recibioFotograma = true
+        let ahora = ProcessInfo.processInfo.systemUptime
+        if ultimoFotograma == nil {
+            vigilarFotogramas()
             registroCamara.notice("Se recibió el primer fotograma")
             publicar(.primerFotograma)
         }
-        let ahora = ProcessInfo.processInfo.systemUptime
+        ultimoFotograma = ahora
         guard ahora - ultimo >= 0.3, let galeria, let extractor else { return }
         ultimo = ahora
         do {
             let vistas = MuestreoReconocimientoIOS.vistas(cuadro, cantidad: Int(galeria.vistasConsulta))
-            guard let central = vistas.first, vistas.count == Int(galeria.vistasConsulta) else { return }
+            guard let central = vistas.first, vistas.count == Int(galeria.vistasConsulta) else {
+                throw ErrorReconocimientoIOS.forma
+            }
             cuadrosOscuros = MuestreoReconocimientoIOS.muyOscura(central) ? min(3, cuadrosOscuros + 1) : 0
             let vectores = try vistas.map { try extractor.extraer($0) }
             guard let estado = galeria.registrar(vectores: vectores, momento: Int64(Date().timeIntervalSince1970 * 1000)) else {
@@ -690,18 +713,22 @@ private nonisolated enum MuestreoReconocimientoIOS {
     }
 
     static func vistas(_ cuadro: CVPixelBuffer, cantidad: Int) -> [[Float]] {
-        guard CVPixelBufferLockBaseAddress(cuadro, .readOnly) == kCVReturnSuccess else { return [] }
-        defer { CVPixelBufferUnlockBaseAddress(cuadro, .readOnly) }
-        guard let datos = CVPixelBufferGetBaseAddress(cuadro)?.assumingMemoryBound(to: UInt8.self) else { return [] }
+        guard CVPixelBufferGetPixelFormatType(cuadro) == kCVPixelFormatType_32BGRA,
+              !CVPixelBufferIsPlanar(cuadro) else { return [] }
         let ancho = CVPixelBufferGetWidth(cuadro)
         let alto = CVPixelBufferGetHeight(cuadro)
         let paso = CVPixelBufferGetBytesPerRow(cuadro)
+        guard ancho > 0, alto > 0, paso > 0, ancho <= paso / 4, alto <= Int.max / paso,
+              CVPixelBufferLockBaseAddress(cuadro, .readOnly) == kCVReturnSuccess else { return [] }
+        defer { CVPixelBufferUnlockBaseAddress(cuadro, .readOnly) }
+        guard let datos = CVPixelBufferGetBaseAddress(cuadro)?.assumingMemoryBound(to: UInt8.self) else { return [] }
         let original = CGRect(x: 0, y: 0, width: ancho, height: alto)
         if cantidad == 1 { return [recorte(datos, paso: paso, vista: original, escalarAntes: false)] }
 
         let factor = min(1, 1024 / max(original.width, original.height))
         guard factor < 1 else { return tresVistas(datos, paso: paso, base: original) }
-        let base = CGRect(x: 0, y: 0, width: (original.width * factor).rounded(), height: (original.height * factor).rounded())
+        let base = CGRect(x: 0, y: 0, width: max(1, (original.width * factor).rounded()),
+                          height: max(1, (original.height * factor).rounded()))
         let anchoBase = Int(base.width)
         let altoBase = Int(base.height)
         var reducida = [UInt8](repeating: 0, count: anchoBase * altoBase * 4)

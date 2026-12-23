@@ -228,9 +228,15 @@ struct SeleccionRutaIOS: View {
     }
 
     private func avisoReconocimiento(_ destino: Destino) -> String {
-        let accion = ubicacion == nil ? "Confirma el destino y elige un origen."
-                                     : "Confirma el destino. La ruta parte de tu ubicación."
-        return "La cámara cree ver: \(destino.nombre). \(accion)"
+        let origen: String
+        if let desde {
+            origen = "La ruta parte de \(desde.nombre)."
+        } else if ubicacion != nil {
+            origen = "La ruta parte de tu ubicación."
+        } else {
+            origen = "Elige un origen."
+        }
+        return "La cámara cree ver \(destino.nombre). Confirma el destino. \(origen)"
     }
 
     private func trazar() {

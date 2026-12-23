@@ -21,6 +21,7 @@ private struct MapaCampusView: UIViewRepresentable {
     let ubicacion: Ubicacion?
     let ruta: Ruta?
     let colorRuta: Int32
+    let visible: Bool
     @Binding var falloCarga: Bool
 
     final class Coordinator {
@@ -62,6 +63,7 @@ private struct MapaCampusView: UIViewRepresentable {
 
     func updateUIView(_ mapa: MKMapView, context: Context) {
         context.coordinator.falloCarga = $falloCarga
+        guard visible else { return }
         Mapa_iosKt.actualizarMapaCampusIos(
             mapa: mapa, sede: sede, centrar: centrar, proveedor: fondo.estiloApple, noche: noche,
             conMarca: conMarca, centro: centro, marcador: ubicacion, ruta: ruta, colorRuta: colorRuta
@@ -81,6 +83,7 @@ private struct PlanoCampusView: UIViewControllerRepresentable {
     let ubicacion: Ubicacion?
     let enfocar: Ubicacion?
     let colorRuta: Int32
+    let visible: Bool
 
     func makeCoordinator() -> PlanoCampusIOS { PlanoCampusIOS() }
 
@@ -89,6 +92,7 @@ private struct PlanoCampusView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {
+        guard visible else { return }
         context.coordinator.mostrar(
             sede: sede, tema: tema, noche: noche, oscuro: oscuro, conMarca: conMarca, centrar: centrar,
             ruta: ruta, ubicacion: ubicacion, enfocar: enfocar, colorRuta: colorRuta
@@ -110,7 +114,9 @@ struct ContentView: View {
     @State private var fondo: FondoMapa = .teselas(0)
     @State private var centrar: Int32 = 0
     @State private var enLaUam = false
+    @State private var buscarDesdePlano = false
     @State private var inclinada = false
+    @State private var conPlano = false
     @State private var conVisor3D = false
     @State private var siguienteSede: Unidad?
     @State private var confirmarSede = false
@@ -149,19 +155,24 @@ struct ContentView: View {
                     if conVisor3D || vista == .tresD {
                         Campus3DView(
                             sede: sede, noche: noche, conMarca: conMarca, inclinada: inclinada,
-                            ruta: ruta, reinicio: centrar, colorRuta: UInt32(bitPattern: argb), visible: vista == .tresD
+                            ruta: ruta, colorRuta: UInt32(bitPattern: argb), visible: vista == .tresD
                         )
                         .opacity(vista == .tresD ? 1 : 0)
                         .allowsHitTesting(vista == .tresD)
                         .accessibilityHidden(vista != .tresD)
                     }
-                    if vista == .mapa {
-                        mapa(noche: noche)
-                    } else if vista == .plano {
+                    mapa(noche: noche)
+                        .opacity(vista == .mapa ? 1 : 0)
+                        .allowsHitTesting(vista == .mapa)
+                        .accessibilityHidden(vista != .mapa)
+                    if conPlano || vista == .plano {
                         PlanoCampusView(
                             sede: sede, tema: unidad, noche: noche, oscuro: oscuro, conMarca: conMarca, centrar: centrar,
-                            ruta: ruta, ubicacion: gps.ubicacion, enfocar: centro, colorRuta: argb
+                            ruta: ruta, ubicacion: gps.ubicacion, enfocar: centro, colorRuta: argb, visible: vista == .plano
                         )
+                        .opacity(vista == .plano ? 1 : 0)
+                        .allowsHitTesting(vista == .plano)
+                        .accessibilityHidden(vista != .plano)
                     }
                 }
             }
@@ -175,7 +186,10 @@ struct ContentView: View {
         .task { gps.solicitar() }
         .onChange(of: vista) { nueva in
             if nueva == .tresD { conVisor3D = true }
+            if nueva == .plano { conPlano = true }
+            else { buscarDesdePlano = false }
         }
+        .onChange(of: gps.ubicacion, perform: mostrarUbicacionFueraDelPlano)
         .alert(
             "¿Ir a \(siguienteSede?.titulo ?? "esta unidad")?",
             isPresented: $confirmarSede,
@@ -258,12 +272,12 @@ struct ContentView: View {
             VStack(alignment: .trailing, spacing: 8) {
                 Menu("Tema") {
                     Section("Apariencia") {
-                        Button("Claro") { temaOscuro = "false" }
-                        Button("Oscuro") { temaOscuro = "true" }
+                        opcionMarcada("Claro", marcada: !oscuro) { temaOscuro = "false" }
+                        opcionMarcada("Oscuro", marcada: oscuro) { temaOscuro = "true" }
                     }
                     Section("Unidad") {
                         ForEach(Unidad.entries, id: \.name) { unidad in
-                            Button(unidad.nombre) {
+                            opcionMarcada(unidad.nombre, marcada: colorGuardado == unidad.name) {
                                 colorGuardado = unidad.name
                                 if unidad.name != sedeGuardada {
                                     siguienteSede = unidad
@@ -273,9 +287,9 @@ struct ContentView: View {
                         }
                     }
                     Section("Iluminación") {
-                        Button("Según la hora") { iluminacion = "AUTOMATICA" }
-                        Button("Día") { iluminacion = "DIA" }
-                        Button("Noche") { iluminacion = "NOCHE" }
+                        opcionMarcada("Según la hora", marcada: iluminacion == "AUTOMATICA") { iluminacion = "AUTOMATICA" }
+                        opcionMarcada("Día", marcada: iluminacion == "DIA") { iluminacion = "DIA" }
+                        opcionMarcada("Noche", marcada: iluminacion == "NOCHE") { iluminacion = "NOCHE" }
                     }
                 }
                 Button { mostrarAjustes = true } label: {
@@ -284,11 +298,11 @@ struct ContentView: View {
                 if vista == .mapa {
                     Menu("Mapa") {
                         ForEach(FondoMapa.remotos) { opcion in
-                            opcionFondo(opcion)
+                            opcionMarcada(opcion.nombre, marcada: fondo == opcion) { fondo = opcion }
                         }
                         Section("Apple Maps") {
                             ForEach(FondoMapa.nativos) { opcion in
-                                opcionFondo(opcion)
+                                opcionMarcada(opcion.nombre, marcada: fondo == opcion) { fondo = opcion }
                             }
                         }
                     }
@@ -303,14 +317,12 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
-    private func opcionFondo(_ opcion: FondoMapa) -> some View {
-        Button {
-            fondo = opcion
-        } label: {
-            if fondo == opcion {
-                Label(opcion.nombre, systemImage: "checkmark")
+    private func opcionMarcada(_ titulo: String, marcada: Bool, accion: @escaping () -> Void) -> some View {
+        Button(action: accion) {
+            if marcada {
+                Label(titulo, systemImage: "checkmark")
             } else {
-                Text(opcion.nombre)
+                Text(titulo)
             }
         }
     }
@@ -318,7 +330,8 @@ struct ContentView: View {
     private func mapa(noche: Bool) -> some View {
         MapaCampusView(
             sede: sede, centrar: centrar, fondo: fondo, noche: noche, conMarca: conMarca,
-            centro: centro, ubicacion: gps.ubicacion, ruta: ruta, colorRuta: argb, falloCarga: $falloCarga
+            centro: centro, ubicacion: gps.ubicacion, ruta: ruta, colorRuta: argb, visible: vista == .mapa,
+            falloCarga: $falloCarga
         )
         .overlay(alignment: .top) {
             if falloCarga {
@@ -343,43 +356,26 @@ struct ContentView: View {
 
     private var controles: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            if vista != .tresD, sede == .azcapotzalco, red != nil {
+            if vista != .tresD, ReconocimientoKt.reconocedorDe(sede: sede) != nil, red != nil {
                 Button("Reconocer edificio") {
                     destinoReconocido = nil
                     mostrarReconocimiento = true
                 }
                 .buttonStyle(.bordered)
             }
-            HStack {
-                if conMarca {
-                    Text("© @gabrielhuav").font(.caption2).foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    marcaAgua
+                    Spacer(minLength: 4)
+                    accionesPie
                 }
-                Spacer(minLength: 4)
-                if red != nil {
-                    Button(ruta == nil ? "Ruta" : "Quitar ruta") {
-                        textoRuta = ""
-                        if ruta == nil {
-                            destinoReconocido = nil
-                            mostrarRuta = true
-                        } else {
-                            ruta = nil
-                        }
+                VStack(alignment: .trailing, spacing: 6) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack { accionesPie }
+                        VStack(alignment: .trailing) { accionesPie }
                     }
-                    .buttonStyle(.bordered)
-                }
-                if vista == .tresD {
-                    Button(inclinada ? "Desde arriba" : "Inclinar") { inclinada.toggle() }
-                        .buttonStyle(.borderedProminent)
-                } else {
-                    Button("UAM", action: volverAlCampus)
-                        .buttonStyle(.bordered)
-                        .accessibilityHint("Vuelve al encuadre de la unidad seleccionada")
-                    Button("Ubicarme") {
-                        enLaUam = false
-                        centrar &+= 1
-                        gps.solicitar()
-                    }
-                    .buttonStyle(.borderedProminent)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    marcaAgua.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -387,9 +383,63 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
+    @ViewBuilder
+    private var marcaAgua: some View {
+        if conMarca {
+            Text("© @gabrielhuav")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    @ViewBuilder
+    private var accionesPie: some View {
+        if red != nil {
+            Button(ruta == nil ? "Ruta" : "Quitar ruta") {
+                textoRuta = ""
+                if ruta == nil {
+                    destinoReconocido = nil
+                    mostrarRuta = true
+                } else {
+                    ruta = nil
+                }
+            }
+            .buttonStyle(.bordered)
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        if vista == .tresD {
+            Button(inclinada ? "Desde arriba" : "Inclinar") { inclinada.toggle() }
+                .buttonStyle(.borderedProminent)
+                .fixedSize(horizontal: true, vertical: false)
+        } else {
+            Button("UAM", action: volverAlCampus)
+                .buttonStyle(.bordered)
+                .accessibilityHint("Vuelve al encuadre de la unidad seleccionada")
+            Button("Ubicarme", action: ubicarme)
+                .buttonStyle(.borderedProminent)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
     private func volverAlCampus() {
+        buscarDesdePlano = false
         enLaUam = true
         centrar &+= 1
+    }
+
+    private func ubicarme() {
+        enLaUam = false
+        centrar &+= 1
+        buscarDesdePlano = vista == .plano
+        gps.solicitar()
+        mostrarUbicacionFueraDelPlano(gps.ubicacion)
+    }
+
+    private func mostrarUbicacionFueraDelPlano(_ ubicacion: Ubicacion?) {
+        guard buscarDesdePlano, vista == .plano, let ubicacion,
+              !PlanoCampus_iosKt.ubicacionEnPlanoIos(sede: sede, ubicacion: ubicacion) else { return }
+        vista = .mapa
     }
 
     private func esDeNoche(en fecha: Date) -> Bool {
