@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -86,6 +90,10 @@ internal fun PlanoCampus(
     noche: Boolean,
     centrar: Int,
     modifier: Modifier,
+    ruta: Ruta? = null,
+    ubicacion: Ubicacion? = null,
+    enfocar: Ubicacion? = null,
+    colorRuta: Color = MaterialTheme.colorScheme.primary,
 ) {
     val plano = remember(sede, conMarca) { cargarPlanoCampus(sede, conMarca) }
     Box(
@@ -101,15 +109,34 @@ internal fun PlanoCampus(
             val alto = plano.imagen.height.toFloat()
             val anchoGirado = abs(ancho * cos(giro)) + abs(alto * sin(giro))
             val altoGirado = abs(ancho * sin(giro)) + abs(alto * cos(giro))
-            var zoom by remember(sede, centrar) { mutableStateOf(1f) }
-            var desplazamiento by remember(sede, centrar) { mutableStateOf(Offset.Zero) }
+            val proyeccion = remember(plano) { ProyeccionPlano(plano.georreferencia) }
+            val puntosRuta = remember(proyeccion, ruta) { ruta?.puntos.orEmpty().map(proyeccion::punto) }
+            val puntoUbicacion = remember(proyeccion, ubicacion) { ubicacion?.let(proyeccion::punto) }
+            val puntoEnfocado = remember(proyeccion, enfocar) {
+                enfocar?.let(proyeccion::punto)?.takeIf { it.x in 0f..ancho && it.y in 0f..alto }
+            }
+            val ancla = (puntoEnfocado ?: Offset(ancho / 2f, alto / 2f)) - Offset(ancho / 2f, alto / 2f)
+            val anclaGirada = Offset(
+                (ancla.x * cos(giro) - ancla.y * sin(giro)).toFloat(),
+                (ancla.x * sin(giro) + ancla.y * cos(giro)).toFloat(),
+            )
+            val camino = remember(puntosRuta) {
+                puntosRuta.takeIf { it.size >= 2 }?.let { puntos ->
+                    Path().apply {
+                        moveTo(puntos.first().x, puntos.first().y)
+                        puntos.drop(1).forEach { lineTo(it.x, it.y) }
+                    }
+                }
+            }
+            var zoom by remember(sede, centrar, puntoEnfocado) { mutableStateOf(1f) }
+            var desplazamiento by remember(sede, centrar, puntoEnfocado) { mutableStateOf(Offset.Zero) }
 
             Canvas(
                 Modifier.fillMaxSize()
                     .safeDrawingPadding()
                     .clipToBounds()
                     .semantics { contentDescription = "Plano 2D de la UAM ${sede.nombre}" }
-                    .pointerInput(sede, centrar) {
+                    .pointerInput(sede, centrar, puntoEnfocado) {
                         detectTransformGestures { centroGesto, arrastre, escala, _ ->
                             val nuevoZoom = (zoom * escala).coerceIn(0.75f, 8f)
                             val desdeCentro = centroGesto - Offset(size.width / 2f, size.height / 2f)
@@ -120,15 +147,51 @@ internal fun PlanoCampus(
                     },
             ) {
                 val escala = (0.92 * minOf(size.width / anchoGirado, size.height / altoGirado) * zoom).toFloat()
+                val posicion = center + desplazamiento - anclaGirada * escala
+                val dpLocal = 1.dp.toPx() / escala
                 withTransform({
-                    translate(center.x + desplazamiento.x, center.y + desplazamiento.y)
+                    translate(posicion.x, posicion.y)
                     rotate((giro * 180 / PI).toFloat(), pivot = Offset.Zero)
                     scale(escala, escala, pivot = Offset.Zero)
                     translate(-ancho / 2f, -alto / 2f)
                 }) {
                     drawImage(plano.imagen, colorFilter = if (noche) tinteNocturno else null)
+                    if (camino != null) {
+                        val borde = Stroke(9 * dpLocal, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                        drawPath(camino, Color.White, style = borde)
+                        drawPath(camino, colorRuta, style = Stroke(6 * dpLocal, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        drawCircle(Color(0xFF2E7D32), 7 * dpLocal, puntosRuta.first())
+                        drawCircle(Color.White, 9 * dpLocal, puntosRuta.last())
+                        drawCircle(colorRuta, 7 * dpLocal, puntosRuta.last())
+                    }
+                    if (puntoUbicacion != null) {
+                        drawCircle(Color.White, 11 * dpLocal, puntoUbicacion)
+                        drawCircle(Color(0xFF1A73E8), 8 * dpLocal, puntoUbicacion)
+                    }
                 }
             }
         }
+    }
+}
+
+/** Invierte el mismo ajuste afín de las tres esquinas que se usa sobre el mapa base. */
+private class ProyeccionPlano(private val geo: Georreferencia) {
+    private val origen = posicionEnTeselas(geo.superiorIzquierda)
+    private val derecha = posicionEnTeselas(geo.superiorDerecha)
+    private val abajo = posicionEnTeselas(geo.inferiorIzquierda)
+    private val ax = derecha.first - origen.first
+    private val ay = derecha.second - origen.second
+    private val bx = abajo.first - origen.first
+    private val by = abajo.second - origen.second
+    private val determinante = ax * by - ay * bx
+
+    fun punto(ubicacion: Ubicacion): Offset {
+        val (x, y) = posicionEnTeselas(ubicacion)
+        val dx = x - origen.first
+        val dy = y - origen.second
+        return Offset(
+            ((dx * by - dy * bx) / determinante * geo.ancho).toFloat(),
+            ((dy * ax - dx * ay) / determinante * geo.alto).toFloat(),
+        )
     }
 }

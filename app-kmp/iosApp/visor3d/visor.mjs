@@ -1,0 +1,318 @@
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  DirectionalLight,
+  HemisphereLight,
+  InstancedMesh,
+  Matrix4,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+} from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+
+const modeloCanvas = document.getElementById('modelo');
+const rutaCanvas = document.getElementById('ruta');
+const estado = document.getElementById('estado');
+const rutaDibujo = rutaCanvas.getContext('2d');
+
+function mostrarEstado(mensaje) {
+  estado.hidden = !mensaje;
+  estado.textContent = mensaje;
+}
+
+function instanciarRepeticiones(raiz, ladoCelda) {
+  raiz.updateMatrixWorld(true);
+  const aRaiz = raiz.matrixWorld.clone().invert();
+  const transformacion = new Matrix4();
+  const grupos = new Map();
+  raiz.traverseVisible(objeto => {
+    if (objeto.type !== 'Mesh' || objeto.children.length || objeto.morphTargetInfluences
+        || Array.isArray(objeto.material) || objeto.material.transparent) return;
+    transformacion.multiplyMatrices(aRaiz, objeto.matrixWorld);
+    if (transformacion.determinant() <= 0) return;
+
+    // Agrupar por zona conserva el descarte fuera de cámara al acercarse a un edificio.
+    const x = Math.floor(transformacion.elements[12] / ladoCelda);
+    const z = Math.floor(transformacion.elements[14] / ladoCelda);
+    const clave = [objeto.geometry.id, objeto.material.id, objeto.layers.mask, objeto.renderOrder, x, z].join(':');
+    if (!grupos.has(clave)) grupos.set(clave, []);
+    grupos.get(clave).push(objeto);
+  });
+
+  for (const grupo of grupos.values()) {
+    if (grupo.length < 2) continue;
+    const primero = grupo[0];
+    const instancias = new InstancedMesh(primero.geometry, primero.material, grupo.length);
+    instancias.layers.mask = primero.layers.mask;
+    instancias.renderOrder = primero.renderOrder;
+    grupo.forEach((objeto, indice) => {
+      instancias.setMatrixAt(indice, transformacion.multiplyMatrices(aRaiz, objeto.matrixWorld));
+      objeto.visible = false;
+    });
+    raiz.add(instancias);
+  }
+}
+
+function iniciarVisor() {
+  const renderer = new WebGLRenderer({ canvas: modeloCanvas, antialias: true, alpha: true });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  const escena = new Scene();
+  const camara = new PerspectiveCamera(42, 1, 0.1, 10_000);
+  const controles = new OrbitControls(camara, modeloCanvas);
+  controles.maxPolarAngle = Math.PI / 2 - 12 * Math.PI / 180;
+  controles.enableDamping = false;
+  const ambiente = new HemisphereLight(0xffffff, 0xc9d1c8, 1.3);
+  const sol = new DirectionalLight(0xfff6e5, 2.6);
+  sol.position.set(-300, 500, -220);
+  escena.add(ambiente, sol);
+
+  const lectorGLB = new GLTFLoader();
+  const centro = new Vector3();
+  const desplazamientoCamara = new Vector3();
+  const punto = new Vector3();
+  let configuracion;
+  let estadoAplicado;
+  let archivoSolicitado;
+  let modelo;
+  let abortarPeticion;
+  let coloresOriginales = new Map();
+  let escalaPlano = 1;
+  let ancho = 1;
+  let alto = 1;
+  let cuadroSolicitado = false;
+
+  function ajustarLienzo() {
+    ancho = Math.max(1, modeloCanvas.clientWidth);
+    alto = Math.max(1, modeloCanvas.clientHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(ancho, alto, false);
+    rutaCanvas.width = Math.round(ancho * dpr);
+    rutaCanvas.height = Math.round(alto * dpr);
+    rutaDibujo.setTransform(dpr, 0, 0, dpr, 0, 0);
+    camara.aspect = ancho / alto;
+    camara.updateProjectionMatrix();
+  }
+
+  function trazarRuta() {
+    rutaDibujo.clearRect(0, 0, ancho, alto);
+    if (!modelo || configuracion.ruta.length < 2) return;
+
+    const puntos = configuracion.ruta.map(([x, z]) => {
+      punto.set(x, escalaPlano * 0.004, z).project(camara);
+      if (punto.z < -1 || punto.z > 1) return null;
+      return [(punto.x + 1) * ancho / 2, (1 - punto.y) * alto / 2];
+    });
+
+    rutaDibujo.lineCap = 'round';
+    rutaDibujo.lineJoin = 'round';
+    rutaDibujo.beginPath();
+    let continuo = false;
+    for (const coordenada of puntos) {
+      if (coordenada) {
+        if (continuo) rutaDibujo.lineTo(...coordenada);
+        else rutaDibujo.moveTo(...coordenada);
+      }
+      continuo = Boolean(coordenada);
+    }
+    rutaDibujo.lineWidth = 9;
+    rutaDibujo.strokeStyle = '#fff';
+    rutaDibujo.stroke();
+    rutaDibujo.lineWidth = 5;
+    rutaDibujo.strokeStyle = configuracion.colorRuta;
+    rutaDibujo.stroke();
+
+    function marcar(posicion, color) {
+      if (!posicion) return;
+      rutaDibujo.beginPath();
+      rutaDibujo.arc(...posicion, 7, 0, Math.PI * 2);
+      rutaDibujo.lineWidth = 2;
+      rutaDibujo.strokeStyle = '#fff';
+      rutaDibujo.fillStyle = color;
+      rutaDibujo.fill();
+      rutaDibujo.stroke();
+    }
+
+    marcar(puntos[0], '#2e7d32');
+    marcar(puntos.at(-1), configuracion.colorRuta);
+  }
+
+  function pedirDibujo() {
+    if (cuadroSolicitado || !configuracion?.visible) return;
+    cuadroSolicitado = true;
+    requestAnimationFrame(() => {
+      cuadroSolicitado = false;
+      if (!configuracion.visible) return;
+      renderer.render(escena, camara);
+      trazarRuta();
+      if (modelo && !renderer.getContext().isContextLost()) {
+        modeloCanvas.setAttribute('aria-label', configuracion.tituloModelo);
+        modeloCanvas.removeAttribute('aria-hidden');
+        mostrarEstado('');
+      }
+    });
+  }
+
+  function encuadrar() {
+    if (!modelo) return;
+    const [norteX, norteZ] = configuracion.norte;
+    const elevacion = (configuracion.inclinada ? 39 : 80) * Math.PI / 180;
+    const semiFov = camara.fov * Math.PI / 360;
+    const fovLimitante = Math.min(semiFov, Math.atan(Math.tan(semiFov) * camara.aspect));
+    const distancia = escalaPlano * 1.03 / Math.sin(fovLimitante);
+    const alSur = distancia * Math.cos(elevacion);
+    desplazamientoCamara.set(-norteX * alSur, distancia * Math.sin(elevacion), -norteZ * alSur);
+    controles.target.copy(centro);
+    camara.position.copy(centro).add(desplazamientoCamara);
+    controles.maxDistance = Math.max(distancia * 4, escalaPlano * 8);
+    controles.minDistance = escalaPlano * 0.06;
+    camara.near = Math.max(0.05, escalaPlano * 0.0005);
+    camara.far = controles.maxDistance * 4;
+    camara.updateProjectionMatrix();
+    controles.update();
+  }
+
+  function iluminar() {
+    const { noche, oscuro } = configuracion;
+    document.body.classList.toggle('oscuro', noche || oscuro);
+    renderer.toneMappingExposure = noche ? 0.85 : 1.15;
+    sol.color.set(noche ? 0x91adff : 0xfff6e5);
+    sol.intensity = noche ? 0.34 : 2.6;
+    ambiente.intensity = noche ? 0.32 : 1.3;
+    for (const [material, color] of coloresOriginales) {
+      // Las superficies sin iluminación también reflejan el cambio a Noche.
+      material.color.copy(color);
+      if (noche && material.isMeshBasicMaterial) {
+        material.color.multiplyScalar(0.48);
+        material.color.r *= 0.72;
+        material.color.g *= 0.86;
+      }
+    }
+  }
+
+  function soltarModelo(raiz) {
+    const geometrias = new Set();
+    const materiales = new Set();
+    const texturas = new Set();
+    const imagenes = new Set();
+    raiz.traverse(objeto => {
+      if (!objeto.isMesh) return;
+      if (objeto.isInstancedMesh) objeto.dispose();
+      geometrias.add(objeto.geometry);
+      for (const material of [objeto.material].flat()) materiales.add(material);
+    });
+    for (const material of materiales) {
+      for (const valor of Object.values(material)) {
+        if (valor?.isTexture) texturas.add(valor);
+      }
+      material.dispose();
+    }
+    for (const textura of texturas) {
+      if (textura.image?.close) imagenes.add(textura.image);
+      textura.dispose();
+    }
+    for (const imagen of imagenes) imagen.close();
+    for (const geometria of geometrias) geometria.dispose();
+  }
+
+  async function cargarModelo(conservarCamara) {
+    abortarPeticion?.abort();
+    const peticion = new AbortController();
+    abortarPeticion = peticion;
+    const estadoInicial = configuracion;
+    if (modelo) {
+      escena.remove(modelo);
+      soltarModelo(modelo);
+      modelo = null;
+      coloresOriginales.clear();
+    }
+    modeloCanvas.setAttribute('aria-hidden', 'true');
+    mostrarEstado('Cargando modelo 3D…');
+    pedirDibujo();
+
+    try {
+      const respuesta = await fetch(estadoInicial.archivo, { signal: peticion.signal });
+      if (!respuesta.ok) throw new Error('El paquete no contiene el modelo.');
+      const gltf = await lectorGLB.parseAsync(await respuesta.arrayBuffer(), '');
+      if (peticion.signal.aborted) {
+        soltarModelo(gltf.scene);
+        return;
+      }
+
+      const caja = new Box3().setFromObject(gltf.scene);
+      if (caja.isEmpty() || !Number.isFinite(caja.min.x)) {
+        soltarModelo(gltf.scene);
+        throw new Error('El modelo no tiene un encuadre válido.');
+      }
+      caja.getCenter(centro);
+      escalaPlano = caja.getSize(new Vector3()).length() / 2;
+      instanciarRepeticiones(gltf.scene, Math.max(escalaPlano / 3, 1));
+      modelo = gltf.scene;
+      modelo.traverse(objeto => {
+        if (!objeto.isMesh) return;
+        for (const material of [objeto.material].flat()) {
+          if (material.color && !coloresOriginales.has(material)) {
+            coloresOriginales.set(material, material.color.clone());
+          }
+        }
+      });
+      escena.add(modelo);
+      iluminar();
+      if (!conservarCamara || configuracion.inclinada !== estadoInicial.inclinada
+          || configuracion.reinicio !== estadoInicial.reinicio) encuadrar();
+      pedirDibujo();
+    } catch (error) {
+      if (peticion.signal.aborted) return;
+      mostrarEstado('No se pudo abrir el modelo 3D de esta unidad.');
+      console.error(error);
+    }
+  }
+
+  controles.addEventListener('change', pedirDibujo);
+  new ResizeObserver(() => {
+    ajustarLienzo();
+    pedirDibujo();
+  }).observe(modeloCanvas);
+  modeloCanvas.addEventListener('webglcontextlost', evento => {
+    evento.preventDefault();
+    modeloCanvas.setAttribute('aria-hidden', 'true');
+    mostrarEstado('Se interrumpió el visor 3D.');
+  });
+  modeloCanvas.addEventListener('webglcontextrestored', () => {
+    if (!modelo) mostrarEstado('No se pudo abrir el modelo 3D de esta unidad.');
+    pedirDibujo();
+  });
+  ajustarLienzo();
+
+  return nuevoEstado => {
+    if (configuracion?.secuencia > nuevoEstado.secuencia) return;
+    configuracion = nuevoEstado;
+    if (!nuevoEstado.visible) return;
+    const anterior = estadoAplicado;
+    const reencuadrar = anterior?.inclinada !== nuevoEstado.inclinada || anterior?.reinicio !== nuevoEstado.reinicio;
+    estadoAplicado = nuevoEstado;
+    iluminar();
+    if (archivoSolicitado !== nuevoEstado.archivo) {
+      const conservarCamara = modelo && !reencuadrar && anterior.tituloModelo === nuevoEstado.tituloModelo;
+      archivoSolicitado = nuevoEstado.archivo;
+      cargarModelo(conservarCamara);
+      return;
+    }
+    if (reencuadrar) encuadrar();
+    pedirDibujo();
+  };
+}
+
+let configurarCampus3D;
+try {
+  configurarCampus3D = iniciarVisor();
+} catch (error) {
+  mostrarEstado('El dispositivo no pudo iniciar el visor 3D.');
+  console.error(error);
+  configurarCampus3D = () => {};
+}
+
+export { configurarCampus3D };

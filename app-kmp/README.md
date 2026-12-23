@@ -18,11 +18,11 @@ En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 
 ### iOS
 
-En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin y empaqueta los planos y georreferencias desde las cinco carpetas de campus.
+En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin, resuelve LiteRT con Swift Package Manager y empaqueta los planos, modelos y georreferencias de las cinco unidades.
 
-**Mapa** muestra el plano georreferenciado sobre Mapas de Apple. **2D** abre el plano local sin conexión. En ambas vistas se puede arrastrar, acercar con dos dedos y volver a la sede seleccionada con **UAM**. La sede se cambia con **Tema ▾ → Ir**.
+**Mapa** muestra el plano georreferenciado sobre los nueve fondos compartidos con Android o sobre Mapas de Apple. **2D** abre el plano local sin conexión. **3D** carga el modelo local y permite girar, acercar y cambiar entre **Inclinar** y **Desde arriba**. La sede se cambia con **Tema ▾ → Ir**. En Mapa y 2D, **UAM** vuelve al encuadre del campus y **Ubicarme** pide una lectura de Core Location.
 
-En iOS quedan pendientes la ubicación del usuario, los modelos 3D, las rutas y el reconocimiento con cámara.
+En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en las tres vistas. **Reconocer edificio** utiliza la cámara del iPhone, el modelo y las tres galerías compartidas con Android. Al aceptar una sugerencia de edificio, la app abre el selector de rutas con el destino preseleccionado.
 
 ## Qué cambió respecto a HolaMundoKMP
 

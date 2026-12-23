@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A10000000000000000000B5 /* LiteRT in Frameworks */ = {isa = PBXBuildFile; productRef = 7A10000000000000000000B4 /* LiteRT */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		7A10000000000000000000A1 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A10000000000000000000B1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -24,6 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A10000000000000000000B5 /* LiteRT in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -58,7 +63,7 @@
 				7A10000000000000000000AA /* Sources */,
 				7A10000000000000000000A3 /* Frameworks */,
 				7A10000000000000000000A9 /* Resources */,
-				7A10000000000000000000B2 /* Copiar planos de campus */,
+				7A10000000000000000000B2 /* Copiar recursos de campus */,
 			);
 			buildRules = (
 			);
@@ -69,6 +74,7 @@
 			);
 			name = iosApp;
 			packageProductDependencies = (
+				7A10000000000000000000B4 /* LiteRT */,
 			);
 			productName = iosApp;
 			productReference = 7A10000000000000000000A1 /* iosApp.app */;
@@ -98,6 +104,9 @@
 			);
 			mainGroup = 7A10000000000000000000A4;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A10000000000000000000B3 /* XCRemoteSwiftPackageReference "LiteRT-Swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7A10000000000000000000A5 /* Products */;
 			projectDirPath = "";
@@ -138,16 +147,20 @@
 			shellPath = /bin/sh;
 			shellScript = "# Compila el modulo Kotlin `shared` y deja Shared.framework donde lo busca FRAMEWORK_SEARCH_PATHS.\nif [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES: se omite Gradle\"\n  exit 0\nfi\n# Xcode NO hereda el JAVA_HOME de la terminal. Si no hay uno, se usa el JDK que trae Android Studio.\nif [ -z \"$JAVA_HOME\" ]; then\n  JBR=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\n  if [ -d \"$JBR\" ]; then export JAVA_HOME=\"$JBR\"; fi\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
-		7A10000000000000000000B2 /* Copiar planos de campus */ = {
+		7A10000000000000000000B2 /* Copiar recursos de campus */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
-			name = "Copiar planos de campus";
+			inputPaths = (
+			);
+			name = "Copiar recursos de campus";
+			outputPaths = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$SRCROOT/copiar-planos.sh\"\n";
+			shellScript = "/bin/sh \"$SRCROOT/copiar-recursos.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -381,6 +394,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7A10000000000000000000B3 /* XCRemoteSwiftPackageReference "LiteRT-Swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google-ai-edge/LiteRT-Swift";
+			requirement = {
+				kind = exactVersion;
+				version = 2.4.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7A10000000000000000000B4 /* LiteRT */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A10000000000000000000B3 /* XCRemoteSwiftPackageReference "LiteRT-Swift" */;
+			productName = LiteRT;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7A10000000000000000000A7 /* Project object */;
 }

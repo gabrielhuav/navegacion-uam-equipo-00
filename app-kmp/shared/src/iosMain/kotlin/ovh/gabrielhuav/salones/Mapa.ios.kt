@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.CValue
@@ -32,9 +33,20 @@ import platform.CoreGraphics.CGContextSaveGState
 import platform.CoreGraphics.CGContextScaleCTM
 import platform.CoreGraphics.CGContextSetAlpha
 import platform.CoreGraphics.CGContextTranslateCTM
+import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
+import platform.CoreImage.CIContext
+import platform.CoreImage.CIFilter
+import platform.CoreImage.CIImage
+import platform.CoreImage.CIVector
+import platform.CoreImage.createCGImage
+import platform.CoreImage.filterWithName
+import platform.CoreImage.kCIContextWorkingColorSpace
 import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.Foundation.NSError
+import platform.Foundation.NSNull
+import platform.MapKit.MKAnnotationProtocol
+import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKHybridMapConfiguration
 import platform.MapKit.MKImageryMapConfiguration
 import platform.MapKit.MKMapElevationStyleFlat
@@ -52,6 +64,8 @@ import platform.MapKit.MKOverlayRenderer
 import platform.MapKit.MKPointAnnotation
 import platform.MapKit.MKPolygon
 import platform.MapKit.MKStandardMapConfiguration
+import platform.MapKit.MKTileOverlay
+import platform.MapKit.MKTileOverlayRenderer
 import platform.MapKit.addOverlay
 import platform.MapKit.removeOverlay
 import platform.UIKit.UIEdgeInsetsMake
@@ -74,17 +88,21 @@ actual fun Mapa(
     modifier: Modifier,
 ) {
     if (!conTeselas) {
-        PlanoCampus(sede, conMarca, noche, centrar, modifier)
+        PlanoCampus(sede, conMarca, noche, centrar, modifier, ruta, marcador, centro.takeIf { it != sede.centro })
         return
     }
 
+    val colorRuta = MaterialTheme.colorScheme.primary.toArgb()
     var falloCarga by remember { mutableStateOf(false) }
 
     Box(modifier) {
         UIKitView(
             factory = { VistaMapaCampus { falloCarga = it } },
             modifier = Modifier.fillMaxSize(),
-            update = { it.mostrar(sede, centro, centrar, proveedor, noche, conMarca) },
+            update = {
+                it.mostrar(sede, centro, centrar, proveedor, noche, conMarca)
+                it.capas.actualizar(it, ruta, colorRuta, marcador)
+            },
             onRelease = { it.delegate = null },
         )
         if (falloCarga) {
@@ -101,6 +119,26 @@ actual fun Mapa(
 }
 
 private fun Ubicacion.coordenada() = CLLocationCoordinate2DMake(latitud, longitud)
+
+private val contextoNocturno by lazy {
+    CIContext.contextWithOptions(mapOf(kCIContextWorkingColorSpace to NSNull()))
+}
+
+private fun UIImage.planoNocturno(): UIImage {
+    val imagen = CGImage ?: return this
+    val original = CIImage(cGImage = imagen)
+    val oscuro = CIFilter.filterWithName(
+        "CIColorMatrix",
+        withInputParameters = mapOf(
+            "inputImage" to original,
+            "inputRVector" to CIVector.vectorWithX(74.0 / 255, Y = 0.0, Z = 0.0, W = 0.0),
+            "inputGVector" to CIVector.vectorWithX(0.0, Y = 86.0 / 255, Z = 0.0, W = 0.0),
+            "inputBVector" to CIVector.vectorWithX(0.0, Y = 0.0, Z = 128.0 / 255, W = 0.0),
+        ),
+    )?.outputImage ?: return this
+    val resultado = contextoNocturno.createCGImage(oscuro, fromRect = original.extent) ?: return this
+    return UIImage.imageWithCGImage(resultado).also { CGImageRelease(resultado) }
+}
 
 private class PlanoSobreMapa(val geo: Georreferencia, val imagen: UIImage?) {
     val superiorIzquierda = MKMapPointForCoordinate(geo.superiorIzquierda.coordenada())
@@ -154,12 +192,17 @@ private class RenderPlanoCampus(private val plano: PlanoSobreMapa) : MKOverlayRe
 private class DelegadoMapaCampus(private val falloCarga: (Boolean) -> Unit) :
     NSObject(), MKMapViewDelegateProtocol {
     var plano: PlanoSobreMapa? = null
+    val capas = CapasNavegacionMapa()
 
     override fun mapView(mapView: MKMapView, rendererForOverlay: MKOverlayProtocol): MKOverlayRenderer {
         val superpuesto = plano
-        return if (superpuesto?.poligono == rendererForOverlay) RenderPlanoCampus(superpuesto)
-        else MKOverlayRenderer(rendererForOverlay)
+        if (rendererForOverlay is MKTileOverlay) return MKTileOverlayRenderer(rendererForOverlay)
+        if (superpuesto?.poligono == rendererForOverlay) return RenderPlanoCampus(superpuesto)
+        return capas.renderizador(rendererForOverlay) ?: MKOverlayRenderer(rendererForOverlay)
     }
+
+    override fun mapView(mapView: MKMapView, viewForAnnotation: MKAnnotationProtocol): MKAnnotationView? =
+        capas.vistaAnotacion(viewForAnnotation)
 
     override fun mapViewDidFinishLoadingMap(mapView: MKMapView) = falloCarga(false)
 
@@ -169,11 +212,13 @@ private class DelegadoMapaCampus(private val falloCarga: (Boolean) -> Unit) :
 private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
     MKMapView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
     private val delegadoMapa = DelegadoMapaCampus(falloCarga)
+    val capas get() = delegadoMapa.capas
     private var sedeActual: Unidad? = null
     private var centroActual: Ubicacion? = null
     private var ultimoCentrado: Int? = null
     private var ultimoProveedor: Int? = null
     private var ultimaMarca: Boolean? = null
+    private var ultimaNoche: Boolean? = null
     private var regionCampus: CValue<MKMapRect>? = null
     private var requiereCentrar = false
     private var tamanoEncuadrado: Pair<Double, Double>? = null
@@ -196,12 +241,13 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
         val estilo = if (noche) UIUserInterfaceStyleDark else UIUserInterfaceStyleLight
         if (overrideUserInterfaceStyle != estilo) overrideUserInterfaceStyle = estilo
 
-        if (sedeActual != sede || ultimaMarca != conMarca) {
+        if (sedeActual != sede || ultimaMarca != conMarca || ultimaNoche != noche) {
             ultimaMarca = conMarca
+            ultimaNoche = noche
             delegadoMapa.plano?.takeIf { it.imagen != null }?.let { removeOverlay(it.poligono) }
             delegadoMapa.plano = leerGeorreferenciaCampus(sede)?.let { geo ->
                 val imagen = rutaImagenCampus(sede, conMarca)?.let { UIImage.imageWithContentsOfFile(it) }
-                PlanoSobreMapa(geo, imagen)
+                PlanoSobreMapa(geo, if (noche) imagen?.planoNocturno() else imagen)
             }
             delegadoMapa.plano?.takeIf { it.imagen != null }?.let { addOverlay(it.poligono, MKOverlayLevelAboveRoads) }
         }
@@ -256,6 +302,12 @@ fun actualizarMapaCampusIos(
     proveedor: Int,
     noche: Boolean,
     conMarca: Boolean,
+    centro: Ubicacion?,
+    marcador: Ubicacion?,
+    ruta: Ruta?,
+    colorRuta: Int,
 ) {
-    (mapa as? VistaMapaCampus)?.mostrar(sede, sede.centro, centrar, proveedor, noche, conMarca)
+    val vista = mapa as? VistaMapaCampus ?: return
+    vista.mostrar(sede, centro ?: sede.centro, centrar, proveedor, noche, conMarca)
+    vista.capas.actualizar(vista, ruta, colorRuta, marcador)
 }
