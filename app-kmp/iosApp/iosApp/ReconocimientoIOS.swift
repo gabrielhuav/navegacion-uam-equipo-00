@@ -302,10 +302,14 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                     guard !self.camaraInterrumpida else { return }
                     self.problemaCamara = "El iPhone no está enviando imagen de la cámara. Vuelve a intentarlo."
                     self.reintentoDisponible = true
-                case let .analizada(estado):
+                case let .analizada(estado, pocaLuz):
                     guard !self.camaraInterrumpida, self.problemaCamara == nil else { return }
                     self.resultado = estado.resultado
-                    self.texto = self.textoDeEstado(estado)
+                    if pocaLuz && estado.resultado == nil {
+                        self.texto = "La imagen está muy oscura. Descubre la lente trasera o apunta a un lugar iluminado."
+                    } else {
+                        self.texto = self.textoDeEstado(estado)
+                    }
                     self.actualizarGuia()
                 case let .fallida(mensaje):
                     self.cargando = false
@@ -407,7 +411,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
         case preparada(GaleriaReconocimientoIOS)
         case primerFotograma
         case sinFotogramas
-        case analizada(EstadoReconocimientoIOS)
+        case analizada(EstadoReconocimientoIOS, pocaLuz: Bool)
         case fallida(String)
     }
 
@@ -423,6 +427,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private var revisionFotogramas = UUID()
     private var recibioFotograma = false
     private var cuadrosDesdeReanudacion = 7
+    private var cuadrosOscuros = 0
 
     func preparar(sede: Unidad, elegido: CorpusReconocimiento, grabar: Bool,
                   informar: @escaping @MainActor (Evento) -> Void) {
@@ -433,6 +438,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             self.revisionFotogramas = UUID()
             self.recibioFotograma = false
             self.cuadrosDesdeReanudacion = 7
+            self.cuadrosOscuros = 0
             let problema = grabar
                 ? self.iniciarCamara()
                 : "Da permiso a la cámara en Ajustes para reconocer edificios."
@@ -463,6 +469,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     func vigilarReanudacion() {
         cola.async {
             self.cuadrosDesdeReanudacion = 0
+            self.cuadrosOscuros = 0
             self.vigilarFotogramas()
         }
     }
@@ -558,7 +565,8 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
         ultimo = ahora
         do {
             let vistas = MuestreoReconocimientoIOS.vistas(cuadro, cantidad: Int(galeria.vistasConsulta))
-            guard vistas.count == Int(galeria.vistasConsulta) else { return }
+            guard let central = vistas.first, vistas.count == Int(galeria.vistasConsulta) else { return }
+            cuadrosOscuros = MuestreoReconocimientoIOS.muyOscura(central) ? min(3, cuadrosOscuros + 1) : 0
             let vectores = try vistas.map { try extractor.extraer($0) }
             guard let estado = galeria.registrar(vectores: vectores, momento: Int64(Date().timeIntervalSince1970 * 1000)) else {
                 throw ErrorReconocimientoIOS.forma
@@ -567,7 +575,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
                 cuadrosDesdeReanudacion += 1
                 if cuadrosDesdeReanudacion < 7 { return }
             }
-            publicar(.analizada(estado))
+            publicar(.analizada(estado, pocaLuz: cuadrosOscuros >= 3))
         } catch {
             self.galeria = nil
             publicar(.fallida("No se pudo analizar la cámara. Vuelve a intentarlo."))
@@ -667,6 +675,19 @@ private struct VistaPreviaReconocimiento: UIViewRepresentable {
 
 private nonisolated enum MuestreoReconocimientoIOS {
     private static let lado = 224
+
+    static func muyOscura(_ rgb: [Float]) -> Bool {
+        // La vista tiene tres canales RGB de 0 a 255. Ignora unos pocos reflejos aislados.
+        var muestras = 0
+        var iluminadas = 0
+        for i in stride(from: 0, to: rgb.count - 2, by: 3 * 47) {
+            muestras += 1
+            if max(rgb[i], rgb[i + 1], rgb[i + 2]) > 24 {
+                iluminadas += 1
+            }
+        }
+        return muestras > 0 && iluminadas * 20 <= muestras
+    }
 
     static func vistas(_ cuadro: CVPixelBuffer, cantidad: Int) -> [[Float]] {
         guard CVPixelBufferLockBaseAddress(cuadro, .readOnly) == kCVReturnSuccess else { return [] }
