@@ -184,6 +184,20 @@ function inyectar(material, clase) {
  * pretil, juntas, manchas y equipos esquemáticos. Sólo es una textura de la vista; los edificios del modelo no cambian.
  * Las huellas cuyo muestreo cayó en sombra o bajo las copas usan el tono típico de las aulas (`porDefecto`).
  */
+/**
+ * Tono de azotea que pinta la vista. El tono observado en la imagen aérea sólo se usa si es de la misma familia que el color
+ * de techo del modelo; si no, se usa el del modelo. Así edificios iguales no salen con azoteas de colores distintos
+ * (Xochimilco: AP rojizos junto a AP claros, B pardo oscuro entre techos rojos; 23 dic 2026).
+ */
+const _hA = {h: 0, s: 0, l: 0}, _hB = {h: 0, s: 0, l: 0}, _cA = new THREE.Color(), _cB = new THREE.Color();
+export function tonoAzotea(observado, modelo) {
+  if (!observado || !modelo) return observado || modelo;
+  _cA.set(observado).getHSL(_hA, THREE.SRGBColorSpace); _cB.set(modelo).getHSL(_hB, THREE.SRGBColorSpace);
+  const dh = Math.min(Math.abs(_hA.h - _hB.h), 1 - Math.abs(_hA.h - _hB.h)) * 360;
+  const croma = t => t.s * (1 - Math.abs(2 * t.l - 1)), neutros = croma(_hA) < .1 && croma(_hB) < .1;   // casi blanco o gris
+  return (neutros || (dh < 25 && Math.abs(croma(_hA) - croma(_hB)) < .25)) && Math.abs(_hA.l - _hB.l) < .2 ? observado : modelo;
+}
+
 function pintarAzoteas(huellas, marco, porDefecto = '#8f9479') {
   const px = 2, lienzo = document.createElement('canvas');
   lienzo.width = Math.round((marco.xMax - marco.xMin) * px); lienzo.height = Math.round((marco.zMax - marco.zMin) * px);
