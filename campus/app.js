@@ -60,7 +60,7 @@ import {crearPlazasAjedrez} from 'plazas-ajedrez';
 import {construirFachadaM,construirGimnasioExteriorM} from 'recintos-deportivos';
 import {createEfectos,formatoHora} from 'efectos';
 import {crearLotes,CAPA_PIEZAS} from 'lotes-vista';
-import {crearAcabado} from 'acabado-vista';
+import {crearAcabado, tonoAzotea} from 'acabado-vista';
 import {crearVida} from 'vida-vista';
 import {AZOTEAS,ARBOLADO,HILERAS,ARBOLES,CLAROS,SETOS} from 'referencia-aerea';
 
@@ -692,6 +692,8 @@ function azcBuildingW(part,b,w,d,h){
  // Rampa peatonal accesible con barandal rojo hacia la explanada del pórtico de W (imagen_0102, 0103).
  const rampW=box(g,'W_rampa_acceso_portico',-w/2-2.6,.16,d*.18,3.6,.22,2.4,'#c6c3b6');rampW.rotation.z=.05;
  for(const s of [-1,1])box(g,'W_barandal_rampa_portico',-w/2-2.6,.62,d*.18+s*1.1,3.4,.08,.08,red);
+ // Postes del barandal: sin ellos los pasamanos quedaban en el aire (revisión de piezas flotantes, 19 dic). La rampa sube 0.05 rad hacia +x.
+ for(const s of [-1,1])for(const dx of [-1.6,-.53,.53,1.6])box(g,'W_poste_barandal_rampa',-w/2-2.6+dx,(.27+dx*.05+.62)/2,d*.18+s*1.1,.06,.62-(.27+dx*.05),.06,red);
  // Volúmenes bajos escalonados en PB hacia estacionamiento (-Z, imagen_0030, imagen_0062, imagen_0101).
  box(g,'W_volumen_bajo_escalonado',porticoW/2-mainW*.26,2.1,-d/2-1.85,mainW*.36,4.2,3.7,'#bec2be');
  box(g,'W_volumen_bajo_escalonado',porticoW/2+mainW*.14,1.85,-d/2-1.25,mainW*.3,3.7,2.5,'#b8bcba');
@@ -1095,6 +1097,8 @@ function building(b){const g=new THREE.Group();g.name='Edificio_'+b.id;g.userDat
    }
    // Tubería amarilla elevada y vigas rojas de ensayo estructural en el patio P3–P4 (imagen_0015, 0022, 0027, 0035).
    box(part,'P3_tuberia_amarilla',-w/2-2.2,3.58,d*.08,3.8,.12,.12,'#dfb22b');
+   // Soportes de la tubería sobre la cubierta del andador (quedaba 24 cm en el aire).
+   for(const dx of [-.6,-2.4])box(part,'P3_soporte_tuberia',-w/2+dx,3.4,d*.08,.08,.24,.08,'#8d8f88');
    box(part,'P3_viga_ensayo_roja',-w/2-4.2,.32,-d*.04,.55,.55,7.4,'#8f2426');
    box(part,'P3_viga_ensayo_roja',-w/2-5.4,.32,-d*.08,1.8,.55,1.2,'#8f2426');
    box(part,'P3_rampa_acceso',-w/2-1.35,.18,d*.28,2.4,.22,4.4,'#c4c2b6');
@@ -1707,14 +1711,11 @@ function message(text){$('status').textContent=text;clearTimeout(message.timer);
 let firmaSol=NaN;
 function renderViewport(){
  if(activeInterior){renderer.shadowMap.needsUpdate=true;renderer.render(interiorScene,camera);firmaSol=NaN;return;}
- // El rótulo de esquina sigue visible en las cámaras de detalle. Los archivos del campus se exportan con su marca completa.
- const mark=focusMode?world?.children.find(node=>node.name==='Marca_copyright_modelo'):null;
- const visible=mark?.visible;
- if(mark)mark.visible=false;
+ // La marca de la maqueta se ve con todas las cámaras, también las de detalle (petición de Gabriel, 22 dic 2026).
  // Las sombras sólo se recalculan si cambió el campus (piezas, capas, cortes) o la posición del sol.
  const sol=sun.position.x+sun.position.y*3.1+sun.position.z*7.3+sun.intensity*11.7;
  if(lotes.actualizar()||sol!==firmaSol){renderer.shadowMap.needsUpdate=true;firmaSol=sol;}
- try{efectos.render();}finally{if(mark)mark.visible=visible;}
+ efectos.render();
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),6000);}
 async function save(blob,kind,name){if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){const res=await fetch('/guardar/'+kind,{method:'POST',body:blob});if(!res.ok)throw Error('No se pudo guardar');const r=await res.json();message('Guardado en la carpeta del modelo: '+r.saved);}else{download(blob,name);message('Archivo preparado para descargar.');}}
@@ -2152,7 +2153,7 @@ function mapaDeSuelo(){
 // Vida del campus en la vista: azoteas con el tono observado, autos en los cajones y arbolado donde el modelo tiene área verde.
 function vestirCampus(){
  const huella=(b,r)=>[X(r[0])+(b.offsetX||0),Z(r[1])+(b.offsetZ||0),X(r[2])+(b.offsetX||0),Z(r[3])+(b.offsetZ||0)];
- acabado.azoteas(data.buildings.map(b=>({id:b.id,color:AZOTEAS[b.id],rects:b.rects.map(r=>huella(b,r))})),PLANO);
+ acabado.azoteas(data.buildings.map(b=>({id:b.id,color:tonoAzotea(AZOTEAS[b.id],b.roof),rects:b.rects.map(r=>huella(b,r))})),PLANO);
  const autos=vida.estacionar(world);
  // Vehículos que no ocupan cajón de auto: autobuses rojos de la UAM junto a la Puerta 5, camiones foráneos y motos frente a A.
  {const medio=Math.PI/2,c=camionesA,cx=(c.x0+c.x1)/2,zB=k=>c.z0+(k+.5)*c.paso,motos=[];
@@ -2167,8 +2168,16 @@ function vestirCampus(){
  const delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
- const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
- vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
+ const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06),true]);}}
+ // Ningún tronco sobre huellas de edificios ni canchas; las copas no envuelven el ojo de las vistas fijas (revisión por zonas, 17 dic 2026).
+ const huellas=data.buildings.flatMap(b=>b.rects.map(r=>huella(b,r))),canchas=[];world.updateMatrixWorld(true);
+ world.traverse(o=>{if(o.isMesh&&/^(Cancha_|Campo_futbol$|Campo_transicion|Multicanchas_|Paño_celeste_baloncesto|Zona_de_tiro)/.test(o.name)&&!/murete|linea|línea|red|poste/i.test(o.name))canchas.push(o);});
+ const rayo=new THREE.Raycaster(),abajo=new THREE.Vector3(0,-1,0),desde=new THREE.Vector3();
+ // La copa tampoco cae sobre una cancha: tronco y ocho puntos al 110 % del radio de la copa (23 dic 2026).
+ const enCancha=(x,z)=>(rayo.set(desde.set(x,40,z),abajo),rayo.intersectObjects(canchas,false).length>0);
+ const vedado=(x,z,r=0)=>huellas.some(h=>x>Math.min(h[0],h[2])&&x<Math.max(h[0],h[2])&&z>Math.min(h[1],h[3])&&z<Math.max(h[1],h[3]))||enCancha(x,z)||(r>0&&[0,1,2,3,4,5,6,7].some(k=>enCancha(x+Math.cos(k*.785)*r*1.1,z+Math.sin(k*.785)*r*1.1)));
+ const camaras=[...zonaViews.values(),...Object.values(sectorViews)].filter(v=>v?.target&&v?.offset).map(({target:[x,y,z],offset:[ox,oy,oz]})=>[X(x)+ox,y+oy,Z(z)+oz]);
+ vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS,vedado,camaras});
  vida.arboles.visible=$('trees').checked;vida.autos.visible=$('autos').checked;
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
  for(const capa of [fachadas,gente])try{capa?.construir(ctx);}catch(error){console.error('Capa de vista con error',error);}

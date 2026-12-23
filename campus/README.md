@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Revisión por zonas, segunda ronda · 17 diciembre 2026
+
+Doce zonas revisadas con vista cenital, inclinada y a nivel de piso, antes y después con las mismas cámaras. El arbolado observado ya no pone troncos sobre edificios ni canchas, las hileras que caían en pavimento se corren al verde más cercano y ninguna vista fija queda dentro de una copa (1 189 → 1 158 árboles). Plano, JSON y rutas no cambian. Los movimientos de edificios pendientes (talleres, J, L, Plaza Roja) quedan listados con su evidencia para decisión del usuario. [Zonas, evidencia y pendientes](REVISION_ZONAS_2_AZC_2026-12-17.md).
+
 ## Edificio A en su sitio real · 16 diciembre 2026
 
 La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 m al poniente, donde la imagen aérea (Esri y Google Maps) muestra el edificio, al sur del extremo de B. El andador norte-sur (`paths[1]`) corre ahora por su costado oriente, `[164,240,181,447]`, y los nodos de ruta `n4`, `n25` y `n26` se alinearon con él sin cambiar ningún ID. Para mover un edificio conviene cambiar su rectángulo y no `offsetX`: el arbolado ambiental de `app.js` no suma desplazamientos. Detalle, evidencia y pendientes en `MEMORIA_COMPARTIDA_CAMPUS.md`.

@@ -80,9 +80,13 @@ export function crearVida({scene, vestir = null}) {
    * evitar: [[x, z, distancia]…] (árboles del modelo, autos…) para no encimar troncos.
    * fijos: [[x, z, radio]…] en metros, observados a mano: se plantan tal cual (sólo se omiten si chocan con `evitar`).
    * claros: [[x0, z0, x1, z1]…] donde no se plantan puntos automáticos. setos: [[x0, z0, x1, z1, ancho, alto]…].
+   * vedado(x, z, r): true donde ningún tronco puede ir (huellas de edificios, canchas); r es el radio de la copa, para que tampoco caiga sobre una cancha. Un fijo vedado se corre al verde más
+     próximo (4.5 m) o se omite; un punto automático vedado se omite.
+   * Un fijo con cuarto valor true viene de una hilera (trazo aproximado): si no cae en verde se corre hasta 3 m al verde.
+   * camaras: [[x, y, z]…] ojos de las vistas fijas del visor: se omite el árbol cuya copa encerraría la cámara.
    * altura(x, z): cota del terreno en ese punto, para los campus con relieve.
    */
-  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null} = {}) {
+  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null, vedado = null, camaras = []} = {}) {
     const cota = (x, z) => altura ? altura(x, z) || 0 : 0;                                          // relieve (Cuajimalpa); 0 en los campus planos
     vaciar(arboles);
     const azar = azarDe(20261216), lista = [];
@@ -93,7 +97,14 @@ export function crearVida({scene, vestir = null}) {
       return false; };
     const registrar = (x, z, d) => { const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, d]); };
     const enClaro = (x, z) => claros.some(c => x >= Math.min(c[0], c[2]) && x <= Math.max(c[0], c[2]) && z >= Math.min(c[1], c[3]) && z <= Math.max(c[1], c[3]));
-    for (const [x, z, radio] of fijos) {
+    for (const [x0, z0, radio, aproximado] of fijos) {
+      let x = x0, z = z0;
+      const rc = radio * .9;
+      if (vedado?.(x, z, rc) || (aproximado && !esVerde(x, z))) {
+        const c = esVerde.cercano?.(x, z, vedado?.(x, z, rc) ? 4.5 : 3);
+        if (!c || vedado?.(c[0], c[1], rc)) { azar(); azar(); azar(); azar(); continue; }   // misma serie de azar para los demás árboles
+        [x, z] = c;
+      }
       if (ocupado(x, z)) continue;
       lista.push({x, z, r: radio * .9, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
     }
@@ -108,7 +119,13 @@ export function crearVida({scene, vestir = null}) {
         if (ocupado(x, z)) continue;
         const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, 3.4]);   // no encimar los que se acercan al mismo camellón
       } else if (ocupado(x, z)) continue;
+      if (vedado?.(x, z, r)) continue;
       lista.push({x, z, r, a});
+    }
+    // Vistas fijas: fuera el árbol cuya copa (mismas medidas que abajo) envolvería el ojo de la cámara.
+    for (let i = lista.length - 1; i >= 0 && camaras.length; i--) {
+      const t = lista[i], alto = 3.7 + t.r * .5 + t.a[0] * 2.2, y0 = cota(t.x, t.z);
+      if (camaras.some(([cx, cy, cz]) => Math.hypot(cx - t.x, cz - t.z) < t.r * 1.2 && cy > y0 + alto - .5 && cy < y0 + alto + t.r * 1.9)) lista.splice(i, 1);
     }
     const M = 5, nCopas = lista.length * M, mTroncos = new THREE.InstancedMesh(tronco, matTronco, lista.length), mCopas = new THREE.InstancedMesh(copa, matCopa, nCopas);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
