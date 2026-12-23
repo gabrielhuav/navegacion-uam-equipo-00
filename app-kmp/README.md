@@ -16,6 +16,14 @@ Pruebas de la lógica compartida, en la JVM de la computadora:
 
 En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 
+### iOS
+
+En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin y empaqueta los planos y georreferencias desde las cinco carpetas de campus.
+
+**Mapa** muestra el plano georreferenciado sobre Mapas de Apple. **2D** abre el plano local sin conexión. En ambas vistas se puede arrastrar, acercar con dos dedos y volver a la sede seleccionada con **UAM**. La sede se cambia con **Tema ▾ → Ir**.
+
+En iOS quedan pendientes la ubicación del usuario, los modelos 3D, las rutas y el reconocimiento con cámara.
+
 ## Qué cambió respecto a HolaMundoKMP
 
 | Archivo | Cambio |
@@ -23,13 +31,11 @@ En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 | `shared/src/commonMain/.../Ubicacion.kt` | Nuevo: centro de la UAM, distancia, `describir`, los 9 proveedores sin API key (los mismos que en Flutter) y el cálculo de teselas |
 | `shared/src/commonMain/.../App.kt` | Pantalla compartida: la misma que Flutter: tarjeta con mensaje y menú «Mapa», botón «Ubicarme» y `Mapa` (`expect`) |
 | `shared/src/androidMain/.../Mapa.android.kt` | Descarga las teselas y dibuja el mapa en un `Canvas` de Compose, sin WebView; se arrastra con un dedo y se acerca con dos; si un proveedor no carga, lo dice |
-| `shared/src/iosMain/.../Mapa.ios.kt` | Aviso: en iOS el mapa llega en el siguiente prototipo |
+| `shared/src/iosMain/.../Mapa.ios.kt` y `PlanoCampus.ios.kt` | MapKit con plano georreferenciado y vista del plano local |
 | `androidApp/.../MainActivity.kt` | Permiso y ubicación con `FusedLocationProviderClient` |
 | `androidApp/build.gradle.kts` y `gradle/libs.versions.toml` | `play-services-location`; paquete `ovh.gabrielhuav.salones`, versión `0.1.0` |
 | `androidApp/src/main/AndroidManifest.xml` | Permisos de internet y ubicación; nombre `Salones KMP` |
 | `shared/src/commonTest/.../UbicacionTest.kt` | Pruebas con `kotlin.test` |
-
-En iOS, este prototipo todavía no pide la ubicación: el mapa muestra la UAM. En el siguiente paso, el mapa será la imagen aérea del campus.
 
 ## APK para probar en un teléfono
 

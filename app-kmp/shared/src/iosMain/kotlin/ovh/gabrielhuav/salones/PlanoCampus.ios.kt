@@ -1,0 +1,134 @@
+package ovh.gabrielhuav.salones
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.readBytes
+import org.jetbrains.skia.Image
+import platform.Foundation.NSBundle
+import platform.Foundation.NSData
+import platform.Foundation.dataWithContentsOfFile
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+
+private val tinteNocturno = ColorFilter.tint(Color(0xFF4A5680), BlendMode.Modulate)
+
+private fun directorioCampus(sede: Unidad): String? {
+    val carpeta = sede.carpeta ?: return null
+    val recursos = NSBundle.mainBundle.resourcePath ?: return null
+    return "$recursos/campus/$carpeta"
+}
+
+internal fun rutaImagenCampus(sede: Unidad, conMarca: Boolean): String? {
+    val carpeta = directorioCampus(sede) ?: return null
+    val nombre = if (conMarca) "plano_2d.png" else "plano_2d_sin_marca.png"
+    return "$carpeta/$nombre"
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun leerRecurso(ruta: String): ByteArray? {
+    val datos = NSData.dataWithContentsOfFile(ruta) ?: return null
+    return datos.bytes?.readBytes(datos.length.toInt())
+}
+
+internal fun leerGeorreferenciaCampus(sede: Unidad): Georreferencia? {
+    val carpeta = directorioCampus(sede) ?: return null
+    val datos = leerRecurso("$carpeta/georreferencia.json") ?: return null
+    return runCatching { leerGeorreferencia(datos.decodeToString()) }.getOrNull()
+}
+
+private data class PlanoGeorreferenciado(val imagen: ImageBitmap, val georreferencia: Georreferencia)
+
+private fun cargarPlanoCampus(sede: Unidad, conMarca: Boolean): PlanoGeorreferenciado? {
+    val georreferencia = leerGeorreferenciaCampus(sede) ?: return null
+    val ruta = rutaImagenCampus(sede, conMarca) ?: return null
+    val datos = leerRecurso(ruta) ?: return null
+    return runCatching {
+        val imagen = Image.makeFromEncoded(datos).toComposeImageBitmap()
+        check(imagen.width == georreferencia.ancho && imagen.height == georreferencia.alto)
+        PlanoGeorreferenciado(imagen, georreferencia)
+    }.getOrNull()
+}
+
+@Composable
+internal fun PlanoCampus(
+    sede: Unidad,
+    conMarca: Boolean,
+    noche: Boolean,
+    centrar: Int,
+    modifier: Modifier,
+) {
+    val plano = remember(sede, conMarca) { cargarPlanoCampus(sede, conMarca) }
+    Box(
+        modifier.background(MaterialTheme.colorScheme.surfaceContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (plano == null) {
+            Text("No se pudo cargar el plano de ${sede.nombre}.", Modifier.safeDrawingPadding().padding(16.dp))
+        } else {
+            val (norteX, norteZ) = remember(plano) { norteEnModelo(plano.georreferencia) }
+            val giro = atan2(-norteX, -norteZ)
+            val ancho = plano.imagen.width.toFloat()
+            val alto = plano.imagen.height.toFloat()
+            val anchoGirado = abs(ancho * cos(giro)) + abs(alto * sin(giro))
+            val altoGirado = abs(ancho * sin(giro)) + abs(alto * cos(giro))
+            var zoom by remember(sede, centrar) { mutableStateOf(1f) }
+            var desplazamiento by remember(sede, centrar) { mutableStateOf(Offset.Zero) }
+
+            Canvas(
+                Modifier.fillMaxSize()
+                    .safeDrawingPadding()
+                    .clipToBounds()
+                    .semantics { contentDescription = "Plano 2D de la UAM ${sede.nombre}" }
+                    .pointerInput(sede, centrar) {
+                        detectTransformGestures { centroGesto, arrastre, escala, _ ->
+                            val nuevoZoom = (zoom * escala).coerceIn(0.75f, 8f)
+                            val desdeCentro = centroGesto - Offset(size.width / 2f, size.height / 2f)
+                            desplazamiento = desdeCentro + arrastre +
+                                (desplazamiento - desdeCentro) * (nuevoZoom / zoom)
+                            zoom = nuevoZoom
+                        }
+                    },
+            ) {
+                val escala = (0.92 * minOf(size.width / anchoGirado, size.height / altoGirado) * zoom).toFloat()
+                withTransform({
+                    translate(center.x + desplazamiento.x, center.y + desplazamiento.y)
+                    rotate((giro * 180 / PI).toFloat(), pivot = Offset.Zero)
+                    scale(escala, escala, pivot = Offset.Zero)
+                    translate(-ancho / 2f, -alto / 2f)
+                }) {
+                    drawImage(plano.imagen, colorFilter = if (noche) tinteNocturno else null)
+                }
+            }
+        }
+    }
+}

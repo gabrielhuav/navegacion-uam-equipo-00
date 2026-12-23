@@ -58,6 +58,7 @@
 				7A10000000000000000000AA /* Sources */,
 				7A10000000000000000000A3 /* Frameworks */,
 				7A10000000000000000000A9 /* Resources */,
+				7A10000000000000000000B2 /* Copiar planos de campus */,
 			);
 			buildRules = (
 			);
@@ -136,6 +137,17 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# Compila el modulo Kotlin `shared` y deja Shared.framework donde lo busca FRAMEWORK_SEARCH_PATHS.\nif [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES: se omite Gradle\"\n  exit 0\nfi\n# Xcode NO hereda el JAVA_HOME de la terminal. Si no hay uno, se usa el JDK que trae Android Studio.\nif [ -z \"$JAVA_HOME\" ]; then\n  JBR=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\n  if [ -d \"$JBR\" ]; then export JAVA_HOME=\"$JBR\"; fi\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		7A10000000000000000000B2 /* Copiar planos de campus */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Copiar planos de campus";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/copiar-planos.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
