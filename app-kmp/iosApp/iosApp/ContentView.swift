@@ -95,13 +95,13 @@ struct ContentView: View {
     @AppStorage("desarrollador") private var desarrollador = "false"
     @AppStorage("marca") private var marca = "true"
     @AppStorage("metrobusActivo") private var metrobusActivo = true
-    @AppStorage("metrobusFrecuencia") private var metrobusFrecuencia = 8
+    @AppStorage("metrobusIntervaloSegundos") private var metrobusIntervaloSegundos = 30
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
     @State private var fondo: FondoMapa = .estandar
     @State private var centrar: Int32 = 0
-    @State private var enLaUam = false
+    @State private var centrarEnCampus = true
     @State private var buscarDesdePlano = false
     @State private var inclinada = false
     @State private var conPlano = false
@@ -109,6 +109,7 @@ struct ContentView: View {
     @State private var siguienteSede: Unidad?
     @State private var confirmarSede = false
     @State private var mostrarAjustes = false
+    @State private var mostrarMetrobus = false
     @State private var falloCarga = false
     @State private var ruta: Ruta?
     @State private var textoRuta = ""
@@ -117,6 +118,7 @@ struct ContentView: View {
     @State private var destinoPendiente: String?
     @State private var lluviaActual: Bool?
     @State private var demoMetrobus = 0
+    @State private var estacionMetrobus = "uam"
 
     private var sede: Unidad { Unidad.companion.desdeNombre(nombre: sedeGuardada) }
     private var unidad: Unidad { Unidad.companion.desdeNombre(nombre: colorGuardado) }
@@ -124,7 +126,7 @@ struct ContentView: View {
     private var llueve: Bool { clima == .lluvia || (clima == .automatico && lluviaActual == true) }
     private var conMarca: Bool { desarrollador != "true" || marca == "true" }
     private var red: Red? { Rutas_iosKt.cargarRedIOS(sede: sede) }
-    private var centro: Ubicacion? { enLaUam ? nil : gps.ubicacion }
+    private var centro: Ubicacion? { centrarEnCampus ? nil : gps.ubicacion }
     private var argb: Int32 { MainViewControllerKt.colorRutaIos(tema: unidad, oscuro: oscuro) }
 
     private var color: Color {
@@ -147,7 +149,9 @@ struct ContentView: View {
                         Campus3DView(
                             sede: sede, noche: noche, conMarca: conMarca, inclinada: inclinada,
                             ruta: ruta, colorRuta: UInt32(bitPattern: argb),
-                            metrobus: metrobusActivo ? metrobusFrecuencia : 0, demoMetrobus: demoMetrobus,
+                            intervaloMetrobus: metrobusActivo ? metrobusIntervaloSegundos : 0,
+                            demoMetrobus: demoMetrobus, estacionMetrobus: estacionMetrobus,
+                            alTocarMetrobus: { mostrarMetrobus = true },
                             visible: vista == .tresD
                         )
                         .opacity(vista == .tresD ? 1 : 0)
@@ -219,7 +223,8 @@ struct ContentView: View {
                     Section("Metrobús L6 · Simulación") {
                         Toggle("Mostrar en el 3D de Azcapotzalco", isOn: $metrobusActivo)
                         if metrobusActivo {
-                            Stepper("Cada \(metrobusFrecuencia) min", value: $metrobusFrecuencia, in: 2...30)
+                            Stepper("Un paso cada \(metrobusIntervaloSegundos) s",
+                                    value: $metrobusIntervaloSegundos, in: 30...120, step: 10)
                         }
                     }
                     Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
@@ -231,19 +236,14 @@ struct ContentView: View {
                             .navigationTitle("Privacidad")
                             .navigationBarTitleDisplayMode(.inline)
                     }
-                    if let datos = Bundle.main.url(forResource: "cartografia-openstreetmap", withExtension: "zip") {
-                        NavigationLink("Fuentes cartográficas") {
-                            Form {
-                                Text("Los planos 2D y los modelos 3D son esquemas de las unidades basados en OpenStreetMap. La cobertura y el detalle varían por unidad.")
-                                Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
-                                Link("Licencia ODbL 1.0", destination: URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!)
-                                ShareLink(item: datos) {
-                                    Label("Compartir datos cartográficos", systemImage: "square.and.arrow.up")
-                                }
-                            }
-                            .navigationTitle("Fuentes cartográficas")
-                            .navigationBarTitleDisplayMode(.inline)
+                    NavigationLink("Fuentes cartográficas") {
+                        Form {
+                            Text("Los planos 2D y las maquetas 3D se generan a partir de los modelos de las cinco unidades del proyecto Salones UAM. Las medidas son aproximadas.")
+                            Link("Modelos y fuentes del proyecto", destination: URL(string: "https://gabrielhuav.github.io/navegacion-uam-equipo-00/")!)
+                            Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                         }
+                        .navigationTitle("Fuentes cartográficas")
+                        .navigationBarTitleDisplayMode(.inline)
                     }
                 }
                 .navigationTitle("Ajustes")
@@ -253,6 +253,10 @@ struct ContentView: View {
                     }
                 }
             }
+        }
+        .sheet(isPresented: $mostrarMetrobus) {
+            fichaMetrobus
+                .presentationDetents([.medium, .large])
         }
         .sheet(item: $solicitudRuta) { solicitud in
             if let red {
@@ -272,6 +276,36 @@ struct ContentView: View {
         }) {
             ReconocimientoIOS(sede: sede) { reconocido in
                 destinoPendiente = red?.destinos.first { $0.id == reconocido.destino }?.id
+            }
+        }
+    }
+
+    private var fichaMetrobus: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("¿Te gustaría que el Metrobús se conectara en tiempo real?")
+                        .font(.headline)
+                    Text("Los recorridos actuales son simulados. La conexión con el Metrobús real se implementará como trabajo futuro.")
+                    Text("Si tienes alguna idea para mejorar Salones UAM, puedes enviármela por correo.")
+                        .foregroundStyle(.secondary)
+                    Link(destination: URL(string: "mailto:gabrielhurtadoaviles@gmail.com?subject=Ideas%20para%20Salones%20UAM")!) {
+                        Label("Enviar ideas por correo", systemImage: "envelope")
+                    }
+                }
+            }
+            .navigationTitle("Metrobús Línea 6")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Ver paso") {
+                        mostrarMetrobus = false
+                        demoMetrobus &+= 1
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Listo") { mostrarMetrobus = false }
+                }
             }
         }
     }
@@ -445,8 +479,16 @@ struct ContentView: View {
         if vista == .tresD {
             if sede == Unidad.azcapotzalco, metrobusActivo {
                 Menu("Metrobús L6") {
-                    Button("Ver pasar un autobús") { demoMetrobus += 1 }
-                    Text("Simulación · cada \(metrobusFrecuencia) min")
+                    Button("Ver pasar en UAM Azcapotzalco") {
+                        estacionMetrobus = "uam"
+                        demoMetrobus &+= 1
+                    }
+                    Button("Ver Ferrocarriles Nacionales") {
+                        estacionMetrobus = "ferrocarriles"
+                        demoMetrobus &+= 1
+                    }
+                    Button("Tiempo real e ideas") { mostrarMetrobus = true }
+                    Text("Simulación · cada \(metrobusIntervaloSegundos) s")
                 }
                 .buttonStyle(.bordered)
             }
@@ -465,12 +507,12 @@ struct ContentView: View {
 
     private func volverAlCampus() {
         buscarDesdePlano = false
-        enLaUam = true
+        centrarEnCampus = true
         centrar &+= 1
     }
 
     private func ubicarme() {
-        enLaUam = false
+        centrarEnCampus = false
         centrar &+= 1
         buscarDesdePlano = vista == .plano
         gps.solicitar()

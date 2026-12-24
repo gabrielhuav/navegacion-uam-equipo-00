@@ -6,11 +6,11 @@ Abre el `Visor_UAM_autonomo.html` de la unidad o el visor servido por el proyect
 
 ## Azcapotzalco
 
-En **Metrobús Línea 6**, **Ver Eje 5 Norte** abre una cámara próxima a la estación y **Simular paso ahora** muestra un autobús hacia El Rosario. El reloj puede seguir la hora de Ciudad de México o empezar en la hora del día del visor. La frecuencia por sentido es de ocho minutos y se puede cambiar de dos a 30 minutos.
+En **Metrobús Línea 6** del visor web y de iOS se puede acercar la cámara a UAM Azcapotzalco o Ferrocarriles Nacionales y ver pasar un autobús. La simulación empieza con un paso alternado cada 30 segundos y ofrece un intervalo ajustable de 30 a 120 segundos. El visor completo conserva el modo con horario de referencia. Tocar un autobús abre la ficha sobre la futura integración en tiempo real y permite enviar sugerencias por correo.
 
 El trazado utiliza dos carriles sobre el Eje 5 Norte de la maqueta, al exterior del predio, y representa los sentidos hacia El Rosario y Villa de Aragón. Las ventanas semanales proceden de las salidas publicadas de ambas cabeceras. La posición del vehículo, la frecuencia seleccionada y su recorrido de 58 segundos son parte de la simulación. Para planificar un viaje se debe consultar al operador, especialmente cuando hay festivos o modificaciones de servicio. [Rutas y horarios oficiales](https://metrobus.cdmx.gob.mx/dependencia/acerca-de/rutas) · [Ficha técnica de la Línea 6](https://metrobus.cdmx.gob.mx/dependencia/acerca-de/fichas-tecnicas).
 
-El punto de referencia de la estación de Metrobús UAM Azcapotzalco es 19.5039318, −99.1837294. Es un punto de parada de OpenStreetMap (ODbL). La cámara encuadra el tramo modelado próximo a esa posición. [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/node/5008303354).
+La escena muestra los dos sentidos de Eje 5 Norte, los carriles exclusivos junto a los andenes, tráfico general y accesos peatonales esquemáticos. Las estaciones se colocan a partir de los puntos y andenes de OpenStreetMap. Street View se consultó para reconocer visualmente el aspecto de los vehículos, el andén, el cruce y el puente. Los modelos se construyeron con geometría propia. [UAM Azcapotzalco en OSM](https://www.openstreetmap.org/way/1490821375) · [Ferrocarriles Nacionales en OSM](https://www.openstreetmap.org/way/1490793012) · [Cruce de Eje 5 Norte en Street View](https://www.google.com/maps?cbll=19.5039372,-99.1832522&cbp=0,235,,,&layer=c) · [Ferrocarriles Nacionales en Street View](https://www.google.com/maps?cbll=19.5048222,-99.1884749&cbp=0,75,,,&layer=c).
 
 ## Capturas
 

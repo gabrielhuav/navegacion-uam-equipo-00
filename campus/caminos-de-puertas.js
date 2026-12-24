@@ -5,6 +5,8 @@ const trazos = [
   { puerta: 'P3', nodos: ['n93', 'n22'], ancho: 3.25 },
 ];
 
+const referenciaCubiertaB = 'https://congresointernacionaldequimica.azc.uam.mx/extra/documentos/libro_resumenes_2018.pdf#page=38';
+
 function contornoDeAndador(eje, ancho) {
   const mitad = ancho / 2;
   const normales = eje.slice(1).map(([x, z], i) => {
@@ -35,6 +37,84 @@ function cortarEnLimite(contorno, eje, valor, lado) {
     const cruce = a.map((c, j) => c + q * (b[j] - c));
     return dentro ? [a, cruce] : [cruce];
   });
+}
+
+function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
+  const nodos = ['n1', 'n2', 'n3', 'n4', 'n5', 'n27'];
+  if (!nodos.every(id => porId.has(id))) return;
+  const eje = nodos.map(id => {
+    const {x, z} = porId.get(id);
+    return [x, z];
+  });
+  const [umbral, primerGiro] = eje;
+  const retiroPortico = 2.6 / Math.hypot(primerGiro[0] - umbral[0], primerGiro[1] - umbral[1]);
+  eje[0] = umbral.map((coordenada, i) => coordenada + retiroPortico * (primerGiro[i] - coordenada));
+  const anchoPaso = 2.7;
+  const anchoCubierta = 3.35;
+  const aleroBajo = 3.12, aleroAlto = 3.32;
+  const suelo = .307;
+  const cubierta = new THREE.Group();
+  cubierta.name = 'Andador_techado_Puerta_4_Edificio_B';
+  cubierta.userData = {
+    reference: referenciaCubiertaB, approximate: true, acceso: 'P1', edificio: 'B',
+    nodos, anchoPaso, anchoCubierta,
+    detalle: 'Acabado tipo lámina, estructura y cotas esquemáticos. El programa confirma el recorrido techado.'
+  };
+  grupo.add(cubierta);
+
+  const contorno = contornoDeAndador(eje, anchoCubierta);
+  const bajo = contorno.slice(0, eje.length).map(([x, z]) => [x, aleroBajo, z]);
+  const alto = contorno.slice(eje.length).reverse().map(([x, z]) => [x, aleroAlto, z]);
+  const posiciones = [];
+  for (let i = 1; i < eje.length; i++) {
+    posiciones.push(...bajo[i - 1], ...alto[i - 1], ...bajo[i], ...alto[i - 1], ...alto[i], ...bajo[i]);
+  }
+  const lamina = new THREE.BufferGeometry();
+  lamina.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
+  lamina.computeVertexNormals();
+  const techo = new THREE.Mesh(lamina,
+    new THREE.MeshStandardMaterial({color: '#b7c0bf', roughness: .67, side: THREE.DoubleSide}));
+  techo.name = 'B_cubierta_ligera_del_andador_Puerta_4';
+  techo.castShadow = true;
+  techo.receiveShadow = true;
+  techo.userData.disposeMaterial = true;
+  cubierta.add(techo);
+
+  const geometriaBarra = new THREE.BoxGeometry(1, 1, 1);
+  const acero = new THREE.MeshStandardMaterial({color: '#747b74', roughness: .79});
+  function barra(nombre, x, y, z, largo, alto, fondo) {
+    const pieza = new THREE.Mesh(geometriaBarra, acero);
+    pieza.name = nombre;
+    pieza.position.set(x, y, z);
+    pieza.scale.set(largo, alto, fondo);
+    pieza.castShadow = true;
+    if (cubierta.children.length === 1) pieza.userData.disposeMaterial = true;
+    cubierta.add(pieza);
+    return pieza;
+  }
+  for (let i = 1; i < eje.length; i++) {
+    const [x, z] = eje[i - 1];
+    const dx = eje[i][0] - x, dz = eje[i][1] - z;
+    const largo = Math.hypot(dx, dz);
+    const ux = dx / largo, uz = dz / largo;
+    for (let avance = 2.8; avance < largo - 2.8; avance += 5.4) {
+      const cx = x + avance * ux, cz = z + avance * uz;
+      const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
+        .075, .12, anchoCubierta);
+      perfil.rotation.set(-Math.atan2(aleroAlto - aleroBajo, anchoCubierta), -Math.atan2(dz, dx), 0, 'YXZ');
+      for (const lado of [-1, 1]) {
+        const voladizo = lado * (anchoPaso / 2 + .18);
+        const alero = lado < 0 ? aleroBajo : aleroAlto;
+        const altoPoste = alero - suelo - .07;
+        barra('B_poste_lateral_del_andador', cx - uz * voladizo, suelo + altoPoste / 2,
+          cz + ux * voladizo, .115, altoPoste, .115);
+      }
+    }
+  }
+
+  const llegada = contornoDeAndador(eje.slice(-2), anchoPaso);
+  const piso = meshPoly(grupo, llegada.map(aCroquis), suelo, '#c1bcad', 'Andador_enrasado_de_llegada_al_B');
+  piso.userData = { approximate: true, nodos: ['n5', 'n27'], ancho: anchoPaso, referencia: referenciaCubiertaB };
 }
 
 export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos, acabadoVehicular }) {
@@ -117,6 +197,8 @@ export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, v
       }
     }
   }
+
+  construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis});
 
   // Puerta 7 está documentada para circulación vehicular. Su entrada enlaza
   // la abertura del cierre con el carril interior junto a R.

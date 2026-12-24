@@ -1,19 +1,25 @@
 import {
   crearCapaMetrobus, FRECUENCIA_METROBUS, DURACION_PASO_METROBUS,
-  horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
+  ENCUADRES_METROBUS_AZC, caminosCorredorAzc, horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
 } from 'metrobus-azc';
 
 export function crearMetrobusVisor({scene, enfocar}) {
   const panel = document.getElementById('metrobusPanel');
   const mostrar = document.getElementById('metrobusVisible');
+  const modo = document.getElementById('metrobusModo');
+  const panelIntervalo = document.getElementById('metrobusIntervalo');
+  const panelHorario = document.getElementById('metrobusHorario');
+  const cada = document.getElementById('metrobusCada');
   const reloj = document.getElementById('metrobusReloj');
   const intervalo = document.getElementById('metrobusFrecuencia');
-  const prueba = document.getElementById('metrobusAhora');
+  const ficha = document.getElementById('metrobusFuturo');
   const estado = document.getElementById('metrobusEstado');
   const horaVisor = document.getElementById('hora');
   const simulacion = crearCapaMetrobus({scene});
 
-  let frecuencia = FRECUENCIA_METROBUS, inicioDemo = null, fechaBase = Date.now();
+  let frecuencia = FRECUENCIA_METROBUS, intervaloFrecuente = 30;
+  let estacionVista = 'uam', inicioRecorridoDemo = 0;
+  let inicioDemo = null, inicioFrecuente = null, fechaBase = Date.now();
   let segundo = -1, hora = null, paso = {}, texto = '';
   let horaInicial = horaVisor.valueAsNumber;
 
@@ -31,52 +37,90 @@ export function crearMetrobusVisor({scene, enfocar}) {
   }
 
   function cambiar() {
-    frecuencia = Math.max(2, Math.min(30, intervalo.valueAsNumber || FRECUENCIA_METROBUS));
+    frecuencia = Math.max(2, Math.min(30, Math.round(intervalo.valueAsNumber) || FRECUENCIA_METROBUS));
     intervalo.value = frecuencia;
+    intervaloFrecuente = Math.max(30, Math.min(120, Math.round(cada.valueAsNumber / 10) * 10 || 30));
+    cada.value = intervaloFrecuente;
     panel.hidden = !mostrar.checked;
+    panelIntervalo.hidden = modo.value !== 'frecuente';
+    panelHorario.hidden = !panelIntervalo.hidden;
     inicioDemo = null;
+    inicioFrecuente = null;
     segundo = -1;
   }
 
+  function mostrarFicha() {
+    if (!ficha.open) ficha.showModal();
+  }
+
+  function demostrarPaso() {
+    enfocar(estacionVista);
+    const {estacion, cruce} = ENCUADRES_METROBUS_AZC[estacionVista];
+    const [inicio] = caminosCorredorAzc.aRosario[0];
+    const [fin] = caminosCorredorAzc.aRosario.at(-1);
+    inicioRecorridoDemo = Math.max(.01, Math.min(.85, ((estacion.x + cruce.x) / 2 - 43 - inicio) / (fin - inicio)));
+    inicioDemo = performance.now();
+  }
+
   mostrar.addEventListener('change', cambiar);
+  modo.addEventListener('change', cambiar);
+  cada.addEventListener('change', cambiar);
   intervalo.addEventListener('change', cambiar);
   reloj.addEventListener('change', () => { fechaBase = Date.now(); cambiar(); });
   horaVisor.addEventListener('input', () => { fechaBase = Date.now(); segundo = -1; });
-  prueba.addEventListener('click', () => {
-    enfocar();
-    inicioDemo = performance.now();
+  document.getElementById('metrobusVista').addEventListener('click', () => { estacionVista = 'uam'; });
+  document.getElementById('metrobusFerrocarriles').addEventListener('click', () => { estacionVista = 'ferrocarriles'; });
+  document.getElementById('metrobusAhora').addEventListener('click', demostrarPaso);
+  document.getElementById('metrobusInfo').addEventListener('click', mostrarFicha);
+  document.getElementById('metrobusOtroPaso').addEventListener('click', () => {
+    ficha.close();
+    demostrarPaso();
   });
+  cambiar();
 
   return {
     actualizar(tiempo, visible = true) {
       simulacion.capa.visible = mostrar.checked && visible;
-      if (!mostrar.checked) return;
-      const actual = Math.floor(tiempo / 1000);
-      if (segundo !== actual) {
-        hora = leerReloj();
-        paso = progresoMetrobus(hora, frecuencia);
-        segundo = actual;
-      }
-      // El paso de demostración empieza cerca de la estación en el carril hacia El Rosario.
-      const demo = inicioDemo === null ? 1 : .108 + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;
-      const transcurrido = (tiempo / 1000 - actual) / DURACION_PASO_METROBUS;
+      simulacion.estacion.visible = visible;
+      simulacion.corredor.visible = visible;
+      simulacion.animarTrafico(tiempo);
+      if (!simulacion.capa.visible) return;
+      const demo = inicioDemo === null ? 1 : inicioRecorridoDemo + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;
       let proximoTexto;
-      if (demo < 1) {
-        simulacion.posicionar({aRosario: demo});
-        proximoTexto = 'Demostración hacia El Rosario';
+      if (modo.value === 'frecuente') {
+        inicioFrecuente ??= tiempo - 14_000;
+        const segundos = (tiempo - inicioFrecuente) / 1000;
+        const ciclo = 2 * intervaloFrecuente;
+        const aVilla = segundos % ciclo / DURACION_PASO_METROBUS;
+        const aRosario = (segundos + intervaloFrecuente) % ciclo / DURACION_PASO_METROBUS;
+        simulacion.posicionar({aVilla, aRosario: demo < 1 ? demo : aRosario});
+        proximoTexto = `Simulación · cada ${intervaloFrecuente} s`;
       } else {
-        inicioDemo = null;
+        const actual = Math.floor(tiempo / 1000);
+        if (segundo !== actual) {
+          hora = leerReloj();
+          paso = progresoMetrobus(hora, frecuencia);
+          segundo = actual;
+        }
+        const transcurrido = (tiempo / 1000 - actual) / DURACION_PASO_METROBUS;
         const aVilla = paso.aVilla === null ? null : paso.aVilla + transcurrido;
         const aRosario = paso.aRosario === null ? null : paso.aRosario + transcurrido;
-        simulacion.posicionar({aVilla, aRosario});
+        simulacion.posicionar(demo < 1 ? {aRosario: demo} : {aVilla, aRosario});
         const hh = String(Math.floor(hora.minuto / 60)).padStart(2, '0');
         const mm = String(Math.floor(hora.minuto % 60)).padStart(2, '0');
         proximoTexto = `${hh}:${mm} · ${servicioMetrobus(hora) ? 'En horario simulado' : 'Fuera del horario simulado'}`;
       }
+      if (demo < 1) proximoTexto = 'Demostración hacia El Rosario';
+      else inicioDemo = null;
       if (texto !== proximoTexto) {
         estado.textContent = proximoTexto;
         texto = proximoTexto;
       }
+    },
+    tocarAutobus(raycaster) {
+      if (!simulacion.direccionTocada(raycaster)) return false;
+      mostrarFicha();
+      return true;
     },
     sinMetrobus: simulacion.sinMetrobus,
   };

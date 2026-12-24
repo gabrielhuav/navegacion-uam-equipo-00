@@ -9,6 +9,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { UNIDADES, construir } from './construir.mjs';
 import { ALTO_PIE, leerPlano } from './auditoria-png.mjs';
@@ -17,6 +18,8 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lf = texto => texto.replace(/\r\n/g, '\n');
 const leer = async (...partes) => lf(await fs.readFile(path.join(...partes), 'utf8'));
 const salida = await fs.mkdtemp(path.join(os.tmpdir(), 'mapas-uam-'));
+const appIOS = path.join(raiz, 'app-kmp', 'iosApp');
+const puedeEmpaquetar = process.platform !== 'win32';
 
 async function verificarAuditoria() {
   const origen = path.join(raiz, 'docs', 'auditoria-500-zonas');
@@ -36,7 +39,7 @@ async function verificarAuditoria() {
   const publicados = new Set();
   for (const [i, sede] of resumen.sedes.entries()) {
     const referencia = original.sedes[i];
-    const archivo = path.join(raiz, sede.carpeta, 'plano_2d_sin_marca.png');
+    const archivo = path.join(origen, 'planos-c7addca', sede.carpeta + '.png');
     const anterior = referencia.imagen_antes === referencia.imagen_despues
       ? archivo : path.join(origen, referencia.imagen_antes);
     assert.deepEqual(sede.archivos, referencia.archivos, sede.sede + ' conserva los hashes canónicos');
@@ -69,8 +72,16 @@ async function verificarAuditoria() {
 
 try {
   await construir(salida);
+  assert.deepEqual(UNIDADES.map(({ slug }) => slug),
+    ['azcapotzalco', 'cuajimalpa', 'iztapalapa', 'lerma', 'xochimilco']);
+  // En Windows se comprueba Pages directamente con los canónicos. CI también ejecuta el empaquetado POSIX.
+  if (puedeEmpaquetar) {
+    execFileSync('/bin/sh', [path.join(appIOS, 'copiar-recursos.sh')], {
+      env: { ...process.env, SRCROOT: appIOS, TARGET_BUILD_DIR: salida, UNLOCALIZED_RESOURCES_FOLDER_PATH: 'paquete-ios' },
+    });
+  }
 
-  for (const { slug, carpeta, datos } of UNIDADES) {
+  for (const { slug, carpeta, datos, recursos } of UNIDADES) {
     const app = await leer(raiz, carpeta, 'app.js');
     const fuente = await leer(raiz, carpeta, 'index.html');
     const pagina = await leer(salida, slug, 'index.html');
@@ -94,7 +105,7 @@ try {
     // La página publicada lleva el app.js vigente (si falla, falta reconstruir el visor autónomo).
     const abre = '<script type="module">', cierra = '</script></body></html>';
     const incrustado = pagina.slice(pagina.lastIndexOf(abre) + abre.length, pagina.lastIndexOf(cierra));
-    assert.equal(incrustado, app, donde + 'Visor_UAM_autonomo.html no corresponde a app.js');
+    assert.ok(incrustado === app, donde + 'Visor_UAM_autonomo.html no corresponde a app.js');
 
     for (const archivo of datos) JSON.parse(await leer(salida, slug, archivo));
     const publicados = await fs.readdir(path.join(salida, slug));
@@ -102,25 +113,42 @@ try {
     assert.ok(publicados.every(nombre => !nombre.includes('sin_marca')), donde + 'no se publican variantes sin marca');
 
     const ios = path.join(salida, 'ios', slug);
-    const osm = path.join(raiz, 'app-kmp', 'iosApp', 'planos-osm');
+    const paquete = path.join(salida, 'paquete-ios', 'campus', slug);
     assert.match(pagina, new RegExp(`href="../ios/${slug}/"`), donde + 'falta el enlace a la vista iOS');
-    assert.match(await leer(ios, 'index.html'), new RegExp(`data-sede="${slug}"`));
-    for (const [archivo, origen] of [
-      ['modelo.glb', path.join(osm, 'modelos', slug)],
-      ['plano_2d.png', path.join(osm, 'recursos', slug)],
-      ['georreferencia.json', path.join(raiz, carpeta)],
-      ['entorno-movil.json', path.join(raiz, carpeta)],
-    ]) {
-      const empaquetado = await fs.readFile(path.join(origen, archivo));
-      const visibleIOS = await fs.readFile(path.join(ios, archivo));
-      assert.ok(visibleIOS.equals(empaquetado), donde + archivo + ' difiere de iOS');
+    const vistaIOS = await leer(ios, 'index.html');
+    assert.match(vistaIOS, new RegExp(`data-sede="${slug}"`));
+    assert.match(vistaIOS, new RegExp(`href="../../${slug}/"`), donde + 'falta el enlace al visor completo');
+    assert.ok(vistaIOS.includes('copyright @gabrielhuav'));
+    const publicos = recursos.filter(r => r.publico).map(r => r.archivo);
+    assert.deepEqual(publicos.sort(), ['entorno-movil.json', 'georreferencia.json', 'modelo.glb', 'plano_2d.png',
+      ...(slug === 'azcapotzalco' ? ['rutas.json'] : [])].sort(), donde + 'recursos públicos incompletos');
+    assert.deepEqual((await fs.readdir(ios)).sort(), ['index.html', ...publicos].sort());
+    if (puedeEmpaquetar) {
+      assert.deepEqual((await fs.readdir(paquete)).sort(), [...publicos, 'modelo_sin_marca.glb', 'plano_2d_sin_marca.png'].sort());
     }
+    for (const { origen, archivo, publico } of recursos) {
+      const fuenteCanonica = await fs.readFile(path.join(raiz, origen));
+      const empaquetado = puedeEmpaquetar ? await fs.readFile(path.join(paquete, archivo)) : fuenteCanonica;
+      assert.ok(empaquetado.equals(fuenteCanonica), donde + archivo + ' difiere de campus');
+      if (publico) {
+        const publicado = await fs.readFile(path.join(ios, archivo));
+        assert.ok(publicado.equals(empaquetado), donde + archivo + ' difiere de iOS');
+      }
+    }
+  }
+  if (puedeEmpaquetar) {
+    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'metrobus.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
+      'vendor/loaders/GLTFLoader.js', 'vendor/utils/BufferGeometryUtils.js']) {
+      assert.equal(await leer(salida, 'ios', 'visor', archivo), await leer(salida, 'paquete-ios', 'visor3d', archivo),
+        archivo + ' difiere del visor iOS');
+    }
+    await fs.rm(path.join(salida, 'paquete-ios'), { recursive: true, force: true });
   }
 
   // Los enlaces relativos de la portada existen dentro del sitio.
   const portada = await leer(salida, 'index.html');
   const enlaces = [...portada.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !/^(https?:|mailto:|\.\.\/)/.test(h));
-  assert.deepEqual(enlaces.sort(), [...UNIDADES.map(u => u.slug + '/'), 'auditoria/'].sort(), 'La portada debe enlazar las cinco unidades y su auditoría');
+  assert.deepEqual(enlaces.sort(), [...UNIDADES.map(u => 'ios/' + u.slug + '/'), 'auditoria/'].sort(), 'La portada debe enlazar el visor compartido de las cinco unidades y su auditoría');
   for (const enlace of enlaces) await fs.access(path.join(salida, enlace, 'index.html'));
   assert.ok(portada.includes('copyright @gabrielhuav'), 'La portada muestra el aviso');
   await verificarAuditoria();

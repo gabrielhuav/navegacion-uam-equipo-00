@@ -3,23 +3,17 @@ set -eu
 
 repositorio="${SRCROOT:?}/../.."
 recursos="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}"
-cartografia="$SRCROOT/planos-osm"
 
-copiar_campus() {
-    destino="$recursos/campus/$1"
+tab=$(printf '\t')
+retorno=$(printf '\r')
+while IFS="$tab" read -r sede origen archivo ambito; do
+    case "$sede" in ''|\#*) continue ;; esac
+    case "${ambito%"$retorno"}" in ambos|ios) ;; *) exit 1 ;; esac
+    destino="$recursos/campus/$sede"
     mkdir -p "$destino"
-    cp "$repositorio/$2/georreferencia.json" "$repositorio/$2/entorno-movil.json" "$destino/"
-    cp "$cartografia/recursos/$1/plano_2d.png" "$cartografia/recursos/$1/plano_2d_sin_marca.png" "$destino/"
-    cp "$cartografia/modelos/$1/modelo.glb" "$cartografia/modelos/$1/modelo_sin_marca.glb" "$destino/"
-}
-
-copiar_campus azcapotzalco campus
-copiar_campus cuajimalpa campus-cuajimalpa
-copiar_campus iztapalapa campus-iztapalapa
-copiar_campus lerma campus-lerma
-copiar_campus xochimilco campus-xochimilco
-cp "$cartografia/recursos/cartografia-openstreetmap.zip" "$recursos/"
-cp "$repositorio/campus/rutas.json" "$recursos/campus/azcapotzalco/rutas.json"
+    cp "$repositorio/$origen" "$destino/$archivo"
+done < "$SRCROOT/recursos-campus.tsv"
+rm -f "$recursos/cartografia-openstreetmap.zip"
 
 destino_reconocimiento="$recursos/reconocimiento"
 rm -rf "$destino_reconocimiento"

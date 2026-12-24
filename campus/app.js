@@ -1,4 +1,4 @@
-import {BORDE_EJE_5, bordeExteriorEje5} from 'metrobus-azc';
+import {BORDE_EJE_5, bordeExteriorEje5, ENCUADRES_METROBUS_AZC} from 'metrobus-azc';
 import {crearMetrobusVisor} from 'metrobus-visor';
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
@@ -117,7 +117,7 @@ const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos,alCambiar:intensida
  interiorSun.color.set(noche?'#b7c9df':'#fff6e6');interiorSun.intensity=noche ? .48 : 2.55;
 }});
 const lluvia=crearLluvia({scene,unidad:'azcapotzalco',getCamera:()=>camera,controls});
-const metrobus=crearMetrobusVisor({scene,enfocar:()=>view('metrobusVista')});
+const metrobus=crearMetrobusVisor({scene,enfocar:estacion=>view(estacion==='ferrocarriles'?'metrobusFerrocarriles':'metrobusVista')});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 function material(color){if(!matCache.has(color))matCache.set(color,new THREE.MeshStandardMaterial({color,roughness:.88}));return matCache.get(color);}
@@ -1496,7 +1496,13 @@ function generate(){
 // Las piezas agrupadas en lotes viven en otra capa: el rayo de selección debe seguir encontrándolas.
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();raycaster.layers.enable(CAPA_PIEZAS);let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-renderer.domElement.addEventListener('pointerup',e=>{if(editMode||activeInterior)return;if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([...buildingGroups.values()],true);if(hits.length){let o=hits[0].object;while(o.parent&&o.userData.id===undefined)o=o.parent;selectBuilding(o.userData.id);}});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(editMode||activeInterior||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+ canvasRay(e);
+ if(e.button===0&&!$('editRoutes').checked&&metrobus.tocarAutobus(raycaster))return;
+ const hits=raycaster.intersectObjects([...buildingGroups.values()],true);
+ if(hits.length){let o=hits[0].object;while(o.parent&&o.userData.id===undefined)o=o.parent;selectBuilding(o.userData.id);}
+});
 let highlight;
 function selectBuilding(id){selected=id||'';$('building').value=selected;if(highlight){scene.remove(highlight);highlight.geometry.dispose();highlight.material.dispose();highlight=null;}
  const b=data.buildings.find(b=>b.id===selected);$('editor').hidden=!b;
@@ -1572,7 +1578,7 @@ const sectorViews={
  futbol7:{target:[1629.25,1.7,662.5],offset:[-31,29,-25]},
 };
 const corpusViews={p4patio:'P4_patio_cubierto_estudio',p4acero:'P4_conexiones_acero_corpus',p2invernadero:'P2_invernadero_lateral'};
-const cameraButtons=['approved','maps','top','plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista',...Object.keys(sculptureViews),...Object.keys(artworkViews),...Object.keys(corpusViews)];
+const cameraButtons=['approved','maps','top','plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista','metrobusFerrocarriles',...Object.keys(sculptureViews),...Object.keys(artworkViews),...Object.keys(corpusViews)];
 const interiores={
  docenciaD:{crear:crearInteriorDocenciaD,titulo:'D-102 · Posgrados CyAD',nota:'Reconstrucción esquemática del cancel y la galería del primer piso a partir de la galería institucional.'},
  microelectronicaF:{crear:crearInteriorMicroelectronicaF,titulo:'F302 · Laboratorio de Microelectrónica',nota:'Corte esquemático del aula basado en las fotografías de Electrónica. Distribución y medidas aproximadas.'},
@@ -1652,8 +1658,8 @@ function openInterior(id){
 function view(mode){
  const zona=zonaViews.get(mode);
  const mejora=encuadresDeMejoras[mode];
- closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
- if(zona||mejora||mode==='metrobusVista')controls.autoRotate=false;
+ closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista','metrobusFerrocarriles',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
+ if(zona||mejora||mode==='metrobusVista'||mode==='metrobusFerrocarriles')controls.autoRotate=false;
  if(corpusViews[mode]){
   const node=world.getObjectByName(corpusViews[mode]);
   if(node){world.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(node),size=bounds.getSize(new THREE.Vector3());bounds.getCenter(controls.target);controls.target.y=mode==='p4patio'?1.35:Math.max(1.5,controls.target.y-1);const angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect));const distance=mode!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));const direction=(mode==='p4patio'?new THREE.Vector3(-.08,.10,-1):mode==='p4acero'?new THREE.Vector3(-.65,.3,-1):new THREE.Vector3(-1,.35,.45)).normalize();camera.position.copy(controls.target).addScaledVector(direction,distance);}
@@ -1686,7 +1692,11 @@ function view(mode){
  else if(mode==='cosei'){controls.target.set(X(817),4.5,Z(540));camera.position.copy(controls.target).add(new THREE.Vector3(-12,62,-128));}
  else if(mode==='gdetail'){controls.target.set(X(670),3.2,Z(531));camera.position.copy(controls.target).add(new THREE.Vector3(64,15.5,18));}
  else if(mode==='parking'){controls.target.set(X(790),3,Z(255));camera.position.copy(controls.target).add(new THREE.Vector3(-80,170,-200));}
- else if(mode==='metrobusVista'){controls.target.set(X(192),2,Z(718));camera.position.copy(controls.target).add(new THREE.Vector3(29,26,48));}
+ else if(mode==='metrobusVista'||mode==='metrobusFerrocarriles'){
+  const {estacion,cruce}=ENCUADRES_METROBUS_AZC[mode==='metrobusFerrocarriles'?'ferrocarriles':'uam'];
+  controls.target.set((estacion.x+cruce.x)/2,1,(estacion.z+cruce.z)/2);
+  camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(-34,83,166),Math.max(.75,.85/camera.aspect));
+ }
  else if(mode==='maps'){const north=campusNorth(georeference);camera.position.set(north?-north.x*630:-70,580,north?-north.z*630:-630);}
  else if(mode==='top'){camera.position.set(0,1000,0);const north=campusNorth(georeference);if(north)camera.up.set(north.x,0,north.z);else camera.up.set(.17,0,.985);}
  else camera.position.set(0,580,630);
@@ -2174,7 +2184,7 @@ function mapaDeSuelo(){
  const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
  const salirPlano=efectos.modoPlano(),fog=scene.fog;acabado.activar(false);
  for(const o of ocultos)o.node.visible=false;scene.fog=null;
- try{lotes.actualizar();renderer.setRenderTarget(destino);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}
+ try{lotes.actualizar();renderer.setRenderTarget(destino);renderer.clear();metrobus.sinMetrobus(()=>renderer.render(scene,cam));renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}
  finally{renderer.setRenderTarget(null);for(const o of ocultos)o.node.visible=o.visible;scene.fog=fog;salirPlano();acabado.activar(true);destino.dispose();}
  const tono=v=>Math.pow(v/255,1/2.2);
  const verde=new Uint8Array(ancho*fondo);

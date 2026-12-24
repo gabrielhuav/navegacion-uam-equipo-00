@@ -3,8 +3,8 @@
 //   node sitio-web/construir.mjs [carpeta de salida]
 //
 // Sin argumento escribe en sitio-web/_salida/mapas. La carpeta de salida se vacía antes de escribir.
-// Parte del Visor_UAM_autonomo.html de cada unidad (el mismo que se abre en local) y sólo cambia
-// lo que distingue a la copia publicada: el aviso «copyright @gabrielhuav» queda fijo y sin casilla.
+// El catálogo abre los activos y el renderizador compartidos con iOS. Cada visor completo se
+// publica también, con el aviso «copyright @gabrielhuav» fijo.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -14,13 +14,29 @@ import { planoConAtribucion } from './auditoria-png.mjs';
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(aqui, '..');
 
-export const UNIDADES = [
-  { slug: 'azcapotzalco', carpeta: 'campus', datos: ['georreferencia.json', 'rutas.json'] },
-  { slug: 'cuajimalpa', carpeta: 'campus-cuajimalpa', datos: ['georreferencia.json'] },
-  { slug: 'iztapalapa', carpeta: 'campus-iztapalapa', datos: ['georreferencia.json'] },
-  { slug: 'lerma', carpeta: 'campus-lerma', datos: ['georreferencia.json'] },
-  { slug: 'xochimilco', carpeta: 'campus-xochimilco', datos: ['georreferencia.json'] },
-];
+const unidades = new Map();
+const manifiesto = await fs.readFile(path.join(raiz, 'app-kmp/iosApp/recursos-campus.tsv'), 'utf8');
+for (const linea of manifiesto.split(/\r?\n/)) {
+  if (!linea || linea.startsWith('#')) continue;
+  const campos = linea.split('\t');
+  const [slug, origen, archivo, ambito] = campos;
+  if (campos.length !== 4 || !/^[a-z]+$/.test(slug) ||
+      !/^campus(?:-[a-z]+)?\/[\w.-]+$/.test(origen) ||
+      !/^[\w.-]+\.(?:glb|png|json)$/.test(archivo) ||
+      !['ios', 'ambos'].includes(ambito) ||
+      (ambito === 'ambos' && [origen, archivo].some(nombre => nombre.includes('_sin_marca')))) {
+    throw Error(`Fila inválida del manifiesto de campus: ${linea}`);
+  }
+  const carpeta = path.dirname(origen);
+  if (!unidades.has(slug)) unidades.set(slug, { slug, carpeta, recursos: [], datos: [] });
+  const unidad = unidades.get(slug);
+  if (carpeta !== unidad.carpeta || unidad.recursos.some(r => r.archivo === archivo)) {
+    throw Error(`Origen o destino duplicado en el manifiesto de ${slug}: ${linea}`);
+  }
+  unidad.recursos.push({ origen, archivo, publico: ambito === 'ambos' });
+  if (['georreferencia.json', 'rutas.json'].includes(archivo)) unidad.datos.push(archivo);
+}
+export const UNIDADES = [...unidades.values()];
 
 const CASILLA = /<label class="toggle"><input id="copyrightToggle"[^>]*>[^<]*<\/label>/g;
 const NOMBRES = { azcapotzalco: "Azcapotzalco", cuajimalpa: "Cuajimalpa", iztapalapa: "Iztapalapa", lerma: "Lerma", xochimilco: "Xochimilco" };
@@ -40,7 +56,7 @@ const copiarTexto = async (origen, destino) => fs.writeFile(destino, lf(await fs
 export function publicarVisor(html, slug) {
   html = unaVez(lf(html), '<html lang="es">', '<html lang="es" data-copyright="fijo">', 'la etiqueta <html>');
   html = unaVez(html, CASILLA, '', 'la casilla del copyright');
-  const vistaApp = slug ? ` <a href="../ios/${slug}/" style="font-size:12px">Vista de iOS</a>` : '';
+  const vistaApp = slug ? ` <a href="../ios/${slug}/" style="font-size:12px">Vista 2D y 3D de Salones UAM</a>` : '';
   html = unaVez(html, '<aside>', '<aside>' + VOLVER + vistaApp, 'el panel lateral');
   if (!html.includes('<div id="watermark">copyright @gabrielhuav</div>')) throw Error('Falta el aviso de copyright.');
   if (!html.includes('function copyrightLocked()')) throw Error('El visor no trae el bloqueo del aviso: reconstruye el visor autónomo.');
@@ -93,16 +109,16 @@ async function copiarAuditoria(destino) {
     const sede = resumen.sedes.find(s => s.carpeta === unidad.carpeta);
     const archivo = 'plano_2d_sin_marca.png';
     const hashes = sede.archivos[archivo];
-    const pngActual = await fs.readFile(path.join(raiz, unidad.carpeta, archivo));
+    const pngAuditado = await fs.readFile(path.join(fuente, 'planos-c7addca', unidad.carpeta + '.png'));
     const compartenPlano = sede.imagen_antes === sede.imagen_despues;
-    const pngBase = compartenPlano ? pngActual : await fs.readFile(path.join(fuente, sede.imagen_antes));
-    if (sha256(pngActual) !== hashes.despues || sha256(pngBase) !== (sede.plano_antes_controlado?.sha256 || hashes.antes)) {
-      throw Error(`Los PNG de evidencia de ${sede.nombre} cambiaron. Reconstruye la auditoría.`);
+    const pngBase = compartenPlano ? pngAuditado : await fs.readFile(path.join(fuente, sede.imagen_antes));
+    if (sha256(pngAuditado) !== hashes.despues || sha256(pngBase) !== (sede.plano_antes_controlado?.sha256 || hashes.antes)) {
+      throw Error(`Los PNG históricos de evidencia de ${sede.nombre} no coinciden con la auditoría.`);
     }
     const nombreBase = `planos/${unidad.slug}${compartenPlano ? '' : '-antes'}.png`;
     const nombreActual = compartenPlano ? nombreBase : `planos/${unidad.slug}-despues.png`;
     const base = planoConAtribucion(pngBase);
-    const actual = compartenPlano ? base : planoConAtribucion(pngActual);
+    const actual = compartenPlano ? base : planoConAtribucion(pngAuditado);
     await fs.writeFile(path.join(destino, nombreBase), base);
     if (!compartenPlano) await fs.writeFile(path.join(destino, nombreActual), actual);
     sede.imagen_antes = nombreBase;
@@ -122,11 +138,9 @@ export async function construir(salida) {
   await copiarTexto(path.join(aqui, 'portada.html'), path.join(salida, 'index.html'));
   await copiarAuditoria(path.join(salida, 'auditoria'));
   const salidaIOS = path.join(salida, 'ios');
-  const cartografia = path.join(raiz, 'app-kmp', 'iosApp', 'planos-osm');
   const plantillaIOS = await fs.readFile(path.join(aqui, 'vista-ios.html'), 'utf8');
   await copiarVisorIOS(salidaIOS);
-  await fs.copyFile(path.join(cartografia, 'recursos', 'cartografia-openstreetmap.zip'), path.join(salidaIOS, 'cartografia-openstreetmap.zip'));
-  for (const { slug, carpeta, datos } of UNIDADES) {
+  for (const { slug, carpeta, datos, recursos } of UNIDADES) {
     const destino = path.join(salida, slug);
     await fs.mkdir(destino);
     const visor = await fs.readFile(path.join(raiz, carpeta, 'Visor_UAM_autonomo.html'), 'utf8');
@@ -137,10 +151,8 @@ export async function construir(salida) {
     await fs.mkdir(destinoIOS);
     await fs.writeFile(path.join(destinoIOS, 'index.html'),
       plantillaIOS.replaceAll('__SLUG__', slug).replaceAll('__UNIDAD__', NOMBRES[slug]));
-    await fs.copyFile(path.join(cartografia, 'recursos', slug, 'plano_2d.png'), path.join(destinoIOS, 'plano_2d.png'));
-    await fs.copyFile(path.join(cartografia, 'modelos', slug, 'modelo.glb'), path.join(destinoIOS, 'modelo.glb'));
-    for (const archivo of ['georreferencia.json', 'entorno-movil.json']) {
-      await fs.copyFile(path.join(raiz, carpeta, archivo), path.join(destinoIOS, archivo));
+    for (const { origen, archivo, publico } of recursos) {
+      if (publico) await fs.copyFile(path.join(raiz, origen), path.join(destinoIOS, archivo));
     }
   }
   return salida;

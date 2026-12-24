@@ -6,20 +6,69 @@ import {
   InstancedMesh,
   Matrix4,
   PerspectiveCamera,
+  Raycaster,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { crearAlumbradoEsquematico } from './alumbrado.mjs';
-import { crearCapaMetrobus, caminosMetrobusAzc,
-  horaMetrobusCDMX, progresoMetrobus, DURACION_PASO_METROBUS } from './metrobus.mjs';
+import { crearCapaMetrobus, caminosCorredorAzc,
+  ENCUADRES_METROBUS_AZC, horaMetrobusCDMX, progresoMetrobus,
+  DURACION_PASO_METROBUS } from './metrobus.mjs';
 
 const modeloCanvas = document.getElementById('modelo');
 const rutaCanvas = document.getElementById('ruta');
 const estado = document.getElementById('estado');
+const capaIndicadores = document.getElementById('indicadoresMetrobus');
 const rutaDibujo = rutaCanvas.getContext('2d');
+const fueraDelEncuadre = new Set([
+  'Base_maqueta',
+  'Marca_copyright_modelo',
+  'Eje_5_Norte_Montevideo',
+  'Av_San_Pablo',
+  'Vialidades_exteriores_referencia',
+  'Contexto_Calzadas_Xochimilco',
+]);
+
+function limitesDeLaMaqueta(raiz) {
+  raiz.updateMatrixWorld(true);
+  const limites = new Box3();
+  const cajaMalla = new Box3();
+  function incluir(objeto) {
+    if (fueraDelEncuadre.has(objeto.name)) return;
+    if (objeto.isMesh) {
+      if (!objeto.geometry.boundingBox) objeto.geometry.computeBoundingBox();
+      cajaMalla.copy(objeto.geometry.boundingBox).applyMatrix4(objeto.matrixWorld);
+      limites.union(cajaMalla);
+    }
+    objeto.children.forEach(incluir);
+  }
+  incluir(raiz);
+  return limites.isEmpty() ? limites.setFromObject(raiz) : limites;
+}
+
+function distanciaDeEncuadre(caja, centro, haciaCamara, camara) {
+  const horizontal = new Vector3(haciaCamara.z, 0, -haciaCamara.x).normalize();
+  const vertical = new Vector3().crossVectors(haciaCamara, horizontal);
+  const tangenteVertical = Math.tan(camara.fov * Math.PI / 360);
+  const tangenteHorizontal = tangenteVertical * camara.aspect;
+  const esquina = new Vector3();
+  let distancia = 0;
+  for (const x of [caja.min.x, caja.max.x]) {
+    for (const y of [caja.min.y, caja.max.y]) {
+      for (const z of [caja.min.z, caja.max.z]) {
+        esquina.set(x, y, z).sub(centro);
+        const lado = Math.abs(esquina.dot(horizontal)) / tangenteHorizontal;
+        const alto = Math.abs(esquina.dot(vertical)) / tangenteVertical;
+        distancia = Math.max(distancia, esquina.dot(haciaCamara) + 1.12 * Math.max(lado, alto));
+      }
+    }
+  }
+  return distancia;
+}
 
 function mostrarEstado(mensaje) {
   estado.hidden = !mensaje;
@@ -74,10 +123,13 @@ function iniciarVisor() {
   sol.position.set(-300, 500, -220);
   escena.add(ambiente, sol);
   const faroles = crearAlumbradoEsquematico(escena);
-  const metrobus = crearCapaMetrobus({scene: escena, caminos: caminosMetrobusAzc});
-  let paseDemo = null, ultimoDemo, ultimoSegundo = -1, pasos = {};
+  const metrobus = crearCapaMetrobus({scene: escena, mostrarEstacion: false});
+  let paseDemo = null, inicioMetrobus = null, ultimoDemo, ultimoSegundo = -1, pasos = {};
+  let inicioRecorridoDemo = .025;
+  let siguienteCuadroMetrobus = 0;
 
   const lectorGLB = new GLTFLoader();
+  const areaCampus = new Box3();
   const centro = new Vector3();
   const desplazamientoCamara = new Vector3();
   const punto = new Vector3();
@@ -94,6 +146,63 @@ function iniciarVisor() {
   let ancho = 1;
   let alto = 1;
   let cuadroSolicitado = false;
+
+  const rayoMetrobus = new Raycaster();
+  const puntoPantalla = new Vector2();
+  let toqueMetrobus;
+  function mostrarFichaMetrobus(direccion) {
+    modeloCanvas.dispatchEvent(new CustomEvent('metrobus-tocado', { detail: direccion }));
+    window.webkit?.messageHandlers?.metrobusTocado?.postMessage(direccion);
+  }
+  const indicadores = capaIndicadores ? Object.entries(metrobus.autobuses).map(([direccion, bus]) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'indicador-metrobus';
+    boton.textContent = 'L6';
+    boton.setAttribute('aria-label', direccion === 'aVilla'
+      ? 'Metrobús Línea 6 hacia Villa de Aragón'
+      : 'Metrobús Línea 6 hacia El Rosario');
+    boton.hidden = true;
+    boton.addEventListener('click', () => mostrarFichaMetrobus(direccion));
+    capaIndicadores.append(boton);
+    return { boton, bus };
+  }) : [];
+  const posicionIndicador = new Vector3();
+  function dibujarIndicadores() {
+    for (const { boton, bus } of indicadores) {
+      if (!metrobus.capa.visible || !bus.visible || camara.position.distanceTo(bus.position) < 180) {
+        boton.hidden = true;
+        continue;
+      }
+      posicionIndicador.copy(bus.position);
+      posicionIndicador.y += 4;
+      posicionIndicador.project(camara);
+      const { x, y, z } = posicionIndicador;
+      boton.hidden = Math.abs(x) > .94 || Math.abs(y) > .94 || Math.abs(z) > 1;
+      if (boton.hidden) continue;
+      const px = (x + 1) * ancho / 2;
+      const py = (1 - y) * alto / 2;
+      boton.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
+    }
+  }
+  modeloCanvas.addEventListener('pointerdown', evento => {
+    toqueMetrobus = evento.isPrimary && evento.button === 0
+      ? { id: evento.pointerId, x: evento.clientX, y: evento.clientY }
+      : null;
+  });
+  modeloCanvas.addEventListener('pointercancel', () => { toqueMetrobus = null; });
+  modeloCanvas.addEventListener('pointerup', evento => {
+    const toque = toqueMetrobus;
+    toqueMetrobus = null;
+    if (!metrobus.capa.visible || !toque || toque.id !== evento.pointerId ||
+        Math.hypot(evento.clientX - toque.x, evento.clientY - toque.y) > 8) return;
+    const rect = modeloCanvas.getBoundingClientRect();
+    puntoPantalla.set(2 * (evento.clientX - rect.left) / rect.width - 1,
+      1 - 2 * (evento.clientY - rect.top) / rect.height);
+    rayoMetrobus.setFromCamera(puntoPantalla, camara);
+    const direccion = metrobus.direccionTocada(rayoMetrobus);
+    if (direccion) mostrarFichaMetrobus(direccion);
+  });
 
   function ajustarLienzo() {
     ancho = Math.max(1, modeloCanvas.clientWidth);
@@ -152,33 +261,52 @@ function iniciarVisor() {
   }
 
   function dibujarMetrobus(tiempo) {
-    const activo = configuracion.sede === 'azcapotzalco' && Boolean(configuracion.metrobus);
-    metrobus.capa.visible = activo && Boolean(modelo);
-    if (!metrobus.capa.visible) return false;
+    const intervalo = configuracion.intervaloMetrobus;
+    const activo = Boolean(intervalo ?? configuracion.metrobus);
+    const enAzcapotzalco = configuracion.sede === 'azcapotzalco' && Boolean(modelo);
+    metrobus.corredor.visible = enAzcapotzalco;
+    metrobus.estacion.visible = enAzcapotzalco;
+    metrobus.capa.visible = enAzcapotzalco && activo;
+    if (enAzcapotzalco) metrobus.animarTrafico(tiempo);
+    if (!metrobus.capa.visible) return enAzcapotzalco;
     if (ultimoDemo !== configuracion.demoMetrobus) {
-      if (ultimoDemo !== undefined) {
+      if (configuracion.demoMetrobus > 0) {
         paseDemo = tiempo;
-        const [x, z] = caminosMetrobusAzc.aRosario[0];
-        const objetivo = new Vector3(x + 75, 1, z);
-        const direccion = camara.position.clone().sub(controles.target).setLength(135);
+        const { estacion, cruce } = ENCUADRES_METROBUS_AZC[configuracion.estacionMetrobus]
+          ?? ENCUADRES_METROBUS_AZC.uam;
+        const [inicio] = caminosCorredorAzc.aRosario[0];
+        const [fin] = caminosCorredorAzc.aRosario.at(-1);
+        const objetivo = new Vector3((estacion.x + cruce.x) / 2, 1, (estacion.z + cruce.z) / 2);
+        inicioRecorridoDemo = Math.max(.01, Math.min(.85, (objetivo.x - 43 - inicio) / (fin - inicio)));
+        const distancia = Math.max(.75, .85 / camara.aspect);
         controles.target.copy(objetivo);
-        camara.position.copy(objetivo).add(direccion);
+        camara.position.copy(objetivo).addScaledVector(new Vector3(-34, 83, 166), distancia);
         controles.update();
       }
       ultimoDemo = configuracion.demoMetrobus;
+    }
+    const demo = paseDemo === null ? 1 : inicioRecorridoDemo + (tiempo - paseDemo) / 1000 / DURACION_PASO_METROBUS;
+    if (intervalo > 0) {
+      // Pasos alternados, uno por sentido a la vez, sin depender de la hora del servicio.
+      inicioMetrobus ??= tiempo - 14_000;
+      const segundos = (tiempo - inicioMetrobus) / 1000;
+      const ciclo = 2 * intervalo;
+      const aVilla = segundos % ciclo / DURACION_PASO_METROBUS;
+      const aRosario = (segundos + intervalo) % ciclo / DURACION_PASO_METROBUS;
+      metrobus.posicionar({aVilla, aRosario: demo < 1 ? demo : aRosario});
+      return enAzcapotzalco;
     }
     const segundo = Math.floor(tiempo / 1000);
     if (segundo !== ultimoSegundo) {
       ultimoSegundo = segundo;
       pasos = progresoMetrobus(horaMetrobusCDMX(), configuracion.metrobus);
     }
-    const demo = paseDemo === null ? 1 : .078 + (tiempo - paseDemo) / 1000 / DURACION_PASO_METROBUS;
     const interpolacion = (tiempo / 1000 - segundo) / DURACION_PASO_METROBUS;
     metrobus.posicionar(demo < 1 ? {aRosario: demo} : {
       aVilla: pasos.aVilla === null ? null : pasos.aVilla + interpolacion,
       aRosario: pasos.aRosario === null ? null : pasos.aRosario + interpolacion,
     });
-    return demo < 1 || pasos.aVilla !== null || pasos.aRosario !== null;
+    return enAzcapotzalco;
   }
 
   function pedirDibujo() {
@@ -190,12 +318,18 @@ function iniciarVisor() {
       const enMovimiento = dibujarMetrobus(tiempo);
       renderer.render(escena, camara);
       trazarRuta();
+      dibujarIndicadores();
       if (modelo && !renderer.getContext().isContextLost()) {
         modeloCanvas.setAttribute('aria-label', configuracion.tituloModelo);
         modeloCanvas.removeAttribute('aria-hidden');
         mostrarEstado('');
       }
-      if (enMovimiento) pedirDibujo();
+      if (enMovimiento && !siguienteCuadroMetrobus) {
+        siguienteCuadroMetrobus = setTimeout(() => {
+          siguienteCuadroMetrobus = 0;
+          pedirDibujo();
+        }, 32);
+      }
     });
   }
 
@@ -207,17 +341,15 @@ function iniciarVisor() {
     if (!modelo) return;
     const { norte: [norteX, norteZ], inclinada } = estadoAplicado;
     const elevacion = (inclinada ? 39 : 80) * Math.PI / 180;
-    const semiFov = camara.fov * Math.PI / 360;
-    const fovLimitante = Math.min(semiFov, Math.atan(Math.tan(semiFov) * camara.aspect));
-    const distancia = escalaPlano * 1.03 / Math.sin(fovLimitante);
-    const alSur = distancia * Math.cos(elevacion);
-    desplazamientoCamara.set(-norteX * alSur, distancia * Math.sin(elevacion), -norteZ * alSur);
+    const alSur = Math.cos(elevacion);
+    desplazamientoCamara.set(-norteX * alSur, Math.sin(elevacion), -norteZ * alSur).normalize();
+    const distancia = distanciaDeEncuadre(areaCampus, centro, desplazamientoCamara, camara);
     if (encuadreAnterior?.inclinada === inclinada) {
       controles.target.copy(encuadreAnterior.objetivo);
       camara.position.copy(encuadreAnterior.posicion);
     } else {
       controles.target.copy(centro);
-      camara.position.copy(centro).add(desplazamientoCamara);
+      camara.position.copy(centro).addScaledVector(desplazamientoCamara, distancia);
     }
     controles.maxDistance = Math.max(distancia * 4, escalaPlano * 8);
     controles.minDistance = escalaPlano * 0.06;
@@ -309,7 +441,8 @@ function iniciarVisor() {
         soltarModelo(gltf.scene);
         throw new Error('El modelo no tiene un encuadre válido.');
       }
-      caja.getCenter(centro);
+      areaCampus.copy(limitesDeLaMaqueta(gltf.scene));
+      areaCampus.getCenter(centro);
       escalaPlano = caja.getSize(new Vector3()).length() / 2;
       instanciarRepeticiones(gltf.scene, Math.max(escalaPlano / 3, 1));
       modelo = gltf.scene;
@@ -350,17 +483,26 @@ function iniciarVisor() {
   ajustarLienzo();
   // Detecta la llegada de un autobús con un solo cuadro cada segundo.
   setInterval(() => {
-    if (configuracion?.visible && configuracion.sede === 'azcapotzalco' && configuracion.metrobus) pedirDibujo();
+    if (configuracion?.visible && configuracion.sede === 'azcapotzalco' &&
+        (configuracion.intervaloMetrobus ?? configuracion.metrobus)) pedirDibujo();
   }, 1000);
 
   return nuevoEstado => {
     if (configuracion?.secuencia > nuevoEstado.secuencia) return;
     const estabaVisible = configuracion?.visible;
     configuracion = nuevoEstado;
-    if (!nuevoEstado.visible) return;
+    if (!nuevoEstado.visible) {
+      for (const { boton } of indicadores) boton.hidden = true;
+      return;
+    }
     const anterior = estadoAplicado;
     if (anterior?.sede !== nuevoEstado.sede) faroles.cambiarPosiciones(nuevoEstado.lamparas ?? []);
     if (anterior?.metrobus !== nuevoEstado.metrobus) ultimoSegundo = -1;
+    if (!estabaVisible || anterior?.sede !== nuevoEstado.sede ||
+        anterior?.intervaloMetrobus !== nuevoEstado.intervaloMetrobus) {
+      inicioMetrobus = null;
+      paseDemo = null;
+    }
     const reencuadrar = anterior?.sede === nuevoEstado.sede
       && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio);
     estadoAplicado = nuevoEstado;

@@ -1,19 +1,20 @@
 # Mapas web en GitHub Pages
 
-Los cinco visores de la UAM se publican en <https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/>. Cada página es el `Visor_UAM_autonomo.html` de su unidad, el mismo que se abre en local, con el aviso **copyright @gabrielhuav** fijo.
+La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone el plano, el GLB marcado, la georreferencia y el entorno. Su enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
 
-| Dirección | Origen |
-|---|---|
-| `mapas/` | [`portada.html`](portada.html) |
-| `mapas/azcapotzalco/` | [`campus/`](../campus/README.md) |
-| `mapas/cuajimalpa/` | [`campus-cuajimalpa/`](../campus-cuajimalpa/README.md) |
-| `mapas/iztapalapa/` | [`campus-iztapalapa/`](../campus-iztapalapa/README.md) |
-| `mapas/lerma/` | [`campus-lerma/`](../campus-lerma/README.md) |
-| `mapas/xochimilco/` | [`campus-xochimilco/`](../campus-xochimilco/README.md) |
+| Unidad | Visor 2D y 3D compartido | Visor completo |
+|---|---|---|
+| Azcapotzalco | `mapas/ios/azcapotzalco/` | `mapas/azcapotzalco/` |
+| Cuajimalpa | `mapas/ios/cuajimalpa/` | `mapas/cuajimalpa/` |
+| Iztapalapa | `mapas/ios/iztapalapa/` | `mapas/iztapalapa/` |
+| Lerma | `mapas/ios/lerma/` | `mapas/lerma/` |
+| Xochimilco | `mapas/ios/xochimilco/` | `mapas/xochimilco/` |
 
 El sitio se sirve desde la rama `gh-pages`. Su raíz tiene la página de la app y `privacidad.html`, que es la política enlazada desde Google Play. La publicación de los mapas sólo reemplaza la carpeta `mapas/`.
 
-**Vista de iOS** abre el plano y el modelo esquemático empaquetados en Xcode, con los mismos archivos de georreferencia y entorno. La maqueta detallada corresponde a las exportaciones canónicas de Android. El [atlas de 500 zonas](../docs/AUDITORIA_500_ZONAS.md) enlaza las comparaciones antes y después.
+Xcode y GitHub Pages leen [el mismo manifiesto](../app-kmp/iosApp/recursos-campus.tsv) y copian los archivos canónicos byte a byte. La vista principal comparte también el renderizador 3D con iOS. Los cambios de modelo se distribuyen al reconstruir Pages y al instalar o publicar una nueva compilación de iOS.
+
+El [atlas de 500 zonas](../docs/AUDITORIA_500_ZONAS.md) conserva la evidencia de esa revisión. Cuando el plano canónico se actualiza, las comparaciones publicadas siguen usando los [PNG históricos de c7addca](../docs/auditoria-500-zonas/planos-c7addca), verificados contra los hashes del informe original.
 
 ## Aviso de copyright
 

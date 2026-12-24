@@ -11,8 +11,10 @@ struct Campus3DView: UIViewRepresentable {
     let ruta: Ruta?
     var reinicio: Int32 = 0
     var colorRuta: UInt32? = nil
-    var metrobus = 0
+    var intervaloMetrobus = 0
     var demoMetrobus = 0
+    var estacionMetrobus = "uam"
+    var alTocarMetrobus: () -> Void = {}
     var visible: Bool = true
     @Environment(\.colorScheme) private var tema
 
@@ -24,6 +26,7 @@ struct Campus3DView: UIViewRepresentable {
         let configuracion = WKWebViewConfiguration()
         configuracion.websiteDataStore = .nonPersistent()
         configuracion.setURLSchemeHandler(RecursosCampus3D(), forURLScheme: RecursosCampus3D.esquema)
+        configuracion.userContentController.add(context.coordinator, name: "metrobusTocado")
         let visor = WKWebView(frame: .zero, configuration: configuracion)
         visor.isOpaque = false
         visor.backgroundColor = .clear
@@ -38,6 +41,7 @@ struct Campus3DView: UIViewRepresentable {
 
     func updateUIView(_ visor: WKWebView, context: Context) {
         visor.accessibilityElementsHidden = !visible
+        context.coordinator.alTocarMetrobus = alTocarMetrobus
         let color = colorRuta ?? UInt32(bitPattern: MainViewControllerKt.colorUnidadIos(sede: sede))
         context.coordinator.mostrar(
             en: visor,
@@ -49,7 +53,8 @@ struct Campus3DView: UIViewRepresentable {
                 inclinada: inclinada,
                 reinicio: reinicio,
                 visible: visible,
-                metrobus: metrobus, demoMetrobus: demoMetrobus,
+                intervaloMetrobus: intervaloMetrobus, demoMetrobus: demoMetrobus,
+                estacionMetrobus: estacionMetrobus,
                 colorRuta: String(format: "#%06x", color & 0x00ff_ffff),
                 ruta: ruta?.enModelo.compactMap { par in
                     guard let x = par.first?.doubleValue, let z = par.second?.doubleValue,
@@ -61,6 +66,7 @@ struct Campus3DView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ visor: WKWebView, coordinator: CoordinadorCampus3D) {
+        visor.configuration.userContentController.removeScriptMessageHandler(forName: "metrobusTocado")
         visor.navigationDelegate = nil
         visor.stopLoading()
     }
@@ -73,13 +79,15 @@ struct AjustesCampus3D: Equatable {
     let inclinada: Bool
     let reinicio: Int32
     let visible: Bool
-    let metrobus: Int
+    let intervaloMetrobus: Int
     let demoMetrobus: Int
+    let estacionMetrobus: String
     let colorRuta: String
     let ruta: [[Double]]
 }
 
-final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
+final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+    var alTocarMetrobus: () -> Void = {}
     private var paginaLista = false
     private var reintento = false
     private var secuencia = 0
@@ -88,6 +96,13 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
     private var norte = [0.0, -1.0]
     private var lamparas: [[Double]] = []
     private var ajustes: AjustesCampus3D?
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "metrobusTocado", message.frameInfo.isMainFrame,
+              message.frameInfo.request.url == RecursosCampus3D.inicio,
+              ajustes?.visible == true, carpeta == "azcapotzalco" else { return }
+        alTocarMetrobus()
+    }
 
     func mostrar(en visor: WKWebView, sede: Unidad, ajustes: AjustesCampus3D) {
         guard let carpetaNueva = sede.carpeta else { return }
@@ -119,8 +134,9 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
             "reinicio": ajustes.reinicio,
             "visible": ajustes.visible,
             "colorRuta": ajustes.colorRuta,
-            "metrobus": ajustes.metrobus,
+            "intervaloMetrobus": ajustes.intervaloMetrobus,
             "demoMetrobus": ajustes.demoMetrobus,
+            "estacionMetrobus": ajustes.estacionMetrobus,
             "lamparas": lamparas,
             "ruta": ajustes.ruta,
         ]

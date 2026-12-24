@@ -13,7 +13,8 @@ on:
       - 'campus-xochimilco/**'
       - 'sitio-web/**'
       - 'docs/auditoria-500-zonas/**'
-      - 'app-kmp/iosApp/planos-osm/**'
+      - 'app-kmp/iosApp/recursos-campus.tsv'
+      - 'app-kmp/iosApp/copiar-recursos.sh'
       - 'app-kmp/iosApp/visor3d/**'
       - '.github/workflows/pages.yml'
   push:
@@ -26,7 +27,8 @@ on:
       - 'campus-xochimilco/**'
       - 'sitio-web/**'
       - 'docs/auditoria-500-zonas/**'
-      - 'app-kmp/iosApp/planos-osm/**'
+      - 'app-kmp/iosApp/recursos-campus.tsv'
+      - 'app-kmp/iosApp/copiar-recursos.sh'
       - 'app-kmp/iosApp/visor3d/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
