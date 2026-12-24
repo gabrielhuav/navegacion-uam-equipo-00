@@ -65,6 +65,8 @@ import {createEfectos,formatoHora} from 'efectos';
 import {crearLotes,CAPA_PIEZAS} from 'lotes-vista';
 import {crearAcabado} from 'acabado-vista';
 import {crearVida} from 'vida-vista';
+import {camionesA, motosA, estacionarEspecialesAzc} from 'vehiculos-estacionados-azc';
+import {ENCUADRES_ACCESOS_AZC} from 'accesos-simulados-azc';
 import {AZOTEAS,ARBOLADO,HILERAS,ARBOLES,CLAROS,SETOS} from 'referencia-aerea';
 
 const $=id=>document.getElementById(id);
@@ -117,7 +119,11 @@ const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos,alCambiar:intensida
  interiorSun.color.set(noche?'#b7c9df':'#fff6e6');interiorSun.intensity=noche ? .48 : 2.55;
 }});
 const lluvia=crearLluvia({scene,unidad:'azcapotzalco',getCamera:()=>camera,controls});
-const metrobus=crearMetrobusVisor({scene,enfocar:estacion=>view(estacion==='ferrocarriles'?'metrobusFerrocarriles':'metrobusVista')});
+const metrobus=crearMetrobusVisor({
+ scene,
+ enfocar:estacion=>view(estacion==='ferrocarriles'?'metrobusFerrocarriles':'metrobusVista'),
+ enfocarAcceso:acceso=>view('acceso-'+acceso),
+});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 function material(color){if(!matCache.has(color))matCache.set(color,new THREE.MeshStandardMaterial({color,roughness:.88}));return matCache.get(color);}
@@ -1658,9 +1664,14 @@ function openInterior(id){
 function view(mode){
  const zona=zonaViews.get(mode);
  const mejora=encuadresDeMejoras[mode];
- closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista','metrobusFerrocarriles',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
- if(zona||mejora||mode==='metrobusVista'||mode==='metrobusFerrocarriles')controls.autoRotate=false;
- if(corpusViews[mode]){
+ const acceso=mode.startsWith('acceso-')?ENCUADRES_ACCESOS_AZC[mode.slice(7)]:null;
+ closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora||acceso?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona||acceso)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista','metrobusFerrocarriles',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
+ if(zona||mejora||acceso||mode==='metrobusVista'||mode==='metrobusFerrocarriles')controls.autoRotate=false;
+ if(acceso){
+  controls.target.fromArray(acceso.objetivo);
+  camera.position.copy(controls.target).add(new THREE.Vector3(...acceso.desplazamiento));
+ }
+ else if(corpusViews[mode]){
   const node=world.getObjectByName(corpusViews[mode]);
   if(node){world.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(node),size=bounds.getSize(new THREE.Vector3());bounds.getCenter(controls.target);controls.target.y=mode==='p4patio'?1.35:Math.max(1.5,controls.target.y-1);const angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect));const distance=mode!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));const direction=(mode==='p4patio'?new THREE.Vector3(-.08,.10,-1):mode==='p4acero'?new THREE.Vector3(-.65,.3,-1):new THREE.Vector3(-1,.35,.45)).normalize();camera.position.copy(controls.target).addScaledVector(direction,distance);}
   else{camera.position.set(0,580,630);message('Este detalle no está incluido en los datos cargados.');}
@@ -1761,8 +1772,6 @@ const llegadaVehicularV2=[[[48,618],[80,618],[80,636],[48,636]]];
 // camiones foráneos en la mitad pegada a la Puerta 4; junto a la Puerta 5, los autobuses rojos de la UAM; frente a
 // la Plaza de Egresados, la caseta que separa el estacionamiento de trabajadores del de alumnos.
 const bahiasSinCajones={camionesA:[76,388,170.5,436],motosA:[76,333.5,170.5,388],autobusesUAM:[168.5,578.2,245,589.5],casetaEgresados:[733.5,193,746,223]};
-const motosA={filas:[[-362.6,-360.3],[-344.3,-342],[-342,-339.7],[-326.5,-324.2]],z0:-24,z1:-2};
-const camionesA={x0:-362.6,x1:-349.6,z0:2.5,paso:3.6,bahias:4};
 const llegadaVehicularV1=[
  [[48,211],[72,211],[72,229],[48,229]],
  [[72,211],[100,193],[100,211],[72,229]],
@@ -2204,16 +2213,7 @@ function vestirCampus(){
  const huella=(b,r)=>[X(r[0])+(b.offsetX||0),Z(r[1])+(b.offsetZ||0),X(r[2])+(b.offsetX||0),Z(r[3])+(b.offsetZ||0)];
  acabado.azoteas(data.buildings.map(b=>({id:b.id,color:AZOTEAS[b.id],rects:b.rects.map(r=>huella(b,r))})),PLANO);
  const autos=vida.estacionar(world);
- // Vehículos que no ocupan cajón de auto: autobuses rojos de la UAM junto a la Puerta 5, camiones foráneos y motos frente a A.
- {const medio=Math.PI/2,c=camionesA,cx=(c.x0+c.x1)/2,zB=k=>c.z0+(k+.5)*c.paso,motos=[];
-  motosA.filas.forEach(([x0,x1],f)=>{for(let z=motosA.z0+.5,i=0;z<motosA.z1;z+=1,i++){const h=((i*37+f*101)*2654435761>>>0)/4294967296;if(h<.58)motos.push({x:(x0+x1)/2,z,giro:f%2?-medio:medio,tono:h});}});
-  autos.push(...vida.estacionarEspeciales({motos,autobuses:[
-   {x:-312.4,z:85.9,giro:medio,largo:12.6,alto:3.5,color:'#b3202a',franja:'#f2f2ee',techo:'#f2f2ee',moderno:true},
-   {x:-297.2,z:85.9,giro:medio,largo:10.8,alto:3.05,color:'#9d2a2c',franja:'#e3dccb',techo:'#9d2a2c',moderno:false},
-   {x:cx,z:zB(0),giro:medio,largo:12,alto:3.3,color:'#ecece8',franja:'#2f7d4f',techo:'#ecece8',moderno:false},
-   {x:cx,z:zB(1),giro:medio,largo:12,alto:3.3,color:'#ecece8',franja:'#2a5ea8',techo:'#ecece8',moderno:false},
-   {x:cx,z:zB(3),giro:medio,largo:11.4,alto:3.2,color:'#c9ccd0',franja:'#d0762a',techo:'#c9ccd0',moderno:false},
-  ]}));}
+ autos.push(...estacionarEspecialesAzc(vida));
  const delModelo=vegetation.children.map(n=>[n.position.x,n.position.z,3.2]);
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
@@ -2247,6 +2247,7 @@ async function startCampus(){
  }
  let routes=structuredClone(BASE_ROUTES);if(location.protocol!=='file:'){try{const response=await fetch('./rutas.json',{cache:'no-store'});if(response.ok)routes=await response.json();}catch{notice+=' Se usa la red incorporada al visor.';}}
  data.version=8;savedData=JSON.stringify(data);generate();
+ metrobus.configurarRed(routes);
  routeEditor=createRouteEditor({scene,canvas:renderer.domElement,getCamera:()=>camera,getData:()=>data,getGeo:()=>georeference,initial:routes,onDirty:updateSaveState,message,viewTop:()=>view('top'),busy:()=>isSaving,onEnable:()=>{if(editMode)setEditing(false);}});
  for(const {sector,vistas} of mejorasPorSector){
   const group=document.createElement('optgroup');

@@ -34,10 +34,11 @@ assert(!lluviaActual({rain:0,showers:0,weather_code:2}));
 assert.throws(() => lluviaActual({rain:null,showers:0,weather_code:61}));
 
 const {
-  BORDE_EJE_5, bordeExteriorEje5, caminosMetrobusAzc, crearCapaMetrobus,
+  BORDE_EJE_5, bordeExteriorEje5, caminosMetrobusAzc, crearCapaMetrobus, DURACION_PASO_METROBUS,
   horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
 } = await import(await uriModulo('metrobus-azc.js', {
   'peatones-corredor': await uriModulo('peatones-corredor.js'),
+  'accesos-simulados-azc': await uriModulo('accesos-simulados-azc.js'),
 }));
 
 assert.deepEqual(horaMetrobusCDMX(new Date('2026-12-24T06:00:00Z')), {dia:4,minuto:0});
@@ -110,4 +111,47 @@ for (let tiempo = 100; tiempo < 120_000; tiempo += 100) {
 }
 assert(abrioEntrada && abrioSalida);
 assert.equal(contar('Peatones_'), 1);
-console.log('Clima de cinco sedes, Metrobús, tráfico y acceso vehicular de Azcapotzalco verificados.');
+const red = JSON.parse(await readFile(new URL('./campus/rutas.json', import.meta.url), 'utf8'));
+const hoja = numero => corredor.getObjectByName('Puerta_peatonal_' + numero).getObjectByName('Hoja_izquierda');
+assert.equal(hoja(5).rotation.y, Math.PI / 2);
+assert.equal(hoja(6).rotation.y, Math.PI / 2);
+animarTrafico(120_100, 'bajo', {puerta5: false});
+assert.equal(hoja(5).rotation.y, 0);
+assert.equal(hoja(6).rotation.y, Math.PI / 2);
+animarTrafico(120_200, 'bajo', {puerta6: false});
+assert.equal(hoja(5).rotation.y, Math.PI / 2);
+assert.equal(hoja(6).rotation.y, 0);
+
+for (const [estacion, indice] of [['uam', 0], ['ferrocarriles', 1]]) {
+  const simulacion = crearCapaMetrobus({scene: new THREE.Scene()});
+  simulacion.configurarRed(red);
+  simulacion.animarTrafico(0, 'bajo');
+  const andenes = simulacion.corredor.getObjectByName('Peatones_animados_Eje_5_Norte').children;
+  const contarEnAnden = () => andenes[indice].children.filter(p => p.visible).length;
+  const antes = contarEnAnden();
+  const inicio = simulacion.inicioDemo(estacion);
+  let distanciaAnterior = null, cuadrosEnParada = 0;
+  for (let tiempo = 100; tiempo <= 10_000; tiempo += 100) {
+    simulacion.animarTrafico(tiempo, 'bajo');
+    simulacion.posicionar({aRosario: inicio + tiempo / (1000 * DURACION_PASO_METROBUS)});
+    const x = simulacion.autobuses.aRosario.position.x;
+    if (x === distanciaAnterior) cuadrosEnParada++;
+    distanciaAnterior = x;
+  }
+  assert(cuadrosEnParada >= 26, estacion + ' mantiene la parada en el andén');
+  assert.equal(contarEnAnden(), antes + 1, estacion + ' solo desembarca un grupo por parada');
+
+  const pasajero = andenes[indice].children.find(objeto => objeto.getObjectByName('Credencial_simulada'));
+  assert(pasajero);
+  const credencial = pasajero.getObjectByName('Credencial_simulada');
+  simulacion.posicionar({});
+  let presentoCredencial = false;
+  for (let tiempo = 10_100; tiempo <= 225_000 && pasajero.visible; tiempo += 100) {
+    simulacion.animarTrafico(tiempo, 'bajo');
+    presentoCredencial ||= credencial.visible;
+  }
+  assert(presentoCredencial, estacion + ' presenta la credencial dentro del acceso');
+  assert(!pasajero.visible, estacion + ' retira la figura cuando termina el tramo');
+}
+
+console.log('Clima de cinco sedes, paradas de Metrobús, credenciales, puertas, tráfico y acceso vehicular verificados.');

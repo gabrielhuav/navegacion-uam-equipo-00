@@ -17,6 +17,12 @@ struct Campus3DView: UIViewRepresentable {
     var nivelTrafico = "bajo"
     var motosTrafico = true
     var peatonesTrafico = true
+    var nivelPeatones = "bajo"
+    var autosEstacionados = true
+    var puerta5Abierta = true
+    var puerta6Abierta = true
+    var enfoqueAcceso = ""
+    var revisionAcceso = 0
     var alTocarMetrobus: () -> Void = {}
     var visible: Bool = true
     @Environment(\.colorScheme) private var tema
@@ -59,6 +65,9 @@ struct Campus3DView: UIViewRepresentable {
                 intervaloMetrobus: intervaloMetrobus, demoMetrobus: demoMetrobus,
                 estacionMetrobus: estacionMetrobus,
                 nivelTrafico: nivelTrafico, motosTrafico: motosTrafico, peatonesTrafico: peatonesTrafico,
+                nivelPeatones: nivelPeatones, autosEstacionados: autosEstacionados,
+                puerta5Abierta: puerta5Abierta, puerta6Abierta: puerta6Abierta,
+                enfoqueAcceso: enfoqueAcceso, revisionAcceso: revisionAcceso,
                 colorRuta: String(format: "#%06x", color & 0x00ff_ffff),
                 ruta: ruta?.enModelo.compactMap { par in
                     guard let x = par.first?.doubleValue, let z = par.second?.doubleValue,
@@ -89,6 +98,12 @@ struct AjustesCampus3D: Equatable {
     let nivelTrafico: String
     let motosTrafico: Bool
     let peatonesTrafico: Bool
+    let nivelPeatones: String
+    let autosEstacionados: Bool
+    let puerta5Abierta: Bool
+    let puerta6Abierta: Bool
+    let enfoqueAcceso: String
+    let revisionAcceso: Int
     let colorRuta: String
     let ruta: [[Double]]
 }
@@ -147,6 +162,12 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
             "nivelTrafico": ajustes.nivelTrafico,
             "motosTrafico": ajustes.motosTrafico,
             "peatonesTrafico": ajustes.peatonesTrafico,
+            "nivelPeatones": ajustes.nivelPeatones,
+            "autosEstacionados": ajustes.autosEstacionados,
+            "puerta5": ajustes.puerta5Abierta,
+            "puerta6": ajustes.puerta6Abierta,
+            "enfoqueAcceso": ajustes.enfoqueAcceso,
+            "revisionAcceso": ajustes.revisionAcceso,
             "lamparas": lamparas,
             "ruta": ajustes.ruta,
         ]
@@ -241,6 +262,9 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         "/visor3d/metrobus.mjs": "text/javascript",
         "/visor3d/peatones-corredor.mjs": "text/javascript",
         "/visor3d/plumas-visor.mjs": "text/javascript",
+        "/visor3d/vida-vista.mjs": "text/javascript",
+        "/visor3d/vehiculos-estacionados-azc.mjs": "text/javascript",
+        "/visor3d/accesos-simulados-azc.mjs": "text/javascript",
         "/visor3d/vendor/three.module.js": "text/javascript",
         "/visor3d/vendor/OrbitControls.js": "text/javascript",
         "/visor3d/vendor/loaders/GLTFLoader.js": "text/javascript",
@@ -280,9 +304,15 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         if let tipo = visor[url.path] { return tipo }
         let partes = url.pathComponents
         guard partes.count == 4, partes[1] == "campus",
-              Unidad.entries.contains(where: { $0.carpeta == partes[2] }),
-              partes[3] == "modelo.glb" || partes[3] == "modelo_sin_marca.glb"
+              Unidad.entries.contains(where: { $0.carpeta == partes[2] })
         else { return nil }
-        return "model/gltf-binary"
+        switch partes[3] {
+        case "modelo.glb", "modelo_sin_marca.glb":
+            return "model/gltf-binary"
+        case "rutas.json" where partes[2] == "azcapotzalco":
+            return "application/json"
+        default:
+            return nil
+        }
     }
 }

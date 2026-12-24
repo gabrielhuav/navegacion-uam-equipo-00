@@ -1,13 +1,22 @@
 import {
   crearCapaMetrobus, FRECUENCIA_METROBUS, DURACION_PASO_METROBUS,
-  ENCUADRES_METROBUS_AZC, caminosCorredorAzc, horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
+  horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
 } from 'metrobus-azc';
 import { dibujarConPlumasV2 } from 'plumas-visor';
 
-export function crearMetrobusVisor({scene, enfocar}) {
+export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   const trafico = document.getElementById('nivelTrafico');
   const motos = document.getElementById('motosTrafico');
   const peatones = document.getElementById('peatonesTrafico');
+  const nivelPeatones = document.getElementById('nivelPeatones');
+  const controlNivelPeatones = document.getElementById('controlNivelPeatones');
+  const puerta5 = document.getElementById('puerta5Abierta');
+  const puerta6 = document.getElementById('puerta6Abierta');
+  const verAcceso = document.getElementById('verAcceso');
+  verAcceso.addEventListener('change', () => {
+    if (verAcceso.value) enfocarAcceso(verAcceso.value);
+    verAcceso.value = '';
+  });
   const panel = document.getElementById('metrobusPanel');
   const mostrar = document.getElementById('metrobusVisible');
   const modo = document.getElementById('metrobusModo');
@@ -27,7 +36,7 @@ export function crearMetrobusVisor({scene, enfocar}) {
   let segundo = -1, hora = null, paso = {}, texto = '';
   let horaInicial = horaVisor.valueAsNumber;
 
-  for (const control of [trafico, motos, peatones]) {
+  for (const control of [trafico, motos, peatones, nivelPeatones, puerta5, puerta6]) {
     const clave = 'salones-uam:visor-completo:' + control.id;
     const casilla = control.type === 'checkbox';
     try {
@@ -44,6 +53,12 @@ export function crearMetrobusVisor({scene, enfocar}) {
       try { localStorage.setItem(clave, casilla ? control.checked : control.value); } catch {}
     });
   }
+
+  function mostrarDensidad() {
+    controlNivelPeatones.hidden = !peatones.checked;
+  }
+  mostrarDensidad();
+  peatones.addEventListener('change', mostrarDensidad);
 
   function leerReloj() {
     const ahora = Date.now();
@@ -77,10 +92,7 @@ export function crearMetrobusVisor({scene, enfocar}) {
 
   function demostrarPaso() {
     enfocar(estacionVista);
-    const {estacion, cruce} = ENCUADRES_METROBUS_AZC[estacionVista];
-    const [inicio] = caminosCorredorAzc.aRosario[0];
-    const [fin] = caminosCorredorAzc.aRosario.at(-1);
-    inicioRecorridoDemo = Math.max(.01, Math.min(.85, ((estacion.x + cruce.x) / 2 - 43 - inicio) / (fin - inicio)));
+    inicioRecorridoDemo = simulacion.inicioDemo(estacionVista);
     inicioDemo = performance.now();
   }
 
@@ -101,12 +113,14 @@ export function crearMetrobusVisor({scene, enfocar}) {
   cambiar();
 
   return {
+    configurarRed: simulacion.configurarRed,
     actualizar(tiempo, visible = true) {
       simulacion.capa.visible = mostrar.checked && visible;
       simulacion.estacion.visible = visible;
       simulacion.corredor.visible = visible;
       if (visible) simulacion.animarTrafico(tiempo, trafico.value, {
-        motos: motos.checked, peatones: peatones.checked,
+        motos: motos.checked, peatones: peatones.checked, nivelPeatones: nivelPeatones.value,
+        puerta5: puerta5.checked, puerta6: puerta6.checked,
       });
       if (!simulacion.capa.visible) return;
       const demo = inicioDemo === null ? 1 : inicioRecorridoDemo + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;

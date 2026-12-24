@@ -99,6 +99,10 @@ struct ContentView: View {
     @AppStorage("nivelTraficoAzc") private var nivelTrafico = "bajo"
     @AppStorage("motosTraficoAzc") private var motosTrafico = true
     @AppStorage("peatonesTraficoAzc") private var peatonesTrafico = true
+    @AppStorage("nivelPeatonesAzc") private var nivelPeatones = "bajo"
+    @AppStorage("autosEstacionadosAzc") private var autosEstacionados = true
+    @AppStorage("puerta5AbiertaAzc") private var puerta5Abierta = true
+    @AppStorage("puerta6AbiertaAzc") private var puerta6Abierta = true
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
@@ -122,6 +126,8 @@ struct ContentView: View {
     @State private var lluviaActual: Bool?
     @State private var demoMetrobus = 0
     @State private var estacionMetrobus = "uam"
+    @State private var enfoqueAcceso = ""
+    @State private var revisionAcceso = 0
 
     private var sede: Unidad { Unidad.companion.desdeNombre(nombre: sedeGuardada) }
     private var unidad: Unidad { Unidad.companion.desdeNombre(nombre: colorGuardado) }
@@ -155,7 +161,10 @@ struct ContentView: View {
                             intervaloMetrobus: metrobusActivo ? metrobusIntervaloSegundos : 0,
                             demoMetrobus: demoMetrobus, estacionMetrobus: estacionMetrobus,
                             nivelTrafico: nivelTrafico, motosTrafico: motosTrafico,
-                            peatonesTrafico: peatonesTrafico,
+                            peatonesTrafico: peatonesTrafico, nivelPeatones: nivelPeatones,
+                            autosEstacionados: autosEstacionados,
+                            puerta5Abierta: puerta5Abierta, puerta6Abierta: puerta6Abierta,
+                            enfoqueAcceso: enfoqueAcceso, revisionAcceso: revisionAcceso,
                             alTocarMetrobus: { mostrarMetrobus = true },
                             visible: vista == .tresD
                         )
@@ -240,6 +249,18 @@ struct ContentView: View {
                         }
                         Toggle("Mostrar motos", isOn: $motosTrafico)
                         Toggle("Mostrar peatones", isOn: $peatonesTrafico)
+                        if peatonesTrafico {
+                            Picker("Densidad peatonal", selection: $nivelPeatones) {
+                                Text("Baja").tag("bajo")
+                                Text("Media").tag("medio")
+                                Text("Alta").tag("alto")
+                            }
+                        }
+                        Toggle("Vehículos estacionados", isOn: $autosEstacionados)
+                    }
+                    Section("Accesos · Simulación de Azcapotzalco") {
+                        Toggle("Puerta 5 abierta", isOn: $puerta5Abierta)
+                        Toggle("Puerta 6 abierta", isOn: $puerta6Abierta)
                     }
                     Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
                     if desarrollador == "true" {
@@ -476,6 +497,11 @@ struct ContentView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
+    private func verAcceso(_ acceso: String) {
+        enfoqueAcceso = acceso
+        revisionAcceso &+= 1
+    }
+
     @ViewBuilder
     private var accionesPie: some View {
         if red != nil {
@@ -491,18 +517,24 @@ struct ContentView: View {
             .fixedSize(horizontal: true, vertical: false)
         }
         if vista == .tresD {
-            if sede == Unidad.azcapotzalco, metrobusActivo {
-                Menu("Metrobús L6") {
-                    Button("Ver pasar en UAM Azcapotzalco") {
-                        estacionMetrobus = "uam"
-                        demoMetrobus &+= 1
+            if sede == Unidad.azcapotzalco {
+                Menu(metrobusActivo ? "Metrobús L6" : "Accesos") {
+                    if metrobusActivo {
+                        Button("Ver pasar en UAM Azcapotzalco") {
+                            estacionMetrobus = "uam"
+                            demoMetrobus &+= 1
+                        }
+                        Button("Ver Ferrocarriles Nacionales") {
+                            estacionMetrobus = "ferrocarriles"
+                            demoMetrobus &+= 1
+                        }
+                        Button("Tiempo real e ideas") { mostrarMetrobus = true }
+                        Text("Simulación · cada \(metrobusIntervaloSegundos) s")
+                        Divider()
                     }
-                    Button("Ver Ferrocarriles Nacionales") {
-                        estacionMetrobus = "ferrocarriles"
-                        demoMetrobus &+= 1
-                    }
-                    Button("Tiempo real e ideas") { mostrarMetrobus = true }
-                    Text("Simulación · cada \(metrobusIntervaloSegundos) s")
+                    Button("Puerta 5 · San Pablo") { verAcceso("puerta5") }
+                    Button("Puerta 6 · Peatonal") { verAcceso("puerta6") }
+                    Button("Puerta 7 · Ferrocarriles") { verAcceso("puerta7") }
                 }
                 .buttonStyle(.bordered)
             }

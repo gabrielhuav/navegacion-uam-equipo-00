@@ -70,7 +70,8 @@ async function copiarVisorIOS(salida) {
   const copiarModulo = async (entrada, destino, three) => {
     const codigo = lf(await fs.readFile(entrada, 'utf8'))
       .replaceAll("from 'three';", `from '${three}';`)
-      .replaceAll("from 'peatones-corredor';", "from './peatones-corredor.mjs';");
+      .replaceAll("from 'peatones-corredor';", "from './peatones-corredor.mjs';")
+      .replaceAll("from 'accesos-simulados-azc';", "from './accesos-simulados-azc.mjs';");
     await fs.writeFile(destino, codigo);
   };
   await fs.mkdir(path.join(visor, 'vendor', 'loaders'), { recursive: true });
@@ -79,7 +80,7 @@ async function copiarVisorIOS(salida) {
     await copiarTexto(path.join(fuente, nombre), path.join(visor, nombre));
   }
   await copiarModulo(path.join(raiz, 'campus', 'metrobus-azc.js'), path.join(visor, 'metrobus.mjs'), './vendor/three.module.js');
-  for (const modulo of ['peatones-corredor', 'plumas-visor']) {
+  for (const modulo of ['peatones-corredor', 'plumas-visor', 'vida-vista', 'vehiculos-estacionados-azc', 'accesos-simulados-azc']) {
     await copiarModulo(path.join(raiz, 'campus', modulo + '.js'),
       path.join(visor, modulo + '.mjs'), './vendor/three.module.js');
   }

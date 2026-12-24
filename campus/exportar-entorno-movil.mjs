@@ -7,6 +7,7 @@ import { Matrix4, Quaternion, Vector3 } from './vendor/three.module.js';
 const importaciones = new Map([
   ['three', new URL('./vendor/three.module.js', import.meta.url).href],
   ['peatones-corredor', new URL('./peatones-corredor.js', import.meta.url).href],
+  ['accesos-simulados-azc', new URL('./accesos-simulados-azc.js', import.meta.url).href],
 ]);
 registerHooks({
   resolve(specifier, context, next) {

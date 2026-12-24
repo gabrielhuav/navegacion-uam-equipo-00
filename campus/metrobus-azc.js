@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {crearPeatonesCorredor} from 'peatones-corredor';
+import {crearAccesosSimuladosAzc} from 'accesos-simulados-azc';
 
 export const BORDE_EJE_5 = [
   [30,706],[1210,706],[1240,709],[1275,718],[1310,730],[1350,738],[1410,740],
@@ -29,6 +30,9 @@ const CARRIL_SAN_PABLO_ESTE = X_SAN_PABLO + CARRIL / 2;
 const CARRIL_SAN_PABLO_OESTE = X_SAN_PABLO - CARRIL / 2;
 const Z_CRUCE_SAN_PABLO = 133;
 const X_GIRO_SAN_PABLO = -374.8;
+const X_EXTREMO_EJE = -454;
+const X_EXTREMO_FERROCARRILES = 229.4;
+const Z_EXTREMO_SAN_PABLO = 204;
 const Z_VADO_V2 = 105.02;
 const CENTRO_ORIENTE = (706 - 390) * ESCALA_AZC + MEDIO_CORREDOR;
 // El eje ilustrativo parte de la calle canónica y se abre hacia el exterior.
@@ -308,10 +312,10 @@ function dibujarCorredor(grupo) {
     const orilla = lado * MEDIO_CORREDOR;
     grupo.add(
       franjaVial(linea, limiteBus - .075, limiteBus + .075, COTA_VIAL + .026),
-      franjaVial(linea, orilla - .1, orilla + .1, COTA_VIAL + .026, lado < 0 ? LIMITE_SAN_PABLO : -Infinity),
+      franjaVial(linea, orilla - .1, orilla + .1, COTA_VIAL + .026, LIMITE_SAN_PABLO),
       franjaVial(centro, lado * .21 - .05, lado * .21 + .05, COTA_VIAL + .026),
       franjaVial(banqueta, Math.min(orilla, orilla + lado * 1.65), Math.max(orilla, orilla + lado * 1.65),
-        COTA_VIAL + .21, lado < 0 ? LIMITE_SAN_PABLO : -Infinity),
+        COTA_VIAL + .21, LIMITE_SAN_PABLO),
     );
   }
 
@@ -374,7 +378,7 @@ function dibujarSanPablo(grupo) {
     ...materialesSemaforo(),
   };
   const caja = cajasDe(vialidad, colores);
-  const inicio = Z_INICIO_SAN_PABLO, fin = CENTRO_ORIENTE - DESPLAZAMIENTOS_EJE_5.busRosario;
+  const inicio = Z_INICIO_SAN_PABLO - 2.5, fin = Z_EXTREMO_SAN_PABLO + 2.5;
   const primerTramoEje = muestrasCorredor[0].x;
   function tramo(color, x, ancho, desde, hasta, altura) {
     caja(color, x, altura, (desde + hasta) / 2, ancho, .016, hasta - desde);
@@ -391,6 +395,7 @@ function dibujarSanPablo(grupo) {
       tramo('banqueta', solera, 1.06, inicio, Z_VADO_V2 - 4, .2);
       tramo('banqueta', solera, 1.06, Z_VADO_V2 + 4, Z_CRUCE_SAN_PABLO - 1.7, .2);
     }
+    tramo('banqueta', solera, 1.06, CENTRO_ORIENTE + MEDIO_CORREDOR + 1.4, fin, .2);
   }
   for (let z = inicio + 3; z < Z_CRUCE_SAN_PABLO - 7; z += 6) {
     if (Math.abs(z - Z_VADO_V2) > 6) tramo('amarilloLinea', X_SAN_PABLO, .15, z, z + 2.7, .021);
@@ -407,14 +412,20 @@ function dibujarSanPablo(grupo) {
       vialidad.add(marca);
     }
   }
-  const frente = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoVilla;
-  // Continuación exterior del carril general y esquina del giro San Pablo.
-  caja('asfalto', (primerTramoEje + X_SAN_PABLO - 23) / 2, -.017, frente,
-    primerTramoEje - X_SAN_PABLO + 23.2, .018, 6.8);
-  caja('blanco', (primerTramoEje + X_SAN_PABLO - 23) / 2, .02, frente + 2.91,
-    primerTramoEje - X_SAN_PABLO + 23.2, .016, .13);
-  caja('blanco', (primerTramoEje + X_SAN_PABLO - 23) / 2, .02, frente - 2.91,
-    primerTramoEje - X_SAN_PABLO + 23.2, .016, .13);
+  // Ambos carriles generales continúan más allá del cruce. Los carriles
+  // exclusivos y las estaciones conservan su geometría.
+  const extremoEje = X_EXTREMO_EJE - 2.5;
+  const centroExtension = (primerTramoEje + extremoEje) / 2;
+  const anchoExtension = primerTramoEje - extremoEje + .12;
+  for (const dz of [DESPLAZAMIENTOS_EJE_5.autoVilla, DESPLAZAMIENTOS_EJE_5.autoRosario]) {
+    const frente = CENTRO_ORIENTE + dz;
+    caja('asfalto', centroExtension, -.017, frente, anchoExtension, .018, 4.2);
+    for (const lado of [-1, 1]) caja('blanco', centroExtension, .02, frente + lado * 1.55, anchoExtension, .016, .13);
+  }
+  caja('asfalto', LIMITE_SAN_PABLO - 1.1, -.014, CENTRO_ORIENTE + MEDIO_CORREDOR + .5, 2.2, .018, 2.1);
+  for (let z = CENTRO_ORIENTE + MEDIO_CORREDOR + 4; z + 2.7 < fin; z += 6) {
+    tramo('amarilloLinea', X_SAN_PABLO, .15, z, z + 2.7, .021);
+  }
   const bordeVado = X_SAN_PABLO + 4.69;
   const vado = new THREE.BufferGeometry();
   const a = [bordeVado, -.004, Z_VADO_V2 - 3.975];
@@ -429,6 +440,7 @@ function dibujarSanPablo(grupo) {
   return [
     dibujarSemaforo(vialidad, colores, X_SAN_PABLO - 4.95, Z_CRUCE_SAN_PABLO + 1.7, 0),
     dibujarSemaforo(vialidad, colores, X_SAN_PABLO + 4.95, Z_CRUCE_SAN_PABLO - 1.7, Math.PI),
+    dibujarSemaforo(vialidad, colores, X_SAN_PABLO + 4.95, CENTRO_ORIENTE + MEDIO_CORREDOR + 6.6, Math.PI),
   ];
 }
 
@@ -595,21 +607,67 @@ function distanciaEnRuta(ruta, eje, valor, desde = 0) {
 
 function trayectosDeAutos() {
   const zVilla = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoVilla;
-  const inicioGiro = [X_GIRO_SAN_PABLO, zVilla];
-  const finGiro = [CARRIL_SAN_PABLO_ESTE, Z_CRUCE_SAN_PABLO + 4.6];
-  const desdeEje = [
-    ...caminosAutosAzc.aVilla.filter(([x]) => x > X_GIRO_SAN_PABLO), inicioGiro,
-    ...giroCuadratico(inicioGiro, [CARRIL_SAN_PABLO_ESTE, zVilla], finGiro),
-    [CARRIL_SAN_PABLO_ESTE, Z_INICIO_SAN_PABLO],
+  const zRosario = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoRosario;
+  const villa = [X_EXTREMO_EJE, zVilla], rosario = [X_EXTREMO_EJE, zRosario];
+  const entradaCampus = [CARRIL_SAN_PABLO_OESTE, Z_INICIO_SAN_PABLO];
+  const salidaCampus = [CARRIL_SAN_PABLO_ESTE, Z_INICIO_SAN_PABLO];
+  const entradaExterior = [CARRIL_SAN_PABLO_ESTE, Z_EXTREMO_SAN_PABLO];
+  const salidaExterior = [CARRIL_SAN_PABLO_OESTE, Z_EXTREMO_SAN_PABLO];
+  const extremoFerrocarriles = puntoDelCorredor(X_EXTREMO_FERROCARRILES);
+  const sentidoVilla = [[extremoFerrocarriles.x, extremoFerrocarriles.z + DESPLAZAMIENTOS_EJE_5.autoVilla],
+    ...caminosAutosAzc.aVilla.filter(([x]) => x < extremoFerrocarriles.x)];
+  const sentidoRosario = [...caminosAutosAzc.aRosario.filter(([x]) => x < extremoFerrocarriles.x),
+    [extremoFerrocarriles.x, extremoFerrocarriles.z + DESPLAZAMIENTOS_EJE_5.autoRosario]];
+  const llegarRosario = (...previos) => [
+    ...previos,
+    ...sentidoRosario.filter(([x]) => x > previos.at(-1)[0]),
   ];
-  const antesGiro = [CARRIL_SAN_PABLO_OESTE, Z_CRUCE_SAN_PABLO + 3.4];
-  const costadoEje = [X_SAN_PABLO - 7.1, zVilla];
-  const haciaEje = [
-    [CARRIL_SAN_PABLO_OESTE, Z_INICIO_SAN_PABLO], antesGiro,
-    ...giroCuadratico(antesGiro, [CARRIL_SAN_PABLO_OESTE, zVilla], costadoEje),
-    [X_SAN_PABLO - 22, zVilla],
+  const giroACampus = [X_GIRO_SAN_PABLO, zVilla];
+  const giroAExterior = [-390.4, zRosario];
+  const giroDesdeCampusAVilla = [CARRIL_SAN_PABLO_OESTE, Z_CRUCE_SAN_PABLO + 3.4];
+  const giroDesdeCampusARosario = [CARRIL_SAN_PABLO_OESTE, zRosario - 7.4];
+  const giroDesdeExterior = [CARRIL_SAN_PABLO_ESTE, zRosario + 5.6];
+
+  // Esquema de los cuatro brazos y las conexiones indicadas por OSM en
+  // 271524135, 8013959522, 8013959503 y 5373212186. La relación 18207527
+  // marca la izquierda prohibida del Eje desde -X hacia San Pablo/campus.
+  return [
+    {origen: 'Eje_hacia_Villa', alto: ['x', -366.4], caminos: [
+      ['villa', [...sentidoVilla, villa]],
+      ['campus', [
+        ...sentidoVilla.filter(([x]) => x > giroACampus[0]), giroACampus,
+        ...giroCuadratico(giroACampus, [CARRIL_SAN_PABLO_ESTE, zVilla], [CARRIL_SAN_PABLO_ESTE, Z_CRUCE_SAN_PABLO + 4.6]),
+        salidaCampus,
+      ]],
+    ]},
+    {origen: 'Eje_hacia_Rosario', alto: ['x', -393.2], caminos: [
+      ['rosario', [rosario, ...sentidoRosario]],
+      ['exterior', [
+        rosario, giroAExterior,
+        ...giroCuadratico(giroAExterior, [CARRIL_SAN_PABLO_OESTE, zRosario], [CARRIL_SAN_PABLO_OESTE, zRosario + 6.8]),
+        salidaExterior,
+      ]],
+    ]},
+    {origen: 'San_Pablo_campus', alto: ['z', 129.4], caminos: [
+      ['exterior', [entradaCampus, salidaExterior]],
+      ['villa', [
+        entradaCampus, giroDesdeCampusAVilla,
+        ...giroCuadratico(giroDesdeCampusAVilla, [CARRIL_SAN_PABLO_OESTE, zVilla], [X_SAN_PABLO - 7.1, zVilla]),
+        villa,
+      ]],
+      ['rosario', llegarRosario(
+        entradaCampus, giroDesdeCampusARosario,
+        ...giroCuadratico(giroDesdeCampusARosario, [CARRIL_SAN_PABLO_OESTE, zRosario], [-371.2, zRosario]),
+      )],
+    ]},
+    {origen: 'San_Pablo_exterior', alto: ['z', 164.8], caminos: [
+      ['campus', [entradaExterior, salidaCampus]],
+      ['rosario', llegarRosario(
+        entradaExterior, giroDesdeExterior,
+        ...giroCuadratico(giroDesdeExterior, [CARRIL_SAN_PABLO_ESTE, zRosario], [-370.6, zRosario]),
+      )],
+    ]},
   ];
-  return {aVilla: desdeEje, aRosario: caminosAutosAzc.aRosario, haciaEje};
 }
 
 function visitaAlEstacionamiento(ruta, desde) {
@@ -653,14 +711,16 @@ function colocarVehiculo(malla, ruta, distancia, rumbo) {
 }
 
 const DENSIDADES = {
-  bajo: {autos: 2, motos: [1, 1, 0]},
-  medio: {autos: 4, motos: [1, 2, 1]},
-  alto: {autos: 6, motos: [2, 2, 2]},
+  bajo: {autos: [2, 2, 1, 1], motos: [1, 1, 0, 0]},
+  medio: {autos: [3, 3, 3, 3], motos: [1, 1, 1, 1]},
+  alto: {autos: [5, 5, 4, 4], motos: [2, 2, 1, 1]},
 };
 const DISTANCIA_MINIMA = 6.5;
 const VELOCIDAD_AUTOS = 10.7;
-const CICLO_CRUCES = 34;
-const ROJO_EJE = 12;
+const CICLO_CRUCES = 44;
+const ROJO_PEATONAL = 12;
+const FIN_VERDE_SAN_PABLO = 24;
+const INICIO_VERDE_EJE = 28;
 
 function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   const focos = cruces.map(foco => dibujarCruce(corredor, foco));
@@ -668,81 +728,114 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   conectarAnden(corredor, cruces[0], FOCO_METROBUS_AZC, -1);
   conectarAnden(corredor, cruces[1], FOCO_FERROCARRILES_AZC, 1);
   dibujarPuente(corredor, cruces[0]);
-  const peatones = crearPeatonesCorredor({cruces, cotaVial: COTA_VIAL});
+  const peatones = crearPeatonesCorredor({cruces, estaciones: ENCUADRES_METROBUS_AZC, cotaVial: COTA_VIAL});
   corredor.add(peatones.grupo);
-  const carriles = Object.entries(trayectosDeAutos()).map(([direccion, camino], indice) => {
-    const ruta = rutaDeCarril(camino, COTA_VIAL);
-    const longitud = ruta.getLength();
-    const esRamal = direccion === 'haciaEje';
-    const gira = direccion === 'aVilla';
-    const colores = ['#e4e7e6', '#49717f', '#bf874d', '#377d70', '#724767', '#dbddd5'];
-    const flota = Array.from({length: 8}, (_, i) => {
-      const esMoto = i >= colores.length;
+  const accesos = crearAccesosSimuladosAzc(corredor);
+  const limitesSalida = {villa: ['x', -393.3], rosario: ['x', -365.4],
+    campus: ['z', 127.2], exterior: ['z', 166]};
+  const colores = ['#e4e7e6', '#49717f', '#bf874d', '#377d70', '#724767', '#dbddd5'];
+  const grupos = trayectosDeAutos().map(({origen, alto, caminos}, indice) => {
+    const esEje = origen.startsWith('Eje_');
+    const planes = caminos.map(([destino, camino]) => {
+      const ruta = rutaDeCarril(camino, COTA_VIAL);
+      const longitud = ruta.getLength();
+      const inicioCruce = distanciaEnRuta(ruta, ...alto);
+      const finCruce = distanciaEnRuta(ruta, ...limitesSalida[destino], inicioCruce);
+      if (!Number.isFinite(finCruce) || finCruce <= inicioCruce) throw Error('Movimiento de tráfico incompleto');
+      const altoFerrocarriles = distanciaEnRuta(ruta, 'x', cruces[1].x) - 5;
+      const visita = destino === 'campus' ? visitaAlEstacionamiento(ruta, finCruce) : null;
+      const gira = esEje ? destino === 'campus' || destino === 'exterior' : destino === 'villa' || destino === 'rosario';
+      return {destino, ruta, longitud, inicioCruce, finCruce, altoFerrocarriles, visita, gira};
+    });
+    const flota = Array.from({length: indice < 2 ? 7 : 5}, (_, i) => {
+      const indiceMoto = indice < 2 ? 5 : 4;
+      const esMoto = i >= indiceMoto;
       const color = colores[(i + indice * 2) % colores.length];
       const malla = esMoto ? construirMoto(color) : construirAuto(color);
-      const via = esRamal ? 'San_Pablo' : 'Eje_5';
-      malla.name = `${esMoto ? 'Moto' : 'Auto'}_${via}_${direccion}_${i + 1}`;
+      malla.name = (esMoto ? 'Moto_' : 'Auto_') + origen + '_' + (i + 1);
       malla.visible = false;
       corredor.add(malla);
-      return {malla, distancia: 0, activa: false, visita: null};
+      return {malla, esMoto, origen, esEje, planes, activa: false, visita: null,
+        plan: planes[(i + (indice === 0 ? 1 : 0)) % planes.length],
+        velocidad: VELOCIDAD_AUTOS * (.88 + ((i * 3 + indice * 5) % 6) * .048),
+        semilla: (indice + 1) * 1009 + (i + 1) * 719, repeticiones: 1, distancia: 0, desdeAlto: null};
     });
-    const altosEje = esRamal ? [] : cruces.map(({x}) => distanciaEnRuta(ruta, 'x', x) - 5);
-    const antesDelVado = gira ? altosEje[0] + 4 : 0;
-    const altoSanPablo = esRamal
-      ? distanciaEnRuta(ruta, 'z', Z_CRUCE_SAN_PABLO - 3.5)
-      : gira && distanciaEnRuta(ruta, 'z', Z_CRUCE_SAN_PABLO + 3.5, antesDelVado);
-    const visita = gira ? visitaAlEstacionamiento(ruta, antesDelVado) : null;
-    return {ruta, longitud, flota, altosEje, altoSanPablo, visita};
+    return {flota};
   });
+  const vehiculos = grupos.flatMap(({flota}) => flota);
+  const rumbo = new THREE.Vector3();
 
   let ultimoTiempo = null;
-  let pasosVado = 19; // La primera visita permite comprobar el acceso en una demostración breve.
-  let visitaActiva = null;
+  let pasosVado = 19; // La primera visita permite comprobar V2 en una demostración breve.
+  let visitasPendientes = 0;
+  let visitaActiva = null, vehiculoEnCruce = null;
   let nivelAnterior, motosAnteriores;
-  const rumbo = new THREE.Vector3();
+
+  function plazaLibre(origen, distancia, salvo) {
+    return vehiculos.every(otro => otro === salvo || !otro.activa || otro.visita || otro.origen !== origen ||
+      Math.abs(otro.distancia - distancia) >= DISTANCIA_MINIMA);
+  }
 
   function ajustarFlota(nivel, motos) {
     const densidad = DENSIDADES[nivel] ?? DENSIDADES.bajo;
-    for (const [indice, {flota, longitud, ruta}] of carriles.entries()) {
+    let pendientes = false;
+    for (const [indice, {flota}] of grupos.entries()) {
+      const indiceMoto = flota.length - (indice < 2 ? 2 : 1);
       const maxMotos = motos ? densidad.motos[indice] : 0;
-      const requiere = i => i < densidad.autos || (i >= 6 && i < 6 + maxMotos);
+      const requiere = i => i < densidad.autos[indice] || (i >= indiceMoto && i < indiceMoto + maxMotos);
       for (const [i, vehiculo] of flota.entries()) {
-        vehiculo.malla.visible = requiere(i) || Boolean(vehiculo.visita);
+        if (!requiere(i) && !vehiculo.visita) {
+          vehiculo.malla.visible = vehiculo.activa = false;
+          vehiculo.desdeAlto = null;
+          if (vehiculoEnCruce === vehiculo) vehiculoEnCruce = null;
+        }
       }
       for (const [i, vehiculo] of flota.entries()) {
-        if (!requiere(i) || vehiculo.activa) {
-          vehiculo.activa = vehiculo.malla.visible;
+        if (!requiere(i) || vehiculo.activa) continue;
+        let posicion = vehiculo.plan.inicioCruce - 2;
+        while (posicion >= 0 && !plazaLibre(vehiculo.origen, posicion, vehiculo)) posicion -= DISTANCIA_MINIMA;
+        if (posicion < 0) {
+          pendientes = true;
           continue;
         }
-        const posiciones = flota.filter(otro => otro.activa && !otro.visita).map(otro => otro.distancia).sort((a, b) => a - b);
-        let distancia = longitud * [.65, .047, .88][indice];
-        let maxHueco = 0;
-        for (const [j, inicio] of posiciones.entries()) {
-          const fin = posiciones[j + 1] ?? posiciones[0] + longitud;
-          if (fin - inicio <= maxHueco) continue;
-          maxHueco = fin - inicio;
-          distancia = (inicio + maxHueco / 2) % longitud;
-        }
-        vehiculo.distancia = distancia;
-        vehiculo.activa = true;
-        colocarVehiculo(vehiculo.malla, ruta, distancia, rumbo);
+        vehiculo.distancia = posicion;
+        vehiculo.malla.visible = vehiculo.activa = true;
+        colocarVehiculo(vehiculo.malla, vehiculo.plan.ruta, posicion, rumbo);
       }
     }
+    return pendientes;
   }
 
-  function moverVisita(vehiculo, visita, disponibles, dt) {
-    const estado = vehiculo.visita;
+  function reingresar(vehiculo) {
+    if (!plazaLibre(vehiculo.origen, 0, vehiculo)) return;
+    const anterior = vehiculo.plan;
+    const opciones = vehiculo.repeticiones >= 2 ? vehiculo.planes.filter(plan => plan !== anterior) : vehiculo.planes;
+    vehiculo.semilla = (Math.imul(vehiculo.semilla, 1664525) + 1013904223) >>> 0;
+    vehiculo.plan = opciones[(vehiculo.semilla >>> 8) % opciones.length];
+    vehiculo.repeticiones = vehiculo.plan === anterior ? vehiculo.repeticiones + 1 : 1;
+    vehiculo.distancia = 0;
+    vehiculo.desdeAlto = null;
+  }
+
+  function distanciaEnSalida(vehiculo, plan) {
+    return plan.longitud - (vehiculo.plan.longitud - vehiculo.distancia);
+  }
+
+  function moverVisita(vehiculo, disponibles, dt) {
+    const {plan, visita: estado} = vehiculo;
+    const {visita} = plan;
     const siguiente = estado.distancia + 2.25 * dt;
     if (siguiente >= visita.esperaSalida && !estado.reservaSalida) {
-      estado.reservaSalida = disponibles.every(otro =>
-        otro.distancia < visita.salida - 29 || otro.distancia > visita.salida + DISTANCIA_MINIMA);
+      estado.reservaSalida = disponibles.every(otro => {
+        if (otro.plan.destino !== plan.destino || otro.distancia < otro.plan.finCruce) return true;
+        const posicion = distanciaEnSalida(otro, plan);
+        return posicion < visita.salida - 29 || posicion > visita.salida + DISTANCIA_MINIMA;
+      });
     }
-    const limite = estado.reservaSalida ? visita.longitud : visita.esperaSalida;
-    estado.distancia = Math.min(siguiente, limite);
+    estado.distancia = Math.min(siguiente, estado.reservaSalida ? visita.longitud : visita.esperaSalida);
     colocarVehiculo(vehiculo.malla, visita.ruta, estado.distancia, rumbo);
     const {x, z} = vehiculo.malla.position;
-    const lado = z < Z_VADO_V2 ? 0 : 1;
-    aperturaPlumas[lado] = THREE.MathUtils.clamp((5.5 - Math.abs(x + 365.6)) / 2.6, 0, 1);
+    aperturaPlumas[z < Z_VADO_V2 ? 0 : 1] = THREE.MathUtils.clamp((5.5 - Math.abs(x + 365.6)) / 2.6, 0, 1);
     if (estado.distancia < visita.longitud) return;
     vehiculo.distancia = visita.salida;
     vehiculo.visita = null;
@@ -756,82 +849,144 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     }
   }
 
-  function animarTrafico(tiempo, nivel = 'bajo', {motos = true, peatones: conPeatones = true} = {}) {
+  function busCerca(x, margen) {
+    return Object.values(autobuses).some(bus => bus.visible && bus.parent?.visible && Math.abs(bus.position.x - x) < margen);
+  }
+
+  function animarTrafico(tiempo, nivel = 'bajo', {
+    motos = true, peatones: conPeatones = true, nivelPeatones = 'bajo',
+    puerta5 = true, puerta6 = true,
+  } = {}) {
     if (!corredor.visible) {
+      if (ultimoTiempo !== null) peatones.limpiarPasajeros?.();
       ultimoTiempo = null;
       return false;
     }
     if (nivel !== nivelAnterior || motos !== motosAnteriores) {
-      ajustarFlota(nivel, motos);
-      nivelAnterior = nivel;
+      const faltan = ajustarFlota(nivel, motos);
+      nivelAnterior = faltan ? undefined : nivel;
       motosAnteriores = motos;
     }
+    if (!conPeatones && peatones.grupo.visible) peatones.limpiarPasajeros?.();
     peatones.grupo.visible = conPeatones;
     if (ultimoTiempo !== null && tiempo - ultimoTiempo < 1000 / 30) return true;
     const dt = ultimoTiempo === null ? 0 : THREE.MathUtils.clamp((tiempo - ultimoTiempo) / 1000, 0, .12);
     ultimoTiempo = tiempo;
     const segundos = tiempo / 1000;
-    const momentos = cruces.map((_, i) => (segundos + i * 7) % CICLO_CRUCES);
-    const fases = momentos.map(momento => momento < ROJO_EJE ? 0 : momento >= CICLO_CRUCES - 2 ? 1 : 2);
-    const momentoSanPablo = momentos[0];
-    const faseSanPablo = momentoSanPablo >= 2 && momentoSanPablo < 8 ? 2
-      : momentoSanPablo >= 8 && momentoSanPablo < 10 ? 1 : 0;
-    focos.forEach((senales, i) => iluminar(senales, fases[i]));
+    const momento = segundos % CICLO_CRUCES, momentoFerrocarriles = (segundos + 7) % CICLO_CRUCES;
+    // Despeje entre tres fases separadas: peatones, San Pablo y Eje 5.
+    const faseEje = momento >= CICLO_CRUCES - 2 ? 1 : momento >= INICIO_VERDE_EJE ? 2 : 0;
+    const faseSanPablo = momento >= ROJO_PEATONAL && momento < FIN_VERDE_SAN_PABLO ? 2
+      : momento >= FIN_VERDE_SAN_PABLO && momento < FIN_VERDE_SAN_PABLO + 2 ? 1 : 0;
+    const faseFerrocarriles = momentoFerrocarriles < ROJO_PEATONAL ? 0 : momentoFerrocarriles >= CICLO_CRUCES - 2 ? 1 : 2;
+    iluminar(focos[0], faseEje);
+    iluminar(focos[1], faseFerrocarriles);
     iluminar(focosSanPablo, faseSanPablo);
     if (conPeatones) peatones.actualizar(segundos, indice => {
-      const {x} = cruces[indice];
-      const seAcercaBus = Object.values(autobuses).some(bus => bus.visible && Math.abs(bus.position.x - x) < 80);
-      return seAcercaBus ? 0 : Math.max(0, ROJO_EJE - momentos[indice]);
+      if (busCerca(cruces[indice].x, 80) || (indice === 0 && vehiculoEnCruce)) return 0;
+      return Math.max(0, ROJO_PEATONAL - (indice === 0 ? momento : momentoFerrocarriles));
+    }, nivelPeatones, () => !visitaActiva, estacion => estacion === 'uam' ? puerta5 : puerta6);
+    accesos.actualizar({
+      puerta5: puerta5 || peatones.ocupaAcceso('uam'),
+      puerta6: puerta6 || peatones.ocupaAcceso('ferrocarriles'),
     });
 
     aperturaPlumas.fill(0);
-    for (const {ruta, longitud, flota, altosEje, altoSanPablo, visita} of carriles) {
-      const activas = flota.filter(auto => auto.activa);
-      const disponibles = activas.filter(auto => !auto.visita);
-      for (const vehiculo of activas) {
-        if (vehiculo.visita) {
-          moverVisita(vehiculo, visita, disponibles, dt);
+    const activas = vehiculos.filter(auto => auto.activa);
+    const disponibles = activas.filter(auto => !auto.visita);
+    const admiteSanPablo = faseSanPablo === 2 && !busCerca(cruces[0].x, 69);
+    let candidato = null;
+    if (!vehiculoEnCruce) {
+      for (const vehiculo of disponibles) {
+        const {plan, distancia} = vehiculo;
+        if (distancia > plan.inicioCruce || plan.inicioCruce - distancia > vehiculo.velocidad * dt + 1e-7) continue;
+        vehiculo.desdeAlto ??= tiempo;
+        if (vehiculo.esEje ? faseEje !== 2 : !admiteSanPablo) continue;
+        const salidaOcupada = disponibles.some(otro => otro !== vehiculo && otro.plan.destino === plan.destino &&
+          otro.distancia >= otro.plan.finCruce && distanciaEnSalida(otro, plan) < plan.finCruce + DISTANCIA_MINIMA);
+        if (!salidaOcupada && (!candidato || vehiculo.desdeAlto < candidato.desdeAlto)) candidato = vehiculo;
+      }
+    }
+
+    for (const vehiculo of activas) {
+      if (vehiculo.visita) {
+        moverVisita(vehiculo, disponibles, dt);
+        continue;
+      }
+      const {plan} = vehiculo;
+      const {distancia} = vehiculo;
+      const girando = plan.gira && distancia >= plan.inicioCruce && distancia < plan.finCruce;
+      let avanzar = (girando ? Math.min(7.5, vehiculo.velocidad) : vehiculo.velocidad) * dt;
+      if (distancia <= plan.inicioCruce && vehiculo !== candidato && vehiculo !== vehiculoEnCruce) {
+        avanzar = Math.min(avanzar, plan.inicioCruce - distancia);
+      }
+      if (distancia <= plan.altoFerrocarriles && faseFerrocarriles !== 2) {
+        avanzar = Math.min(avanzar, plan.altoFerrocarriles - distancia);
+      }
+
+      for (const otro of disponibles) {
+        if (otro === vehiculo || otro.visita) continue;
+        if (otro.origen === vehiculo.origen && distancia <= plan.inicioCruce &&
+          otro.distancia > distancia && otro.distancia <= otro.plan.inicioCruce + DISTANCIA_MINIMA) {
+          avanzar = Math.min(avanzar, Math.max(0, otro.distancia - distancia - DISTANCIA_MINIMA));
+        }
+        if (otro.plan.destino === plan.destino && distancia >= plan.finCruce - DISTANCIA_MINIMA &&
+          otro.distancia >= otro.plan.finCruce) {
+          const hueco = distanciaEnSalida(otro, plan) - distancia;
+          if (hueco > 0) avanzar = Math.min(avanzar, Math.max(0, hueco - DISTANCIA_MINIMA));
+        }
+      }
+      const {visita} = plan;
+      if (visita && visitaActiva) {
+        const estado = visitaActiva.visita;
+        const giroVado = estado.distancia < visita.finEntrada ? visita.entrada : estado.reservaSalida ? visita.salida : 0;
+        if (distancia < giroVado) avanzar = Math.min(avanzar, Math.max(0, giroVado - DISTANCIA_MINIMA - distancia));
+      }
+      const siguiente = distancia + avanzar;
+      if (vehiculo === candidato && siguiente > plan.inicioCruce) {
+        vehiculoEnCruce = vehiculo;
+        vehiculo.desdeAlto = null;
+      }
+      if (vehiculoEnCruce === vehiculo && siguiente >= plan.finCruce) vehiculoEnCruce = null;
+      if (visita && !vehiculo.esMoto && distancia < visita.entrada && siguiente >= visita.entrada) {
+        ++pasosVado;
+        if (pasosVado % 20 === 0) ++visitasPendientes;
+        if (visitasPendientes && !visitaActiva && !peatones.ocupaVado?.()) {
+          --visitasPendientes;
+          vehiculo.distancia = visita.entrada;
+          vehiculo.visita = {distancia: 0, reservaSalida: false};
+          visitaActiva = vehiculo;
+          colocarVehiculo(vehiculo.malla, visita.ruta, 0, rumbo);
           continue;
         }
-        let avanzar = VELOCIDAD_AUTOS * dt;
-        for (const [i, alto] of altosEje.entries()) {
-          const restante = alto - vehiculo.distancia;
-          if (fases[i] !== 2 && restante >= 0) avanzar = Math.min(avanzar, restante);
-        }
-        const hastaSanPablo = altoSanPablo === false ? -1 : altoSanPablo - vehiculo.distancia;
-        if (faseSanPablo !== 2 && hastaSanPablo >= 0) avanzar = Math.min(avanzar, hastaSanPablo);
-        if (visita && visitaActiva) {
-          const giroVado = visitaActiva.distancia < visita.finEntrada
-            ? visita.entrada
-            : visitaActiva.reservaSalida ? visita.salida : 0;
-          if (vehiculo.distancia < giroVado) {
-            avanzar = Math.min(avanzar, Math.max(0, giroVado - DISTANCIA_MINIMA - vehiculo.distancia));
-          }
-        }
-        for (const otro of disponibles) {
-          if (otro === vehiculo || otro.visita) continue;
-          const hueco = (otro.distancia - vehiculo.distancia + longitud) % longitud;
-          avanzar = Math.min(avanzar, Math.max(0, hueco - DISTANCIA_MINIMA));
-        }
-        const siguiente = vehiculo.distancia + avanzar;
-        if (visita && flota.indexOf(vehiculo) < 6 && vehiculo.distancia < visita.entrada && siguiente >= visita.entrada) {
-          pasosVado++;
-          // Un ingreso y un egreso de cada veinte autos que pasan por V2.
-          if (pasosVado % 20 === 0 && !visitaActiva) {
-            vehiculo.distancia = visita.entrada;
-            vehiculo.visita = {distancia: 0, reservaSalida: false};
-            visitaActiva = vehiculo.visita;
-            colocarVehiculo(vehiculo.malla, visita.ruta, 0, rumbo);
-            continue;
-          }
-        }
-        vehiculo.distancia = siguiente % longitud;
-        colocarVehiculo(vehiculo.malla, ruta, vehiculo.distancia, rumbo);
       }
+      vehiculo.distancia = Math.min(siguiente, plan.longitud);
+      if (vehiculo.distancia >= plan.longitud) reingresar(vehiculo);
+      colocarVehiculo(vehiculo.malla, vehiculo.plan.ruta, vehiculo.distancia, rumbo);
     }
     return true;
   }
-  return {animarTrafico, ocupaCarrilMetrobus: peatones.ocupaCarrilMetrobus};
+  return {animarTrafico, ocupaCarrilMetrobus: peatones.ocupaCarrilMetrobus,
+    configurarRed: peatones.configurarRed, bajarPasajeros: peatones.bajarPasajeros};
+}
+
+const PAUSA_EN_ANDEN = 3 / DURACION_PASO_METROBUS;
+
+function horarioDeParadas(ruta) {
+  const longitud = ruta.getLength();
+  const paradas = Object.entries(ENCUADRES_METROBUS_AZC)
+    .map(([estacion, {estacion: anden}]) => ({
+      estacion,
+      avance: distanciaEnRuta(ruta, 'x', anden.x) / longitud,
+    }))
+    .filter(({avance}) => Number.isFinite(avance) && avance > 0 && avance < 1)
+    .sort((a, b) => a.avance - b.avance);
+  const movimiento = 1 - paradas.length * PAUSA_EN_ANDEN;
+  paradas.forEach((parada, i) => {
+    parada.llegada = parada.avance * movimiento + i * PAUSA_EN_ANDEN;
+    parada.salida = parada.llegada + PAUSA_EN_ANDEN;
+  });
+  return {movimiento, paradas};
 }
 
 export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarEstacion = true}) {
@@ -850,15 +1005,17 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
   dibujarCorredor(corredor);
   const autobuses = {};
   const aperturaPlumas = [0, 0];
-  const {animarTrafico, ocupaCarrilMetrobus} = prepararTrafico(corredor, autobuses, aperturaPlumas);
+  const {animarTrafico, ocupaCarrilMetrobus, bajarPasajeros, configurarRed} =
+    prepararTrafico(corredor, autobuses, aperturaPlumas);
   scene.add(corredor);
   const direcciones = ['aVilla', 'aRosario'];
-  const rutas = {};
+  const rutas = {}, horarios = {}, ultimaParada = {};
   const punto = new THREE.Vector3(), rumbo = new THREE.Vector3();
   const zonaTactil = new THREE.Box3(new THREE.Vector3(-2.2, 0, -9.2), new THREE.Vector3(2.2, 3.8, 9.2));
   const inversa = new THREE.Matrix4(), rayoLocal = new THREE.Ray(), contacto = new THREE.Vector3();
   for (const direccion of direcciones) {
     rutas[direccion] = rutaDeCarril(caminos[direccion], COTA_VIAL);
+    horarios[direccion] = horarioDeParadas(rutas[direccion]);
     const bus = direccion === 'aVilla' ? construirAutobus() : autobuses.aVilla.clone();
     bus.name = 'Metrobus_L6_' + direccion;
     bus.visible = false;
@@ -866,7 +1023,11 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
     autobuses[direccion] = bus;
   }
   return {
-    capa, estacion, corredor, autobuses, animarTrafico, aperturaPlumas,
+    capa, estacion, corredor, autobuses, animarTrafico, aperturaPlumas, configurarRed,
+    inicioDemo(estacion) {
+      const parada = horarios.aRosario.paradas.find(item => item.estacion === estacion);
+      return Math.max(0, (parada?.llegada ?? .12) - 6 / DURACION_PASO_METROBUS);
+    },
     plumasEstacionamiento() {
       const [salida, entrada] = aperturaPlumas;
       return {entrada, salida};
@@ -875,9 +1036,23 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
       for (const direccion of direcciones) {
         const bus = autobuses[direccion], paso = pasos[direccion];
         bus.visible = Number.isFinite(paso) && paso >= 0 && paso <= 1;
-        if (!bus.visible) continue;
+        if (!bus.visible) {
+          ultimaParada[direccion] = null;
+          continue;
+        }
         const ruta = rutas[direccion];
-        ruta.getPoint(paso, punto);
+        const {movimiento, paradas} = horarios[direccion];
+        let desde = paso, parada = null;
+        for (const programada of paradas) {
+          if (paso < programada.llegada) break;
+          if (paso < programada.salida) {
+            parada = programada;
+            break;
+          }
+          desde -= PAUSA_EN_ANDEN;
+        }
+        const avance = parada?.avance ?? THREE.MathUtils.clamp(desde / movimiento, 0, 1);
+        ruta.getPoint(avance, punto);
         // Un paso recién programado o enfocado por cámara puede aparecer cerca de la cebra.
         // Espera a que quede libre aunque en el cuadro anterior no hubiera un bus visible.
         const lado = direccion === 'aVilla' ? -1 : 1;
@@ -886,9 +1061,13 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
           bus.visible = false;
           continue;
         }
-        ruta.getTangent(paso, rumbo);
+        ruta.getTangent(avance, rumbo);
         bus.position.copy(punto);
         bus.rotation.y = Math.atan2(rumbo.x, rumbo.z);
+        if (parada && parada !== ultimaParada[direccion] && capa.visible && corredor.visible) {
+          bajarPasajeros({estacion: parada.estacion, direccion});
+        }
+        ultimaParada[direccion] = parada;
       }
     },
     direccionTocada(raycaster) {

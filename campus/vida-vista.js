@@ -7,6 +7,44 @@ import * as THREE from 'three';
 
 function azarDe(semilla) { let s = semilla >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
+const medidasCajas = new WeakMap();
+
+function leerCaja(objeto, centro, ejeX, ejeZ) {
+  const {geometry, matrixWorld} = objeto;
+  let medidas = medidasCajas.get(geometry);
+  if (!medidas) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const centroLocal = geometry.boundingBox.getCenter(new THREE.Vector3());
+    const dimensiones = geometry.boundingBox.getSize(new THREE.Vector3());
+    let coseno = 1, seno = 0, ancho = dimensiones.x, fondo = dimensiones.z;
+    // Una normal horizontal oblicua identifica una caja cuyo giro quedó en los vértices.
+    const normales = geometry.getAttribute('normal');
+    for (let i = 0; i < (normales?.count ?? 0); i++) {
+      const x = normales.getX(i), y = normales.getY(i), z = normales.getZ(i);
+      if (Math.abs(y) > 1e-6 || Math.abs(x) < 1e-6 || Math.abs(z) < 1e-6) continue;
+      const longitud = Math.hypot(x, z);
+      coseno = x / longitud;
+      seno = z / longitud;
+      ancho = 0;
+      fondo = 0;
+      const vertices = geometry.getAttribute('position');
+      for (let j = 0; j < vertices.count; j++) {
+        const dx = vertices.getX(j) - centroLocal.x, dz = vertices.getZ(j) - centroLocal.z;
+        ancho = Math.max(ancho, 2 * Math.abs(dx * coseno + dz * seno));
+        fondo = Math.max(fondo, 2 * Math.abs(-dx * seno + dz * coseno));
+      }
+      break;
+    }
+    medidas = {centroLocal, xX: ancho * coseno, xZ: ancho * seno, zX: -fondo * seno, zZ: fondo * coseno};
+    medidasCajas.set(geometry, medidas);
+  }
+  const {centroLocal, xX, xZ, zX, zZ} = medidas;
+  const m = matrixWorld.elements;
+  centro.copy(centroLocal).applyMatrix4(matrixWorld);
+  ejeX.set(m[0] * xX + m[8] * xZ, 0, m[2] * xX + m[10] * xZ);
+  ejeZ.set(m[0] * zX + m[8] * zZ, 0, m[2] * zX + m[10] * zZ);
+}
+
 /** Copa irregular: icosaedro con los vértices desplazados (misma geometría para todas las copas; cada una gira y se escala distinto). */
 function geometriaCopa() {
   const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, v = new THREE.Vector3(), azar = azarDe(4711), bultos = new Map();
@@ -196,21 +234,26 @@ export function crearVida({scene, vestir = null}) {
   /** Coloca un auto por cada tope de cajón del modelo (nodos `Tope_cajon` y líneas `Cajón`), con ocupación parcial y determinista. */
   function estacionar(mundo, ocupacion = .68, {altura = null} = {}) {
     vaciar(autos); cuenta.autos = 0;
+    if (!mundo) return [];
     mundo.updateMatrixWorld(true);
-    const topes = [], lineas = [], rayas = [], v = new THREE.Vector3();
+    const topes = [], lineas = [], rayas = [];
+    const ex = new THREE.Vector3(), ez = new THREE.Vector3(), u = new THREE.Vector3(), t = new THREE.Vector3();
     mundo.traverse(o => {
       if (!o.isMesh) return;
-      if (o.name === 'Tope_cajon') topes.push(o);
-      else if (o.name === 'Cajón') { lineas.push(v.setFromMatrixPosition(o.matrixWorld).clone()); rayas.push(o); }
+      if (/^Tope_cajon(?:_\d+)?$/.test(o.name)) topes.push(o);
+      else if (/^Cajón(?:_\d+)?$/.test(o.name)) {
+        leerCaja(o, t, ex, ez);
+        lineas.push(t.clone());
+        rayas.push(o);
+      }
     });
     // Unidades cuyos cajones sólo son rayas (sin tope): un auto entre cada par de rayas vecinas.
     if (!topes.length && rayas.length) return autosEn(entreRayas(rayas, ocupacion), {altura});
     const celdas = new Map(), clave = (x, z) => Math.round(x / 5) + ',' + Math.round(z / 5);
     for (const l of lineas) { const k = clave(l.x, l.z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(l); }
-    const azar = azarDe(1151055), lista = [], ex = new THREE.Vector3(), ez = new THREE.Vector3(), u = new THREE.Vector3(), t = new THREE.Vector3();
+    const azar = azarDe(1151055), lista = [];
     for (const tope of topes) {
-      const e = tope.matrixWorld.elements;
-      ex.set(e[0], 0, e[2]); ez.set(e[8], 0, e[10]); t.setFromMatrixPosition(tope.matrixWorld);
+      leerCaja(tope, t, ex, ez);
       u.copy(ex.lengthSq() < ez.lengthSq() ? ex : ez).normalize();           // el lado corto del tope apunta al fondo del cajón
       let cerca = null, dist = 16;
       const cx = Math.round(t.x / 5), cz = Math.round(t.z / 5);
@@ -244,12 +287,12 @@ export function crearVida({scene, vestir = null}) {
 
   /** Posiciones {x, z, giro, a} entre rayas de cajón paralelas y vecinas (2,2 a 3 m), con ocupación parcial y determinista. */
   function entreRayas(rayas, ocupacion) {
-    const azar = azarDe(1151055), lista = [], datos = [], ex = new THREE.Vector3(), ez = new THREE.Vector3();
+    const azar = azarDe(1151055), lista = [], datos = [], ex = new THREE.Vector3(), ez = new THREE.Vector3(), centro = new THREE.Vector3();
     for (const r of rayas) {
-      const e = r.matrixWorld.elements; ex.set(e[0], 0, e[2]); ez.set(e[8], 0, e[10]);
+      leerCaja(r, centro, ex, ez);
       const largo = ex.lengthSq() > ez.lengthSq() ? ex.clone() : ez.clone(), L = largo.length();
       if (L < 3.5) continue;
-      datos.push({x: e[12], z: e[14], ux: largo.x / L, uz: largo.z / L});
+      datos.push({x: centro.x, z: centro.z, ux: largo.x / L, uz: largo.z / L});
     }
     const celdas = new Map(), clave = (x, z) => Math.round(x / 4) + ',' + Math.round(z / 4);
     for (const d of datos) { const k = clave(d.x, d.z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(d); }
