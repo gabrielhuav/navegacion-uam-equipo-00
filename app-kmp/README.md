@@ -18,15 +18,15 @@ En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 
 ### iOS
 
-En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin, resuelve LiteRT con Swift Package Manager y empaqueta los planos, modelos y georreferencias de las cinco unidades.
+En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin y empaqueta los planos, modelos y georreferencias de las cinco unidades.
 
-**Mapa** muestra el plano georreferenciado sobre Mapas de Apple en modo estándar, satélite o híbrido. **2D** abre el plano local sin conexión. **3D** carga el modelo local y permite girar, acercar y cambiar entre **Inclinar** y **Desde arriba**. La sede se cambia con **Tema ▾ → Ir**. En Mapa y 2D, **UAM** vuelve al encuadre del campus y **Ubicarme** pide una lectura de Core Location.
+**Mapa** muestra el plano georreferenciado sobre Mapas de Apple en modo estándar, satélite o híbrido. **2D** y **3D** usan cartografía esquemática de OpenStreetMap incluida en la app. El visor 3D permite girar, acercar y cambiar entre **Inclinar** y **Desde arriba**. La sede se cambia con **Tema ▾ → Ir**. En Mapa y 2D, **UAM** vuelve al encuadre del campus y **Ubicarme** pide una lectura de Core Location.
 
-En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en las tres vistas. **Reconocer edificio** utiliza la cámara del iPhone, el modelo y las tres galerías compartidas con Android. Al aceptar una sugerencia de edificio, la app abre el selector de rutas con el destino preseleccionado.
+En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en las tres vistas. **Reconocer edificio** compara los fotogramas de la cámara con la [galería iOS del curso](iosApp/reconocimiento/README.md), mediante Apple Vision en el dispositivo. Al aceptar una sugerencia de edificio, la app abre el selector de rutas con el destino preseleccionado.
 
 Para probar **Reconocer edificio** en un iPhone físico con Xcode 27, detén la visualización del teléfono en Device Hub y abre la cámara directamente en el iPhone. Durante el control remoto, iOS puede entregar fotogramas vacíos a las apps que usan la cámara. [Documentación de Device Hub](https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub)
 
-La versión de iOS es **0.6.1 (12)**. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora los manifiestos de privacidad de la app y de LiteRT a la compilación.
+La versión local de iOS es **0.6.1 (13)**. **Ajustes → Fuentes cartográficas** permite consultar la licencia y compartir los datos incluidos. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora el manifiesto de privacidad de la app a la compilación.
 
 ## Qué cambió respecto a HolaMundoKMP
 

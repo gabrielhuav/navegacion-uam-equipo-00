@@ -57,7 +57,9 @@ function instanciarRepeticiones(raiz, ladoCelda) {
 }
 
 function iniciarVisor() {
-  const renderer = new WebGLRenderer({ canvas: modeloCanvas, antialias: true, alpha: true });
+  const renderer = new WebGLRenderer({
+    canvas: modeloCanvas, antialias: true, alpha: true, logarithmicDepthBuffer: true,
+  });
   renderer.toneMapping = ACESFilmicToneMapping;
   const escena = new Scene();
   const camara = new PerspectiveCamera(42, 1, 0.1, 10_000);

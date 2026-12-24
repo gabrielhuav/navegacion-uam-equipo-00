@@ -197,6 +197,20 @@ struct ContentView: View {
                             .navigationTitle("Privacidad")
                             .navigationBarTitleDisplayMode(.inline)
                     }
+                    if let datos = Bundle.main.url(forResource: "cartografia-openstreetmap", withExtension: "zip") {
+                        NavigationLink("Fuentes cartográficas") {
+                            Form {
+                                Text("Los planos 2D y los modelos 3D son esquemas de las unidades basados en OpenStreetMap. La cobertura y el detalle varían por unidad.")
+                                Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                                Link("Licencia ODbL 1.0", destination: URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!)
+                                ShareLink(item: datos) {
+                                    Label("Compartir datos cartográficos", systemImage: "square.and.arrow.up")
+                                }
+                            }
+                            .navigationTitle("Fuentes cartográficas")
+                            .navigationBarTitleDisplayMode(.inline)
+                        }
+                    }
                 }
                 .navigationTitle("Ajustes")
                 .toolbar {

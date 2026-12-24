@@ -8,7 +8,7 @@ import platform.Foundation.NSNumber
 import platform.Foundation.dataWithContentsOfFile
 import kotlin.math.roundToInt
 
-private const val DIMENSION = 960
+private const val DIMENSION = 2048
 
 data class EstadoReconocimientoIOS(
     val clase: String,
@@ -19,13 +19,10 @@ data class EstadoReconocimientoIOS(
 
 class GaleriaReconocimientoIOS internal constructor(
     private val galeria: Galeria,
-    val corpus: CorpusReconocimiento,
     val edificioObjetivo: String,
     val objetivo: Ubicacion,
-    private val ladosReferencia: List<String?>,
 ) {
     private val votacion = Votacion(galeria)
-    val vistasConsulta: Int get() = galeria.vistasConsulta
 
     fun registrar(vectores: List<FloatArray>, momento: Long): EstadoReconocimientoIOS? = runCatching {
         votacion.agregar(galeria.puntajes(vectores))
@@ -34,62 +31,41 @@ class GaleriaReconocimientoIOS internal constructor(
     }.getOrNull()
 
     fun descripcionLado(ubicacion: Ubicacion?): String? {
-        if (corpus != CorpusReconocimiento.ACTUAL) return null
         val desde = ubicacion ?: return "Activa la ubicación para saber desde qué lado lo ves."
         val angulo = rumbo(objetivo, desde)
         val lado = ladoDe(angulo)
         val distancia = distanciaMetros(desde, objetivo).roundToInt()
-        val deEseLado = ladosReferencia.count { it == lado } / 3
-        val conGps = ladosReferencia.count { it != null } / 3
-        return "Lo ves desde el lado $lado (${angulo.roundToInt()}°), a $distancia m. " +
-            "Fotos de referencia de ese lado: $deEseLado de ${ladosReferencia.size / 3} ($conGps con GPS)."
+        return "Lo ves desde el lado $lado (${angulo.roundToInt()}°), a $distancia m."
     }
 }
 
-fun cargarGaleriaIOS(sede: Unidad, corpus: CorpusReconocimiento): GaleriaReconocimientoIOS? = runCatching {
+fun cargarGaleriaIOS(sede: Unidad): GaleriaReconocimientoIOS? = runCatching {
     val reconocedor = checkNotNull(reconocedorDe(sede))
-    val extras = leerJson("reconocimiento/${reconocedor.prefijo}_extras.json")
-    val (latitud, longitud) = extras.lista("objetivo_lat_lon").map { it.numero() }
-    val lados = if (corpus == CorpusReconocimiento.ACTUAL) {
-        extras.lista("lados_objetivo").map { it as? String }
-    } else emptyList()
-    val json = leerJson(corpus.archivo(reconocedor))
+    val json = leerJson("reconocimiento/${reconocedor.prefijo}_vision.json")
+    require(json["revision"].numero().toInt() == 1)
     val clases = json.lista("clases").map { it as String }
     val referencias = json.objeto("prototipos")
     val prototipos = clases.associateWith { clase -> referencias.lista(clase).map { it.vector() } }
+    val idsFoto = json.objeto("identificadores_foto")
+    val fotos = clases.associateWith { clase -> idsFoto.lista(clase).map { it as String } }
     val ids = json.objeto("destinos")
     val destinos = clases.mapNotNull { clase -> (ids[clase] as? String)?.let { clase to it } }.toMap()
-    val umbral = json["umbral_no_se"].numero().toFloat()
-    val galeria = if (corpus == CorpusReconocimiento.ACTUAL) {
-        val umbralObjetivo = extras["umbral_objetivo"].numeroOpcional()?.toFloat()
-        val umbrales = umbralObjetivo?.let { mapOf(reconocedor.objetivo to it) }.orEmpty()
-        Galeria(clases, prototipos, destinos, umbral, umbrales)
-    } else {
-        val idsPermitidos = checkNotNull(cargarRedIOS(sede)).destinos.map { it.id }.toSet()
-        require(destinos.values.all { it in idsPermitidos })
-        val configuracion = json.objeto("configuracion")
-        val identificadores = (json["identificadores_foto"] as? Map<*, *>)?.let { fotos ->
-            clases.associateWith { clase -> fotos.lista(clase).map { it as String } }
-        }.orEmpty()
-        val agrupacion = when (configuracion["pooling"]) {
-            "prototipos" -> AgrupacionReferencias.PROTOTIPOS
-            "fotos" -> AgrupacionReferencias.FOTOS
-            else -> error("Agrupación de referencias desconocida")
-        }
-        val transformacion = (configuracion["transformacion"] as? Map<*, *>)?.let {
-            val media = it["media"] as? List<*>
-            val escala = it["escala"] as? List<*>
-            if (media == null && escala == null) null else TransformacionConsulta(media.vector(), escala.vector())
-        }
-        Galeria(
-            clases, prototipos, destinos,
-            configuracion["umbral"].numeroOpcional()?.toFloat() ?: umbral,
-            configuracion.mapaNumerico("umbrales"), agrupacion, identificadores,
-            configuracion["k"].numero().toInt(), configuracion["vistas_query"].numero().toInt(), transformacion,
-            configuracion["margen"].numeroOpcional()?.toFloat() ?: 0f, configuracion.mapaNumerico("margenes"),
-        )
-    }
-    GaleriaReconocimientoIOS(galeria, corpus, reconocedor.objetivo, Ubicacion(latitud, longitud), lados)
+    val red = checkNotNull(cargarRedIOS(sede))
+    val idObjetivo = destinos.getValue(reconocedor.objetivo)
+    require(destinos.values.all { id -> red.destinos.any { it.id == id } })
+    val nodo = red.destinos.first { it.id == idObjetivo }.nodo
+    val objetivo = red.nodos.getValue(nodo).lugar
+    require(json["vistas"].numero().toInt() == 1)
+    val galeria = Galeria(
+        clases, prototipos, destinos, json["umbral"].numero().toFloat(),
+        umbrales = json.mapaNumerico("umbrales"),
+        agrupacion = AgrupacionReferencias.FOTOS,
+        identificadoresFoto = fotos,
+        k = json["k"].numero().toInt(),
+        margenGeneral = json["margen"].numero().toFloat(),
+        margenes = json.mapaNumerico("margenes"),
+    )
+    GaleriaReconocimientoIOS(galeria, reconocedor.objetivo, objetivo)
 }.getOrNull()
 
 @OptIn(ExperimentalForeignApi::class)

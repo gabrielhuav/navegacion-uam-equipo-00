@@ -5,11 +5,11 @@ import CoreMedia
 import CoreMotion
 import CoreVideo
 import Foundation
-import LiteRT
 import OSLog
 @preconcurrency import Shared
 import SwiftUI
 import UIKit
+import Vision
 
 private nonisolated let registroCamara = Logger(subsystem: "ovh.gabrielhuav.salones", category: "reconocimiento-camara")
 
@@ -31,16 +31,17 @@ struct ReconocimientoIOS: View {
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
-            if modelo.mostrarMascota, let imagen = modelo.mascota {
+            if modelo.edificioObjetivoReconocido {
                 GeometryReader { geometria in
                     let desvio = modelo.desvio ?? 0
                     let fraccion = min(max(desvio / 30, -1), 1)
                     VStack(spacing: 6) {
-                        Image(uiImage: imagen)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: min(160, geometria.size.width * 0.45))
-                            .accessibilityLabel("UAMito, pantera negra de la UAM")
+                        Image(systemName: "building.2.fill")
+                            .font(.system(size: min(48, geometria.size.width * 0.14)))
+                            .foregroundStyle(.white)
+                            .padding(14)
+                            .background(.black.opacity(0.65), in: Circle())
+                            .accessibilityHidden(true)
                         if abs(desvio) > 30 {
                             Text(desvio > 0 ? "Gira a la derecha →" : "← Gira a la izquierda")
                                 .font(.caption.bold())
@@ -104,27 +105,9 @@ struct ReconocimientoIOS: View {
             Text("Reconocer edificio · experimento")
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            Menu {
-                ForEach(CorpusReconocimiento.entries, id: \.id) { corpus in
-                    Button {
-                        modelo.cambiarCorpus(corpus, sede: sede)
-                    } label: {
-                        if corpus == modelo.corpus { Label(corpus.titulo, systemImage: "checkmark") }
-                        else { Text(corpus.titulo) }
-                    }
-                }
-            } label: {
-                Label("Corpus: \(modelo.corpus.titulo)", systemImage: "chevron.up.chevron.down")
-            }
-            .disabled(modelo.cargando)
-            if modelo.corpus != .actual {
-                Text(modelo.corpus == .combinado
-                     ? "En la prueba de Azcapotzalco, Actual dio mejores resultados. Esta opción solo confirma el Edificio T."
-                     : "En la prueba de Azcapotzalco, Actual dio mejores resultados.")
+            Text("La cámara puede sugerir el Edificio T de Azcapotzalco. Para otros destinos, usa «Ruta».")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            }
-            if let aviso = modelo.aviso { Text(aviso).font(.footnote) }
             Text(modelo.problemaCamara ?? modelo.texto).font(.subheadline)
             if let angulo = modelo.angulo {
                 Text(angulo).font(.footnote).foregroundStyle(.secondary)
@@ -153,13 +136,10 @@ struct ReconocimientoIOS: View {
 }
 
 private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocationManagerDelegate {
-    @Published private(set) var corpus = CorpusReconocimiento.actual
     @Published private(set) var cargando = true
     @Published private(set) var texto = "Cargando reconocimiento…"
-    @Published private(set) var aviso: String?
     @Published private(set) var problemaCamara: String?
     @Published private(set) var resultado: Reconocido?
-    @Published private(set) var mascota: UIImage?
     @Published private(set) var angulo: String?
     @Published private(set) var desvio: Double?
     @Published private(set) var permisoDenegado = false
@@ -176,7 +156,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
     private var camaraSolicitada = false
     private var camaraInterrumpida = false
 
-    var mostrarMascota: Bool { resultado?.clase == galeria?.edificioObjetivo && resultado != nil }
+    var edificioObjetivoReconocido: Bool { resultado?.clase == galeria?.edificioObjetivo && resultado != nil }
 
     func activar(sede: Unidad) {
         if !activa { iniciar(sede: sede) }
@@ -190,8 +170,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
 
     private func iniciar(sede: Unidad) {
         activa = true
-        cambiarCorpus(CorpusReconocimiento.companion.desdeId(id: UserDefaults.standard.string(forKey: clave(sede))),
-                      sede: sede)
+        prepararCamara(sede: sede)
         ubicador.delegate = self
         actualizarSensores()
     }
@@ -247,23 +226,17 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
         motor.detener()
     }
 
-    func cambiarCorpus(_ elegido: CorpusReconocimiento, sede: Unidad) {
+    private func prepararCamara(sede: Unidad) {
         let numero = UUID()
         generacion = numero
-        corpus = elegido
         resultado = nil
         galeria = nil
         actualizarGuia()
         cargando = true
         permisoDenegado = false
         reintentoDisponible = false
-        aviso = nil
         problemaCamara = nil
-        texto = "Cargando \(elegido.titulo)…"
-        if mascota == nil,
-           let url = Bundle.main.resourceURL?.appendingPathComponent("reconocimiento/\(ReconocimientoKt.mascotaDe(sede: sede))") {
-            mascota = UIImage(contentsOfFile: url.path)
-        }
+        texto = "Cargando reconocimiento…"
         Task { [weak self] in
             guard let self else { return }
             let permitido: Bool
@@ -275,7 +248,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
             guard self.activa, self.generacion == numero else { return }
             self.camaraSolicitada = permitido
             self.camaraInterrumpida = false
-            self.motor.preparar(sede: sede, elegido: elegido, grabar: permitido) { [weak self] evento in
+            self.motor.preparar(sede: sede, grabar: permitido) { [weak self] evento in
                 guard let self, self.activa, self.generacion == numero else { return }
                 switch evento {
                 case let .camara(problema):
@@ -287,11 +260,6 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
                 case let .preparada(galeria):
                     self.cargando = false
                     self.galeria = galeria
-                    self.corpus = galeria.corpus
-                    UserDefaults.standard.set(galeria.corpus.id, forKey: self.clave(sede))
-                    if galeria.corpus != elegido {
-                        self.aviso = "No se pudo cargar \(elegido.titulo). Se ha restaurado Actual (0.5.0)."
-                    }
                     self.texto = "Apunta a la fachada de un edificio de \(sede.titulo)."
                 case .primerFotograma:
                     if !self.camaraInterrumpida {
@@ -325,12 +293,11 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
         }
     }
 
-    private func clave(_ sede: Unidad) -> String { "corpus_\(sede.carpeta ?? sede.name)" }
-
     private func textoDeEstado(_ estado: EstadoReconocimientoIOS) -> String {
         let nombre = nombreReconocido(estado.clase)
         let puntaje = String(format: "%.2f", estado.puntaje)
         if estado.resultado != nil { return "Posible edificio: \(nombre) (similitud \(puntaje))" }
+        guard estado.clase == galeria?.edificioObjetivo else { return "No identifico el Edificio T desde este ángulo." }
         let umbral = String(format: "%.2f", estado.umbral)
         return "No identifico el edificio; prueba otro ángulo. Se parece más a \(nombre): " +
             "similitud \(puntaje), necesita \(umbral). La similitud no es un porcentaje de certeza."
@@ -394,7 +361,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
     }
 
     private func actualizarGuia() {
-        guard mostrarMascota, let galeria else {
+        guard edificioObjetivoReconocido, let galeria else {
             angulo = nil
             desvio = nil
             return
@@ -423,7 +390,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private let cola = DispatchQueue(label: "ovh.gabrielhuav.salones.reconocimiento", qos: .userInitiated)
     private let salida = AVCaptureVideoDataOutput()
     private var orientacion = AVCaptureVideoOrientation.portrait
-    private var extractor: ExtractorReconocimientoIOS?
+    private let extractor = ExtractorReconocimientoIOS()
     private var galeria: GaleriaReconocimientoIOS?
     private var ultimo = -Double.infinity
     private var informar: (@MainActor (Evento) -> Void)?
@@ -434,7 +401,7 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     private var cuadrosDesdeReanudacion = 7
     private var cuadrosOscuros = 0
 
-    func preparar(sede: Unidad, elegido: CorpusReconocimiento, grabar: Bool,
+    func preparar(sede: Unidad, grabar: Bool,
                   informar: @escaping @MainActor (Evento) -> Void) {
         cola.async {
             self.informar = informar
@@ -449,16 +416,12 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
                 : "Da permiso a la cámara en Ajustes para reconocer edificios."
             self.publicar(.camara(problema))
             if problema == nil { self.vigilarFotogramas() }
-            do {
-                if self.extractor == nil { self.extractor = try ExtractorReconocimientoIOS() }
-                let cargada = Reconocimiento_iosKt.cargarGaleriaIOS(sede: sede, corpus: elegido)
-                    ?? (elegido == .actual ? nil : Reconocimiento_iosKt.cargarGaleriaIOS(sede: sede, corpus: .actual))
-                guard let cargada else { throw ErrorReconocimientoIOS.archivo }
-                self.galeria = cargada
-                self.publicar(.preparada(cargada))
-            } catch {
-                self.publicar(.fallida("No se pudo cargar el reconocimiento. Vuelve a elegir un corpus o usa «Ruta»."))
+            guard let galeria = Reconocimiento_iosKt.cargarGaleriaIOS(sede: sede) else {
+                self.publicar(.fallida("No se pudo cargar el reconocimiento. Vuelve a intentarlo o usa «Ruta»."))
+                return
             }
+            self.galeria = galeria
+            self.publicar(.preparada(galeria))
         }
     }
 
@@ -582,16 +545,12 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
             publicar(.primerFotograma)
         }
         ultimoFotograma = ahora
-        guard ahora - ultimo >= 0.3, let galeria, let extractor else { return }
+        guard ahora - ultimo >= 0.3, let galeria else { return }
         ultimo = ahora
         do {
-            let vistas = MuestreoReconocimientoIOS.vistas(cuadro, cantidad: Int(galeria.vistasConsulta))
-            guard let central = vistas.first, vistas.count == Int(galeria.vistasConsulta) else {
-                throw ErrorReconocimientoIOS.forma
-            }
-            cuadrosOscuros = MuestreoReconocimientoIOS.muyOscura(central) ? min(3, cuadrosOscuros + 1) : 0
-            let vectores = try vistas.map { try extractor.extraer($0) }
-            guard let estado = galeria.registrar(vectores: vectores, momento: Int64(Date().timeIntervalSince1970 * 1000)) else {
+            cuadrosOscuros = MuestreoReconocimientoIOS.muyOscura(cuadro) ? min(3, cuadrosOscuros + 1) : 0
+            let vector = try extractor.extraer(cuadro)
+            guard let estado = galeria.registrar(vectores: [vector], momento: Int64(Date().timeIntervalSince1970 * 1000)) else {
                 throw ErrorReconocimientoIOS.forma
             }
             if cuadrosDesdeReanudacion < 7 {
@@ -611,44 +570,31 @@ private nonisolated final class MotorReconocimientoIOS: NSObject, AVCaptureVideo
     }
 }
 
-private enum ErrorReconocimientoIOS: Error { case archivo, forma }
+private enum ErrorReconocimientoIOS: Error { case forma }
 
 private nonisolated final class ExtractorReconocimientoIOS {
-    private let modelo: CompiledModel
-    private let entradas: [TensorBuffer]
-    private let salidas: [TensorBuffer]
+    private static let dimension = 2048
+    private let solicitud = VNGenerateImageFeaturePrintRequest()
 
-    init() throws {
-        guard let url = Bundle.main.url(forResource: "escom_embeddings", withExtension: "tflite", subdirectory: "reconocimiento") else {
-            throw ErrorReconocimientoIOS.archivo
-        }
-        let entorno = try LiteRT.Environment(options: [.autoRegisterAccelerators(Int64(Accelerator.cpu.rawValue))])
-        let opciones = try Options()
-        try opciones.setHardwareAccelerators([.cpu])
-        let cpu = try CpuOptions()
-        try cpu.setNumThreads(4)
-        try opciones.addConcreteOptions(cpu)
-        let modelo = try CompiledModel(filePath: url.path, environment: entorno, options: opciones)
-        let entradas = try modelo.createInputBuffers()
-        let salidas = try modelo.createOutputBuffers()
-        guard entradas.count == 1, salidas.count == 1,
-              entradas[0].tensorType?.elementType == .float32,
-              entradas[0].tensorType?.layout.dimensions == [1, 224, 224, 3],
-              salidas[0].tensorType?.elementType == .float32,
-              salidas[0].tensorType?.layout.dimensions == [1, 960] else { throw ErrorReconocimientoIOS.forma }
-        self.modelo = modelo
-        self.entradas = entradas
-        self.salidas = salidas
+    init() {
+        // Mantiene la misma representación que la galería generada fuera del iPhone.
+        solicitud.revision = VNGenerateImageFeaturePrintRequestRevision1
+        solicitud.imageCropAndScaleOption = .centerCrop
     }
 
-    func extraer(_ vista: [Float]) throws -> KotlinFloatArray {
-        try entradas[0].write(vista)
-        try modelo.run(inputs: entradas, outputs: salidas)
-        let salida: [Float] = try salidas[0].read()
-        guard salida.count == 960 else { throw ErrorReconocimientoIOS.forma }
-        let vector = KotlinFloatArray(size: 960)
-        for (indice, valor) in salida.enumerated() {
-            vector.set(index: Int32(indice), value: valor)
+    func extraer(_ cuadro: CVPixelBuffer) throws -> KotlinFloatArray {
+        try VNImageRequestHandler(cvPixelBuffer: cuadro, orientation: .up).perform([solicitud])
+        guard let huella = solicitud.results?.first,
+              huella.elementType == .float, huella.elementCount == Self.dimension,
+              huella.data.count == Self.dimension * MemoryLayout<Float>.stride else {
+            throw ErrorReconocimientoIOS.forma
+        }
+        let vector = KotlinFloatArray(size: Int32(Self.dimension))
+        huella.data.withUnsafeBytes { datos in
+            for indice in 0..<Self.dimension {
+                let valor = datos.loadUnaligned(fromByteOffset: indice * MemoryLayout<Float>.stride, as: Float.self)
+                vector.set(index: Int32(indice), value: valor)
+            }
         }
         return vector
     }
@@ -697,132 +643,24 @@ private struct VistaPreviaReconocimiento: UIViewRepresentable {
 }
 
 private nonisolated enum MuestreoReconocimientoIOS {
-    private static let lado = 224
-
-    static func muyOscura(_ rgb: [Float]) -> Bool {
-        // La vista tiene tres canales RGB de 0 a 255. Ignora unos pocos reflejos aislados.
-        var muestras = 0
-        var iluminadas = 0
-        for i in stride(from: 0, to: rgb.count - 2, by: 3 * 47) {
-            muestras += 1
-            if max(rgb[i], rgb[i + 1], rgb[i + 2]) > 24 {
-                iluminadas += 1
-            }
-        }
-        return muestras > 0 && iluminadas * 20 <= muestras
-    }
-
-    static func vistas(_ cuadro: CVPixelBuffer, cantidad: Int) -> [[Float]] {
-        guard CVPixelBufferGetPixelFormatType(cuadro) == kCVPixelFormatType_32BGRA,
-              !CVPixelBufferIsPlanar(cuadro) else { return [] }
+    static func muyOscura(_ cuadro: CVPixelBuffer) -> Bool {
         let ancho = CVPixelBufferGetWidth(cuadro)
         let alto = CVPixelBufferGetHeight(cuadro)
         let paso = CVPixelBufferGetBytesPerRow(cuadro)
-        guard ancho > 0, alto > 0, paso > 0, ancho <= paso / 4, alto <= Int.max / paso,
-              CVPixelBufferLockBaseAddress(cuadro, .readOnly) == kCVReturnSuccess else { return [] }
+        guard CVPixelBufferGetPixelFormatType(cuadro) == kCVPixelFormatType_32BGRA,
+              ancho > 0, alto > 0,
+              CVPixelBufferLockBaseAddress(cuadro, .readOnly) == kCVReturnSuccess else { return false }
         defer { CVPixelBufferUnlockBaseAddress(cuadro, .readOnly) }
-        guard let datos = CVPixelBufferGetBaseAddress(cuadro)?.assumingMemoryBound(to: UInt8.self) else { return [] }
-        let original = CGRect(x: 0, y: 0, width: ancho, height: alto)
-        if cantidad == 1 { return [recorte(datos, paso: paso, vista: original, escalarAntes: false)] }
-
-        let factor = min(1, 1024 / max(original.width, original.height))
-        guard factor < 1 else { return tresVistas(datos, paso: paso, base: original) }
-        let base = CGRect(x: 0, y: 0, width: max(1, (original.width * factor).rounded()),
-                          height: max(1, (original.height * factor).rounded()))
-        let anchoBase = Int(base.width)
-        let altoBase = Int(base.height)
-        var reducida = [UInt8](repeating: 0, count: anchoBase * altoBase * 4)
-        for fila in 0..<altoBase {
-            let y = (Double(fila) + 0.5) * original.height / base.height - 0.5
-            for columna in 0..<anchoBase {
-                let x = (Double(columna) + 0.5) * original.width / base.width - 0.5
-                let pixel = interpolar(datos, paso: paso, vista: original, x: x, y: y)
-                let destino = (fila * anchoBase + columna) * 4
-                reducida[destino] = UInt8(pixel.b)
-                reducida[destino + 1] = UInt8(pixel.g)
-                reducida[destino + 2] = UInt8(pixel.r)
+        guard let datos = CVPixelBufferGetBaseAddress(cuadro)?.assumingMemoryBound(to: UInt8.self) else { return false }
+        var muestras = 0
+        var iluminadas = 0
+        for y in stride(from: alto / 4, to: alto - alto / 4, by: max(1, alto / 40)) {
+            for x in stride(from: ancho / 4, to: ancho - ancho / 4, by: max(1, ancho / 40)) {
+                let i = y * paso + x * 4
+                muestras += 1
+                if max(datos[i], datos[i + 1], datos[i + 2]) > 24 { iluminadas += 1 }
             }
         }
-        return reducida.withUnsafeBufferPointer { buffer in
-            guard let datos = buffer.baseAddress else { return [] }
-            return tresVistas(datos, paso: anchoBase * 4, base: base)
-        }
-    }
-
-    private static func tresVistas(_ datos: UnsafePointer<UInt8>, paso: Int, base: CGRect) -> [[Float]] {
-        let w = base.width
-        let h = base.height
-        let vistas: [CGRect]
-        if w > h {
-            let inicio = (w * 0.34).rounded(.down)
-            vistas = [base, CGRect(x: 0, y: 0, width: max(1, (w * 0.66).rounded(.down)), height: h),
-                      CGRect(x: inicio, y: 0, width: w - inicio, height: h)]
-        } else {
-            let inicio = (h * 0.34).rounded(.down)
-            vistas = [base, CGRect(x: 0, y: 0, width: w, height: max(1, (h * 0.66).rounded(.down))),
-                      CGRect(x: 0, y: inicio, width: w, height: h - inicio)]
-        }
-        return vistas.map { recorte(datos, paso: paso, vista: $0, escalarAntes: true) }
-    }
-
-    /// El extractor espera RGB float32 entre 0 y 255. MobileNet normaliza dentro del modelo.
-    private static func recorte(_ datos: UnsafePointer<UInt8>, paso: Int, vista: CGRect, escalarAntes: Bool) -> [Float] {
-        let escala = CGFloat(lado) / min(vista.width, vista.height)
-        let muestreo: CGRect
-        let origenX: CGFloat
-        let origenY: CGFloat
-        let escalaX: CGFloat
-        let escalaY: CGFloat
-        if escalarAntes {
-            let ancho = (vista.width * escala).rounded()
-            let alto = (vista.height * escala).rounded()
-            escalaX = vista.width / ancho
-            escalaY = vista.height / alto
-            origenX = vista.minX + ((ancho - CGFloat(lado)) / 2).rounded(.down) * escalaX
-            origenY = vista.minY + ((alto - CGFloat(lado)) / 2).rounded(.down) * escalaY
-            muestreo = vista
-        } else {
-            let ladoOriginal = min(vista.width, vista.height)
-            origenX = vista.minX + ((vista.width - ladoOriginal) / 2).rounded(.down)
-            origenY = vista.minY + ((vista.height - ladoOriginal) / 2).rounded(.down)
-            escalaX = 1 / escala
-            escalaY = escalaX
-            muestreo = CGRect(x: origenX, y: origenY, width: ladoOriginal, height: ladoOriginal)
-        }
-        var resultado = [Float](repeating: 0, count: lado * lado * 3)
-        for fila in 0..<lado {
-            let y = origenY + (CGFloat(fila) + 0.5) * escalaY - 0.5
-            for columna in 0..<lado {
-                let x = origenX + (CGFloat(columna) + 0.5) * escalaX - 0.5
-                let pixel = interpolar(datos, paso: paso, vista: muestreo, x: x, y: y)
-                let indice = (fila * lado + columna) * 3
-                resultado[indice] = pixel.r
-                resultado[indice + 1] = pixel.g
-                resultado[indice + 2] = pixel.b
-            }
-        }
-        return resultado
-    }
-
-    private static func interpolar(_ datos: UnsafePointer<UInt8>, paso: Int, vista: CGRect, x: CGFloat, y: CGFloat)
-        -> (r: Float, g: Float, b: Float) {
-        let x = min(max(x, vista.minX), vista.maxX - 1)
-        let y = min(max(y, vista.minY), vista.maxY - 1)
-        let izquierda = Int(x)
-        let arriba = Int(y)
-        let derecha = min(izquierda + 1, Int(vista.maxX) - 1)
-        let abajo = min(arriba + 1, Int(vista.maxY) - 1)
-        let fx = Float(x - CGFloat(izquierda))
-        let fy = Float(y - CGFloat(arriba))
-        let a = arriba * paso + izquierda * 4
-        let b = arriba * paso + derecha * 4
-        let c = abajo * paso + izquierda * 4
-        let d = abajo * paso + derecha * 4
-        func canal(_ por: Int) -> Float {
-            let superior = Float(datos[a + por]) * (1 - fx) + Float(datos[b + por]) * fx
-            let inferior = Float(datos[c + por]) * (1 - fx) + Float(datos[d + por]) * fx
-            return (superior * (1 - fy) + inferior * fy).rounded()
-        }
-        return (canal(2), canal(1), canal(0))
+        return muestras > 0 && iluminadas * 20 <= muestras
     }
 }
