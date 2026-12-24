@@ -213,6 +213,11 @@ struct ContentView: View {
                     if desarrollador == "true" {
                         Toggle("Marca de agua", isOn: preferenciaBooleana($marca))
                     }
+                    NavigationLink("Privacidad") {
+                        AvisoPrivacidadIOS()
+                            .navigationTitle("Privacidad")
+                            .navigationBarTitleDisplayMode(.inline)
+                    }
                 }
                 .navigationTitle("Ajustes")
                 .toolbar {

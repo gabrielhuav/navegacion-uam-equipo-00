@@ -41,6 +41,12 @@ enum FondoMapa: Hashable, Identifiable {
 }
 
 final class TeselasMapaIOS: MKTileOverlay {
+    private nonisolated static let agente = {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let nombre = "SalonesUAM-iOS" + (version.map { "/\($0)" } ?? "")
+        return "\(nombre) (+https://gabrielhuav.github.io/navegacion-uam-equipo-00/)"
+    }()
+
     private let zoomFuente: Int
     private let reportarFallo: @MainActor @Sendable () -> Void
 
@@ -62,10 +68,7 @@ final class TeselasMapaIOS: MKTileOverlay {
         )
         let reportarFallo = self.reportarFallo
         var solicitud = URLRequest(url: url(forTilePath: origen))
-        solicitud.setValue(
-            "SalonesUAM-iOS/1.0 (+https://gabrielhuav.github.io/navegacion-uam-equipo-00/)",
-            forHTTPHeaderField: "User-Agent"
-        )
+        solicitud.setValue(Self.agente, forHTTPHeaderField: "User-Agent")
 
         URLSession.shared.dataTask(with: solicitud) { datos, respuesta, error in
             guard let datos, let http = respuesta as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
