@@ -44,6 +44,12 @@ dialog h2 { margin-top:0; }
 <label>Clima
 <select id="clima"><option value="real">Tiempo real</option><option value="seco">Seco</option><option value="lluvia">Lluvia</option></select>
 </label>
+<label id="controlTrafico" hidden>Tráfico
+<select id="nivelTrafico"><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select>
+</label>
+<label id="controlMotos" hidden><input type="checkbox" id="motosTrafico" checked> Mostrar motos</label>
+<label id="controlPeatones" hidden><input type="checkbox" id="peatonesTrafico" checked> Mostrar peatones</label>
+<label id="controlMetrobus" hidden>Metrobús <input type="checkbox" id="metrobusActivo" checked></label>
 <button id="verBus" type="button" hidden>Ver pasar Metrobús L6</button>
 <label id="controlEstacion" hidden>Estación
 <select id="estacionMetrobus">
@@ -68,7 +74,9 @@ dialog h2 { margin-top:0; }
 <dialog id="fichaMetrobus" aria-labelledby="tituloMetrobus">
 <h2 id="tituloMetrobus">Metrobús · Línea 6</h2>
 <p id="detalleMetrobus"></p>
-<p>Los autobuses en la maqueta son una simulación.</p>
+<p><strong>¿Te gustaría que el Metrobús se conectara en tiempo real?</strong></p>
+<p>Los recorridos actuales son simulados. La conexión con el Metrobús real se implementará como trabajo futuro.</p>
+<p>Si tienes ideas para mejorar Salones UAM, <a href="mailto:gabrielhurtadoaviles@gmail.com?subject=Ideas%20para%20Salones%20UAM">envíalas por correo</a>.</p>
 <p><a href="https://metrobus.cdmx.gob.mx/dependencia/acerca-de/rutas">Horarios del operador</a></p>
 <form method="dialog"><button type="submit">Cerrar</button></form>
 </dialog>

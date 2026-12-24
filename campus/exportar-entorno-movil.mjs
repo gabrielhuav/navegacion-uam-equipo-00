@@ -4,10 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { Matrix4, Quaternion, Vector3 } from './vendor/three.module.js';
 
 // Los módulos autónomos usan import maps. En Node se resuelve la misma versión de Three.js.
-const three = new URL('./vendor/three.module.js', import.meta.url).href;
+const importaciones = new Map([
+  ['three', new URL('./vendor/three.module.js', import.meta.url).href],
+  ['peatones-corredor', new URL('./peatones-corredor.js', import.meta.url).href],
+]);
 registerHooks({
   resolve(specifier, context, next) {
-    return next(specifier === 'three' ? three : specifier, context);
+    return next(importaciones.get(specifier) ?? specifier, context);
   },
 });
 const { caminosMetrobusAzc, FRECUENCIA_METROBUS, DURACION_PASO_METROBUS, HORARIOS_METROBUS } =

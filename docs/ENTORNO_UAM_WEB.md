@@ -12,6 +12,10 @@ El trazado utiliza dos carriles sobre el Eje 5 Norte de la maqueta, al exterior 
 
 La escena muestra los dos sentidos de Eje 5 Norte, los carriles exclusivos junto a los andenes, tráfico general y accesos peatonales esquemáticos. Las estaciones se colocan a partir de los puntos y andenes de OpenStreetMap. Street View se consultó para reconocer visualmente el aspecto de los vehículos, el andén, el cruce y el puente. Los modelos se construyeron con geometría propia. [UAM Azcapotzalco en OSM](https://www.openstreetmap.org/way/1490821375) · [Ferrocarriles Nacionales en OSM](https://www.openstreetmap.org/way/1490793012) · [Cruce de Eje 5 Norte en Street View](https://www.google.com/maps?cbll=19.5039372,-99.1832522&cbp=0,235,,,&layer=c) · [Ferrocarriles Nacionales en Street View](https://www.google.com/maps?cbll=19.5048222,-99.1884749&cbp=0,75,,,&layer=c).
 
+### Tráfico de Azcapotzalco
+
+El corredor incluye el entronque con Av. San Pablo, su acceso vehicular de Puerta 5 y el paso peatonal a la estación UAM Azcapotzalco. La ubicación de señales, las velocidades y las fases son parte de la simulación. En el iPhone, **Ajustes → Tráfico · 3D de Azcapotzalco** permite elegir **Bajo**, **Medio** o **Alto** y mostrar motos y peatones por separado. Bajo es el valor inicial. El visor web ofrece los mismos controles. El Metrobús arranca activado y conserva su propio intervalo.
+
 ## Capturas
 
 Misma cámara en Azcapotzalco con tiempo seco y lluvia manual diurna. La última imagen muestra lluvia y alumbrado nocturno.

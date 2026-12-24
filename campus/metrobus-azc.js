@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {crearPeatonesCorredor} from 'peatones-corredor';
 
 export const BORDE_EJE_5 = [
   [30,706],[1210,706],[1240,709],[1275,718],[1310,730],[1350,738],[1410,740],
@@ -21,6 +22,14 @@ const CARRIL = 3.2;
 const ANDEN = 3.64;
 const MEDIO_CORREDOR = 2 * CARRIL + ANDEN / 2;
 const COTA_VIAL = .16;
+const X_SAN_PABLO = (35 - 895) * ESCALA_AZC;
+const Z_INICIO_SAN_PABLO = (70 - 390) * ESCALA_AZC;
+const LIMITE_SAN_PABLO = (48 - 895) * ESCALA_AZC;
+const CARRIL_SAN_PABLO_ESTE = X_SAN_PABLO + CARRIL / 2;
+const CARRIL_SAN_PABLO_OESTE = X_SAN_PABLO - CARRIL / 2;
+const Z_CRUCE_SAN_PABLO = 133;
+const X_GIRO_SAN_PABLO = -374.8;
+const Z_VADO_V2 = 105.02;
 const CENTRO_ORIENTE = (706 - 390) * ESCALA_AZC + MEDIO_CORREDOR;
 // El eje ilustrativo parte de la calle canónica y se abre hacia el exterior.
 // Al poniente enlaza los andenes y cruces OSM sin desplazar el límite del campus.
@@ -261,10 +270,12 @@ function construirEstacion(foco, nombre) {
   return estacion;
 }
 
-function franjaVial(material, bordeA, bordeB, y) {
+function franjaVial(material, bordeA, bordeB, y, inicioX = -Infinity) {
   const vertices = [];
   for (let i = 1; i < muestrasCorredor.length; i++) {
-    const a = muestrasCorredor[i - 1], b = muestrasCorredor[i];
+    const anterior = muestrasCorredor[i - 1], b = muestrasCorredor[i];
+    if (b.x <= inicioX) continue;
+    const a = anterior.x < inicioX ? puntoDelCorredor(inicioX) : anterior;
     vertices.push(
       a.x, y, a.z + bordeA, a.x, y, a.z + bordeB, b.x, y, b.z + bordeB,
       a.x, y, a.z + bordeA, b.x, y, b.z + bordeB, b.x, y, b.z + bordeA,
@@ -274,6 +285,13 @@ function franjaVial(material, bordeA, bordeB, y) {
   geometria.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   geometria.computeVertexNormals();
   return new THREE.Mesh(geometria, material);
+}
+
+function geometriaFlechaVial() {
+  const flecha = new THREE.Shape()
+    .moveTo(-1.4, -.12).lineTo(.45, -.12).lineTo(.45, -.42)
+    .lineTo(1.32, 0).lineTo(.45, .42).lineTo(.45, .12).lineTo(-1.4, .12).closePath();
+  return new THREE.ShapeGeometry(flecha).rotateX(-Math.PI / 2);
 }
 
 function dibujarCorredor(grupo) {
@@ -290,16 +308,14 @@ function dibujarCorredor(grupo) {
     const orilla = lado * MEDIO_CORREDOR;
     grupo.add(
       franjaVial(linea, limiteBus - .075, limiteBus + .075, COTA_VIAL + .026),
-      franjaVial(linea, orilla - .1, orilla + .1, COTA_VIAL + .026),
+      franjaVial(linea, orilla - .1, orilla + .1, COTA_VIAL + .026, lado < 0 ? LIMITE_SAN_PABLO : -Infinity),
       franjaVial(centro, lado * .21 - .05, lado * .21 + .05, COTA_VIAL + .026),
-      franjaVial(banqueta, Math.min(orilla, orilla + lado * 1.65), Math.max(orilla, orilla + lado * 1.65), COTA_VIAL + .21),
+      franjaVial(banqueta, Math.min(orilla, orilla + lado * 1.65), Math.max(orilla, orilla + lado * 1.65),
+        COTA_VIAL + .21, lado < 0 ? LIMITE_SAN_PABLO : -Infinity),
     );
   }
 
-  const flecha = new THREE.Shape()
-    .moveTo(-1.4, -.12).lineTo(.45, -.12).lineTo(.45, -.42)
-    .lineTo(1.32, 0).lineTo(.45, .42).lineTo(.45, .12).lineTo(-1.4, .12).closePath();
-  const geoFlecha = new THREE.ShapeGeometry(flecha).rotateX(-Math.PI / 2);
+  const geoFlecha = geometriaFlechaVial();
   for (const x of [-331, -235, -120, 0, 124, 206]) {
     const sitio = puntoDelCorredor(x);
     for (const [carril, dz] of Object.entries(DESPLAZAMIENTOS_EJE_5)) {
@@ -317,6 +333,105 @@ function dibujarCorredor(grupo) {
   }
 }
 
+function materialesSemaforo() {
+  return {
+    oscuro: new THREE.MeshStandardMaterial({color: '#344044'}),
+    rojo: new THREE.MeshBasicMaterial({color: '#ed3f48'}),
+    amarillo: new THREE.MeshBasicMaterial({color: '#ffca49'}),
+    verde: new THREE.MeshBasicMaterial({color: '#50c987'}),
+  };
+}
+
+function dibujarSemaforo(grupo, colores, x, z, giro) {
+  const senal = new THREE.Group();
+  senal.name = 'Semaforo_vehicular';
+  senal.position.set(x, 0, z);
+  senal.rotation.y = giro;
+  grupo.add(senal);
+  const piezas = cajasDe(senal, colores);
+  piezas('oscuro', 0, 2.25, 0, .16, 4.5, .16);
+  piezas('oscuro', 1.54, 4.43, 0, 3.08, .17, .16);
+  piezas('oscuro', 3.05, 4.07, 0, .4, .88, .25);
+  return ['rojo', 'amarillo', 'verde'].map((color, i) => {
+    const lente = new THREE.Mesh(new THREE.SphereGeometry(.115, 10, 8), colores[color]);
+    lente.scale.z = .32;
+    lente.position.set(3.05, 4.33 - i * .25, -.14);
+    senal.add(lente);
+    return lente;
+  });
+}
+
+function dibujarSanPablo(grupo) {
+  const vialidad = new THREE.Group();
+  vialidad.name = 'Avenida_San_Pablo_Xalpa';
+  vialidad.position.y = COTA_VIAL;
+  grupo.add(vialidad);
+  const colores = {
+    asfalto: new THREE.MeshStandardMaterial({color: '#465053', roughness: .91}),
+    banqueta: new THREE.MeshStandardMaterial({color: '#b4b2a8', roughness: .92}),
+    blanco: new THREE.MeshStandardMaterial({color: '#eff1eb', roughness: .85}),
+    amarilloLinea: new THREE.MeshStandardMaterial({color: '#edbf56', roughness: .85}),
+    ...materialesSemaforo(),
+  };
+  const caja = cajasDe(vialidad, colores);
+  const inicio = Z_INICIO_SAN_PABLO, fin = CENTRO_ORIENTE - DESPLAZAMIENTOS_EJE_5.busRosario;
+  const primerTramoEje = muestrasCorredor[0].x;
+  function tramo(color, x, ancho, desde, hasta, altura) {
+    caja(color, x, altura, (desde + hasta) / 2, ancho, .016, hasta - desde);
+  }
+  tramo('asfalto', X_SAN_PABLO, 9.4, inicio, fin, -.01);
+  // El acceso exterior sigue el ancho dibujado en el croquis, sin mover el campus.
+  for (const lado of [-1, 1]) {
+    const orilla = X_SAN_PABLO + lado * 4.7;
+    const solera = orilla + lado * .53;
+    tramo('blanco', orilla - lado * .14, .14, inicio, Z_CRUCE_SAN_PABLO - 1.7, .018);
+    if (lado < 0) {
+      tramo('banqueta', solera, 1.06, inicio, Z_CRUCE_SAN_PABLO - 1.7, .2);
+    } else {
+      tramo('banqueta', solera, 1.06, inicio, Z_VADO_V2 - 4, .2);
+      tramo('banqueta', solera, 1.06, Z_VADO_V2 + 4, Z_CRUCE_SAN_PABLO - 1.7, .2);
+    }
+  }
+  for (let z = inicio + 3; z < Z_CRUCE_SAN_PABLO - 7; z += 6) {
+    if (Math.abs(z - Z_VADO_V2) > 6) tramo('amarilloLinea', X_SAN_PABLO, .15, z, z + 2.7, .021);
+  }
+  for (let x = X_SAN_PABLO - 3.83; x <= X_SAN_PABLO + 3.83; x += .67) {
+    tramo('blanco', x, .29, Z_CRUCE_SAN_PABLO - 1.3, Z_CRUCE_SAN_PABLO + 1.3, .023);
+  }
+  const flecha = geometriaFlechaVial();
+  for (const z of [-105, -55, 26, 79, 121]) {
+    for (const lado of [-1, 1]) {
+      const marca = new THREE.Mesh(flecha, colores.blanco);
+      marca.position.set(X_SAN_PABLO + lado * CARRIL / 2, .026, z);
+      marca.rotation.y = lado * Math.PI / 2;
+      vialidad.add(marca);
+    }
+  }
+  const frente = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoVilla;
+  // Continuación exterior del carril general y esquina del giro San Pablo.
+  caja('asfalto', (primerTramoEje + X_SAN_PABLO - 23) / 2, -.017, frente,
+    primerTramoEje - X_SAN_PABLO + 23.2, .018, 6.8);
+  caja('blanco', (primerTramoEje + X_SAN_PABLO - 23) / 2, .02, frente + 2.91,
+    primerTramoEje - X_SAN_PABLO + 23.2, .016, .13);
+  caja('blanco', (primerTramoEje + X_SAN_PABLO - 23) / 2, .02, frente - 2.91,
+    primerTramoEje - X_SAN_PABLO + 23.2, .016, .13);
+  const bordeVado = X_SAN_PABLO + 4.69;
+  const vado = new THREE.BufferGeometry();
+  const a = [bordeVado, -.004, Z_VADO_V2 - 3.975];
+  const b = [bordeVado, -.004, Z_VADO_V2 + 3.975];
+  const c = [LIMITE_SAN_PABLO, .083 - COTA_VIAL, Z_VADO_V2 + 3.975];
+  const d = [LIMITE_SAN_PABLO, .083 - COTA_VIAL, Z_VADO_V2 - 3.975];
+  vado.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3));
+  vado.computeVertexNormals();
+  vialidad.add(new THREE.Mesh(vado, colores.asfalto));
+  caja('blanco', CARRIL_SAN_PABLO_OESTE, .024, Z_CRUCE_SAN_PABLO - 2.25, CARRIL, .016, .24);
+  caja('blanco', CARRIL_SAN_PABLO_ESTE, .024, Z_CRUCE_SAN_PABLO + 2.25, CARRIL, .016, .24);
+  return [
+    dibujarSemaforo(vialidad, colores, X_SAN_PABLO - 4.95, Z_CRUCE_SAN_PABLO + 1.7, 0),
+    dibujarSemaforo(vialidad, colores, X_SAN_PABLO + 4.95, Z_CRUCE_SAN_PABLO - 1.7, Math.PI),
+  ];
+}
+
 function dibujarCruce(grupo, foco) {
   const cruce = new THREE.Group();
   cruce.position.set(foco.x, COTA_VIAL, foco.z);
@@ -325,33 +440,14 @@ function dibujarCruce(grupo, foco) {
   const colores = {
     blanco: new THREE.MeshStandardMaterial({color: '#f1efe6'}),
     hormigon: new THREE.MeshStandardMaterial({color: '#afaba0', roughness: .91}),
-    oscuro: new THREE.MeshStandardMaterial({color: '#344044'}),
-    rojo: new THREE.MeshBasicMaterial({color: '#ed3f48'}),
-    amarillo: new THREE.MeshBasicMaterial({color: '#ffca49'}),
-    verde: new THREE.MeshBasicMaterial({color: '#50c987'}),
+    ...materialesSemaforo(),
   };
   const caja = cajasDe(cruce, colores);
   caja('hormigon', 0, .18, 0, 3.9, .36, ANDEN - .12);
   caja('hormigon', 0, .103, -MEDIO_CORREDOR - 1.37, 3, .206, 2.6);
   const leds = [];
   for (const lado of [-1, 1]) {
-    const senal = new THREE.Group();
-    senal.position.set(-lado * 4.3, 0, lado * (MEDIO_CORREDOR + 1.12));
-    senal.rotation.y = lado * Math.PI / 2;
-    cruce.add(senal);
-    const piezas = cajasDe(senal, colores);
-    piezas('oscuro', 0, 2.25, 0, .16, 4.5, .16);
-    piezas('oscuro', 1.54, 4.43, 0, 3.08, .17, .16);
-    piezas('oscuro', 3.05, 4.07, 0, .4, .88, .25);
-    const focos = [];
-    for (const [i, color] of ['rojo', 'amarillo', 'verde'].entries()) {
-      const lente = new THREE.Mesh(new THREE.SphereGeometry(.095, 10, 8), colores[color]);
-      lente.scale.z = .32;
-      lente.position.set(3.05, 4.33 - i * .25, -.14);
-      senal.add(lente);
-      focos.push(lente);
-    }
-    leds.push(focos);
+    leds.push(dibujarSemaforo(cruce, colores, -lado * 4.3, lado * (MEDIO_CORREDOR + 1.12), lado * Math.PI / 2));
     for (let dv = ANDEN / 2 + .27; dv < MEDIO_CORREDOR - .1; dv += .56) {
       caja('blanco', 0, .036, lado * dv, 3, .018, .26);
     }
@@ -393,7 +489,7 @@ function dibujarPuente(grupo, foco) {
   // Referencia visual del cruce de San Pablo, sin reutilizar la imagen.
   const puente = new THREE.Group();
   puente.name = 'Puente_peatonal_UAM_Azcapotzalco_esquematico';
-  puente.position.set(foco.x + 8, COTA_VIAL, foco.z);
+  puente.position.set(foco.x + 12.6, COTA_VIAL, foco.z);
   puente.rotation.y = -foco.giro;
   grupo.add(puente);
   const caja = cajasDe(puente, {
@@ -401,16 +497,18 @@ function dibujarPuente(grupo, foco) {
     barandal: new THREE.MeshStandardMaterial({color: '#e4e5dc', roughness: .77}),
     peldaño: new THREE.MeshStandardMaterial({color: '#a3a6a0', roughness: .94}),
   });
+  // Bypass de 1.25 m entre el campus y la escalera. La cebra queda al este.
+  caja('peldaño', 7.4, .177, -MEDIO_CORREDOR - 1.99, 19.1, .067, 1.25);
   const largo = 2 * MEDIO_CORREDOR + 2.8;
   caja('viga', 0, 4.97, 0, 2.05, .38, largo);
   for (const lado of [-1, 1]) {
-    const zApoyo = lado * (MEDIO_CORREDOR + 1.19);
+    const zApoyo = lado * (MEDIO_CORREDOR + .75);
     caja('viga', 0, 2.42, zApoyo, .46, 4.84, .46);
     caja('barandal', lado * .91, 6.14, 0, .09, .105, largo);
     for (let z = -largo / 2 + .25; z < largo / 2; z += 1.2) caja('barandal', lado * .91, 5.65, z, .09, 1.05, .095);
     for (let i = 0; i < 24; i++) {
       const alto = .21 * (i + 1);
-      caja('peldaño', lado * (15.1 - .61 * i), alto / 2, zApoyo, .61, alto, 1.42);
+      caja('peldaño', 15.1 - .61 * i, alto / 2, zApoyo, .61, alto, 1.26);
     }
   }
 }
@@ -442,79 +540,298 @@ function construirAuto(color) {
 
 function rutaDeCarril(camino, y) {
   const ruta = new THREE.CurvePath();
-  const vertices = camino.map(([x, z]) => new THREE.Vector3(x, y, z));
+  const vertices = camino.map(([x, z, altura = y]) => new THREE.Vector3(x, altura, z));
   for (let i = 1; i < vertices.length; i++) ruta.add(new THREE.LineCurve3(vertices[i - 1], vertices[i]));
   return ruta;
 }
 
-function prepararTrafico(corredor) {
+function construirMoto(color) {
+  const moto = new THREE.Group();
+  const caja = cajasDe(moto, {
+    cuerpo: new THREE.MeshStandardMaterial({color, roughness: .56}),
+    asiento: new THREE.MeshStandardMaterial({color: '#242a2b'}),
+    ropa: new THREE.MeshStandardMaterial({color: '#596d82'}),
+    faro: new THREE.MeshBasicMaterial({color: '#ffefd4'}),
+  });
+  const rueda = new THREE.CylinderGeometry(.29, .29, .16, 10).rotateZ(Math.PI / 2);
+  const goma = new THREE.MeshStandardMaterial({color: '#242a2b', roughness: .86});
+  for (const z of [-.63, .67]) {
+    const llanta = new THREE.Mesh(rueda, goma);
+    llanta.position.set(0, .29, z);
+    moto.add(llanta);
+  }
+  caja('cuerpo', 0, .64, .08, .42, .36, 1.08);
+  caja('asiento', 0, .82, -.39, .33, .12, .61);
+  caja('asiento', 0, 1.02, .47, .72, .074, .10);
+  caja('ropa', 0, 1.12, -.15, .37, .55, .32);
+  caja('faro', 0, .82, .64, .26, .13, .08);
+  const casco = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), goma);
+  casco.position.set(0, 1.52, -.04);
+  moto.add(casco);
+  return moto;
+}
+
+function giroCuadratico(a, control, b, pasos = 12) {
+  return Array.from({length: pasos}, (_, i) => {
+    const t = (i + 1) / pasos, u = 1 - t;
+    return a.map((valor, eje) => u * u * valor + 2 * u * t * control[eje] + t * t * b[eje]);
+  });
+}
+
+function distanciaEnRuta(ruta, eje, valor, desde = 0) {
+  let distancia = 0;
+  for (const tramo of ruta.curves) {
+    const {v1, v2} = tramo;
+    const longitud = tramo.getLength();
+    if (distancia + longitud >= desde && v1[eje] !== v2[eje]) {
+      const t = (valor - v1[eje]) / (v2[eje] - v1[eje]);
+      const punto = distancia + t * longitud;
+      if (t >= 0 && t <= 1 && punto >= desde) return punto;
+    }
+    distancia += longitud;
+  }
+  return Infinity;
+}
+
+function trayectosDeAutos() {
+  const zVilla = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoVilla;
+  const inicioGiro = [X_GIRO_SAN_PABLO, zVilla];
+  const finGiro = [CARRIL_SAN_PABLO_ESTE, Z_CRUCE_SAN_PABLO + 4.6];
+  const desdeEje = [
+    ...caminosAutosAzc.aVilla.filter(([x]) => x > X_GIRO_SAN_PABLO), inicioGiro,
+    ...giroCuadratico(inicioGiro, [CARRIL_SAN_PABLO_ESTE, zVilla], finGiro),
+    [CARRIL_SAN_PABLO_ESTE, Z_INICIO_SAN_PABLO],
+  ];
+  const antesGiro = [CARRIL_SAN_PABLO_OESTE, Z_CRUCE_SAN_PABLO + 3.4];
+  const costadoEje = [X_SAN_PABLO - 7.1, zVilla];
+  const haciaEje = [
+    [CARRIL_SAN_PABLO_OESTE, Z_INICIO_SAN_PABLO], antesGiro,
+    ...giroCuadratico(antesGiro, [CARRIL_SAN_PABLO_OESTE, zVilla], costadoEje),
+    [X_SAN_PABLO - 22, zVilla],
+  ];
+  return {aVilla: desdeEje, aRosario: caminosAutosAzc.aRosario, haciaEje};
+}
+
+function visitaAlEstacionamiento(ruta, desde) {
+  const xVado = -375.317365, xDentro = -369.113772, xGiro = -362.1;
+  const yInterior = .306;
+  const zEntrada = 106.5, zSalida = 102.8;
+  const zAntes = 112.4, zDespues = 96.6;
+  const entrada = [CARRIL_SAN_PABLO_ESTE, zAntes, COTA_VIAL];
+  const regreso = [CARRIL_SAN_PABLO_ESTE, zDespues, COTA_VIAL];
+  const radio = (zEntrada - zSalida) / 2;
+  const estacionamiento = rutaDeCarril([
+    entrada,
+    ...giroCuadratico(entrada, [CARRIL_SAN_PABLO_ESTE, zEntrada, COTA_VIAL], [xVado, zEntrada, .087]),
+    [xDentro, zEntrada, yInterior],
+    [xGiro, zEntrada, yInterior],
+    // Retorno de maniobra en el colector, antes de la senda peatonal interna.
+    ...Array.from({length: 18}, (_, i) => {
+      const giro = Math.PI * (i + 1) / 18;
+      return [xGiro + radio * Math.sin(giro), (zEntrada + zSalida) / 2 + radio * Math.cos(giro), yInterior];
+    }),
+    [xDentro, zSalida, yInterior],
+    [xVado, zSalida, .087],
+    ...giroCuadratico([xVado, zSalida, .087], [CARRIL_SAN_PABLO_ESTE, zSalida, COTA_VIAL], regreso),
+  ], COTA_VIAL);
+  const longitud = estacionamiento.getLength();
+  return {
+    ruta: estacionamiento,
+    longitud,
+    finEntrada: distanciaEnRuta(estacionamiento, 'x', CARRIL_SAN_PABLO_ESTE + 2.55),
+    esperaSalida: distanciaEnRuta(estacionamiento, 'x', CARRIL_SAN_PABLO_ESTE + 2.55, longitud / 2),
+    entrada: distanciaEnRuta(ruta, 'z', zAntes, desde),
+    salida: distanciaEnRuta(ruta, 'z', zDespues, desde),
+  };
+}
+
+function colocarVehiculo(malla, ruta, distancia, rumbo) {
+  const avance = distancia / ruta.getLength();
+  ruta.getPoint(avance, malla.position);
+  ruta.getTangent(avance, rumbo);
+  malla.rotation.y = Math.atan2(rumbo.x, rumbo.z);
+}
+
+const DENSIDADES = {
+  bajo: {autos: 2, motos: [1, 1, 0]},
+  medio: {autos: 4, motos: [1, 2, 1]},
+  alto: {autos: 6, motos: [2, 2, 2]},
+};
+const DISTANCIA_MINIMA = 6.5;
+const VELOCIDAD_AUTOS = 10.7;
+const CICLO_CRUCES = 34;
+const ROJO_EJE = 12;
+
+function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   const focos = cruces.map(foco => dibujarCruce(corredor, foco));
+  const focosSanPablo = dibujarSanPablo(corredor);
   conectarAnden(corredor, cruces[0], FOCO_METROBUS_AZC, -1);
   conectarAnden(corredor, cruces[1], FOCO_FERROCARRILES_AZC, 1);
   dibujarPuente(corredor, cruces[0]);
-  const carriles = Object.entries(caminosAutosAzc).map(([direccion, camino]) => {
-    const aVilla = direccion === 'aVilla';
+  const peatones = crearPeatonesCorredor({cruces, cotaVial: COTA_VIAL});
+  corredor.add(peatones.grupo);
+  const carriles = Object.entries(trayectosDeAutos()).map(([direccion, camino], indice) => {
     const ruta = rutaDeCarril(camino, COTA_VIAL);
     const longitud = ruta.getLength();
-    const colores = aVilla ? ['#e4e7e6', '#49717f', '#bf874d'] : ['#377d70', '#724767', '#dbddd5'];
-    const autos = colores.map((color, i) => {
-      const malla = construirAuto(color);
-      malla.name = `Auto_Eje_5_${direccion}_${i + 1}`;
+    const esRamal = direccion === 'haciaEje';
+    const gira = direccion === 'aVilla';
+    const colores = ['#e4e7e6', '#49717f', '#bf874d', '#377d70', '#724767', '#dbddd5'];
+    const flota = Array.from({length: 8}, (_, i) => {
+      const esMoto = i >= colores.length;
+      const color = colores[(i + indice * 2) % colores.length];
+      const malla = esMoto ? construirMoto(color) : construirAuto(color);
+      const via = esRamal ? 'San_Pablo' : 'Eje_5';
+      malla.name = `${esMoto ? 'Moto' : 'Auto'}_${via}_${direccion}_${i + 1}`;
+      malla.visible = false;
       corredor.add(malla);
-      return {malla, distancia: longitud * ((aVilla ? .89 : .095) + i / 3) % longitud};
+      return {malla, distancia: 0, activa: false, visita: null};
     });
-    const altos = cruces.map(({x}) => {
-      let acumulado = 0;
-      for (const tramo of ruta.curves) {
-        const {v1, v2} = tramo;
-        if ((x - v1.x) * (x - v2.x) <= 0) {
-          return acumulado + Math.abs((x - v1.x) / (v2.x - v1.x)) * tramo.getLength() - 5;
-        }
-        acumulado += tramo.getLength();
-      }
-      return Infinity;
-    });
-    return {ruta, longitud, autos, altos};
+    const altosEje = esRamal ? [] : cruces.map(({x}) => distanciaEnRuta(ruta, 'x', x) - 5);
+    const antesDelVado = gira ? altosEje[0] + 4 : 0;
+    const altoSanPablo = esRamal
+      ? distanciaEnRuta(ruta, 'z', Z_CRUCE_SAN_PABLO - 3.5)
+      : gira && distanciaEnRuta(ruta, 'z', Z_CRUCE_SAN_PABLO + 3.5, antesDelVado);
+    const visita = gira ? visitaAlEstacionamiento(ruta, antesDelVado) : null;
+    return {ruta, longitud, flota, altosEje, altoSanPablo, visita};
   });
-  let anterior = null;
-  const punto = new THREE.Vector3(), rumbo = new THREE.Vector3();
-  return tiempo => {
+
+  let ultimoTiempo = null;
+  let pasosVado = 19; // La primera visita permite comprobar el acceso en una demostración breve.
+  let visitaActiva = null;
+  let nivelAnterior, motosAnteriores;
+  const rumbo = new THREE.Vector3();
+
+  function ajustarFlota(nivel, motos) {
+    const densidad = DENSIDADES[nivel] ?? DENSIDADES.bajo;
+    for (const [indice, {flota, longitud, ruta}] of carriles.entries()) {
+      const maxMotos = motos ? densidad.motos[indice] : 0;
+      const requiere = i => i < densidad.autos || (i >= 6 && i < 6 + maxMotos);
+      for (const [i, vehiculo] of flota.entries()) {
+        vehiculo.malla.visible = requiere(i) || Boolean(vehiculo.visita);
+      }
+      for (const [i, vehiculo] of flota.entries()) {
+        if (!requiere(i) || vehiculo.activa) {
+          vehiculo.activa = vehiculo.malla.visible;
+          continue;
+        }
+        const posiciones = flota.filter(otro => otro.activa && !otro.visita).map(otro => otro.distancia).sort((a, b) => a - b);
+        let distancia = longitud * [.65, .047, .88][indice];
+        let maxHueco = 0;
+        for (const [j, inicio] of posiciones.entries()) {
+          const fin = posiciones[j + 1] ?? posiciones[0] + longitud;
+          if (fin - inicio <= maxHueco) continue;
+          maxHueco = fin - inicio;
+          distancia = (inicio + maxHueco / 2) % longitud;
+        }
+        vehiculo.distancia = distancia;
+        vehiculo.activa = true;
+        colocarVehiculo(vehiculo.malla, ruta, distancia, rumbo);
+      }
+    }
+  }
+
+  function moverVisita(vehiculo, visita, disponibles, dt) {
+    const estado = vehiculo.visita;
+    const siguiente = estado.distancia + 2.25 * dt;
+    if (siguiente >= visita.esperaSalida && !estado.reservaSalida) {
+      estado.reservaSalida = disponibles.every(otro =>
+        otro.distancia < visita.salida - 29 || otro.distancia > visita.salida + DISTANCIA_MINIMA);
+    }
+    const limite = estado.reservaSalida ? visita.longitud : visita.esperaSalida;
+    estado.distancia = Math.min(siguiente, limite);
+    colocarVehiculo(vehiculo.malla, visita.ruta, estado.distancia, rumbo);
+    const {x, z} = vehiculo.malla.position;
+    const lado = z < Z_VADO_V2 ? 0 : 1;
+    aperturaPlumas[lado] = THREE.MathUtils.clamp((5.5 - Math.abs(x + 365.6)) / 2.6, 0, 1);
+    if (estado.distancia < visita.longitud) return;
+    vehiculo.distancia = visita.salida;
+    vehiculo.visita = null;
+    visitaActiva = null;
+    nivelAnterior = undefined;
+  }
+
+  function iluminar(senales, fase) {
+    for (const senal of senales) {
+      senal.forEach((lente, indice) => { lente.visible = indice === fase; });
+    }
+  }
+
+  function animarTrafico(tiempo, nivel = 'bajo', {motos = true, peatones: conPeatones = true} = {}) {
     if (!corredor.visible) {
-      anterior = null;
+      ultimoTiempo = null;
       return false;
     }
-    if (anterior !== null && tiempo - anterior < 1000 / 30) return true;
-    const dt = anterior === null ? 0 : Math.min((tiempo - anterior) / 1000, .12);
-    anterior = tiempo;
-    const fases = focos.map((señales, indice) => {
-      const momento = (tiempo / 1000 + indice * 7) % 29;
-      const luz = momento < 6 ? 0 : momento < 8 ? 1 : 2;
-      for (const señal of señales) señal.forEach((lente, i) => { lente.visible = i === luz; });
-      return luz;
+    if (nivel !== nivelAnterior || motos !== motosAnteriores) {
+      ajustarFlota(nivel, motos);
+      nivelAnterior = nivel;
+      motosAnteriores = motos;
+    }
+    peatones.grupo.visible = conPeatones;
+    if (ultimoTiempo !== null && tiempo - ultimoTiempo < 1000 / 30) return true;
+    const dt = ultimoTiempo === null ? 0 : THREE.MathUtils.clamp((tiempo - ultimoTiempo) / 1000, 0, .12);
+    ultimoTiempo = tiempo;
+    const segundos = tiempo / 1000;
+    const momentos = cruces.map((_, i) => (segundos + i * 7) % CICLO_CRUCES);
+    const fases = momentos.map(momento => momento < ROJO_EJE ? 0 : momento >= CICLO_CRUCES - 2 ? 1 : 2);
+    const momentoSanPablo = momentos[0];
+    const faseSanPablo = momentoSanPablo >= 2 && momentoSanPablo < 8 ? 2
+      : momentoSanPablo >= 8 && momentoSanPablo < 10 ? 1 : 0;
+    focos.forEach((senales, i) => iluminar(senales, fases[i]));
+    iluminar(focosSanPablo, faseSanPablo);
+    if (conPeatones) peatones.actualizar(segundos, indice => {
+      const {x} = cruces[indice];
+      const seAcercaBus = Object.values(autobuses).some(bus => bus.visible && Math.abs(bus.position.x - x) < 80);
+      return seAcercaBus ? 0 : Math.max(0, ROJO_EJE - momentos[indice]);
     });
-    for (const {ruta, longitud, autos, altos} of carriles) {
-      const distanciaEntreCoches = 6.5;
-      for (const auto of autos) {
-        let avanzar = 10.7 * dt;
-        for (const [i, alto] of altos.entries()) {
-          const restante = alto - auto.distancia;
-          if (fases[i] === 0 && restante >= 0) avanzar = Math.min(avanzar, restante);
+
+    aperturaPlumas.fill(0);
+    for (const {ruta, longitud, flota, altosEje, altoSanPablo, visita} of carriles) {
+      const activas = flota.filter(auto => auto.activa);
+      const disponibles = activas.filter(auto => !auto.visita);
+      for (const vehiculo of activas) {
+        if (vehiculo.visita) {
+          moverVisita(vehiculo, visita, disponibles, dt);
+          continue;
         }
-        for (const otro of autos) {
-          if (otro === auto) continue;
-          const hueco = (otro.distancia - auto.distancia + longitud) % longitud;
-          avanzar = Math.min(avanzar, Math.max(0, hueco - distanciaEntreCoches));
+        let avanzar = VELOCIDAD_AUTOS * dt;
+        for (const [i, alto] of altosEje.entries()) {
+          const restante = alto - vehiculo.distancia;
+          if (fases[i] !== 2 && restante >= 0) avanzar = Math.min(avanzar, restante);
         }
-        auto.distancia = (auto.distancia + avanzar) % longitud;
-        const avance = auto.distancia / longitud;
-        punto.copy(ruta.getPoint(avance));
-        ruta.getTangent(avance, rumbo);
-        auto.malla.position.copy(punto);
-        auto.malla.rotation.y = Math.atan2(rumbo.x, rumbo.z);
+        const hastaSanPablo = altoSanPablo === false ? -1 : altoSanPablo - vehiculo.distancia;
+        if (faseSanPablo !== 2 && hastaSanPablo >= 0) avanzar = Math.min(avanzar, hastaSanPablo);
+        if (visita && visitaActiva) {
+          const giroVado = visitaActiva.distancia < visita.finEntrada
+            ? visita.entrada
+            : visitaActiva.reservaSalida ? visita.salida : 0;
+          if (vehiculo.distancia < giroVado) {
+            avanzar = Math.min(avanzar, Math.max(0, giroVado - DISTANCIA_MINIMA - vehiculo.distancia));
+          }
+        }
+        for (const otro of disponibles) {
+          if (otro === vehiculo || otro.visita) continue;
+          const hueco = (otro.distancia - vehiculo.distancia + longitud) % longitud;
+          avanzar = Math.min(avanzar, Math.max(0, hueco - DISTANCIA_MINIMA));
+        }
+        const siguiente = vehiculo.distancia + avanzar;
+        if (visita && flota.indexOf(vehiculo) < 6 && vehiculo.distancia < visita.entrada && siguiente >= visita.entrada) {
+          pasosVado++;
+          // Un ingreso y un egreso de cada veinte autos que pasan por V2.
+          if (pasosVado % 20 === 0 && !visitaActiva) {
+            vehiculo.distancia = visita.entrada;
+            vehiculo.visita = {distancia: 0, reservaSalida: false};
+            visitaActiva = vehiculo.visita;
+            colocarVehiculo(vehiculo.malla, visita.ruta, 0, rumbo);
+            continue;
+          }
+        }
+        vehiculo.distancia = siguiente % longitud;
+        colocarVehiculo(vehiculo.malla, ruta, vehiculo.distancia, rumbo);
       }
     }
     return true;
-  };
+  }
+  return {animarTrafico, ocupaCarrilMetrobus: peatones.ocupaCarrilMetrobus};
 }
 
 export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarEstacion = true}) {
@@ -531,10 +848,11 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
   corredor.name = 'Corredor_Eje_5_Norte';
   corredor.visible = mostrarEstacion;
   dibujarCorredor(corredor);
-  const animarTrafico = prepararTrafico(corredor);
+  const autobuses = {};
+  const aperturaPlumas = [0, 0];
+  const {animarTrafico, ocupaCarrilMetrobus} = prepararTrafico(corredor, autobuses, aperturaPlumas);
   scene.add(corredor);
   const direcciones = ['aVilla', 'aRosario'];
-  const autobuses = {};
   const rutas = {};
   const punto = new THREE.Vector3(), rumbo = new THREE.Vector3();
   const zonaTactil = new THREE.Box3(new THREE.Vector3(-2.2, 0, -9.2), new THREE.Vector3(2.2, 3.8, 9.2));
@@ -548,14 +866,26 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
     autobuses[direccion] = bus;
   }
   return {
-    capa, estacion, corredor, autobuses, animarTrafico,
+    capa, estacion, corredor, autobuses, animarTrafico, aperturaPlumas,
+    plumasEstacionamiento() {
+      const [salida, entrada] = aperturaPlumas;
+      return {entrada, salida};
+    },
     posicionar(pasos) {
       for (const direccion of direcciones) {
         const bus = autobuses[direccion], paso = pasos[direccion];
         bus.visible = Number.isFinite(paso) && paso >= 0 && paso <= 1;
         if (!bus.visible) continue;
         const ruta = rutas[direccion];
-        punto.copy(ruta.getPoint(paso));
+        ruta.getPoint(paso, punto);
+        // Un paso recién programado o enfocado por cámara puede aparecer cerca de la cebra.
+        // Espera a que quede libre aunque en el cuadro anterior no hubiera un bus visible.
+        const lado = direccion === 'aVilla' ? -1 : 1;
+        if (corredor.visible && ocupaCarrilMetrobus && cruces.some(({x}, indice) =>
+          Math.abs(punto.x - x) < 11.2 && ocupaCarrilMetrobus(indice, lado))) {
+          bus.visible = false;
+          continue;
+        }
         ruta.getTangent(paso, rumbo);
         bus.position.copy(punto);
         bus.rotation.y = Math.atan2(rumbo.x, rumbo.z);

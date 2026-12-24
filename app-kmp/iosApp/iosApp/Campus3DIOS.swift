@@ -14,6 +14,9 @@ struct Campus3DView: UIViewRepresentable {
     var intervaloMetrobus = 0
     var demoMetrobus = 0
     var estacionMetrobus = "uam"
+    var nivelTrafico = "bajo"
+    var motosTrafico = true
+    var peatonesTrafico = true
     var alTocarMetrobus: () -> Void = {}
     var visible: Bool = true
     @Environment(\.colorScheme) private var tema
@@ -55,6 +58,7 @@ struct Campus3DView: UIViewRepresentable {
                 visible: visible,
                 intervaloMetrobus: intervaloMetrobus, demoMetrobus: demoMetrobus,
                 estacionMetrobus: estacionMetrobus,
+                nivelTrafico: nivelTrafico, motosTrafico: motosTrafico, peatonesTrafico: peatonesTrafico,
                 colorRuta: String(format: "#%06x", color & 0x00ff_ffff),
                 ruta: ruta?.enModelo.compactMap { par in
                     guard let x = par.first?.doubleValue, let z = par.second?.doubleValue,
@@ -82,6 +86,9 @@ struct AjustesCampus3D: Equatable {
     let intervaloMetrobus: Int
     let demoMetrobus: Int
     let estacionMetrobus: String
+    let nivelTrafico: String
+    let motosTrafico: Bool
+    let peatonesTrafico: Bool
     let colorRuta: String
     let ruta: [[Double]]
 }
@@ -137,6 +144,9 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
             "intervaloMetrobus": ajustes.intervaloMetrobus,
             "demoMetrobus": ajustes.demoMetrobus,
             "estacionMetrobus": ajustes.estacionMetrobus,
+            "nivelTrafico": ajustes.nivelTrafico,
+            "motosTrafico": ajustes.motosTrafico,
+            "peatonesTrafico": ajustes.peatonesTrafico,
             "lamparas": lamparas,
             "ruta": ajustes.ruta,
         ]
@@ -229,6 +239,8 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         "/visor3d/visor.mjs": "text/javascript",
         "/visor3d/alumbrado.mjs": "text/javascript",
         "/visor3d/metrobus.mjs": "text/javascript",
+        "/visor3d/peatones-corredor.mjs": "text/javascript",
+        "/visor3d/plumas-visor.mjs": "text/javascript",
         "/visor3d/vendor/three.module.js": "text/javascript",
         "/visor3d/vendor/OrbitControls.js": "text/javascript",
         "/visor3d/vendor/loaders/GLTFLoader.js": "text/javascript",

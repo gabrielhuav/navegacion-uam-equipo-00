@@ -137,7 +137,7 @@ try {
     }
   }
   if (puedeEmpaquetar) {
-    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'metrobus.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
+    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'metrobus.mjs', 'peatones-corredor.mjs', 'plumas-visor.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
       'vendor/loaders/GLTFLoader.js', 'vendor/utils/BufferGeometryUtils.js']) {
       assert.equal(await leer(salida, 'ios', 'visor', archivo), await leer(salida, 'paquete-ios', 'visor3d', archivo),
         archivo + ' difiere del visor iOS');

@@ -2,8 +2,12 @@ import {
   crearCapaMetrobus, FRECUENCIA_METROBUS, DURACION_PASO_METROBUS,
   ENCUADRES_METROBUS_AZC, caminosCorredorAzc, horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
 } from 'metrobus-azc';
+import { dibujarConPlumasV2 } from 'plumas-visor';
 
 export function crearMetrobusVisor({scene, enfocar}) {
+  const trafico = document.getElementById('nivelTrafico');
+  const motos = document.getElementById('motosTrafico');
+  const peatones = document.getElementById('peatonesTrafico');
   const panel = document.getElementById('metrobusPanel');
   const mostrar = document.getElementById('metrobusVisible');
   const modo = document.getElementById('metrobusModo');
@@ -22,6 +26,24 @@ export function crearMetrobusVisor({scene, enfocar}) {
   let inicioDemo = null, inicioFrecuente = null, fechaBase = Date.now();
   let segundo = -1, hora = null, paso = {}, texto = '';
   let horaInicial = horaVisor.valueAsNumber;
+
+  for (const control of [trafico, motos, peatones]) {
+    const clave = 'salones-uam:visor-completo:' + control.id;
+    const casilla = control.type === 'checkbox';
+    try {
+      const guardado = localStorage.getItem(clave);
+      if (casilla) {
+        if (guardado === 'true' || guardado === 'false') control.checked = guardado === 'true';
+      } else if (Array.from(control.options).some(opcion => opcion.value === guardado)) {
+        control.value = guardado;
+      }
+    } catch {
+      // El HTML autónomo también puede abrirse sin acceso al almacenamiento.
+    }
+    control.addEventListener('change', () => {
+      try { localStorage.setItem(clave, casilla ? control.checked : control.value); } catch {}
+    });
+  }
 
   function leerReloj() {
     const ahora = Date.now();
@@ -83,7 +105,9 @@ export function crearMetrobusVisor({scene, enfocar}) {
       simulacion.capa.visible = mostrar.checked && visible;
       simulacion.estacion.visible = visible;
       simulacion.corredor.visible = visible;
-      simulacion.animarTrafico(tiempo);
+      if (visible) simulacion.animarTrafico(tiempo, trafico.value, {
+        motos: motos.checked, peatones: peatones.checked,
+      });
       if (!simulacion.capa.visible) return;
       const demo = inicioDemo === null ? 1 : inicioRecorridoDemo + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;
       let proximoTexto;
@@ -121,6 +145,9 @@ export function crearMetrobusVisor({scene, enfocar}) {
       if (!simulacion.direccionTocada(raycaster)) return false;
       mostrarFicha();
       return true;
+    },
+    dibujarConPlumas(raiz, dibujar) {
+      return dibujarConPlumasV2(raiz, simulacion.aperturaPlumas, dibujar);
     },
     sinMetrobus: simulacion.sinMetrobus,
   };

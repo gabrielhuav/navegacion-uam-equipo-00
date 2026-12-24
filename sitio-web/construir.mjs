@@ -68,7 +68,9 @@ async function copiarVisorIOS(salida) {
   const visor = path.join(salida, 'visor');
   const vendor = path.join(raiz, 'campus', 'vendor');
   const copiarModulo = async (entrada, destino, three) => {
-    const codigo = lf(await fs.readFile(entrada, 'utf8')).replaceAll("from 'three';", `from '${three}';`);
+    const codigo = lf(await fs.readFile(entrada, 'utf8'))
+      .replaceAll("from 'three';", `from '${three}';`)
+      .replaceAll("from 'peatones-corredor';", "from './peatones-corredor.mjs';");
     await fs.writeFile(destino, codigo);
   };
   await fs.mkdir(path.join(visor, 'vendor', 'loaders'), { recursive: true });
@@ -77,6 +79,10 @@ async function copiarVisorIOS(salida) {
     await copiarTexto(path.join(fuente, nombre), path.join(visor, nombre));
   }
   await copiarModulo(path.join(raiz, 'campus', 'metrobus-azc.js'), path.join(visor, 'metrobus.mjs'), './vendor/three.module.js');
+  for (const modulo of ['peatones-corredor', 'plumas-visor']) {
+    await copiarModulo(path.join(raiz, 'campus', modulo + '.js'),
+      path.join(visor, modulo + '.mjs'), './vendor/three.module.js');
+  }
   await copiarModulo(path.join(raiz, 'campus', 'lluvia-visor.js'), path.join(visor, 'clima.mjs'), './vendor/three.module.js');
   for (const nombre of ['three.module.js', 'LICENSE_three.txt']) {
     await copiarTexto(path.join(vendor, nombre), path.join(visor, 'vendor', nombre));

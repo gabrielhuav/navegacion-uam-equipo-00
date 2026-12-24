@@ -15,6 +15,7 @@ import {
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { crearAlumbradoEsquematico } from './alumbrado.mjs';
+import { dibujarConPlumasV2, esBrazoPlumaV2 } from './plumas-visor.mjs';
 import { crearCapaMetrobus, caminosCorredorAzc,
   ENCUADRES_METROBUS_AZC, horaMetrobusCDMX, progresoMetrobus,
   DURACION_PASO_METROBUS } from './metrobus.mjs';
@@ -81,7 +82,7 @@ function instanciarRepeticiones(raiz, ladoCelda) {
   const transformacion = new Matrix4();
   const grupos = new Map();
   raiz.traverseVisible(objeto => {
-    if (objeto.type !== 'Mesh' || objeto.children.length || objeto.morphTargetInfluences
+    if (objeto.type !== 'Mesh' || objeto.children.length || objeto.morphTargetInfluences || esBrazoPlumaV2(objeto)
         || Array.isArray(objeto.material) || objeto.material.transparent) return;
     transformacion.multiplyMatrices(aRaiz, objeto.matrixWorld);
     if (transformacion.determinant() <= 0) return;
@@ -267,7 +268,12 @@ function iniciarVisor() {
     metrobus.corredor.visible = enAzcapotzalco;
     metrobus.estacion.visible = enAzcapotzalco;
     metrobus.capa.visible = enAzcapotzalco && activo;
-    if (enAzcapotzalco) metrobus.animarTrafico(tiempo);
+    if (enAzcapotzalco) {
+      metrobus.animarTrafico(tiempo, configuracion.nivelTrafico, {
+        motos: configuracion.motosTrafico,
+        peatones: configuracion.peatonesTrafico,
+      });
+    }
     if (!metrobus.capa.visible) return enAzcapotzalco;
     if (ultimoDemo !== configuracion.demoMetrobus) {
       if (configuracion.demoMetrobus > 0) {
@@ -316,7 +322,8 @@ function iniciarVisor() {
       cuadroSolicitado = false;
       if (!configuracion.visible) return;
       const enMovimiento = dibujarMetrobus(tiempo);
-      renderer.render(escena, camara);
+      dibujarConPlumasV2(enMovimiento ? modelo : null, metrobus.aperturaPlumas,
+        () => renderer.render(escena, camara));
       trazarRuta();
       dibujarIndicadores();
       if (modelo && !renderer.getContext().isContextLost()) {

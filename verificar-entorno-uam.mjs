@@ -4,13 +4,16 @@ import * as THREE from './campus/vendor/three.module.js';
 import {ORIGINAL} from './campus/model-data.js';
 import {pointInside, segmentCuts} from './campus/route-space.js';
 
-async function cargarModulo(archivo) {
-  const fuente = await readFile(new URL('./campus/' + archivo, import.meta.url), 'utf8');
+async function uriModulo(archivo, importaciones = {}) {
+  let fuente = await readFile(new URL('./campus/' + archivo, import.meta.url), 'utf8');
   const three = new URL('./campus/vendor/three.module.js', import.meta.url);
-  return import('data:text/javascript;base64,' + Buffer.from(fuente.replace("'three'", JSON.stringify(three.href))).toString('base64'));
+  for (const [nombre, uri] of Object.entries({three: three.href, ...importaciones})) {
+    fuente = fuente.replaceAll(`from '${nombre}';`, `from '${uri}';`);
+  }
+  return 'data:text/javascript;base64,' + Buffer.from(fuente).toString('base64');
 }
 
-const {consultaMeteo, lluviaActual} = await cargarModulo('lluvia-visor.js');
+const {consultaMeteo, lluviaActual} = await import(await uriModulo('lluvia-visor.js'));
 const sedes = ['azcapotzalco','cuajimalpa','iztapalapa','lerma','xochimilco'];
 const centros = new Set();
 for (const sede of sedes) {
@@ -33,7 +36,9 @@ assert.throws(() => lluviaActual({rain:null,showers:0,weather_code:61}));
 const {
   BORDE_EJE_5, bordeExteriorEje5, caminosMetrobusAzc, crearCapaMetrobus,
   horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
-} = await cargarModulo('metrobus-azc.js');
+} = await import(await uriModulo('metrobus-azc.js', {
+  'peatones-corredor': await uriModulo('peatones-corredor.js'),
+}));
 
 assert.deepEqual(horaMetrobusCDMX(new Date('2026-12-24T06:00:00Z')), {dia:4,minuto:0});
 assert(servicioMetrobus({dia:4, minuto:.5}));
@@ -65,7 +70,8 @@ for (const camino of Object.values(caminosMetrobusAzc)) {
 const scene = new THREE.Scene();
 const world = new THREE.Group();
 scene.add(world);
-const {capa, posicionar, sinMetrobus} = crearCapaMetrobus({scene});
+const {capa, corredor, posicionar, animarTrafico, plumasEstacionamiento, sinMetrobus} =
+  crearCapaMetrobus({scene});
 assert.equal(capa.parent, scene);
 assert.equal(world.children.length, 0);
 posicionar({aVilla:.23,aRosario:.77});
@@ -81,4 +87,27 @@ assert.throws(() => sinMetrobus(() => {
   throw Error('Fallo de dibujo simulado');
 }));
 assert(capa.visible);
-console.log('Clima de cinco sedes, reloj, carriles exteriores y capa de Metrobús verificados.');
+
+const contar = prefijo => corredor.children.filter(objeto => objeto.visible && objeto.name.startsWith(prefijo)).length;
+for (const [nivel, autos, motos] of [['bajo', 6, 2], ['medio', 12, 4], ['alto', 18, 6]]) {
+  animarTrafico(0, nivel);
+  assert.equal(contar('Auto_'), autos);
+  assert.equal(contar('Moto_'), motos);
+  animarTrafico(0, nivel, {motos: false, peatones: false});
+  assert.equal(contar('Auto_'), autos);
+  assert.equal(contar('Moto_'), 0);
+  assert.equal(contar('Peatones_'), 0);
+}
+assert(contar('Auto_San_Pablo_') > 0);
+posicionar({aVilla: null, aRosario: null});
+let abrioEntrada = false, abrioSalida = false;
+for (let tiempo = 100; tiempo < 120_000; tiempo += 100) {
+  animarTrafico(tiempo, 'bajo');
+  const {entrada, salida} = plumasEstacionamiento();
+  abrioEntrada ||= entrada > .95;
+  abrioSalida ||= salida > .95;
+  assert(entrada === 0 || salida === 0);
+}
+assert(abrioEntrada && abrioSalida);
+assert.equal(contar('Peatones_'), 1);
+console.log('Clima de cinco sedes, Metrobús, tráfico y acceso vehicular de Azcapotzalco verificados.');

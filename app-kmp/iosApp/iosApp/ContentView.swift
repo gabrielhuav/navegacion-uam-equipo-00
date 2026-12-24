@@ -96,6 +96,9 @@ struct ContentView: View {
     @AppStorage("marca") private var marca = "true"
     @AppStorage("metrobusActivo") private var metrobusActivo = true
     @AppStorage("metrobusIntervaloSegundos") private var metrobusIntervaloSegundos = 30
+    @AppStorage("nivelTraficoAzc") private var nivelTrafico = "bajo"
+    @AppStorage("motosTraficoAzc") private var motosTrafico = true
+    @AppStorage("peatonesTraficoAzc") private var peatonesTrafico = true
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
@@ -151,6 +154,8 @@ struct ContentView: View {
                             ruta: ruta, colorRuta: UInt32(bitPattern: argb),
                             intervaloMetrobus: metrobusActivo ? metrobusIntervaloSegundos : 0,
                             demoMetrobus: demoMetrobus, estacionMetrobus: estacionMetrobus,
+                            nivelTrafico: nivelTrafico, motosTrafico: motosTrafico,
+                            peatonesTrafico: peatonesTrafico,
                             alTocarMetrobus: { mostrarMetrobus = true },
                             visible: vista == .tresD
                         )
@@ -226,6 +231,15 @@ struct ContentView: View {
                             Stepper("Un paso cada \(metrobusIntervaloSegundos) s",
                                     value: $metrobusIntervaloSegundos, in: 30...120, step: 10)
                         }
+                    }
+                    Section("Tráfico · 3D de Azcapotzalco") {
+                        Picker("Nivel de tráfico", selection: $nivelTrafico) {
+                            Text("Bajo").tag("bajo")
+                            Text("Medio").tag("medio")
+                            Text("Alto").tag("alto")
+                        }
+                        Toggle("Mostrar motos", isOn: $motosTrafico)
+                        Toggle("Mostrar peatones", isOn: $peatonesTrafico)
                     }
                     Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
                     if desarrollador == "true" {
