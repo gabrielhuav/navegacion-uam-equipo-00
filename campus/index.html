@@ -21,18 +21,24 @@
 <label class="rango"><span>Nublado<b id="nubladoTxt">0 %</b></span><input id="nublado" type="range" min="0" max="1" step="0.05" value="0"></label>
 <label class="toggle"><input id="efectosPost" type="checkbox">Efectos (oclusión y brillo)</label><p class="hint">Sólo cambia la vista: el modelo .GLB y el plano 2D no dependen de la hora.</p>
 <h2>Eje 5 Norte</h2>
-<label class="rango" for="nivelTrafico"><span>Tráfico</span><select id="nivelTrafico"><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select></label>
+<label class="rango" for="nivelTrafico"><span>Tráfico</span><select id="nivelTrafico"><option value="apagado">Apagado</option><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select></label>
 <label class="toggle"><input id="motosTrafico" type="checkbox" checked>Mostrar motos</label>
+<label class="toggle"><input id="maniobrasTrafico" type="checkbox" checked>Entradas y salidas del estacionamiento</label>
+<label class="toggle"><input id="semaforosTrafico" type="checkbox" checked>Mostrar semáforos</label>
 <label class="toggle"><input id="peatonesTrafico" type="checkbox" checked>Mostrar peatones</label>
 <label class="rango" id="controlNivelPeatones" for="nivelPeatones"><span>Densidad peatonal</span><select id="nivelPeatones"><option value="bajo" selected>Baja</option><option value="medio">Media</option><option value="alto">Alta</option></select></label>
-<h2>Metrobús Línea 6</h2>
-<label class="toggle"><input id="metrobusVisible" type="checkbox" checked>Simular en Eje 5 Norte</label>
+<h2>Accesos</h2>
+<label class="rango" for="modoVigilancia"><span>Vigilancia</span><select id="modoVigilancia">
+<option value="apagada">Apagada</option><option value="auto" selected>Automática (2 o 3)</option><option value="dos">2 por caseta</option><option value="tres">3 por caseta</option>
+</select></label>
 <label class="toggle"><input id="puerta5Abierta" type="checkbox" checked>Puerta 5 abierta</label>
 <label class="toggle"><input id="puerta6Abierta" type="checkbox" checked>Puerta 6 abierta</label>
 <label class="rango" for="verAcceso"><span>Ver acceso</span><select id="verAcceso">
 <option value="" selected>Selecciona</option><option value="puerta5">Puerta 5 · San Pablo</option>
 <option value="puerta6">Puerta 6 · Peatonal</option><option value="puerta7">Puerta 7 · Ferrocarriles</option>
 </select></label>
+<h2>Metrobús Línea 6</h2>
+<label class="toggle"><input id="metrobusVisible" type="checkbox" checked>Simular en Eje 5 Norte</label>
 <div id="metrobusPanel">
 <label class="rango" for="metrobusModo"><span>Modo de simulación</span><select id="metrobusModo"><option value="frecuente">Pasos frecuentes</option><option value="horario">Horario de referencia</option></select></label>
 <label class="rango" for="metrobusCada" id="metrobusIntervalo"><span>Paso cada (s)</span><input id="metrobusCada" type="number" min="30" max="120" step="10" value="30"></label>

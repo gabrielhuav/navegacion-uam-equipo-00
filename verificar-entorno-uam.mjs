@@ -111,6 +111,41 @@ for (let tiempo = 100; tiempo < 120_000; tiempo += 100) {
 }
 assert(abrioEntrada && abrioSalida);
 assert.equal(contar('Peatones_'), 1);
+
+const controles = crearCapaMetrobus({scene: new THREE.Scene()});
+const vigilancia = controles.corredor.getObjectByName('Vigilancia_simulada_accesos_Azc');
+const cantidades = () => vigilancia.children.map(caseta => caseta.children.filter(guardia => guardia.visible).length);
+const probarApagado = {motos: true, peatones: false, semaforos: false, vigilancia: 'dos'};
+controles.animarTrafico(0, 'apagado', probarApagado);
+assert.deepEqual(cantidades(), [2, 2]);
+assert(!controles.corredor.getObjectByName('Peatones_animados_Eje_5_Norte').visible);
+assert(!controles.corredor.getObjectByName('Semaforo_vehicular').visible);
+assert(!controles.corredor.children.some(objeto => objeto.visible && /^(Auto|Moto)_/.test(objeto.name)));
+const vigilante = vigilancia.children[0].children[0];
+const puestoInicial = vigilante.position.clone();
+const patrullaSanPablo = vigilancia.getObjectByName('Vigilancia_n7_2');
+let distanciaDePatrulla = 0;
+let oeste = Infinity, este = -Infinity;
+for (let tiempo = 100; tiempo <= 24_000; tiempo += 100) {
+  controles.animarTrafico(tiempo, 'apagado', probarApagado);
+  distanciaDePatrulla = Math.max(distanciaDePatrulla, vigilante.position.distanceTo(puestoInicial));
+  oeste = Math.min(oeste, patrullaSanPablo.position.x);
+  este = Math.max(este, patrullaSanPablo.position.x);
+}
+assert(distanciaDePatrulla > .4, 'vigilancia cambia de posición con peatones apagados');
+assert(este - oeste > 3, 'la patrulla de San Pablo recorre ambos costados de la caseta');
+controles.animarTrafico(24_100, 'bajo', {vigilancia: 'tres', maniobras: false});
+assert.deepEqual(cantidades(), [3, 3]);
+controles.animarTrafico(24_200, 'bajo', {vigilancia: 'auto', maniobras: false});
+assert(cantidades().every(cantidad => cantidad === 2 || cantidad === 3));
+for (let tiempo = 24_300; tiempo <= 144_000; tiempo += 100) {
+  controles.animarTrafico(tiempo, 'bajo', {vigilancia: 'apagada', maniobras: false});
+  const {entrada, salida} = controles.plumasEstacionamiento();
+  assert(entrada === 0 && salida === 0, 'las plumas se mantienen cerradas sin maniobras');
+}
+assert(!vigilancia.visible);
+assert(controles.corredor.getObjectByName('Semaforo_vehicular').visible);
+
 const red = JSON.parse(await readFile(new URL('./campus/rutas.json', import.meta.url), 'utf8'));
 const hoja = numero => corredor.getObjectByName('Puerta_peatonal_' + numero).getObjectByName('Hoja_izquierda');
 assert.equal(hoja(5).rotation.y, Math.PI / 2);
@@ -154,4 +189,4 @@ for (const [estacion, indice] of [['uam', 0], ['ferrocarriles', 1]]) {
   assert(!pasajero.visible, estacion + ' retira la figura cuando termina el tramo');
 }
 
-console.log('Clima de cinco sedes, paradas de Metrobús, credenciales, puertas, tráfico y acceso vehicular verificados.');
+console.log('Clima de cinco sedes, paradas de Metrobús, credenciales, puertas, vigilancia y controles viales verificados.');

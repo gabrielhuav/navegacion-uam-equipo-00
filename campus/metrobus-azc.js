@@ -711,6 +711,7 @@ function colocarVehiculo(malla, ruta, distancia, rumbo) {
 }
 
 const DENSIDADES = {
+  apagado: {autos: [0, 0, 0, 0], motos: [0, 0, 0, 0]},
   bajo: {autos: [2, 2, 1, 1], motos: [1, 1, 0, 0]},
   medio: {autos: [3, 3, 3, 3], motos: [1, 1, 1, 1]},
   alto: {autos: [5, 5, 4, 4], motos: [2, 2, 1, 1]},
@@ -729,7 +730,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   conectarAnden(corredor, cruces[1], FOCO_FERROCARRILES_AZC, 1);
   dibujarPuente(corredor, cruces[0]);
   const peatones = crearPeatonesCorredor({cruces, estaciones: ENCUADRES_METROBUS_AZC, cotaVial: COTA_VIAL});
-  corredor.add(peatones.grupo);
+  corredor.add(peatones.grupo, peatones.grupoVigilancia);
   const accesos = crearAccesosSimuladosAzc(corredor);
   const limitesSalida = {villa: ['x', -393.3], rosario: ['x', -365.4],
     campus: ['z', 127.2], exterior: ['z', 166]};
@@ -843,9 +844,10 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     nivelAnterior = undefined;
   }
 
-  function iluminar(senales, fase) {
+  function iluminar(senales, fase, mostrar) {
     for (const senal of senales) {
-      senal.forEach((lente, indice) => { lente.visible = indice === fase; });
+      senal[0].parent.visible = mostrar;
+      if (mostrar) senal.forEach((lente, indice) => { lente.visible = indice === fase; });
     }
   }
 
@@ -855,12 +857,17 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
 
   function animarTrafico(tiempo, nivel = 'bajo', {
     motos = true, peatones: conPeatones = true, nivelPeatones = 'bajo',
-    puerta5 = true, puerta6 = true,
+    puerta5 = true, puerta6 = true, vigilancia = 'auto', maniobras = true, semaforos = true,
   } = {}) {
     if (!corredor.visible) {
       if (ultimoTiempo !== null) peatones.limpiarPasajeros?.();
       ultimoTiempo = null;
       return false;
+    }
+    if (nivel === 'apagado' && visitaActiva) {
+      visitaActiva.visita = null;
+      visitaActiva = null;
+      aperturaPlumas.fill(0);
     }
     if (nivel !== nivelAnterior || motos !== motosAnteriores) {
       const faltan = ajustarFlota(nivel, motos);
@@ -869,6 +876,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     }
     if (!conPeatones && peatones.grupo.visible) peatones.limpiarPasajeros?.();
     peatones.grupo.visible = conPeatones;
+    peatones.configurarVigilancia(vigilancia);
     if (ultimoTiempo !== null && tiempo - ultimoTiempo < 1000 / 30) return true;
     const dt = ultimoTiempo === null ? 0 : THREE.MathUtils.clamp((tiempo - ultimoTiempo) / 1000, 0, .12);
     ultimoTiempo = tiempo;
@@ -879,13 +887,14 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     const faseSanPablo = momento >= ROJO_PEATONAL && momento < FIN_VERDE_SAN_PABLO ? 2
       : momento >= FIN_VERDE_SAN_PABLO && momento < FIN_VERDE_SAN_PABLO + 2 ? 1 : 0;
     const faseFerrocarriles = momentoFerrocarriles < ROJO_PEATONAL ? 0 : momentoFerrocarriles >= CICLO_CRUCES - 2 ? 1 : 2;
-    iluminar(focos[0], faseEje);
-    iluminar(focos[1], faseFerrocarriles);
-    iluminar(focosSanPablo, faseSanPablo);
+    iluminar(focos[0], faseEje, semaforos);
+    iluminar(focos[1], faseFerrocarriles, semaforos);
+    iluminar(focosSanPablo, faseSanPablo, semaforos);
     if (conPeatones) peatones.actualizar(segundos, indice => {
       if (busCerca(cruces[indice].x, 80) || (indice === 0 && vehiculoEnCruce)) return 0;
       return Math.max(0, ROJO_PEATONAL - (indice === 0 ? momento : momentoFerrocarriles));
     }, nivelPeatones, () => !visitaActiva, estacion => estacion === 'uam' ? puerta5 : puerta6);
+    peatones.animarVigilancia(segundos);
     accesos.actualizar({
       puerta5: puerta5 || peatones.ocupaAcceso('uam'),
       puerta6: puerta6 || peatones.ocupaAcceso('ferrocarriles'),
@@ -948,7 +957,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
         vehiculo.desdeAlto = null;
       }
       if (vehiculoEnCruce === vehiculo && siguiente >= plan.finCruce) vehiculoEnCruce = null;
-      if (visita && !vehiculo.esMoto && distancia < visita.entrada && siguiente >= visita.entrada) {
+      if (maniobras && visita && !vehiculo.esMoto && distancia < visita.entrada && siguiente >= visita.entrada) {
         ++pasosVado;
         if (pasosVado % 20 === 0) ++visitasPendientes;
         if (visitasPendientes && !visitaActiva && !peatones.ocupaVado?.()) {

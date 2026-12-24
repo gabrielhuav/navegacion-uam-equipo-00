@@ -98,11 +98,14 @@ struct ContentView: View {
     @AppStorage("metrobusIntervaloSegundos") private var metrobusIntervaloSegundos = 30
     @AppStorage("nivelTraficoAzc") private var nivelTrafico = "bajo"
     @AppStorage("motosTraficoAzc") private var motosTrafico = true
+    @AppStorage("semaforosAzc") private var semaforosAzc = true
+    @AppStorage("maniobrasEstacionamientoAzc") private var maniobrasEstacionamiento = true
     @AppStorage("peatonesTraficoAzc") private var peatonesTrafico = true
     @AppStorage("nivelPeatonesAzc") private var nivelPeatones = "bajo"
     @AppStorage("autosEstacionadosAzc") private var autosEstacionados = true
     @AppStorage("puerta5AbiertaAzc") private var puerta5Abierta = true
     @AppStorage("puerta6AbiertaAzc") private var puerta6Abierta = true
+    @AppStorage("vigilanciaAzc") private var vigilanciaAzc = "auto"
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
@@ -161,9 +164,11 @@ struct ContentView: View {
                             intervaloMetrobus: metrobusActivo ? metrobusIntervaloSegundos : 0,
                             demoMetrobus: demoMetrobus, estacionMetrobus: estacionMetrobus,
                             nivelTrafico: nivelTrafico, motosTrafico: motosTrafico,
+                            maniobrasEstacionamiento: maniobrasEstacionamiento, semaforos: semaforosAzc,
                             peatonesTrafico: peatonesTrafico, nivelPeatones: nivelPeatones,
                             autosEstacionados: autosEstacionados,
                             puerta5Abierta: puerta5Abierta, puerta6Abierta: puerta6Abierta,
+                            vigilancia: vigilanciaAzc,
                             enfoqueAcceso: enfoqueAcceso, revisionAcceso: revisionAcceso,
                             alTocarMetrobus: { mostrarMetrobus = true },
                             visible: vista == .tresD
@@ -233,7 +238,6 @@ struct ContentView: View {
         .sheet(isPresented: $mostrarAjustes) {
             NavigationStack {
                 Form {
-                    Link("Datos meteorológicos · Open-Meteo", destination: ClimaIOS.fuente)
                     Section("Metrobús L6 · Simulación") {
                         Toggle("Mostrar en el 3D de Azcapotzalco", isOn: $metrobusActivo)
                         if metrobusActivo {
@@ -243,11 +247,16 @@ struct ContentView: View {
                     }
                     Section("Tráfico · 3D de Azcapotzalco") {
                         Picker("Nivel de tráfico", selection: $nivelTrafico) {
+                            Text("Apagado").tag("apagado")
                             Text("Bajo").tag("bajo")
                             Text("Medio").tag("medio")
                             Text("Alto").tag("alto")
                         }
                         Toggle("Mostrar motos", isOn: $motosTrafico)
+                            .disabled(nivelTrafico == "apagado")
+                        Toggle("Entradas y salidas del estacionamiento", isOn: $maniobrasEstacionamiento)
+                            .disabled(nivelTrafico == "apagado")
+                        Toggle("Mostrar semáforos", isOn: $semaforosAzc)
                         Toggle("Mostrar peatones", isOn: $peatonesTrafico)
                         if peatonesTrafico {
                             Picker("Densidad peatonal", selection: $nivelPeatones) {
@@ -259,8 +268,27 @@ struct ContentView: View {
                         Toggle("Vehículos estacionados", isOn: $autosEstacionados)
                     }
                     Section("Accesos · Simulación de Azcapotzalco") {
+                        Picker("Vigilancia", selection: $vigilanciaAzc) {
+                            Text("Apagada").tag("apagada")
+                            Text("Automática (2 o 3)").tag("auto")
+                            Text("2 por caseta").tag("dos")
+                            Text("3 por caseta").tag("tres")
+                        }
                         Toggle("Puerta 5 abierta", isOn: $puerta5Abierta)
                         Toggle("Puerta 6 abierta", isOn: $puerta6Abierta)
+                    }
+                    Section("Clima e iluminación") {
+                        Picker("Clima", selection: $clima) {
+                            ForEach(ModoClimaIOS.allCases) { modo in
+                                Text(modo.titulo).tag(modo)
+                            }
+                        }
+                        Picker("Iluminación", selection: $iluminacion) {
+                            Text("Según la hora").tag("AUTOMATICA")
+                            Text("Día").tag("DIA")
+                            Text("Noche").tag("NOCHE")
+                        }
+                        Link("Datos meteorológicos · Open-Meteo", destination: ClimaIOS.fuente)
                     }
                     Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
                     if desarrollador == "true" {

@@ -16,11 +16,14 @@ struct Campus3DView: UIViewRepresentable {
     var estacionMetrobus = "uam"
     var nivelTrafico = "bajo"
     var motosTrafico = true
+    var maniobrasEstacionamiento = true
+    var semaforos = true
     var peatonesTrafico = true
     var nivelPeatones = "bajo"
     var autosEstacionados = true
     var puerta5Abierta = true
     var puerta6Abierta = true
+    var vigilancia = "auto"
     var enfoqueAcceso = ""
     var revisionAcceso = 0
     var alTocarMetrobus: () -> Void = {}
@@ -64,9 +67,11 @@ struct Campus3DView: UIViewRepresentable {
                 visible: visible,
                 intervaloMetrobus: intervaloMetrobus, demoMetrobus: demoMetrobus,
                 estacionMetrobus: estacionMetrobus,
-                nivelTrafico: nivelTrafico, motosTrafico: motosTrafico, peatonesTrafico: peatonesTrafico,
+                nivelTrafico: nivelTrafico, motosTrafico: motosTrafico,
+                maniobrasEstacionamiento: maniobrasEstacionamiento, semaforos: semaforos, peatonesTrafico: peatonesTrafico,
                 nivelPeatones: nivelPeatones, autosEstacionados: autosEstacionados,
                 puerta5Abierta: puerta5Abierta, puerta6Abierta: puerta6Abierta,
+                vigilancia: vigilancia,
                 enfoqueAcceso: enfoqueAcceso, revisionAcceso: revisionAcceso,
                 colorRuta: String(format: "#%06x", color & 0x00ff_ffff),
                 ruta: ruta?.enModelo.compactMap { par in
@@ -97,11 +102,14 @@ struct AjustesCampus3D: Equatable {
     let estacionMetrobus: String
     let nivelTrafico: String
     let motosTrafico: Bool
+    let maniobrasEstacionamiento: Bool
+    let semaforos: Bool
     let peatonesTrafico: Bool
     let nivelPeatones: String
     let autosEstacionados: Bool
     let puerta5Abierta: Bool
     let puerta6Abierta: Bool
+    let vigilancia: String
     let enfoqueAcceso: String
     let revisionAcceso: Int
     let colorRuta: String
@@ -161,11 +169,14 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
             "estacionMetrobus": ajustes.estacionMetrobus,
             "nivelTrafico": ajustes.nivelTrafico,
             "motosTrafico": ajustes.motosTrafico,
+            "maniobras": ajustes.maniobrasEstacionamiento,
+            "semaforos": ajustes.semaforos,
             "peatonesTrafico": ajustes.peatonesTrafico,
             "nivelPeatones": ajustes.nivelPeatones,
             "autosEstacionados": ajustes.autosEstacionados,
             "puerta5": ajustes.puerta5Abierta,
             "puerta6": ajustes.puerta6Abierta,
+            "vigilancia": ajustes.vigilancia,
             "enfoqueAcceso": ajustes.enfoqueAcceso,
             "revisionAcceso": ajustes.revisionAcceso,
             "lamparas": lamparas,

@@ -7,11 +7,14 @@ import { dibujarConPlumasV2 } from 'plumas-visor';
 export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   const trafico = document.getElementById('nivelTrafico');
   const motos = document.getElementById('motosTrafico');
+  const maniobras = document.getElementById('maniobrasTrafico');
+  const semaforos = document.getElementById('semaforosTrafico');
   const peatones = document.getElementById('peatonesTrafico');
   const nivelPeatones = document.getElementById('nivelPeatones');
   const controlNivelPeatones = document.getElementById('controlNivelPeatones');
   const puerta5 = document.getElementById('puerta5Abierta');
   const puerta6 = document.getElementById('puerta6Abierta');
+  const vigilancia = document.getElementById('modoVigilancia');
   const verAcceso = document.getElementById('verAcceso');
   verAcceso.addEventListener('change', () => {
     if (verAcceso.value) enfocarAcceso(verAcceso.value);
@@ -36,7 +39,7 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   let segundo = -1, hora = null, paso = {}, texto = '';
   let horaInicial = horaVisor.valueAsNumber;
 
-  for (const control of [trafico, motos, peatones, nivelPeatones, puerta5, puerta6]) {
+  for (const control of [trafico, motos, maniobras, semaforos, peatones, nivelPeatones, puerta5, puerta6, vigilancia]) {
     const clave = 'salones-uam:visor-completo:' + control.id;
     const casilla = control.type === 'checkbox';
     try {
@@ -59,6 +62,11 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   }
   mostrarDensidad();
   peatones.addEventListener('change', mostrarDensidad);
+  function actualizarControlesTrafico() {
+    motos.disabled = maniobras.disabled = trafico.value === 'apagado';
+  }
+  actualizarControlesTrafico();
+  trafico.addEventListener('change', actualizarControlesTrafico);
 
   function leerReloj() {
     const ahora = Date.now();
@@ -120,7 +128,8 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
       simulacion.corredor.visible = visible;
       if (visible) simulacion.animarTrafico(tiempo, trafico.value, {
         motos: motos.checked, peatones: peatones.checked, nivelPeatones: nivelPeatones.value,
-        puerta5: puerta5.checked, puerta6: puerta6.checked,
+        maniobras: maniobras.checked, semaforos: semaforos.checked,
+        puerta5: puerta5.checked, puerta6: puerta6.checked, vigilancia: vigilancia.value,
       });
       if (!simulacion.capa.visible) return;
       const demo = inicioDemo === null ? 1 : inicioRecorridoDemo + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;
