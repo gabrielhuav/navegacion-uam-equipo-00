@@ -40,15 +40,21 @@ function cortarEnLimite(contorno, eje, valor, lado) {
 }
 
 function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
-  const nodos = ['n1', 'n2', 'n3', 'n4', 'n5', 'n27'];
-  if (!nodos.every(id => porId.has(id))) return;
-  const eje = nodos.map(id => {
+  const nodos = ['n3', 'n4', 'n5'];
+  const nodosLlegada = ['n5', 'n27'];
+  if (![...nodos, ...nodosLlegada].every(id => porId.has(id))) return;
+  const punto = id => {
     const {x, z} = porId.get(id);
     return [x, z];
-  });
-  const [umbral, primerGiro] = eje;
-  const retiroPortico = 2.6 / Math.hypot(primerGiro[0] - umbral[0], primerGiro[1] - umbral[1]);
-  eje[0] = umbral.map((coordenada, i) => coordenada + retiroPortico * (primerGiro[i] - coordenada));
+  };
+  // La cubierta sigue el eje recto del andador. Deja libres sus dos encuentros.
+  const [inicio, fin] = ['n3', 'n5'].map(punto);
+  const longitud = Math.hypot(fin[0] - inicio[0], fin[1] - inicio[1]);
+  if (longitud <= .6) return;
+  const ux = (fin[0] - inicio[0]) / longitud, uz = (fin[1] - inicio[1]) / longitud;
+  const retiro = .30;
+  const eje = [[inicio[0] + retiro * ux, inicio[1] + retiro * uz],
+    [fin[0] - retiro * ux, fin[1] - retiro * uz]];
   const anchoPaso = 2.7;
   const anchoCubierta = 3.35;
   const aleroBajo = 3.12, aleroAlto = 3.32;
@@ -58,17 +64,14 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
   cubierta.userData = {
     reference: referenciaCubiertaB, approximate: true, acceso: 'P1', edificio: 'B',
     nodos, anchoPaso, anchoCubierta,
-    detalle: 'Acabado tipo lámina, estructura y cotas esquemáticos. El programa confirma el recorrido techado.'
+    detalle: 'Cubierta exenta sobre el tramo recto. Acabado tipo lámina, estructura y cotas aproximados.'
   };
   grupo.add(cubierta);
 
   const contorno = contornoDeAndador(eje, anchoCubierta);
-  const bajo = contorno.slice(0, eje.length).map(([x, z]) => [x, aleroBajo, z]);
-  const alto = contorno.slice(eje.length).reverse().map(([x, z]) => [x, aleroAlto, z]);
-  const posiciones = [];
-  for (let i = 1; i < eje.length; i++) {
-    posiciones.push(...bajo[i - 1], ...alto[i - 1], ...bajo[i], ...alto[i - 1], ...alto[i], ...bajo[i]);
-  }
+  const [[x0, z0], [x1, z1], [x2, z2], [x3, z3]] = contorno;
+  const posiciones = [x0, aleroBajo, z0, x3, aleroAlto, z3, x1, aleroBajo, z1,
+    x3, aleroAlto, z3, x2, aleroAlto, z2, x1, aleroBajo, z1];
   const lamina = new THREE.BufferGeometry();
   lamina.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
   lamina.computeVertexNormals();
@@ -92,29 +95,24 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
     cubierta.add(pieza);
     return pieza;
   }
-  for (let i = 1; i < eje.length; i++) {
-    const [x, z] = eje[i - 1];
-    const dx = eje[i][0] - x, dz = eje[i][1] - z;
-    const largo = Math.hypot(dx, dz);
-    const ux = dx / largo, uz = dz / largo;
-    for (let avance = 2.8; avance < largo - 2.8; avance += 5.4) {
-      const cx = x + avance * ux, cz = z + avance * uz;
-      const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
-        .075, .12, anchoCubierta);
-      perfil.rotation.set(-Math.atan2(aleroAlto - aleroBajo, anchoCubierta), -Math.atan2(dz, dx), 0, 'YXZ');
-      for (const lado of [-1, 1]) {
-        const voladizo = lado * (anchoPaso / 2 + .18);
-        const alero = lado < 0 ? aleroBajo : aleroAlto;
-        const altoPoste = alero - suelo - .07;
-        barra('B_poste_lateral_del_andador', cx - uz * voladizo, suelo + altoPoste / 2,
-          cz + ux * voladizo, .115, altoPoste, .115);
-      }
+  const [x, z] = eje[0];
+  for (let avance = 2.8; avance < longitud - 2 * retiro - 2.8; avance += 5.4) {
+    const cx = x + avance * ux, cz = z + avance * uz;
+    const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
+      .075, .12, anchoCubierta);
+    perfil.rotation.set(-Math.atan2(aleroAlto - aleroBajo, anchoCubierta), -Math.atan2(uz, ux), 0, 'YXZ');
+    for (const lado of [-1, 1]) {
+      const voladizo = lado * (anchoPaso / 2 + .18);
+      const alero = lado < 0 ? aleroBajo : aleroAlto;
+      const altoPoste = alero - suelo - .07;
+      barra('B_poste_lateral_del_andador', cx - uz * voladizo, suelo + altoPoste / 2,
+        cz + ux * voladizo, .115, altoPoste, .115);
     }
   }
 
-  const llegada = contornoDeAndador(eje.slice(-2), anchoPaso);
+  const llegada = contornoDeAndador(nodosLlegada.map(punto), anchoPaso);
   const piso = meshPoly(grupo, llegada.map(aCroquis), suelo, '#c1bcad', 'Andador_enrasado_de_llegada_al_B');
-  piso.userData = { approximate: true, nodos: ['n5', 'n27'], ancho: anchoPaso, referencia: referenciaCubiertaB };
+  piso.userData = { approximate: true, nodos: nodosLlegada, ancho: anchoPaso, referencia: referenciaCubiertaB };
 }
 
 export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos, acabadoVehicular }) {

@@ -124,11 +124,14 @@ assert(!controles.corredor.children.some(objeto => objeto.visible && /^(Auto|Mot
 const vigilante = vigilancia.children[0].children[0];
 const puestoInicial = vigilante.position.clone();
 const patrullaSanPablo = vigilancia.getObjectByName('Vigilancia_n7_2');
+const umbralSanPablo = controles.corredor.getObjectByName('Puerta_peatonal_5').position.x;
 let distanciaDePatrulla = 0;
 let oeste = Infinity, este = -Infinity;
 for (let tiempo = 100; tiempo <= 24_000; tiempo += 100) {
   controles.animarTrafico(tiempo, 'apagado', probarApagado);
   distanciaDePatrulla = Math.max(distanciaDePatrulla, vigilante.position.distanceTo(puestoInicial));
+  assert(vigilante.position.x < umbralSanPablo && vigilante.position.x > -367.4,
+    'El vigilante principal de San Pablo se queda junto al vano, del lado de la avenida');
   oeste = Math.min(oeste, patrullaSanPablo.position.x);
   este = Math.max(este, patrullaSanPablo.position.x);
 }

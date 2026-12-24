@@ -194,6 +194,17 @@ for (const {gltf} of [marked, plain]) {
     assert.ok(links.get(nodos.at(-1)).some(id => !nodos.includes(id)), 'Andador sin salida a la red: ' + puerta);
   }
   assert.ok(gltf.nodes.some(nodo => nodo.name === 'Continuidad_vehicular_Puerta_7' && nodo.mesh >= 0));
+  const andadorB = gltf.nodes.find(nodo => nodo.name === 'Andador_techado_Puerta_4_Edificio_B');
+  assert.deepEqual(andadorB?.extras.nodos, ['n3', 'n4', 'n5']);
+  const techo = andadorB.children.map(indice => gltf.nodes[indice])
+    .find(nodo => nodo.name === 'B_cubierta_ligera_del_andador_Puerta_4');
+  const {min, max, count} = gltf.accessors[gltf.meshes[techo.mesh].primitives[0].attributes.POSITION];
+  assert.equal(count, 6, 'El techo del andador debe formar un solo paño recto');
+  assert.ok(Math.abs(min[0] - routeNodes.get('n3').x - .30) < .001);
+  assert.ok(Math.abs(max[0] - routeNodes.get('n5').x + .30) < .001);
+  assert.ok(max[2] < routeNodes.get('n27').z - 3, 'La cubierta deja libre la llegada a la fachada de B');
+  const llegadaB = gltf.nodes.find(nodo => nodo.name === 'Andador_enrasado_de_llegada_al_B');
+  assert.deepEqual(llegadaB?.extras.nodos, ['n5', 'n27']);
 }
 assert.equal(plain.gltf.nodes.some(x=>x.name==='Marca_copyright_modelo'||x.name?.startsWith('Copyright_integrado_')),false);
 if(data.showCopyright!==false){

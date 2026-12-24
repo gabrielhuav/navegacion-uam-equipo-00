@@ -560,6 +560,7 @@ struct ContentView: View {
                         Text("Simulación · cada \(metrobusIntervaloSegundos) s")
                         Divider()
                     }
+                    Button("Puerta 4 · Andador a B") { verAcceso("puerta4") }
                     Button("Puerta 5 · San Pablo") { verAcceso("puerta5") }
                     Button("Puerta 6 · Peatonal") { verAcceso("puerta6") }
                     Button("Puerta 7 · Ferrocarriles") { verAcceso("puerta7") }

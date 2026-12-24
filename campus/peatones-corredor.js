@@ -10,7 +10,8 @@ const ACCESOS = {
   uam: {
     puerta: 'n7', revision: [-365.55, 82.7],
     patrullas: [
-      [[-365.55, .322, 83.92], [-366.01, .322, 84.46]],
+      // El responsable se queda delante de la hoja, a un lado del paso.
+      [[-367.04, .322, 83.63], [-366.88, .322, 84.04]],
       // El apoyo cambia de costado por detrás de la caseta, hacia el interior.
       [[-366.1, .10, 85.8], [-366.1, .10, 88.15], [-362.4, .10, 88.15], [-362.4, .10, 85.8]],
       [[-366.5, .10, 90.12], [-362.5, .10, 90.12]],
