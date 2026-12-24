@@ -1,6 +1,5 @@
 import { configurarCampus3D } from './visor/visor.mjs';
 import { consultaMeteo, lluviaActual } from './visor/clima.mjs';
-import { FRECUENCIA_METROBUS } from './visor/metrobus.mjs';
 
 const id = nombre => document.getElementById(nombre);
 const { sede, titulo } = document.body.dataset;
@@ -30,13 +29,37 @@ new ResizeObserver(() => {
   plano.style.height = `${geo.alto * escala}px`;
 }).observe(panelPlano);
 const azcapotzalco = sede === 'azcapotzalco';
+const trafico = id('nivelTrafico');
+const motos = id('motosTrafico');
+const peatones = id('peatonesTrafico');
+if (azcapotzalco) {
+  for (const control of [trafico, motos, peatones]) {
+    const clave = 'salones-uam:vista-ios:' + control.id;
+    const casilla = control.type === 'checkbox';
+    try {
+      const guardado = localStorage.getItem(clave);
+      if (casilla) {
+        if (guardado === 'true' || guardado === 'false') control.checked = guardado === 'true';
+      } else if (Array.from(control.options).some(opcion => opcion.value === guardado)) {
+        control.value = guardado;
+      }
+    } catch {
+      // Los controles también funcionan sin acceso al almacenamiento.
+    }
+    control.onchange = () => {
+      try { localStorage.setItem(clave, casilla ? control.checked : control.value); } catch {}
+      mostrar();
+    };
+  }
+}
 let modelo = true, inclinada = false, secuencia = 0, demoMetrobus = 0;
 id('noche').checked = new Date().getHours() < 7 || new Date().getHours() >= 19;
-id('frecuencia').value = FRECUENCIA_METROBUS;
 
 function mostrar() {
   const noche = id('noche').checked;
-  const frecuencia = Math.min(30, Math.max(2, Number(id('frecuencia').value) || FRECUENCIA_METROBUS));
+  const intervalo = Math.min(120, Math.max(30, Number(id('frecuencia').value) || 30));
+  const mostrarCorredor = azcapotzalco && modelo;
+  const simularMetrobus = azcapotzalco && id('metrobusActivo').checked;
   document.body.classList.toggle('oscuro', noche);
   panelPlano.hidden = modelo;
   id('modelo').hidden = id('ruta').hidden = id('estado').hidden = !modelo;
@@ -45,11 +68,18 @@ function mostrar() {
   id('inclinada').hidden = !modelo;
   id('inclinada').setAttribute('aria-pressed', String(inclinada));
   id('inclinada').textContent = inclinada ? 'Desde arriba' : 'Inclinar';
-  id('verBus').hidden = id('controlFrecuencia').hidden = !azcapotzalco || !modelo;
+  id('controlTrafico').hidden = id('controlMotos').hidden = id('controlPeatones').hidden =
+    id('controlMetrobus').hidden =
+    id('estacionBus').hidden = id('controlEstacion').hidden = !mostrarCorredor;
+  id('verBus').hidden = id('controlFrecuencia').hidden = id('indicadoresMetrobus').hidden =
+    !mostrarCorredor || !simularMetrobus;
   configurarCampus3D({
     secuencia: ++secuencia, sede, tituloModelo: 'Modelo 3D de ' + titulo, archivo: './modelo.glb',
     noche, oscuro: noche, visible: modelo, norte,
-    inclinada, reinicio: 0, ruta: [], lamparas: entorno.lamparas, metrobus: azcapotzalco ? frecuencia : 0, demoMetrobus,
+    inclinada, reinicio: 0, ruta: [], lamparas: entorno.lamparas,
+    nivelTrafico: trafico.value, motosTrafico: motos.checked, peatonesTrafico: peatones.checked,
+    intervaloMetrobus: simularMetrobus ? intervalo : 0, demoMetrobus,
+    estacionMetrobus: id('estacionMetrobus').value,
   });
 }
 
@@ -57,8 +87,20 @@ id('vista2d').onclick = () => { modelo = false; mostrar(); };
 id('vista3d').onclick = () => { modelo = true; mostrar(); };
 id('inclinada').onclick = () => { inclinada = !inclinada; mostrar(); };
 id('noche').onchange = mostrar;
+id('metrobusActivo').onchange = mostrar;
 id('frecuencia').onchange = mostrar;
+id('estacionMetrobus').onchange = mostrar;
 id('verBus').onclick = () => { demoMetrobus++; mostrar(); };
+function abrirFichaMetrobus(direccion) {
+  if (!azcapotzalco || !modelo || id('fichaMetrobus').open) return;
+  const terminal = { aVilla: 'Villa de Aragón', aRosario: 'El Rosario' }[direccion];
+  const estacion = id('estacionMetrobus').selectedOptions[0].textContent;
+  id('tituloMetrobus').textContent = terminal ? 'Línea 6 hacia ' + terminal : 'Metrobús · Línea 6';
+  id('detalleMetrobus').textContent = estacion + ', sobre el Eje 5 Norte. El Rosario ↔ Villa de Aragón.';
+  id('fichaMetrobus').showModal();
+}
+id('estacionBus').onclick = () => abrirFichaMetrobus();
+id('modelo').addEventListener('metrobus-tocado', evento => abrirFichaMetrobus(evento.detail));
 mostrar();
 
 const lluvia = id('lluvia');

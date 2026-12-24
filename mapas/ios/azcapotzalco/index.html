@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Azcapotzalco · Vista de iOS</title>
+<title>Azcapotzalco · Salones UAM</title>
 <style>
 :root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
 body { margin:0; min-height:100dvh; display:grid; grid-template-rows:auto minmax(340px,1fr) auto; background:Canvas; color:CanvasText; }
@@ -16,6 +16,10 @@ button[aria-pressed="true"] { color:white; background:#9d0527; border-color:#9d0
 body.oscuro #visor { background:#141720; color:white; }
 canvas { position:absolute; inset:0; width:100%; height:100%; }
 #modelo { touch-action:none; }
+#indicadoresMetrobus { position:absolute; inset:0; pointer-events:none; }
+.indicador-metrobus { position:absolute; top:0; left:0; min-width:32px; min-height:28px; padding:3px 6px;
+  border:2px solid white; border-radius:8px; color:white; background:#a61640; font:700 13px system-ui,sans-serif;
+  box-shadow:0 1px 4px #0006; pointer-events:auto; }
 #ruta, #lluvia, #estado { pointer-events:none; }
 #estado { position:absolute; top:45%; left:12px; right:12px; text-align:center; }
 #panelPlano { position:absolute; inset:0; overflow:hidden; }
@@ -23,12 +27,15 @@ canvas { position:absolute; inset:0; width:100%; height:100%; }
 #plano { display:block; object-fit:contain; }
 body.oscuro #plano { filter:brightness(.56) saturate(.75); }
 footer { font-size:.84rem; }
+dialog { width:min(28rem, calc(100% - 3rem)); border:1px solid GrayText; border-radius:12px; }
+dialog::backdrop { background:#10152288; }
+dialog h2 { margin-top:0; }
 </style>
 </head>
 <body data-sede="azcapotzalco" data-titulo="Azcapotzalco">
 <header>
-<a href="../../azcapotzalco/">← Maqueta detallada de Azcapotzalco</a>
-<h1>Azcapotzalco · Vista de iOS</h1>
+<a href="../../">← Unidades de la UAM</a>
+<h1>Azcapotzalco</h1>
 <nav aria-label="Vista del campus">
 <button id="vista2d" type="button" aria-pressed="false">2D</button>
 <button id="vista3d" type="button" aria-pressed="true">3D</button>
@@ -37,9 +44,22 @@ footer { font-size:.84rem; }
 <label>Clima
 <select id="clima"><option value="real">Tiempo real</option><option value="seco">Seco</option><option value="lluvia">Lluvia</option></select>
 </label>
+<label id="controlTrafico" hidden>Tráfico
+<select id="nivelTrafico"><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select>
+</label>
+<label id="controlMotos" hidden><input type="checkbox" id="motosTrafico" checked> Mostrar motos</label>
+<label id="controlPeatones" hidden><input type="checkbox" id="peatonesTrafico" checked> Mostrar peatones</label>
+<label id="controlMetrobus" hidden>Metrobús <input type="checkbox" id="metrobusActivo" checked></label>
 <button id="verBus" type="button" hidden>Ver pasar Metrobús L6</button>
+<label id="controlEstacion" hidden>Estación
+<select id="estacionMetrobus">
+<option value="uam">UAM Azcapotzalco</option>
+<option value="ferrocarriles">Ferrocarriles Nacionales</option>
+</select>
+</label>
+<button id="estacionBus" type="button" hidden>Información de la estación</button>
 <label id="controlFrecuencia" hidden>Simulación
-<input id="frecuencia" type="number" value="8" min="2" max="30" step="1" aria-label="Minutos entre autobuses"> min
+<input id="frecuencia" type="number" value="30" min="30" max="120" step="10" aria-label="Segundos entre autobuses"> s
 </label>
 </nav>
 </header>
@@ -49,12 +69,22 @@ footer { font-size:.84rem; }
 <canvas id="ruta" aria-hidden="true"></canvas>
 <div id="estado" role="status">Cargando modelo 3D…</div>
 <canvas id="lluvia" aria-hidden="true" hidden></canvas>
+<div id="indicadoresMetrobus" hidden></div>
 </main>
+<dialog id="fichaMetrobus" aria-labelledby="tituloMetrobus">
+<h2 id="tituloMetrobus">Metrobús · Línea 6</h2>
+<p id="detalleMetrobus"></p>
+<p><strong>¿Te gustaría que el Metrobús se conectara en tiempo real?</strong></p>
+<p>Los recorridos actuales son simulados. La conexión con el Metrobús real se implementará como trabajo futuro.</p>
+<p>Si tienes ideas para mejorar Salones UAM, <a href="mailto:gabrielhurtadoaviles@gmail.com?subject=Ideas%20para%20Salones%20UAM">envíalas por correo</a>.</p>
+<p><a href="https://metrobus.cdmx.gob.mx/dependencia/acerca-de/rutas">Horarios del operador</a></p>
+<form method="dialog"><button type="submit">Cerrar</button></form>
+</dialog>
 <footer>
 <span id="estadoClima" role="status"></span>
 <a href="https://open-meteo.com/">Open-Meteo</a> ·
 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> ·
-<a href="../cartografia-openstreetmap.zip">Datos cartográficos</a> · copyright @gabrielhuav
+<a href="../../azcapotzalco/">Visor completo de Azcapotzalco</a> · copyright @gabrielhuav
 </footer>
 <script type="module" src="../vista-ios.mjs"></script>
 </body>
