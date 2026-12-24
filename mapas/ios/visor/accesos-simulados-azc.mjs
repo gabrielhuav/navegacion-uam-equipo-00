@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 
 export const ENCUADRES_ACCESOS_AZC = {
+  puerta4: {objetivo: [-282, .6, 31.5], desplazamiento: [30, 8, 0]},
   puerta5: {objetivo: [-367.2, 1.6, 82.1], desplazamiento: [-12, 5.6, -12]},
   puerta6: {objetivo: [195.9, 1.3, 136.2], desplazamiento: [8, 10, 19]},
   puerta7: {objetivo: [260.5, 1.10, -73.5], desplazamiento: [16, 10.4, -22]},
