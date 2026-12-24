@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuajimalpa · Vista de iOS</title>
+<style>
+:root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+body { margin:0; min-height:100dvh; display:grid; grid-template-rows:auto minmax(340px,1fr) auto; background:Canvas; color:CanvasText; }
+header, footer { padding:12px clamp(12px, 3vw, 36px); }
+h1 { margin:.25em 0 .45em; font-size:1.4rem; }
+nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+button, select { font:inherit; padding:5px 9px; }
+button[aria-pressed="true"] { color:white; background:#9d0527; border-color:#9d0527; }
+#visor { position:relative; min-height:340px; background:#eef1eb; overflow:hidden; }
+body.oscuro #visor { background:#141720; color:white; }
+canvas { position:absolute; inset:0; width:100%; height:100%; }
+#modelo { touch-action:none; }
+#ruta, #lluvia, #estado { pointer-events:none; }
+#estado { position:absolute; top:45%; left:12px; right:12px; text-align:center; }
+#panelPlano { position:absolute; inset:0; overflow:hidden; }
+#panelPlano:not([hidden]) { display:grid; place-items:center; }
+#plano { display:block; object-fit:contain; }
+body.oscuro #plano { filter:brightness(.56) saturate(.75); }
+footer { font-size:.84rem; }
+</style>
+</head>
+<body data-sede="cuajimalpa" data-titulo="Cuajimalpa">
+<header>
+<a href="../../cuajimalpa/">← Maqueta detallada de Cuajimalpa</a>
+<h1>Cuajimalpa · Vista de iOS</h1>
+<nav aria-label="Vista del campus">
+<button id="vista2d" type="button" aria-pressed="false">2D</button>
+<button id="vista3d" type="button" aria-pressed="true">3D</button>
+<button id="inclinada" type="button" aria-pressed="false">Inclinar</button>
+<label>Noche <input type="checkbox" id="noche"></label>
+<label>Clima
+<select id="clima"><option value="real">Tiempo real</option><option value="seco">Seco</option><option value="lluvia">Lluvia</option></select>
+</label>
+<button id="verBus" type="button" hidden>Ver pasar Metrobús L6</button>
+<label id="controlFrecuencia" hidden>Simulación
+<input id="frecuencia" type="number" value="8" min="2" max="30" step="1" aria-label="Minutos entre autobuses"> min
+</label>
+</nav>
+</header>
+<main id="visor">
+<div id="panelPlano" hidden><img id="plano" src="plano_2d.png" alt="Plano 2D de Cuajimalpa"></div>
+<canvas id="modelo" role="img" aria-hidden="true"></canvas>
+<canvas id="ruta" aria-hidden="true"></canvas>
+<div id="estado" role="status">Cargando modelo 3D…</div>
+<canvas id="lluvia" aria-hidden="true" hidden></canvas>
+</main>
+<footer>
+<span id="estadoClima" role="status"></span>
+<a href="https://open-meteo.com/">Open-Meteo</a> ·
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> ·
+<a href="../cartografia-openstreetmap.zip">Datos cartográficos</a> · copyright @gabrielhuav
+</footer>
+<script type="module" src="../vista-ios.mjs"></script>
+</body>
+</html>
