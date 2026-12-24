@@ -4,6 +4,17 @@ const BANQUETA = 9.07;
 const REFUGIO = .88;
 const VENTANA_PEATONAL = 6;
 const MARGEN_CRUCE = .36;
+const DURACION_REVISION = 1.6;
+const ESPERA_ACCESO = 18;
+const ACCESOS = {
+  uam: {puerta: 'n7', revision: [-365.55, 82.7], vigilancia: [-365.55, .322, 83.92]},
+  ferrocarriles: {puerta: 'n93', revision: [197.34, 132.65], vigilancia: [198.45, .321, 132.65]},
+};
+const NIVELES = {
+  bajo: {banqueta: 3, pasajeros: 2, bajan: 1},
+  medio: {banqueta: 4, pasajeros: 4, bajan: 2},
+  alto: {banqueta: 6, pasajeros: 6, bajan: 3},
+};
 const estilos = [
   {nombre: 'Estudiante', ropa: '#a44235', pantalon: '#263855', piel: '#be8d68', accesorio: '#3a5368', mochila: true},
   {nombre: 'Personal', ropa: '#588287', pantalon: '#41434a', piel: '#976748', accesorio: '#393734'},
@@ -11,7 +22,12 @@ const estilos = [
   {nombre: 'Personal', ropa: '#436187', pantalon: '#555056', piel: '#a47051', accesorio: '#544234'},
 ];
 
-function crearFigura(estilo, geometrias, materiales) {
+const uniforme = {
+  nombre: 'Vigilancia', ropa: '#293e51', pantalon: '#25323b', piel: '#aa7759',
+  accesorio: '#283745', guardia: true,
+};
+
+function crearFigura(estilo, geometrias, materiales, llevaCredencial = false) {
   const grupo = new THREE.Group();
   grupo.name = estilo.nombre + '_del_corredor';
   const cuerpo = new THREE.Group();
@@ -27,6 +43,11 @@ function crearFigura(estilo, geometrias, materiales) {
   pieza(cuerpo, 'torso', estilo.ropa, 0, 1.14, 0, .39, .54, .24);
   pieza(cuerpo, 'esfera', estilo.piel, 0, 1.51, .012, .22, .27, .23);
   pieza(cuerpo, 'esfera', '#302821', 0, 1.61, -.014, .23, .12, .24);
+  if (estilo.guardia) {
+    pieza(cuerpo, 'esfera', estilo.accesorio, 0, 1.655, -.008, .25, .095, .27);
+    pieza(cuerpo, 'caja', estilo.accesorio, 0, 1.628, .113, .21, .024, .115);
+    pieza(cuerpo, 'caja', '#cebb84', .09, 1.29, .096, .049, .059, .022);
+  }
   if (estilo.mochila) {
     pieza(cuerpo, 'caja', estilo.accesorio, 0, 1.19, -.147, .29, .34, .12);
     for (const lado of [-1, 1]) pieza(cuerpo, 'caja', estilo.accesorio, lado * .115, 1.22, .121, .034, .31, .025);
@@ -40,18 +61,29 @@ function crearFigura(estilo, geometrias, materiales) {
     pieza(pierna, 'caja', '#282827', 0, -.816, .038, .129, .088, .253);
     pieza(brazo, 'extremidad', estilo.ropa, 0, -.20, 0, .094, .41, .096);
     pieza(brazo, 'esfera', estilo.piel, 0, -.431, .01, .08, .118, .08);
-    if (!estilo.mochila && lado === 1) pieza(brazo, 'caja', estilo.accesorio, .032, -.53, -.002, .12, .22, .27);
+    if (!estilo.mochila && !estilo.guardia && lado === -1) pieza(brazo, 'caja', estilo.accesorio, .032, -.53, -.002, .12, .22, .27);
     return {pierna, brazo, lado};
   });
+  const manoDerecha = articulaciones[1].brazo;
+  const credencial = llevaCredencial
+    ? pieza(manoDerecha, 'caja', '#eef1dc', 0, -.498, .03, .153, .098, .015)
+    : null;
+  if (credencial) {
+    credencial.name = 'Credencial_simulada';
+    credencial.rotation.x = 1.24;
+    credencial.visible = false;
+  }
   return {
     grupo,
-    animar(paso, andando) {
+    animar(paso, andando, gesto = 0) {
       const balanceo = andando ? Math.sin(paso * 6.3) * .42 : 0;
       cuerpo.position.y = andando ? .026 * Math.abs(balanceo) / .42 : 0;
       for (const {pierna, brazo, lado} of articulaciones) {
         pierna.rotation.x = lado * balanceo;
         brazo.rotation.x = -lado * balanceo * .72;
       }
+      manoDerecha.rotation.x -= gesto * 1.24;
+      if (credencial) credencial.visible = gesto > .05;
     },
   };
 }
@@ -60,7 +92,7 @@ function crearFigura(estilo, geometrias, materiales) {
  * devuelve los segundos de rojo vehicular disponibles por cruce (0 si está
  * cerrado). También acepta un booleano con la ventana de seis segundos.
  */
-export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
+export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16}) {
   const grupo = new THREE.Group();
   grupo.name = 'Peatones_animados_Eje_5_Norte';
   const geometrias = {
@@ -77,6 +109,20 @@ export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
     grupo.add(soporte);
     return {soporte, abierto: null, desde: null};
   });
+
+  const vigilancia = new THREE.Group();
+  vigilancia.name = 'Vigilancia_simulada_accesos_Azc';
+  grupo.add(vigilancia);
+  const guardias = Object.fromEntries(Object.entries(ACCESOS).map(([estacion, acceso]) => {
+    const figura = crearFigura(uniforme, geometrias, materiales);
+    const [x, y, z] = acceso.vigilancia;
+    const [mirarX, mirarZ] = acceso.revision;
+    figura.grupo.name = 'Vigilancia_' + acceso.puerta;
+    figura.grupo.position.set(x, y, z);
+    figura.grupo.rotation.y = Math.atan2(mirarX - x, mirarZ - z);
+    vigilancia.add(figura.grupo);
+    return [estacion, {figura, gesto: 0}];
+  }));
 
   function cota(z) {
     const distancia = Math.abs(z);
@@ -101,16 +147,257 @@ export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
     [lateral, lado * REFUGIO], [lateral, -lado * REFUGIO],
     [lateral, -lado * BANQUETA], [-lado * 6.2, -lado * BANQUETA],
   ];
-  const personas = [
+  const crucesAPie = [
     // Las llegadas de San Pablo quedan antes de los postes y las escaleras.
     agregar(0, 0, [[6.2, BANQUETA], [.62, BANQUETA], [.62, REFUGIO]], 1.62, .25),
     agregar(0, 1, [[2.8, -BANQUETA], [-.62, -BANQUETA], [-.62, -REFUGIO]], 1.56, 1.2),
     agregar(1, 2, atravesar(-1, -.58), 1.64, .5),
     agregar(1, 3, atravesar(1, .58), 1.58, 1.15),
   ].filter(Boolean);
+  // Los recorridos longitudinales son independientes del semáforo.
+  // En UAM empiezan después de las escaleras del puente.
+  const paseos = [
+    [0, 2, [[38, -BANQUETA], [72, -BANQUETA]], 1.42, .18],
+    [0, 3, [[69, BANQUETA], [42, BANQUETA]], 1.36, .42],
+    [1, 1, [[-19, BANQUETA], [-45, BANQUETA]], 1.48, .31],
+    [1, 0, [[-48, -BANQUETA], [-25, -BANQUETA]], 1.34, .34],
+    [0, 0, [[78, -BANQUETA], [98, -BANQUETA]], 1.39, .12],
+    [0, 1, [[95, BANQUETA], [76, BANQUETA]], 1.49, .57],
+  ];
+  const paseantes = [];
+  const pasajeros = [];
+  const nodos = new Map(), vecinos = new Map();
+  let densidad = NIVELES.bajo;
+  const desembarques = {uam: 0, ferrocarriles: 0};
+  let ultimoTiempo = null;
 
-  function actualizar(tiempo, permiteCruzar = () => 0) {
+  function configurarRed(red) {
+    nodos.clear();
+    vecinos.clear();
+    for (const nodo of red?.nodos ?? []) {
+      if (nodo.nivel === 0 && Number.isFinite(nodo.x) && Number.isFinite(nodo.z)) {
+        nodos.set(nodo.id, nodo);
+        vecinos.set(nodo.id, []);
+      }
+    }
+    for (const {de, a, tipo} of red?.aristas ?? []) {
+      if (tipo !== 'exterior' || !nodos.has(de) || !nodos.has(a)) continue;
+      vecinos.get(de).push(a);
+      vecinos.get(a).push(de);
+    }
+  }
+
+  function senderoCampus(puerta, semilla) {
+    const puntos = [];
+    let origen = nodos.get(puerta);
+    if (!origen) return puntos;
+    puntos.push(new THREE.Vector3(origen.x, .33, origen.z));
+    const visitados = new Set([puerta]);
+    let restante = 24 + 9 * (semilla % 3);
+    while (restante > 0) {
+      const salidas = vecinos.get(origen.id).filter(id => !visitados.has(id) && nodos.get(id).tipo !== 'acceso');
+      if (!salidas.length) break;
+      const siguiente = nodos.get(salidas[semilla % salidas.length]);
+      const largo = Math.hypot(siguiente.x - origen.x, siguiente.z - origen.z);
+      if (largo === 0) break;
+      const t = Math.min(1, restante / largo);
+      puntos.push(new THREE.Vector3(
+        THREE.MathUtils.lerp(origen.x, siguiente.x, t),
+        .33,
+        THREE.MathUtils.lerp(origen.z, siguiente.z, t),
+      ));
+      restante -= largo;
+      visitados.add(siguiente.id);
+      origen = siguiente;
+    }
+    return puntos;
+  }
+
+  function trayectoPasajero({estacion, direccion, lado, desplazamiento, destinoCampus, semilla}) {
+    const indice = estacion === 'uam' ? 0 : 1;
+    const encuadre = estaciones[estacion];
+    const soporte = crucesActivos[indice]?.soporte;
+    if (!encuadre || !soporte) return null;
+    const foco = encuadre.estacion;
+    const haciaCruce = Math.sign(encuadre.cruce.x - foco.x);
+    const ladoBus = direccion === 'aVilla' ? -1 : 1;
+    const plataforma = (largo, lateral) => new THREE.Vector3(
+      foco.x + largo * Math.cos(foco.giro) - lateral * Math.sin(foco.giro),
+      .91,
+      foco.z + largo * Math.sin(foco.giro) + lateral * Math.cos(foco.giro),
+    );
+    const carril = (x, z) => new THREE.Vector3(x, cota(z), z);
+    const local = (x, y, z) => soporte.worldToLocal(new THREE.Vector3(x, y, z));
+
+    const puntos = [
+      {punto: soporte.worldToLocal(plataforma(3.5 + desplazamiento, ladoBus * 1.32))},
+      {punto: soporte.worldToLocal(plataforma(3.5 + desplazamiento, desplazamiento * .16))},
+      {punto: soporte.worldToLocal(plataforma(haciaCruce * 37, desplazamiento * .16))},
+      {punto: carril(desplazamiento * .32, lado * REFUGIO)},
+      {punto: carril(desplazamiento * .32, lado * BANQUETA), modo: 'cebra'},
+    ];
+    if (!destinoCampus) {
+      if (estacion === 'uam') {
+        // Dobla por la acera oriental de San Pablo y llega al límite de su tramo dibujado.
+        // Mantiene holgura con el poste de la esquina y el carril vehicular.
+        puntos.push(
+          {punto: local(-375.03, .37, 157.99)},
+          {punto: local(-375.62, .368, 157.99)},
+          {punto: local(-375.62, .368, 203.75)},
+        );
+      } else {
+        // El extremo de la banqueta exterior se encuentra a la derecha de la cebra.
+        puntos.push({punto: carril(16.1, BANQUETA)});
+      }
+      return {indice, soporte, puntos};
+    }
+
+    const acceso = ACCESOS[estacion];
+    const adentro = senderoCampus(acceso.puerta, semilla);
+    if (estacion === 'uam') {
+      const pasoX = -373.1 + desplazamiento * .2;
+      puntos.push(
+        {punto: local(pasoX, .35, 135.2)},
+        {punto: local(pasoX, .29, 110.2)},
+      );
+      if (adentro.length > 1) {
+        puntos.push(
+          {punto: local(pasoX, .18, 100.15), modo: 'vado'},
+          {punto: local(pasoX, .31, 97.9)},
+          {punto: local(pasoX, .351, 81.5329 + desplazamiento * .24)},
+        );
+      }
+    } else {
+      puntos.push(
+        {punto: carril(desplazamiento * .32, -BANQUETA + .2)},
+        {punto: local(194.9701 + desplazamiento * .15, cota(-BANQUETA), 146.65)},
+        {punto: local(194.48 + desplazamiento * .24, .351, 139.2)},
+      );
+    }
+    if (adentro.length > 1) {
+      const [revisionX, revisionZ] = acceso.revision;
+      const [guardiaX, guardiaY, guardiaZ] = acceso.vigilancia;
+      const lateral = desplazamiento * .3;
+      const revision = estacion === 'uam'
+        ? local(revisionX, .351, revisionZ + lateral)
+        : local(revisionX + lateral, .351, revisionZ);
+      const retirada = estacion === 'uam'
+        ? [{punto: local(-373.1, .35, 76.4)}]
+        : [
+          {punto: local(194.9701, cota(-BANQUETA), 146.65)},
+          {punto: carril(16.1, -BANQUETA + .22)},
+        ];
+      puntos.push(
+        {punto: revision, modo: 'acceso', retirada},
+        {punto: revision, modo: 'credencial', mirar: local(guardiaX, guardiaY, guardiaZ)},
+      );
+      for (const punto of adentro.slice(1)) puntos.push({punto: soporte.worldToLocal(punto)});
+    }
+    return {indice, soporte, puntos, estacion};
+  }
+
+  function bajarPasajeros({estacion, direccion} = {}) {
+    if (!estaVisible(grupo) || !estaciones[estacion]) return 0;
+    const disponibles = densidad.pasajeros - pasajeros.filter(pasajero => pasajero.activo).length;
+    let bajaron = 0;
+    while (bajaron < Math.min(disponibles, densidad.bajan)) {
+      const semilla = desembarques[estacion]++;
+      const destinoCampus = estacion === 'uam' ? semilla % 3 !== 2 : semilla % 2 === 0;
+      const desplazamiento = [0, 1.16, -1.16][bajaron];
+      const trayecto = trayectoPasajero({
+        estacion, direccion, destinoCampus, desplazamiento, semilla, lado: destinoCampus ? -1 : 1,
+      });
+      if (!trayecto) break;
+      let pasajero = pasajeros.find(persona => !persona.activo);
+      if (!pasajero) {
+        const figura = crearFigura(estilos[pasajeros.length % estilos.length], geometrias, materiales, true);
+        pasajero = {figura};
+        pasajeros.push(pasajero);
+      }
+      Object.assign(pasajero, {
+        ...trayecto, activo: true, tramo: 0, inicio: null, cruzandoVado: false, cruzandoAcceso: false, esperaAcceso: null,
+        esperaHasta: (ultimoTiempo ?? 0) + bajaron * .65, velocidad: 1.44 + (semilla % 4) * .065,
+      });
+      trayecto.soporte.add(pasajero.figura.grupo);
+      pasajero.figura.grupo.position.copy(trayecto.puntos[0].punto);
+      const proximo = trayecto.puntos[1].punto;
+      pasajero.figura.grupo.rotation.y = Math.atan2(
+        proximo.x - trayecto.puntos[0].punto.x, proximo.z - trayecto.puntos[0].punto.z,
+      );
+      pasajero.figura.grupo.visible = true;
+      pasajero.figura.animar(0, false);
+      bajaron++;
+    }
+    return bajaron;
+  }
+
+  function retiraPasajero(pasajero) {
+    pasajero.activo = false;
+    pasajero.cruzandoVado = false;
+    pasajero.cruzandoAcceso = false;
+    pasajero.figura.grupo.visible = false;
+    pasajero.figura.animar(0, false);
+  }
+
+  function moverPasajeros(tiempo, ventanas, permiteCruzarVado, permiteAcceso) {
+    for (const guardia of Object.values(guardias)) guardia.gesto = 0;
+    for (const pasajero of pasajeros) {
+      if (!pasajero.activo) continue;
+      const {figura, puntos, tramo, velocidad, indice, estacion} = pasajero;
+      const desde = puntos[tramo].punto;
+      const {punto: hasta, modo, mirar, retirada} = puntos[tramo + 1];
+      const largo = desde.distanceTo(hasta);
+      const duracion = modo === 'credencial' ? DURACION_REVISION : largo / velocidad;
+      if (pasajero.inicio === null) {
+        if (modo === 'acceso' && !permiteAcceso(estacion)) {
+          pasajero.esperaAcceso ??= tiempo;
+          if (tiempo - pasajero.esperaAcceso >= ESPERA_ACCESO) {
+            pasajero.puntos = [{punto: desde}, ...retirada];
+            pasajero.tramo = 0;
+            pasajero.esperaAcceso = null;
+          }
+          figura.animar(0, false);
+          continue;
+        }
+        const ventanaVado = modo === 'vado' ? permiteCruzarVado() : 0;
+        const esperaCebra = modo === 'cebra' && ventanas[indice] < duracion + MARGEN_CRUCE;
+        const esperaVado = modo === 'vado' && ventanaVado !== true && !(ventanaVado >= duracion + MARGEN_CRUCE);
+        if (tiempo < pasajero.esperaHasta || esperaCebra || esperaVado) {
+          figura.animar(0, false);
+          continue;
+        }
+        pasajero.inicio = tiempo;
+        pasajero.cruzandoVado = modo === 'vado';
+        pasajero.cruzandoAcceso = modo === 'acceso';
+        const objetivo = mirar ?? hasta;
+        figura.grupo.rotation.y = Math.atan2(objetivo.x - desde.x, objetivo.z - desde.z);
+      }
+      const progreso = duracion > 0 ? Math.min(1, (tiempo - pasajero.inicio) / duracion) : 1;
+      figura.grupo.position.lerpVectors(desde, hasta, progreso);
+      if (modo === 'cebra') figura.grupo.position.y = cota(figura.grupo.position.z);
+      const gesto = modo === 'credencial' ? Math.min(1, progreso * 5, (1 - progreso) * 5) : 0;
+      figura.animar(largo * progreso, largo > 0 && progreso < 1, gesto);
+      if (gesto > 0) guardias[estacion].gesto = Math.max(guardias[estacion].gesto, gesto * .45);
+      if (progreso === 1) {
+        pasajero.tramo++;
+        pasajero.inicio = null;
+        pasajero.cruzandoVado = false;
+        pasajero.cruzandoAcceso = false;
+        if (pasajero.tramo === puntos.length - 1) retiraPasajero(pasajero);
+      }
+    }
+    for (const {figura, gesto} of Object.values(guardias)) figura.animar(0, false, gesto);
+  }
+
+  function actualizar(tiempo, permiteCruzar = () => 0, nivel = 'bajo', permiteCruzarVado = () => 0, permiteAcceso = () => true) {
     if (!Number.isFinite(tiempo)) return;
+    if (ultimoTiempo !== null && tiempo - ultimoTiempo > 1) limpiarPasajeros();
+    ultimoTiempo = tiempo;
+    densidad = NIVELES[nivel] ?? NIVELES.bajo;
+    while (paseantes.length < densidad.banqueta) paseantes.push(agregar(...paseos[paseantes.length]));
+    for (const [i, persona] of paseantes.entries()) {
+      if (persona) persona.figura.grupo.visible = i < densidad.banqueta;
+    }
     const ventanas = crucesActivos.map((cruce, i) => {
       const permiso = permiteCruzar(i);
       if (typeof permiso === 'number') return Number.isFinite(permiso) ? Math.max(0, permiso) : 0;
@@ -120,7 +407,7 @@ export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
       cruce.abierto = abierto;
       return cruce.desde === null ? 0 : Math.max(0, VENTANA_PEATONAL - (tiempo - cruce.desde));
     });
-    for (const persona of personas) {
+    for (const persona of [...crucesAPie, ...paseantes.filter(item => item?.figura.grupo.visible)]) {
       const {figura, puntos, indice, sentido, velocidad, indiceCruce} = persona;
       persona.esperaHasta ??= tiempo + persona.pausaInicial;
       const siguiente = indice + sentido;
@@ -150,12 +437,26 @@ export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
         }
       }
     }
+    moverPasajeros(tiempo, ventanas, permiteCruzarVado, permiteAcceso);
+  }
+
+  function estaVisible(objeto) {
+    for (let padre = objeto; padre; padre = padre.parent) if (!padre.visible) return false;
+    return true;
+  }
+
+  function ocupaVado() {
+    return estaVisible(grupo) && pasajeros.some(pasajero => pasajero.activo && pasajero.cruzandoVado);
+  }
+
+  function ocupaAcceso(estacion) {
+    return estaVisible(grupo) && pasajeros.some(pasajero =>
+      pasajero.activo && pasajero.estacion === estacion && pasajero.cruzandoAcceso);
   }
 
   function ocupaCarrilMetrobus(indice, lado) {
     const soporte = crucesActivos[indice]?.soporte;
-    if (!grupo.visible || !soporte?.visible) return false;
-    for (let padre = grupo.parent; padre; padre = padre.parent) if (!padre.visible) return false;
+    if (!soporte || !estaVisible(soporte)) return false;
     return soporte.children.some(persona => {
       const {x, z} = persona.position;
       const distancia = z * lado;
@@ -163,5 +464,10 @@ export function crearPeatonesCorredor({cruces, cotaVial = .16}) {
     });
   }
 
-  return {grupo, actualizar, ocupaCarrilMetrobus};
+  function limpiarPasajeros() {
+    pasajeros.forEach(retiraPasajero);
+    for (const {figura} of Object.values(guardias)) figura.animar(0, false);
+  }
+
+  return {grupo, actualizar, ocupaCarrilMetrobus, ocupaVado, ocupaAcceso, configurarRed, bajarPasajeros, limpiarPasajeros};
 }

@@ -32,8 +32,12 @@ const azcapotzalco = sede === 'azcapotzalco';
 const trafico = id('nivelTrafico');
 const motos = id('motosTrafico');
 const peatones = id('peatonesTrafico');
+const nivelPeatones = id('nivelPeatones');
+const autosEstacionados = id('autosEstacionados');
+const puerta5 = id('puerta5Abierta');
+const puerta6 = id('puerta6Abierta');
 if (azcapotzalco) {
-  for (const control of [trafico, motos, peatones]) {
+  for (const control of [trafico, motos, peatones, nivelPeatones, autosEstacionados, puerta5, puerta6]) {
     const clave = 'salones-uam:vista-ios:' + control.id;
     const casilla = control.type === 'checkbox';
     try {
@@ -53,6 +57,7 @@ if (azcapotzalco) {
   }
 }
 let modelo = true, inclinada = false, secuencia = 0, demoMetrobus = 0;
+let enfoqueAcceso = '', revisionAcceso = 0;
 id('noche').checked = new Date().getHours() < 7 || new Date().getHours() >= 19;
 
 function mostrar() {
@@ -71,6 +76,9 @@ function mostrar() {
   id('controlTrafico').hidden = id('controlMotos').hidden = id('controlPeatones').hidden =
     id('controlMetrobus').hidden =
     id('estacionBus').hidden = id('controlEstacion').hidden = !mostrarCorredor;
+  id('controlNivelPeatones').hidden = !mostrarCorredor || !peatones.checked;
+  id('controlEstacionados').hidden = id('controlPuerta5').hidden =
+    id('controlPuerta6').hidden = id('controlAccesos').hidden = !mostrarCorredor;
   id('verBus').hidden = id('controlFrecuencia').hidden = id('indicadoresMetrobus').hidden =
     !mostrarCorredor || !simularMetrobus;
   configurarCampus3D({
@@ -78,8 +86,10 @@ function mostrar() {
     noche, oscuro: noche, visible: modelo, norte,
     inclinada, reinicio: 0, ruta: [], lamparas: entorno.lamparas,
     nivelTrafico: trafico.value, motosTrafico: motos.checked, peatonesTrafico: peatones.checked,
+    nivelPeatones: nivelPeatones.value, autosEstacionados: autosEstacionados.checked,
     intervaloMetrobus: simularMetrobus ? intervalo : 0, demoMetrobus,
     estacionMetrobus: id('estacionMetrobus').value,
+    puerta5: puerta5.checked, puerta6: puerta6.checked, enfoqueAcceso, revisionAcceso,
   });
 }
 
@@ -91,6 +101,13 @@ id('metrobusActivo').onchange = mostrar;
 id('frecuencia').onchange = mostrar;
 id('estacionMetrobus').onchange = mostrar;
 id('verBus').onclick = () => { demoMetrobus++; mostrar(); };
+id('verAcceso').onchange = evento => {
+  if (!evento.target.value) return;
+  enfoqueAcceso = evento.target.value;
+  evento.target.value = '';
+  revisionAcceso++;
+  mostrar();
+};
 function abrirFichaMetrobus(direccion) {
   if (!azcapotzalco || !modelo || id('fichaMetrobus').open) return;
   const terminal = { aVilla: 'Villa de Aragón', aRosario: 'El Rosario' }[direccion];

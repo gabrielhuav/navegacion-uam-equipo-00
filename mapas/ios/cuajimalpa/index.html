@@ -49,6 +49,17 @@ dialog h2 { margin-top:0; }
 </label>
 <label id="controlMotos" hidden><input type="checkbox" id="motosTrafico" checked> Mostrar motos</label>
 <label id="controlPeatones" hidden><input type="checkbox" id="peatonesTrafico" checked> Mostrar peatones</label>
+<label id="controlNivelPeatones" hidden>Densidad peatonal
+<select id="nivelPeatones"><option value="bajo" selected>Baja</option><option value="medio">Media</option><option value="alto">Alta</option></select>
+</label>
+<label id="controlEstacionados" hidden><input type="checkbox" id="autosEstacionados" checked> Vehículos estacionados</label>
+<label id="controlPuerta5" hidden><input type="checkbox" id="puerta5Abierta" checked> Puerta 5 abierta</label>
+<label id="controlPuerta6" hidden><input type="checkbox" id="puerta6Abierta" checked> Puerta 6 abierta</label>
+<label id="controlAccesos" hidden>Ver acceso
+<select id="verAcceso"><option value="" selected>Selecciona</option>
+<option value="puerta5">Puerta 5 · San Pablo</option><option value="puerta6">Puerta 6 · Peatonal</option>
+<option value="puerta7">Puerta 7 · Ferrocarriles</option></select>
+</label>
 <label id="controlMetrobus" hidden>Metrobús <input type="checkbox" id="metrobusActivo" checked></label>
 <button id="verBus" type="button" hidden>Ver pasar Metrobús L6</button>
 <label id="controlEstacion" hidden>Estación

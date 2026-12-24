@@ -15,8 +15,11 @@ import {
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { crearAlumbradoEsquematico } from './alumbrado.mjs';
+import { crearVida } from './vida-vista.mjs';
+import { estacionarEspecialesAzc } from './vehiculos-estacionados-azc.mjs';
+import { ENCUADRES_ACCESOS_AZC } from './accesos-simulados-azc.mjs';
 import { dibujarConPlumasV2, esBrazoPlumaV2 } from './plumas-visor.mjs';
-import { crearCapaMetrobus, caminosCorredorAzc,
+import { crearCapaMetrobus,
   ENCUADRES_METROBUS_AZC, horaMetrobusCDMX, progresoMetrobus,
   DURACION_PASO_METROBUS } from './metrobus.mjs';
 
@@ -124,9 +127,12 @@ function iniciarVisor() {
   sol.position.set(-300, 500, -220);
   escena.add(ambiente, sol);
   const faroles = crearAlumbradoEsquematico(escena);
+  const vida = crearVida({scene: escena});
+  let redPeatonal = null;
   const metrobus = crearCapaMetrobus({scene: escena, mostrarEstacion: false});
   let paseDemo = null, inicioMetrobus = null, ultimoDemo, ultimoSegundo = -1, pasos = {};
   let inicioRecorridoDemo = .025;
+  let ultimoAcceso;
   let siguienteCuadroMetrobus = 0;
 
   const lectorGLB = new GLTFLoader();
@@ -267,12 +273,25 @@ function iniciarVisor() {
     const enAzcapotzalco = configuracion.sede === 'azcapotzalco' && Boolean(modelo);
     metrobus.corredor.visible = enAzcapotzalco;
     metrobus.estacion.visible = enAzcapotzalco;
+    vida.autos.visible = enAzcapotzalco && configuracion.autosEstacionados !== false;
     metrobus.capa.visible = enAzcapotzalco && activo;
     if (enAzcapotzalco) {
       metrobus.animarTrafico(tiempo, configuracion.nivelTrafico, {
         motos: configuracion.motosTrafico,
         peatones: configuracion.peatonesTrafico,
+        nivelPeatones: configuracion.nivelPeatones,
+        puerta5: configuracion.puerta5, puerta6: configuracion.puerta6,
       });
+      if (ultimoAcceso !== configuracion.revisionAcceso) {
+        ultimoAcceso = configuracion.revisionAcceso;
+        const acceso = ENCUADRES_ACCESOS_AZC[configuracion.enfoqueAcceso];
+        if (acceso) {
+          paseDemo = null;
+          controles.target.fromArray(acceso.objetivo);
+          camara.position.copy(controles.target).add(new Vector3(...acceso.desplazamiento));
+          controles.update();
+        }
+      }
     }
     if (!metrobus.capa.visible) return enAzcapotzalco;
     if (ultimoDemo !== configuracion.demoMetrobus) {
@@ -280,10 +299,8 @@ function iniciarVisor() {
         paseDemo = tiempo;
         const { estacion, cruce } = ENCUADRES_METROBUS_AZC[configuracion.estacionMetrobus]
           ?? ENCUADRES_METROBUS_AZC.uam;
-        const [inicio] = caminosCorredorAzc.aRosario[0];
-        const [fin] = caminosCorredorAzc.aRosario.at(-1);
         const objetivo = new Vector3((estacion.x + cruce.x) / 2, 1, (estacion.z + cruce.z) / 2);
-        inicioRecorridoDemo = Math.max(.01, Math.min(.85, (objetivo.x - 43 - inicio) / (fin - inicio)));
+        inicioRecorridoDemo = metrobus.inicioDemo(configuracion.estacionMetrobus);
         const distancia = Math.max(.75, .85 / camara.aspect);
         controles.target.copy(objetivo);
         camara.position.copy(objetivo).addScaledVector(new Vector3(-34, 83, 166), distancia);
@@ -423,6 +440,7 @@ function iniciarVisor() {
   }
 
   async function cargarModelo(archivo, signal) {
+    vida.estacionar(null);
     if (modelo) {
       escena.remove(modelo);
       renderer.renderLists.dispose();
@@ -451,6 +469,20 @@ function iniciarVisor() {
       areaCampus.copy(limitesDeLaMaqueta(gltf.scene));
       areaCampus.getCenter(centro);
       escalaPlano = caja.getSize(new Vector3()).length() / 2;
+      if (configuracion.sede === 'azcapotzalco') {
+        vida.estacionar(gltf.scene);
+        estacionarEspecialesAzc(vida);
+        if (!redPeatonal) {
+          const url = new URL('rutas.json', new URL(archivo, document.baseURI));
+          redPeatonal = fetch(url).then(respuesta => {
+            if (!respuesta.ok) throw Error('La red peatonal no está disponible');
+            return respuesta.json();
+          }).then(metrobus.configurarRed).catch(error => {
+            redPeatonal = null;
+            console.warn(error);
+          });
+        }
+      }
       instanciarRepeticiones(gltf.scene, Math.max(escalaPlano / 3, 1));
       modelo = gltf.scene;
       modelo.traverse(objeto => {
