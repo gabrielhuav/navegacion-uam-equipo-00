@@ -64,8 +64,6 @@ import platform.MapKit.MKOverlayRenderer
 import platform.MapKit.MKPointAnnotation
 import platform.MapKit.MKPolygon
 import platform.MapKit.MKStandardMapConfiguration
-import platform.MapKit.MKTileOverlay
-import platform.MapKit.MKTileOverlayRenderer
 import platform.MapKit.addOverlay
 import platform.MapKit.removeOverlay
 import platform.UIKit.UIEdgeInsetsMake
@@ -196,7 +194,6 @@ private class DelegadoMapaCampus(private val falloCarga: (Boolean) -> Unit) :
 
     override fun mapView(mapView: MKMapView, rendererForOverlay: MKOverlayProtocol): MKOverlayRenderer {
         val superpuesto = plano
-        if (rendererForOverlay is MKTileOverlay) return MKTileOverlayRenderer(rendererForOverlay)
         if (superpuesto?.poligono == rendererForOverlay) return RenderPlanoCampus(superpuesto)
         return capas.renderizador(rendererForOverlay) ?: MKOverlayRenderer(rendererForOverlay)
     }

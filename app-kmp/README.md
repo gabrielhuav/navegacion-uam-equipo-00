@@ -20,7 +20,7 @@ En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 
 En una Mac con Apple Silicon, abre `iosApp/iosApp.xcodeproj` en Xcode 26 o posterior. Selecciona el esquema `iosApp` y ejecuta Debug en un simulador ARM64 o en un iPhone. Xcode compila el framework Kotlin, resuelve LiteRT con Swift Package Manager y empaqueta los planos, modelos y georreferencias de las cinco unidades.
 
-**Mapa** muestra el plano georreferenciado sobre los nueve fondos compartidos con Android o sobre Mapas de Apple. **2D** abre el plano local sin conexión. **3D** carga el modelo local y permite girar, acercar y cambiar entre **Inclinar** y **Desde arriba**. La sede se cambia con **Tema ▾ → Ir**. En Mapa y 2D, **UAM** vuelve al encuadre del campus y **Ubicarme** pide una lectura de Core Location.
+**Mapa** muestra el plano georreferenciado sobre Mapas de Apple en modo estándar, satélite o híbrido. **2D** abre el plano local sin conexión. **3D** carga el modelo local y permite girar, acercar y cambiar entre **Inclinar** y **Desde arriba**. La sede se cambia con **Tema ▾ → Ir**. En Mapa y 2D, **UAM** vuelve al encuadre del campus y **Ubicarme** pide una lectura de Core Location.
 
 En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en las tres vistas. **Reconocer edificio** utiliza la cámara del iPhone, el modelo y las tres galerías compartidas con Android. Al aceptar una sugerencia de edificio, la app abre el selector de rutas con el destino preseleccionado.
 

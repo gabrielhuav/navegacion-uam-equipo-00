@@ -25,29 +25,10 @@ private struct MapaCampusView: UIViewRepresentable {
     @Binding var falloCarga: Bool
 
     final class Coordinator {
-        var fondo: FondoMapa?
-        var teselas: TeselasMapaIOS?
         var falloCarga: Binding<Bool>
 
         init(falloCarga: Binding<Bool>) {
             self.falloCarga = falloCarga
-        }
-
-        func seleccionar(_ nuevo: FondoMapa, en mapa: MKMapView) {
-            guard fondo != nuevo else { return }
-            fondo = nuevo
-            if let teselas { mapa.removeOverlay(teselas) }
-            teselas = nil
-            Task { @MainActor [weak self] in
-                self?.falloCarga.wrappedValue = false
-            }
-            guard let proveedor = nuevo.proveedor else { return }
-            let capa = TeselasMapaIOS(proveedor: proveedor) { [weak self] in
-                guard let self, fondo == nuevo else { return }
-                falloCarga.wrappedValue = true
-            }
-            teselas = capa
-            mapa.insertOverlay(capa, at: 0, level: .aboveRoads)
         }
     }
 
@@ -56,8 +37,7 @@ private struct MapaCampusView: UIViewRepresentable {
     func makeUIView(context: Context) -> MKMapView {
         let coordinador = context.coordinator
         return Mapa_iosKt.crearMapaCampusIos { [weak coordinador] fallo in
-            guard let coordinador, coordinador.fondo?.proveedor == nil else { return }
-            coordinador.falloCarga.wrappedValue = fallo.boolValue
+            coordinador?.falloCarga.wrappedValue = fallo.boolValue
         }
     }
 
@@ -65,10 +45,9 @@ private struct MapaCampusView: UIViewRepresentable {
         context.coordinator.falloCarga = $falloCarga
         guard visible else { return }
         Mapa_iosKt.actualizarMapaCampusIos(
-            mapa: mapa, sede: sede, centrar: centrar, proveedor: fondo.estiloApple, noche: noche,
+            mapa: mapa, sede: sede, centrar: centrar, proveedor: fondo.rawValue, noche: noche,
             conMarca: conMarca, centro: centro, marcador: ubicacion, ruta: ruta, colorRuta: colorRuta
         )
-        context.coordinator.seleccionar(fondo, en: mapa)
     }
 }
 
@@ -111,7 +90,7 @@ struct ContentView: View {
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
-    @State private var fondo: FondoMapa = .teselas(0)
+    @State private var fondo: FondoMapa = .estandar
     @State private var centrar: Int32 = 0
     @State private var enLaUam = false
     @State private var buscarDesdePlano = false
@@ -302,12 +281,12 @@ struct ContentView: View {
                 }
                 if vista == .mapa {
                     Menu("Mapa") {
-                        ForEach(FondoMapa.remotos) { opcion in
-                            opcionMarcada(opcion.nombre, marcada: fondo == opcion) { fondo = opcion }
-                        }
-                        Section("Apple Maps") {
-                            ForEach(FondoMapa.nativos) { opcion in
-                                opcionMarcada(opcion.nombre, marcada: fondo == opcion) { fondo = opcion }
+                        Section("Mapas de Apple") {
+                            ForEach(FondoMapa.allCases) { opcion in
+                                opcionMarcada(opcion.nombre, marcada: fondo == opcion) {
+                                    fondo = opcion
+                                    falloCarga = false
+                                }
                             }
                         }
                     }
@@ -348,15 +327,6 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
         }
-        .overlay(alignment: .bottomLeading) {
-            if let credito = fondo.proveedor?.credito, let enlace = fondo.enlaceCredito {
-                Link(credito, destination: enlace)
-                    .font(.caption2)
-                    .padding(5)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 4))
-                    .padding(6)
-            }
-        }
     }
 
     private var controles: some View {
@@ -370,7 +340,7 @@ struct ContentView: View {
             }
             ViewThatFits(in: .horizontal) {
                 HStack {
-                    marcaAgua
+                    creditos
                     Spacer(minLength: 4)
                     accionesPie
                 }
@@ -380,7 +350,7 @@ struct ContentView: View {
                         VStack(alignment: .trailing) { accionesPie }
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    marcaAgua.frame(maxWidth: .infinity, alignment: .leading)
+                    creditos.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -388,14 +358,15 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
-    @ViewBuilder
-    private var marcaAgua: some View {
-        if conMarca {
-            Text("© @gabrielhuav")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: true, vertical: false)
+    private var creditos: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if conMarca {
+                Text("© @gabrielhuav").foregroundStyle(.secondary)
+            }
+            Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
         }
+        .font(.caption2)
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     @ViewBuilder
