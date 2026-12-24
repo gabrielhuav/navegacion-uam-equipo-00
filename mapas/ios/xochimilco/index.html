@@ -45,14 +45,20 @@ dialog h2 { margin-top:0; }
 <select id="clima"><option value="real">Tiempo real</option><option value="seco">Seco</option><option value="lluvia">Lluvia</option></select>
 </label>
 <label id="controlTrafico" hidden>Tráfico
-<select id="nivelTrafico"><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select>
+<select id="nivelTrafico"><option value="apagado">Apagado</option><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select>
 </label>
 <label id="controlMotos" hidden><input type="checkbox" id="motosTrafico" checked> Mostrar motos</label>
+<label id="controlManiobras" hidden><input type="checkbox" id="maniobrasTrafico" checked> Entradas y salidas del estacionamiento</label>
+<label id="controlSemaforos" hidden><input type="checkbox" id="semaforosTrafico" checked> Mostrar semáforos</label>
 <label id="controlPeatones" hidden><input type="checkbox" id="peatonesTrafico" checked> Mostrar peatones</label>
 <label id="controlNivelPeatones" hidden>Densidad peatonal
 <select id="nivelPeatones"><option value="bajo" selected>Baja</option><option value="medio">Media</option><option value="alto">Alta</option></select>
 </label>
 <label id="controlEstacionados" hidden><input type="checkbox" id="autosEstacionados" checked> Vehículos estacionados</label>
+<label id="controlVigilancia" hidden>Vigilancia
+<select id="modoVigilancia"><option value="apagada">Apagada</option><option value="auto" selected>Automática (2 o 3)</option>
+<option value="dos">2 por caseta</option><option value="tres">3 por caseta</option></select>
+</label>
 <label id="controlPuerta5" hidden><input type="checkbox" id="puerta5Abierta" checked> Puerta 5 abierta</label>
 <label id="controlPuerta6" hidden><input type="checkbox" id="puerta6Abierta" checked> Puerta 6 abierta</label>
 <label id="controlAccesos" hidden>Ver acceso

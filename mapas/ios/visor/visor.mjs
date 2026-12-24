@@ -278,17 +278,22 @@ function iniciarVisor() {
     if (enAzcapotzalco) {
       metrobus.animarTrafico(tiempo, configuracion.nivelTrafico, {
         motos: configuracion.motosTrafico,
+        maniobras: configuracion.maniobras,
+        semaforos: configuracion.semaforos,
         peatones: configuracion.peatonesTrafico,
         nivelPeatones: configuracion.nivelPeatones,
         puerta5: configuracion.puerta5, puerta6: configuracion.puerta6,
+        vigilancia: configuracion.vigilancia,
       });
       if (ultimoAcceso !== configuracion.revisionAcceso) {
         ultimoAcceso = configuracion.revisionAcceso;
         const acceso = ENCUADRES_ACCESOS_AZC[configuracion.enfoqueAcceso];
         if (acceso) {
           paseDemo = null;
+          const desplazamiento = new Vector3(...acceso.desplazamiento);
+          controles.minDistance = Math.min(escalaPlano * 0.06, desplazamiento.length());
           controles.target.fromArray(acceso.objetivo);
-          camara.position.copy(controles.target).add(new Vector3(...acceso.desplazamiento));
+          camara.position.copy(controles.target).add(desplazamiento);
           controles.update();
         }
       }

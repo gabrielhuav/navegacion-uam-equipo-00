@@ -31,13 +31,16 @@ new ResizeObserver(() => {
 const azcapotzalco = sede === 'azcapotzalco';
 const trafico = id('nivelTrafico');
 const motos = id('motosTrafico');
+const maniobras = id('maniobrasTrafico');
+const semaforos = id('semaforosTrafico');
 const peatones = id('peatonesTrafico');
 const nivelPeatones = id('nivelPeatones');
 const autosEstacionados = id('autosEstacionados');
 const puerta5 = id('puerta5Abierta');
 const puerta6 = id('puerta6Abierta');
+const vigilancia = id('modoVigilancia');
 if (azcapotzalco) {
-  for (const control of [trafico, motos, peatones, nivelPeatones, autosEstacionados, puerta5, puerta6]) {
+  for (const control of [trafico, motos, maniobras, semaforos, peatones, nivelPeatones, autosEstacionados, puerta5, puerta6, vigilancia]) {
     const clave = 'salones-uam:vista-ios:' + control.id;
     const casilla = control.type === 'checkbox';
     try {
@@ -74,10 +77,11 @@ function mostrar() {
   id('inclinada').setAttribute('aria-pressed', String(inclinada));
   id('inclinada').textContent = inclinada ? 'Desde arriba' : 'Inclinar';
   id('controlTrafico').hidden = id('controlMotos').hidden = id('controlPeatones').hidden =
-    id('controlMetrobus').hidden =
+    id('controlManiobras').hidden = id('controlSemaforos').hidden = id('controlMetrobus').hidden =
     id('estacionBus').hidden = id('controlEstacion').hidden = !mostrarCorredor;
+  motos.disabled = maniobras.disabled = trafico.value === 'apagado';
   id('controlNivelPeatones').hidden = !mostrarCorredor || !peatones.checked;
-  id('controlEstacionados').hidden = id('controlPuerta5').hidden =
+  id('controlEstacionados').hidden = id('controlVigilancia').hidden = id('controlPuerta5').hidden =
     id('controlPuerta6').hidden = id('controlAccesos').hidden = !mostrarCorredor;
   id('verBus').hidden = id('controlFrecuencia').hidden = id('indicadoresMetrobus').hidden =
     !mostrarCorredor || !simularMetrobus;
@@ -86,10 +90,11 @@ function mostrar() {
     noche, oscuro: noche, visible: modelo, norte,
     inclinada, reinicio: 0, ruta: [], lamparas: entorno.lamparas,
     nivelTrafico: trafico.value, motosTrafico: motos.checked, peatonesTrafico: peatones.checked,
+    maniobras: maniobras.checked, semaforos: semaforos.checked,
     nivelPeatones: nivelPeatones.value, autosEstacionados: autosEstacionados.checked,
     intervaloMetrobus: simularMetrobus ? intervalo : 0, demoMetrobus,
     estacionMetrobus: id('estacionMetrobus').value,
-    puerta5: puerta5.checked, puerta6: puerta6.checked, enfoqueAcceso, revisionAcceso,
+    puerta5: puerta5.checked, puerta6: puerta6.checked, vigilancia: vigilancia.value, enfoqueAcceso, revisionAcceso,
   });
 }
 

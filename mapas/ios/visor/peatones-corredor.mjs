@@ -7,8 +7,23 @@ const MARGEN_CRUCE = .36;
 const DURACION_REVISION = 1.6;
 const ESPERA_ACCESO = 18;
 const ACCESOS = {
-  uam: {puerta: 'n7', revision: [-365.55, 82.7], vigilancia: [-365.55, .322, 83.92]},
-  ferrocarriles: {puerta: 'n93', revision: [197.34, 132.65], vigilancia: [198.45, .321, 132.65]},
+  uam: {
+    puerta: 'n7', revision: [-365.55, 82.7],
+    patrullas: [
+      [[-365.55, .322, 83.92], [-366.01, .322, 84.46]],
+      // El apoyo cambia de costado por detrás de la caseta, hacia el interior.
+      [[-366.1, .10, 85.8], [-366.1, .10, 88.15], [-362.4, .10, 88.15], [-362.4, .10, 85.8]],
+      [[-366.5, .10, 90.12], [-362.5, .10, 90.12]],
+    ],
+  },
+  ferrocarriles: {
+    puerta: 'n93', revision: [197.34, 132.65],
+    patrullas: [
+      [[198.45, .321, 132.65], [198.65, .321, 131.25]],
+      [[202.7, .321, 130.05], [205.3, .321, 130.05]],
+      [[202.85, .321, 131.85], [205.22, .321, 131.85]],
+    ],
+  },
 };
 const NIVELES = {
   bajo: {banqueta: 3, pasajeros: 2, bajan: 1},
@@ -110,19 +125,94 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
     return {soporte, abierto: null, desde: null};
   });
 
-  const vigilancia = new THREE.Group();
-  vigilancia.name = 'Vigilancia_simulada_accesos_Azc';
-  grupo.add(vigilancia);
-  const guardias = Object.fromEntries(Object.entries(ACCESOS).map(([estacion, acceso]) => {
-    const figura = crearFigura(uniforme, geometrias, materiales);
-    const [x, y, z] = acceso.vigilancia;
-    const [mirarX, mirarZ] = acceso.revision;
-    figura.grupo.name = 'Vigilancia_' + acceso.puerta;
-    figura.grupo.position.set(x, y, z);
-    figura.grupo.rotation.y = Math.atan2(mirarX - x, mirarZ - z);
-    vigilancia.add(figura.grupo);
-    return [estacion, {figura, gesto: 0}];
+  const grupoVigilancia = new THREE.Group();
+  grupoVigilancia.name = 'Vigilancia_simulada_accesos_Azc';
+  const puestos = Object.fromEntries(Object.entries(ACCESOS).map(([estacion, acceso]) => {
+    const caseta = new THREE.Group();
+    caseta.name = 'Guardias_' + acceso.puerta;
+    grupoVigilancia.add(caseta);
+    return [estacion, {
+      ...acceso, caseta, guardias: [], visitante: null, gesto: 0,
+      cantidadAuto: Math.random() < .5 ? 2 : 3,
+    }];
   }));
+  const casetas = Object.values(puestos);
+  let modoVigilancia, ultimaVigilancia = null;
+
+  function configurarVigilancia(modo = 'auto') {
+    if (modo === modoVigilancia) return;
+    modoVigilancia = modo;
+    grupoVigilancia.visible = modo !== 'apagada';
+    for (const puesto of casetas) {
+      const cantidad = modo === 'apagada' ? 0 : modo === 'dos' ? 2 : modo === 'tres' ? 3 : puesto.cantidadAuto;
+      while (puesto.guardias.length < cantidad) {
+        const indice = puesto.guardias.length;
+        const figura = crearFigura(uniforme, geometrias, materiales);
+        const recorrido = puesto.patrullas[indice].map(posicion => new THREE.Vector3(...posicion));
+        const velocidad = .68 + Math.random() * .34;
+        figura.grupo.name = 'Vigilancia_' + puesto.puerta + '_' + (indice + 1);
+        const inicio = recorrido.length > 2 && Math.random() < .5 ? recorrido.length - 1 : 0;
+        const sentido = inicio === 0 ? 1 : -1;
+        const desde = recorrido[inicio];
+        const hacia = recorrido[inicio + sentido];
+        figura.grupo.position.copy(desde);
+        figura.grupo.rotation.y = Math.atan2(hacia.x - desde.x, hacia.z - desde.z);
+        puesto.caseta.add(figura.grupo);
+        puesto.guardias.push({figura, recorrido, velocidad, hacia: inicio + sentido, sentido, esperaHasta: null, paso: 0});
+      }
+      for (const [indice, {figura}] of puesto.guardias.entries()) figura.grupo.visible = indice < cantidad;
+      if (!cantidad) {
+        puesto.visitante = null;
+        puesto.gesto = 0;
+      }
+    }
+  }
+  configurarVigilancia();
+
+  const mirada = new THREE.Vector3(), diferencia = new THREE.Vector3();
+
+  function animarVigilancia(segundos) {
+    if (!Number.isFinite(segundos)) return;
+    if (!estaVisible(grupoVigilancia)) {
+      ultimaVigilancia = null;
+      return;
+    }
+    const dt = ultimaVigilancia === null ? 0 : THREE.MathUtils.clamp(segundos - ultimaVigilancia, 0, .12);
+    ultimaVigilancia = segundos;
+    for (const puesto of casetas) {
+      for (const [indice, guardia] of puesto.guardias.entries()) {
+        const {figura, recorrido, velocidad} = guardia;
+        if (!figura.grupo.visible) continue;
+        guardia.esperaHasta ??= segundos + .35 + indice * .49;
+        const atendiendo = indice === 0 && puesto.visitante?.activo;
+        const destino = recorrido[atendiendo ? 0 : guardia.hacia];
+        const posicion = figura.grupo.position;
+        diferencia.subVectors(destino, posicion);
+        const restante = diferencia.length();
+        const avanzar = atendiendo || segundos >= guardia.esperaHasta ? Math.min(restante, dt * velocidad) : 0;
+        if (avanzar > 0) {
+          posicion.addScaledVector(diferencia, avanzar / restante);
+          guardia.paso += avanzar;
+        }
+        if (atendiendo && restante < .08) {
+          puesto.visitante.figura.grupo.getWorldPosition(mirada);
+          grupoVigilancia.worldToLocal(mirada);
+          diferencia.subVectors(mirada, posicion);
+        } else if (!atendiendo && restante < .012) {
+          if (guardia.hacia === 0 || guardia.hacia === recorrido.length - 1) {
+            guardia.sentido *= -1;
+            guardia.esperaHasta = segundos + .75 + Math.random() * 1.35;
+          }
+          guardia.hacia += guardia.sentido;
+        }
+        if (diferencia.lengthSq() > .0001 && (avanzar > 0 || atendiendo)) {
+          const orientar = Math.atan2(diferencia.x, diferencia.z) - figura.grupo.rotation.y;
+          figura.grupo.rotation.y += Math.atan2(Math.sin(orientar), Math.cos(orientar)) * Math.min(1, dt * 6);
+        }
+        figura.animar(guardia.paso, avanzar > .0001, atendiendo ? puesto.gesto : 0);
+      }
+    }
+  }
 
   function cota(z) {
     const distancia = Math.abs(z);
@@ -276,11 +366,11 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
     }
     if (adentro.length > 1) {
       const [revisionX, revisionZ] = acceso.revision;
-      const [guardiaX, guardiaY, guardiaZ] = acceso.vigilancia;
-      const lateral = desplazamiento * .3;
+      const [guardiaX, guardiaY, guardiaZ] = acceso.patrullas[0][0];
+      const separacion = desplazamiento * .62;
       const revision = estacion === 'uam'
-        ? local(revisionX, .351, revisionZ + lateral)
-        : local(revisionX + lateral, .351, revisionZ);
+        ? local(revisionX + separacion, .351, revisionZ)
+        : local(revisionX, .351, revisionZ + separacion);
       const retirada = estacion === 'uam'
         ? [{punto: local(-373.1, .35, 76.4)}]
         : [
@@ -331,7 +421,26 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
     return bajaron;
   }
 
+  function responsableListo(puesto, pasajero) {
+    const responsable = puesto.guardias[0];
+    const {position, rotation} = responsable.figura.grupo;
+    if (puesto.visitante !== pasajero || position.distanceTo(responsable.recorrido[0]) > .09) return false;
+    pasajero.figura.grupo.getWorldPosition(mirada);
+    grupoVigilancia.worldToLocal(mirada);
+    diferencia.subVectors(mirada, position);
+    return Math.cos(Math.atan2(diferencia.x, diferencia.z) - rotation.y) > .96;
+  }
+
+  function terminarAtencion(pasajero) {
+    const puesto = puestos[pasajero.estacion];
+    if (puesto?.visitante === pasajero) {
+      puesto.visitante = null;
+      puesto.gesto = 0;
+    }
+  }
+
   function retiraPasajero(pasajero) {
+    terminarAtencion(pasajero);
     pasajero.activo = false;
     pasajero.cruzandoVado = false;
     pasajero.cruzandoAcceso = false;
@@ -340,14 +449,17 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
   }
 
   function moverPasajeros(tiempo, ventanas, permiteCruzarVado, permiteAcceso) {
-    for (const guardia of Object.values(guardias)) guardia.gesto = 0;
+    for (const puesto of casetas) puesto.gesto = 0;
     for (const pasajero of pasajeros) {
       if (!pasajero.activo) continue;
       const {figura, puntos, tramo, velocidad, indice, estacion} = pasajero;
       const desde = puntos[tramo].punto;
       const {punto: hasta, modo, mirar, retirada} = puntos[tramo + 1];
       const largo = desde.distanceTo(hasta);
-      const duracion = modo === 'credencial' ? DURACION_REVISION : largo / velocidad;
+      const revisa = modo === 'credencial' && grupoVigilancia.visible;
+      const duracion = revisa ? DURACION_REVISION : largo / velocidad;
+      const puesto = puestos[estacion];
+      if (revisa && puesto.visitante !== pasajero) pasajero.inicio = null;
       if (pasajero.inicio === null) {
         if (modo === 'acceso' && !permiteAcceso(estacion)) {
           pasajero.esperaAcceso ??= tiempo;
@@ -366,6 +478,15 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
           figura.animar(0, false);
           continue;
         }
+        if (revisa) {
+          puesto.visitante ??= pasajero;
+          if (!responsableListo(puesto, pasajero)) {
+            figura.animar(0, false);
+            continue;
+          }
+        } else if (modo === 'acceso' && grupoVigilancia.visible) {
+          puesto.visitante ??= pasajero;
+        }
         pasajero.inicio = tiempo;
         pasajero.cruzandoVado = modo === 'vado';
         pasajero.cruzandoAcceso = modo === 'acceso';
@@ -375,18 +496,18 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
       const progreso = duracion > 0 ? Math.min(1, (tiempo - pasajero.inicio) / duracion) : 1;
       figura.grupo.position.lerpVectors(desde, hasta, progreso);
       if (modo === 'cebra') figura.grupo.position.y = cota(figura.grupo.position.z);
-      const gesto = modo === 'credencial' ? Math.min(1, progreso * 5, (1 - progreso) * 5) : 0;
+      const gesto = revisa ? Math.min(1, progreso * 5, (1 - progreso) * 5) : 0;
       figura.animar(largo * progreso, largo > 0 && progreso < 1, gesto);
-      if (gesto > 0) guardias[estacion].gesto = Math.max(guardias[estacion].gesto, gesto * .45);
+      if (gesto > 0) puesto.gesto = gesto * .45;
       if (progreso === 1) {
         pasajero.tramo++;
         pasajero.inicio = null;
         pasajero.cruzandoVado = false;
         pasajero.cruzandoAcceso = false;
+        if (modo === 'credencial') terminarAtencion(pasajero);
         if (pasajero.tramo === puntos.length - 1) retiraPasajero(pasajero);
       }
     }
-    for (const {figura, gesto} of Object.values(guardias)) figura.animar(0, false, gesto);
   }
 
   function actualizar(tiempo, permiteCruzar = () => 0, nivel = 'bajo', permiteCruzarVado = () => 0, permiteAcceso = () => true) {
@@ -466,8 +587,10 @@ export function crearPeatonesCorredor({cruces, estaciones = {}, cotaVial = .16})
 
   function limpiarPasajeros() {
     pasajeros.forEach(retiraPasajero);
-    for (const {figura} of Object.values(guardias)) figura.animar(0, false);
   }
 
-  return {grupo, actualizar, ocupaCarrilMetrobus, ocupaVado, ocupaAcceso, configurarRed, bajarPasajeros, limpiarPasajeros};
+  return {
+    grupo, actualizar, ocupaCarrilMetrobus, ocupaVado, ocupaAcceso, configurarRed, bajarPasajeros, limpiarPasajeros,
+    grupoVigilancia, configurarVigilancia, animarVigilancia,
+  };
 }
