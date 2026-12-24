@@ -1,3 +1,6 @@
+import {BORDE_EJE_5, bordeExteriorEje5} from 'metrobus-azc';
+import {crearMetrobusVisor} from 'metrobus-visor';
+import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
 import {OrbitControls} from 'orbit';
@@ -113,6 +116,8 @@ const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos,alCambiar:intensida
  hemiInterior.color.set(noche?'#f4dab0':'#fff8ed');hemiInterior.intensity=noche?1.55:2.2;
  interiorSun.color.set(noche?'#b7c9df':'#fff6e6');interiorSun.intensity=noche ? .48 : 2.55;
 }});
+const lluvia=crearLluvia({scene,unidad:'azcapotzalco',getCamera:()=>camera,controls});
+const metrobus=crearMetrobusVisor({scene,enfocar:()=>view('metrobusVista')});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
 function material(color){if(!matCache.has(color))matCache.set(color,new THREE.MeshStandardMaterial({color,roughness:.88}));return matCache.get(color);}
@@ -1318,10 +1323,8 @@ function generate(){
  box(world,'Base maqueta',0,-2,10,760,4,310,'#b8beaf');
  meshPoly(world,predioVisual,.1,'#82a276','Predio');
  // La calle pasa al exterior de la franja arbolada del recinto deportivo (ortofoto Esri).
- const bordeEje5=[[30,706],[1210,706],[1240,709],[1275,718],[1310,730],[1350,738],
-  [1410,740],[1500,741],[1550,744],[1600,749],[1640,752],[1680,754],[1770,754]];
- const otroBordeEje5=bordeEje5.map(([x,z])=>[x,Math.min(762,z+30)]).reverse();
- meshPoly(world,[...bordeEje5,...otroBordeEje5],.07,'#88918d','Eje_5_Norte_Montevideo');
+ const otroBordeEje5=BORDE_EJE_5.map(([x,z])=>[x,bordeExteriorEje5(z)]).reverse();
+ meshPoly(world,[...BORDE_EJE_5,...otroBordeEje5],.07,'#88918d','Eje_5_Norte_Montevideo');
  slab(world,[22,70,48,705],'#88918d',-.03,.2,'Av_San_Pablo');
  for(const r of data.paths)slab(world,r,'#d5cbb1');
  for(const p of data.plazas){
@@ -1569,7 +1572,7 @@ const sectorViews={
  futbol7:{target:[1629.25,1.7,662.5],offset:[-31,29,-25]},
 };
 const corpusViews={p4patio:'P4_patio_cubierto_estudio',p4acero:'P4_conexiones_acero_corpus',p2invernadero:'P2_invernadero_lateral'};
-const cameraButtons=['approved','maps','top','plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina',...Object.keys(sculptureViews),...Object.keys(artworkViews),...Object.keys(corpusViews)];
+const cameraButtons=['approved','maps','top','plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista',...Object.keys(sculptureViews),...Object.keys(artworkViews),...Object.keys(corpusViews)];
 const interiores={
  docenciaD:{crear:crearInteriorDocenciaD,titulo:'D-102 · Posgrados CyAD',nota:'Reconstrucción esquemática del cancel y la galería del primer piso a partir de la galería institucional.'},
  microelectronicaF:{crear:crearInteriorMicroelectronicaF,titulo:'F302 · Laboratorio de Microelectrónica',nota:'Corte esquemático del aula basado en las fotografías de Electrónica. Distribución y medidas aproximadas.'},
@@ -1649,8 +1652,8 @@ function openInterior(id){
 function view(mode){
  const zona=zonaViews.get(mode);
  const mejora=encuadresDeMejoras[mode];
- closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
- if(zona||mejora)controls.autoRotate=false;
+ closeInterior();const artwork=sculptureViews[mode]||artworkViews[mode],sector=sectorViews[mode];controls.maxDistance=1500;controls.minDistance=zona||mejora?2:corpusViews[mode]||artwork||sector?6:30;topMode=mode==='top';controls.maxPolarAngle=topMode?Math.PI:THREE.MathUtils.degToRad(78);focusMode=Boolean(artwork||sector||zona)||['plaza','pavilions','cosei','gdetail','parking','tdetail','wdetail','p2detail','serpentina','metrobusVista',...Object.keys(corpusViews)].includes(mode);camera=topMode?ortho:perspective;perspective.fov=mejora?.fov??42;controls.object=camera;controls.enableRotate=!topMode;controls.target.set(0,0,0);camera.zoom=1;camera.up.set(0,1,0);
+ if(zona||mejora||mode==='metrobusVista')controls.autoRotate=false;
  if(corpusViews[mode]){
   const node=world.getObjectByName(corpusViews[mode]);
   if(node){world.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(node),size=bounds.getSize(new THREE.Vector3());bounds.getCenter(controls.target);controls.target.y=mode==='p4patio'?1.35:Math.max(1.5,controls.target.y-1);const angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect));const distance=mode!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));const direction=(mode==='p4patio'?new THREE.Vector3(-.08,.10,-1):mode==='p4acero'?new THREE.Vector3(-.65,.3,-1):new THREE.Vector3(-1,.35,.45)).normalize();camera.position.copy(controls.target).addScaledVector(direction,distance);}
@@ -1683,6 +1686,7 @@ function view(mode){
  else if(mode==='cosei'){controls.target.set(X(817),4.5,Z(540));camera.position.copy(controls.target).add(new THREE.Vector3(-12,62,-128));}
  else if(mode==='gdetail'){controls.target.set(X(670),3.2,Z(531));camera.position.copy(controls.target).add(new THREE.Vector3(64,15.5,18));}
  else if(mode==='parking'){controls.target.set(X(790),3,Z(255));camera.position.copy(controls.target).add(new THREE.Vector3(-80,170,-200));}
+ else if(mode==='metrobusVista'){controls.target.set(X(192),2,Z(718));camera.position.copy(controls.target).add(new THREE.Vector3(29,26,48));}
  else if(mode==='maps'){const north=campusNorth(georeference);camera.position.set(north?-north.x*630:-70,580,north?-north.z*630:-630);}
  else if(mode==='top'){camera.position.set(0,1000,0);const north=campusNorth(georeference);if(north)camera.up.set(north.x,0,north.z);else camera.up.set(.17,0,.985);}
  else camera.position.set(0,580,630);
@@ -1745,7 +1749,7 @@ const llegadaVehicularV2=[[[48,618],[80,618],[80,636],[48,636]]];
 // camiones foráneos en la mitad pegada a la Puerta 4; junto a la Puerta 5, los autobuses rojos de la UAM; frente a
 // la Plaza de Egresados, la caseta que separa el estacionamiento de trabajadores del de alumnos.
 const bahiasSinCajones={camionesA:[76,388,170.5,436],motosA:[76,333.5,170.5,388],autobusesUAM:[168.5,578.2,245,589.5],casetaEgresados:[733.5,193,746,223]};
-const motosA={filas:[[-362.6,-360.3],[-344.3,-342],[-342,-339.7],[-323.6,-321.3]],z0:-24,z1:-2};
+const motosA={filas:[[-362.6,-360.3],[-344.3,-342],[-342,-339.7],[-326.5,-324.2]],z0:-24,z1:-2};
 const camionesA={x0:-362.6,x1:-349.6,z0:2.5,paso:3.6,bahias:4};
 const llegadaVehicularV1=[
  [[48,211],[72,211],[72,229],[48,229]],
@@ -1812,7 +1816,7 @@ function parkingPainter(parent,bounds=null){
  const local=p=>{const v=new THREE.Vector3(p.x,0,p.z).applyMatrix4(inverse);return {x:v.x,z:v.z};};
  const footprint=(x,z,w,d)=>rectanglePolygon(x,z,w,d).map(transform);
  const boundary=bounds?footprint(0,0,bounds.width,bounds.depth):null;
- function pavement(name,polygon,site,blocked){
+ function pavement(name,polygon,site,blocked,heightAt=null){
   const subject=boundary?intersectConvex(polygon,boundary):polygon;
   if(subject.length<3)return;
   // Orden de ejecución: paños, prolongaciones y vados. Dibujar sólo la
@@ -1822,7 +1826,16 @@ function parkingPainter(parent,bounds=null){
    const shape=new THREE.Shape();
    part.map(local).forEach(({x,z},i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));
    shape.closePath();
-   const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material(parkingAsphalt));
+   const geometry=new THREE.ShapeGeometry(shape);
+   if(heightAt){
+    const positions=geometry.getAttribute('position');
+    for(let i=0;i<positions.count;i++){
+     const point=transform({x:positions.getX(i),z:-positions.getY(i)});
+     positions.setZ(i,heightAt(point)-parkingAsphaltY);
+    }
+    geometry.computeVertexNormals();
+   }
+   const mesh=new THREE.Mesh(geometry,material(parkingAsphalt));
    mesh.name=name;mesh.rotation.x=-Math.PI/2;mesh.position.y=parkingAsphaltY;
    mesh.receiveShadow=true;parent.add(mesh);
   }
@@ -1938,12 +1951,21 @@ function parkingArea(r,id,title){
 }
 function vialidadEstacionamientos(){
  const g=new THREE.Group();g.name='Vialidad_y_accesos_estacionamiento';g.userData={approximate:true,physicalAccessNotVerified:true};world.add(g);const draw=parkingPainter(g),site=parkingObstacles();
- const dashCol='#d8bc62',curb='#c8c5b5',lineCol='#e8e3d3',stopper='#b4a271',physical=[...site.hard,...site.pedestrian],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
+ const dashCol='#d8bc62',curb='#c8c5b5',lineCol='#e8e3d3',physical=[...site.hard,...site.pedestrian],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
  const rect=(name,r,y,h,color,blocked=physical)=>draw.draw(name,X((r[0]+r[2])/2),y,Z((r[1]+r[3])/2),(r[2]-r[0])*S(),h,(r[3]-r[1])*S(),color,blocked);
  for(const r of data.driveAisles||[])draw.pavement('Carril_estacionamientos_conectados',parkingWorldRect(r),site,site.hard);
  for(const r of parkingRoadRects)draw.pavement('Carril_vial_conexion',parkingWorldRect(r),site,site.hard);
  for(const tramo of site.entradaV1)draw.pavement('Carril_vial_conexion_V1',tramo,site,site.hard);
- for(const tramo of site.entradaV2)draw.pavement('Carril_vial_conexion',tramo,site,site.hard);
+ // La cara superior de Av. San Pablo está en .07. Reparte el desnivel hasta
+ // la calzada interior antes de las plumas, entre las mismas orillas.
+ const calleV2=X(48),finVadoV2=X(62),cotaCalle=.07;
+ for(const tramo of site.entradaV2){
+  const rampa=intersectConvex(tramo,parkingWorldRect([48,618,62,636]));
+  const calzada=intersectConvex(tramo,parkingWorldRect([62,618,80,636]));
+  draw.pavement('Vado_vehicular_V2',rampa,site,site.hard,
+   ({x})=>cotaCalle+(parkingAsphaltY-cotaCalle)*(x-calleV2)/(finVadoV2-calleV2));
+  draw.pavement('Carril_vial_conexion',calzada,site,site.hard);
+ }
  // Rematar el puente de asfalto entre los dos paños sur. Los labios cierran
  // las guarniciones existentes, no abren una ruta sobre las isletas verdes.
  for(const [x,z,interior] of [[383,618,1],[400,618,1],[383,636,-1],[400,636,-1]]){
@@ -1960,7 +1982,19 @@ function vialidadEstacionamientos(){
   if([1289,1307].some(px=>z===232.8&&Math.abs(x+3-px)<14))continue;
   const key=[x,z-.10/S(),x+6,z+.10/S()];
   const poly=parkingWorldRect(key);
-  if(!laneExcluded.some(mask=>polygonsOverlap(poly,mask)))rect('Linea_carril_vial',key,.314,.012,dashCol,[]);
+  if(!laneExcluded.some(mask=>polygonsOverlap(poly,mask))&&!subtractObstacles(poly,site.paved,.002).length)
+   rect('Linea_carril_vial',key,.314,.012,dashCol,[]);
+ }
+ // Las posiciones son esquemáticas. Las bases apoyan en el predio, al borde
+ // del firme y fuera de reservas peatonales, bahías y carriles.
+ const exclusionPostes=[...physical,...site.roads,...site.paved];
+ for(const [px,pz] of [[69,610],[397,614],[432,682],[1396,219],[1464,219]]){
+  const x=X(px),z=Z(pz);
+  if(!draw.clear(x,z,1.6,1.6,exclusionPostes))continue;
+  box(g,'Base_luminaria_estacionamiento',x,.19,z,.50,.18,.50,'#a8a99d');
+  box(g,'Poste_luz_estacionamiento',x,3.22,z,.16,5.9,.16,'#464c4e');
+  const lamp=box(g,'Luminaria_estacionamiento',x,6.2,z,.35,.18,1.3,'#eef0ec');
+  lamp.userData.approximate=true;
  }
  for(const gate of data.gates.filter(gt=>gt.id==='V3')){
   const x=X(gate.x)-3.5,z=Z(gate.y)-3.2;
@@ -1979,7 +2013,11 @@ function vialidadEstacionamientos(){
   for(const dz of [3.05,3.95,4.85,5.75])box(g,'Banda_pluma_'+gate.id,x,1.05,z+dz,.13,.125,.26,'#aa4337');
  }
  // Correcciones de campo del 16 dic 2026: bahías especiales, entrada vehicular de la Puerta 5 y caseta frente a la Plaza de Egresados.
- {const amarillo='#d8bc62',raya=(n,x0,z0,x1,z1,col)=>box(g,n,(x0+x1)/2,.318,(z0+z1)/2,Math.abs(x1-x0),.016,Math.abs(z1-z0),col);
+ {const amarillo='#d8bc62',raya=(n,x0,z0,x1,z1,col)=>{
+   const x=(x0+x1)/2,z=(z0+z1)/2,w=Math.abs(x1-x0),d=Math.abs(z1-z0);
+   if(draw.clear(x,z,w,d,physical)&&!subtractObstacles(draw.footprint(x,z,w,d),site.paved,.002).length)
+    box(g,n,x,.318,z,w,.016,d,col);
+  };
   const marco=(n,x0,z0,x1,z1,col)=>{raya(n,x0,z0,x1,z0+.16,col);raya(n,x0,z1-.16,x1,z1,col);raya(n,x0,z0,x0+.16,z1,col);raya(n,x1-.16,z0,x1,z1,col);};
   const c=camionesA;for(let k=0;k<=c.bahias;k++)raya('Bahia_camion_foraneo',c.x0,c.z0+k*c.paso-.08,c.x1,c.z0+k*c.paso+.08,amarillo);
   raya('Bahia_camion_foraneo',c.x1-.16,c.z0,c.x1,c.z0+c.bahias*c.paso,amarillo);
@@ -2124,7 +2162,7 @@ async function planoBlob(withMark=true){
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{
   // Sólo durante este dibujo (síncrono) los materiales se compilan sin la inyección de la vista.
-  acabado.sinInyeccion(true);try{alumbrado.renderPlano(()=>r.render(scene,cam));}finally{acabado.sinInyeccion(false);}
+  acabado.sinInyeccion(true);try{alumbrado.renderPlano(()=>lluvia.sinLluvia(()=>metrobus.sinMetrobus(()=>r.render(scene,cam))));}finally{acabado.sinInyeccion(false);}
   return await watermarkedPlan(r.domElement,withMark);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();salirPlano();acabado.activar(true);}
 }
@@ -2218,7 +2256,7 @@ updateSaveState();$('interior').disabled=false;$('sectorDetalle').disabled=false
 startCampus();
 const v=new THREE.Vector3(),scaleA=new THREE.Vector3(),scaleB=new THREE.Vector3(),scaleRight=new THREE.Vector3();
 const scaleBar=mount.querySelector('.scale');
-function animate(){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);renderViewport();const w=mount.clientWidth,h=mount.clientHeight;routeEditor?.paint(camera,w,h,!activeInterior);for(const l of (activeInterior?interiorLabels:labels)){v.copy(l.p).project(camera);l.el.style.display=(!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent))&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+function animate(tiempo=performance.now()){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);lluvia.actualizarVista(tiempo,!activeInterior);metrobus.actualizar(tiempo,!activeInterior);renderViewport();const w=mount.clientWidth,h=mount.clientHeight;routeEditor?.paint(camera,w,h,!activeInterior);for(const l of (activeInterior?interiorLabels:labels)){v.copy(l.p).project(camera);l.el.style.display=(!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent))&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
  if(activeInterior)return;
  // Medida horizontal en el suelo bajo el punto al que apunta la cámara.
  scaleA.set(controls.target.x,0,controls.target.z);

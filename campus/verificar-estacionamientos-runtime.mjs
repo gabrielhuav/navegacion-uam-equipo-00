@@ -33,7 +33,8 @@ function assertCoverage(actual,reference,label){
  }
 }
 const checked=/^(Cajón|Tope_cajon|Poste_luz_estacionamiento|Luminaria_estacionamiento|Camellon_estacionamiento|Area_verde_camellon|Guarnicion_estacionamiento|Carril_circulacion_interna|Carril_vial_conexion|Carril_estacionamientos_conectados|Linea_carril_vial)$/;
-const pavementNames=/^(Asfalto|Carril_vial_conexion(?:_V1)?|Carril_estacionamientos_conectados)$/;
+const pavementNames=/^(Asfalto|Carril_vial_conexion(?:_V1)?|Carril_estacionamientos_conectados|Vado_vehicular_V2)$/;
+const paintedNames=/^(Cajón|Linea_cabecera_bateria|Tope_cajon|Linea_carril_vial|Cajon_moto|Bahia_autobuses_UAM|Bahia_camion_foraneo)$/;
 const parkingGroup=/^(Estacionamiento_editable_|Vialidad_y_accesos_estacionamiento$)/;
 const results=[];
 for(const transformed of [false,true]){
@@ -73,7 +74,7 @@ for(const transformed of [false,true]){
  assertCoverage(masks.gardens,gardenTriangles,'La reserva verde');
  assertCoverage(masks.pavimentosPeatonales,[...walks,...reservasAccesos],'Los andadores y paños de Puerta 2');
  const landscapeMasks=[['garden',masks.gardens],['walkway',masks.pavimentosPeatonales]];
- let count=0,stalls=0,landscapeChecks=0;
+ let count=0,stalls=0,landscapeChecks=0,motorcycleMarkings=0,roadsideLamps=0,vadosV2=0,checkedPaint=0;
  const pavement=[];
  // Revisar cualquier descendiente de los grupos de parking, incluidas las cebras,
  // cabeceras, casetas y demás objetos que no tienen exclusión peatonal general.
@@ -84,8 +85,19 @@ for(const transformed of [false,true]){
    const poly=projectedHull(mesh);
    if(pavementNames.test(mesh.name)){
     const levels=new THREE.Box3().setFromObject(mesh);
-    assert(Math.abs(levels.min.y-.306)<1e-5&&Math.abs(levels.max.y-.306)<1e-5,
-     'El firme y el carril deben compartir rasante, no ser capas separadas.');
+    if(mesh.name==='Vado_vehicular_V2'){
+     vadosV2++;
+     const p=mesh.geometry.getAttribute('position');
+     for(let i=0;i<p.count;i++){
+      const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);
+      const height=.07+(.306-.07)*(v.x-X(48))/(X(62)-X(48));
+      assert(Math.abs(v.y-height)<1e-5,'El vado debe llegar enrasado a San Pablo y a la calzada.');
+     }
+     assert(Math.abs(levels.min.y-.07)<1e-5&&Math.abs(levels.max.y-.306)<1e-5);
+    }else{
+     assert(Math.abs(levels.min.y-.306)<1e-5&&Math.abs(levels.max.y-.306)<1e-5,
+      'El firme y el carril deben compartir rasante, no ser capas separadas.');
+    }
     assert(pavement.every(part=>intersectionArea(part,poly)<1e-4),
      'Las superficies del estacionamiento deben empalmar sin superposición coplanar.');
     pavement.push(poly);
@@ -98,7 +110,20 @@ for(const transformed of [false,true]){
  }
  assert(landscapeChecks>0,'La prueba del jardín y el andador requiere geometría de estacionamiento.');
  world.traverse(mesh=>{
-  if(!mesh.isMesh||!checked.test(mesh.name))return;count++;if(mesh.name==='Tope_cajon')stalls++;
+  if(!mesh.isMesh)return;
+  if(paintedNames.test(mesh.name)){
+   checkedPaint++;
+   assert(!clearance.subtractObstacles(projectedHull(mesh),masks.paved,.002).length,
+    `La marca ${mesh.name} debe quedar sobre el firme.`);
+   if(mesh.name==='Cajon_moto')motorcycleMarkings++;
+  }
+  if(mesh.name==='Luminaria_estacionamiento'&&mesh.userData.approximate){
+   roadsideLamps++;
+   const poly=projectedHull(mesh);
+   assert(![...masks.roads,...masks.paved].some(part=>clearance.polygonsOverlap(poly,part)),
+    'Los nuevos postes y sus brazos deben quedar al margen del firme.');
+  }
+  if(!checked.test(mesh.name))return;count++;if(mesh.name==='Tope_cajon')stalls++;
   // Un firme enrasado no bloquea el eje matemático de ruta. La pintura y
   // demás elementos sí se apartan de él, y todo el firme respeta los
   // andadores materializados incluidos en hard.
@@ -109,6 +134,11 @@ for(const transformed of [false,true]){
  assert.equal([...editables.keys()].filter(k=>/^parking_\d$/.test(k)).length,7);
  assert(stalls>20,'El filtro no debe borrar todos los cajones para esconder colisiones.');
  assert(pavement.length>7,'El firme debe incluir varios paños y sus conexiones.');
+ assert.equal(vadosV2,1,'El vano V2 necesita un vado continuo hasta la calle.');
+ if(!transformed){
+  assert.equal(motorcycleMarkings,93,'Conservar las cuatro filas de la bahía de motos en el modelo base.');
+  assert.equal(roadsideLamps,5,'El modelo base debe incorporar las luminarias de los márgenes previstos.');
+ }
  const stallsByLot={};
  for(const {id,node,kind} of editables.values())if(kind==='parking'){
   stallsByLot[id]=0;
@@ -116,6 +146,7 @@ for(const transformed of [false,true]){
  }
  assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
  if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
- results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,collisions:failures.length});
+ results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
+  checkedPaint,motorcycleMarkings,vadosV2,roadsideLamps,collisions:failures.length});
 }
 console.log(JSON.stringify({checks:'actual parking functions; full emitted polygons; real canonical data + transformed fixtures',results},null,2));

@@ -1,6 +1,6 @@
 # Salones UAM
 
-App Android para orientarse en las cinco unidades de la UAM, con planos 2D, modelos 3D y rutas peatonales en Azcapotzalco.
+App para iOS y Android para orientarse en las cinco unidades de la UAM, con planos 2D, modelos 3D y rutas peatonales en Azcapotzalco.
 
 Los mapas y datos del IPN se mantienen en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN), un proyecto independiente. Las dos apps mantienen una [memoria común de funcionalidades y diseño](https://github.com/gabrielhuav/Salones-IPN/blob/main/MEMORIA_COMPARTIDA.md). Para los acuerdos que aplican aquí, consulta la [memoria local del campus](MEMORIA_COMPARTIDA_CAMPUS.md#separación-de-salones-uam-y-salones-ipn).
 
@@ -13,6 +13,9 @@ Para continuar con un asistente, usa el [README para IAs](README_PARA_IAS.md) co
 La **0.5.0 (10)** se distribuyó en la prueba cerrada **Tarea 3 - Curso**. Tras aprobarse el acceso a producción, se promovió el mismo AAB firmado de la **0.6.0 (11)** que había pasado por esa pista. El registro conserva el paquete `ovh.gabrielhuav.salones`, el commit de compilación y la huella SHA-256 del AAB. [Registro de publicación](docs/publicacion/0.6.0/PUBLICACION.md)
 
 ## Qué incluye esta revisión de Salones UAM
+
+- **Auditoría de las cinco unidades.** El atlas reúne 100 zonas por sede, con pares antes y después y fuentes. En Azcapotzalco se corrigieron el vado de Puerta 5 y la bahía de motos y se añadieron cinco luminarias esquemáticas. [Atlas público](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/) · [Informe y reproducción](docs/AUDITORIA_500_ZONAS.md) · [Estacionamientos de Azcapotzalco](docs/REVISION_ESTACIONAMIENTOS_AZC.md)
+- **Clima, noche y Metrobús.** Los cinco visores y la app KMP ofrecen lluvia manual o según las condiciones estimadas para la unidad. La Línea 6 se simula en el Eje 5 Norte de Azcapotzalco cada ocho minutos por sentido, con frecuencia configurable. Pages ofrece también la vista esquemática con los mismos recursos que iOS. [Visores](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Fuentes del clima y del transporte](docs/ENTORNO_UAM_WEB.md)
 
 - **Mapa de Azcapotzalco publicado en la 0.6.0.** Incluye las plazas de ajedrez de HO y HP, la revisión de la cancha de Fútbol 7 y sus gradas, y 27 destinos adicionales con el piso documentado. Para esos destinos, la ruta llega al acceso del edificio. [Cambios del mapa publicado](campus/REVISION_POR_ZONAS_2026-11-21.md)
 - **Reconocimiento experimental de edificios en Android.** La cámara permite elegir una galería en Azcapotzalco. **Actual (0.5.0)** es la opción predeterminada. **Maestro confirmado** y **Combinado experimental** permiten comparar resultados. [Resultados y alcance de la evaluación histórica](entrenamiento/comparacion_corpus/RESULTADOS.md)
@@ -33,11 +36,11 @@ Para compilarlo localmente, abre `app-kmp/` en Android Studio y ejecuta desde su
 .\gradlew.bat :androidApp:assembleDebug -PsalonesPrueba=true
 ```
 
-El archivo generado queda en `app-kmp/androidApp/build/outputs/apk/debug/androidApp-debug.apk`. En el teléfono, elige el plantel en **Tema** y abre **2D** o **3D**. El modo **Noche** nativo cambia la iluminación general del modelo. Las lámparas que proyectan luz sobre los andadores funcionan en los visores web.
+El archivo generado queda en `app-kmp/androidApp/build/outputs/apk/debug/androidApp-debug.apk`. En el teléfono, elige el plantel en **Tema** y abre **2D** o **3D**. El modo **Noche** muestra los puntos de alumbrado de la misma maqueta. **Clima** permite probar lluvia o consultar el tiempo de la unidad.
 
 ## Mapas y visores
 
-Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<Unidad>.glb`), su plano 2D (`plano_2d.png`) y su georreferencia (`georreferencia.json`). Al compilar, Gradle copia esos archivos a las dos apps: nadie edita copias.
+Cada unidad tiene una carpeta con su editor web (Three.js), su modelo 3D (`UAM_<Unidad>.glb`), su plano 2D (`plano_2d.png`) y su georreferencia (`georreferencia.json`). Gradle empaqueta las exportaciones de la maqueta en Android. iOS y su vista en Pages comparten la cartografía esquemática ODbL y el archivo de entorno de cada sede.
 
 Los cinco visores UAM también están publicados en la web, con el aviso de copyright siempre visible. [Abrir los mapas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Cómo se publican](sitio-web/README.md)
 

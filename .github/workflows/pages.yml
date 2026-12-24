@@ -12,6 +12,9 @@ on:
       - 'campus-lerma/**'
       - 'campus-xochimilco/**'
       - 'sitio-web/**'
+      - 'docs/auditoria-500-zonas/**'
+      - 'app-kmp/iosApp/planos-osm/**'
+      - 'app-kmp/iosApp/visor3d/**'
       - '.github/workflows/pages.yml'
   push:
     branches: [main]
@@ -22,6 +25,9 @@ on:
       - 'campus-lerma/**'
       - 'campus-xochimilco/**'
       - 'sitio-web/**'
+      - 'docs/auditoria-500-zonas/**'
+      - 'app-kmp/iosApp/planos-osm/**'
+      - 'app-kmp/iosApp/visor3d/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

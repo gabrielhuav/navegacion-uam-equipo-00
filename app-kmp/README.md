@@ -26,7 +26,9 @@ En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en l
 
 Para probar **Reconocer edificio** en un iPhone físico con Xcode 27, detén la visualización del teléfono en Device Hub y abre la cámara directamente en el iPhone. Durante el control remoto, iOS puede entregar fotogramas vacíos a las apps que usan la cámara. [Documentación de Device Hub](https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub)
 
-La versión local de iOS es **0.6.1 (14)**. **Ajustes → Fuentes cartográficas** permite consultar la licencia y compartir los datos incluidos. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora el manifiesto de privacidad de la app a la compilación.
+En **Clima** se puede seleccionar **Tiempo real**, **Seco** o **Lluvia**. El modo automático consulta las coordenadas del campus con Open-Meteo. En 3D, **Tema → Noche** enciende las luminarias esquemáticas. En Azcapotzalco, **Metrobús L6** ofrece una demostración del paso por el Eje 5 Norte. La frecuencia inicial es de ocho minutos y se puede cambiar en Ajustes. [Fuentes y alcance de la simulación](../docs/ENTORNO_UAM_WEB.md)
+
+La versión local de iOS conserva la numeración **0.6.1 (14)**. Las mejoras de entorno corresponden a la revisión de código posterior al envío de esa compilación. **Ajustes → Fuentes cartográficas** permite consultar la licencia y compartir los datos incluidos. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora el manifiesto de privacidad de la app a la compilación.
 
 ## Qué cambió respecto a HolaMundoKMP
 
@@ -51,4 +53,4 @@ Abre esta carpeta (`app-kmp`) en Android Studio. En la terminal del proyecto eje
 
 El APK queda en `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Instálalo con Android Studio o con `adb install -r` indicando ese archivo. En el teléfono aparece como **Salones UAM Prueba** y su paquete `ovh.gabrielhuav.salones.prueba` permite instalarlo junto a la app de Google Play. Si prefieres bajarlo ya compilado, la ejecución de CI del PR contiene el archivo **Salones-UAM-Prueba** en *Artifacts*.
 
-Desde **Tema ▾** puedes elegir plantel e iluminación. Las cinco unidades UAM usan los modelos y planos de este repositorio. Azcapotzalco incluye rutas y reconocimiento experimental. La iluminación de andadores de Three.js se muestra en los visores web.
+Desde **Tema ▾** puedes elegir plantel e iluminación. Las cinco unidades UAM usan los modelos y planos de este repositorio. Azcapotzalco incluye rutas y reconocimiento experimental. El modo Noche muestra luminarias y **Clima** permite usar el pronóstico o forzar lluvia. En Azcapotzalco, el botón **Metrobús L6** simula un recorrido al exterior.

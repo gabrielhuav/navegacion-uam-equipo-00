@@ -1,0 +1,42 @@
+# Lluvia y Metrobús en los visores UAM
+
+Abre el `Visor_UAM_autonomo.html` de la unidad o el visor servido por el proyecto. En **Ambiente → Lluvia** puedes elegir **Tiempo real**, **Seco** o **Lluvia** y combinarlo con **Día**, **Noche** o el deslizador solar de la unidad.
+
+**Tiempo real** consulta las condiciones meteorológicas modeladas cada 15 minutos mientras el visor está a la vista. La hora que aparece junto al estado corresponde a la estimación local de Open-Meteo. La consulta emplea las coordenadas fijas de la unidad, comparte el criterio de lluvia líquida con la app y funciona sin clave para el uso académico. Si falla, el panel muestra el error y siguen disponibles los dos modos manuales. [Documentación de Open-Meteo](https://open-meteo.com/en/docs) · [Condiciones de uso](https://open-meteo.com/en/terms).
+
+## Azcapotzalco
+
+En **Metrobús Línea 6**, **Ver Eje 5 Norte** abre una cámara próxima a la estación y **Simular paso ahora** muestra un autobús hacia El Rosario. El reloj puede seguir la hora de Ciudad de México o empezar en la hora del día del visor. La frecuencia por sentido es de ocho minutos y se puede cambiar de dos a 30 minutos.
+
+El trazado utiliza dos carriles sobre el Eje 5 Norte de la maqueta, al exterior del predio, y representa los sentidos hacia El Rosario y Villa de Aragón. Las ventanas semanales proceden de las salidas publicadas de ambas cabeceras. La posición del vehículo, la frecuencia seleccionada y su recorrido de 58 segundos son parte de la simulación. Para planificar un viaje se debe consultar al operador, especialmente cuando hay festivos o modificaciones de servicio. [Rutas y horarios oficiales](https://metrobus.cdmx.gob.mx/dependencia/acerca-de/rutas) · [Ficha técnica de la Línea 6](https://metrobus.cdmx.gob.mx/dependencia/acerca-de/fichas-tecnicas).
+
+El punto de referencia de la estación de Metrobús UAM Azcapotzalco es 19.5039318, −99.1837294. Es un punto de parada de OpenStreetMap (ODbL). La cámara encuadra el tramo modelado próximo a esa posición. [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/node/5008303354).
+
+## Capturas
+
+Misma cámara en Azcapotzalco con tiempo seco y lluvia manual diurna. La última imagen muestra lluvia y alumbrado nocturno.
+
+| Seco | Lluvia de día | Lluvia de noche |
+| --- | --- | --- |
+| ![Campus seco y de día](capturas/entorno-azc-seco.jpg) | ![Lluvia sobre el campus durante el día](capturas/entorno-azc-lluvia.jpg) | ![Lluvia sobre el campus con luminarias de noche](capturas/entorno-azc-noche-lluvia.jpg) |
+
+Eje 5 Norte desde la cámara del visor, antes y durante la demostración hacia El Rosario.
+
+| Antes del paso | Metrobús en circulación |
+| --- | --- |
+| ![Eje 5 Norte sin Metrobús](capturas/entorno-azc-eje5.jpg) | ![Metrobús pasando por el Eje 5 Norte](capturas/entorno-azc-metrobus.jpg) |
+
+## Comprobaciones
+
+- `node verificar-entorno-uam.mjs` valida la consulta de las cinco unidades, las condiciones de lluvia, las ventanas de servicio por día, el trazado exterior de ambos carriles y la capa de simulación.
+- `node verificar-alumbrado-uam.mjs` verifica Día y Noche, las posiciones de alumbrado, los GLB y la vista diurna del plano.
+- Se abrieron los cinco visores autónomos en Chromium y se comprobaron las capturas seco/lluvia, el cambio Día/Noche, la respuesta automática y el retorno a controles manuales cuando falla la consulta. Se comprobó la frecuencia predeterminada, el reloj fuera de horario y la demostración del Metrobús en Azcapotzalco.
+- La lluvia y los vehículos animados se dibujan en la escena del visor. Se pueden capturar en una vista y se omiten al exportar el plano 2D y los GLB.
+
+## Compilaciones de la app
+
+La vista iOS de GitHub Pages comparte con la app el motor Three.js, los PNG y GLB de los cinco campus, sus georreferencias y los datos de entorno. El botón **Vista de iOS** de cada maqueta abre ese renderizador. En Android, Filament carga los GLB canónicos de las maquetas detalladas. Los tres visores toman como referencia el mismo recorrido simulado y la misma clasificación de lluvia líquida.
+
+XCUITest comprobó en un iPhone 18 Pro simulado con iOS 27.0 que la Release carga los planos y modelos de las cinco sedes. En Azcapotzalco se eligieron **Seco** y **Lluvia** en 2D, después **Noche** y **Ver pasar un autobús** en 3D. [Lluvia en el plano](capturas/ios-azc-lluvia.jpg) · [Metrobús en modo Noche](capturas/ios-azc-noche-metrobus.jpg)
+
+El APK Salones UAM Prueba compiló con `:shared:testAndroidHostTest` y se ejecutó en un Pixel 9 emulado con Android 16. Se recorrieron los cinco planos y modelos. En Azcapotzalco se alternaron seco y lluvia y se abrió la demostración del Metrobús en Noche. La prueba del contrato vigente conserva 109 destinos y el verificador histórico `verificar-rutas.mjs` sigue esperando 31, igual que en la base.

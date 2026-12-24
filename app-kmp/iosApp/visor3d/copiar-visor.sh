@@ -6,8 +6,10 @@ canon="${SRCROOT:?}/../../campus/vendor"
 destino="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/visor3d"
 
 mkdir -p "$destino/vendor/loaders" "$destino/vendor/utils"
-cp "$fuente/index.html" "$fuente/visor.mjs" "$destino/"
+cp "$fuente/index.html" "$fuente/visor.mjs" "$fuente/alumbrado.mjs" "$destino/"
 cp "$canon/three.module.js" "$canon/LICENSE_three.txt" "$destino/vendor/"
+
+sed "s|from 'three';|from './vendor/three.module.js';|" "$SRCROOT/../../campus/metrobus-azc.js" > "$destino/metrobus.mjs"
 
 # GLTFLoader y BufferGeometryUtils vienen de three.js r160, la revisión del visor canónico.
 # Las importaciones relativas funcionan también en las versiones de iOS anteriores a los import maps.

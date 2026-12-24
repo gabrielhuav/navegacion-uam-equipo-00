@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -75,14 +76,17 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
      */
     private val vista = DoubleArray(16)
     private val proyeccion = DoubleArray(16)
-    fun proyectar(puntos: List<Pair<Double, Double>>, ancho: Int, alto: Int): List<Offset> {
-        val caja = modelo.asset?.boundingBox ?: return emptyList()
+    fun proyectar(puntos: List<Pair<Double, Double>>, ancho: Int, alto: Int): List<Offset> =
+        proyectarNodos(puntos.map { (x, z) -> PuntoEntorno(x, 0.0, z) }, ancho, alto).filterNotNull()
+
+    fun proyectarNodos(puntos: List<PuntoEntorno>, ancho: Int, alto: Int): List<Offset?> {
+        val caja = modelo.asset?.boundingBox ?: return List(puntos.size) { null }
         val c = caja.center
         val escala = 1.0 / maxOf(caja.halfExtent[0], caja.halfExtent[1], caja.halfExtent[2])
         modelo.camera.getViewMatrix(vista)
         modelo.camera.getProjectionMatrix(proyeccion)
-        return puntos.mapNotNull { (x, z) ->
-            val m = doubleArrayOf((x - c[0]) * escala, (0.0 - c[1]) * escala + 0.004, (z - c[2]) * escala - 4.0, 1.0)
+        return puntos.map { (x, y, z) ->
+            val m = doubleArrayOf((x - c[0]) * escala, (y - c[1]) * escala + 0.004, (z - c[2]) * escala - 4.0, 1.0)
             val v = multiplicar(vista, m)
             val p = multiplicar(proyeccion, v)
             if (p[3] <= 1e-6) null
@@ -102,8 +106,14 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
  * hacía fallar a Filament (asyncCancelLoad). Oculto, no se dibuja; visible, solo un momento después de tocarlo.
  */
 @Composable
-actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta?, modifier: Modifier) {
+actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, metrobus: Int, demoMetrobus: Int) {
     val visor = remember { arrayOfNulls<Visor>(1) }
+    val entorno = remember { arrayOfNulls<EntornoAndroid>(1) }
+    val frecuencia = rememberUpdatedState(metrobus)
+    val demo = rememberUpdatedState(demoMetrobus)
+    val vistaNocturna = rememberUpdatedState(noche)
+    var focos by remember { mutableStateOf<List<Pair<Offset, Float>>>(emptyList()) }
+    var autobuses by remember { mutableStateOf<List<Pair<Offset, Offset>>>(emptyList()) }
     // Prototipo 4: la ruta en píxeles, recalculada en cada cuadro que se dibuja (encima del 3D, sin ocultarse tras edificios).
     var trazo by remember { mutableStateOf<List<Offset>>(emptyList()) }
     val tamano = remember { IntArray(2) }
@@ -116,6 +126,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
         factory = { contexto ->
             TextureView(contexto).also { superficie ->
                 val motor = motor // primero el motor: Utils.init() carga las librerías nativas que usa la cámara
+                entorno[0] = EntornoAndroid.leer(contexto, sede)
                 val geo = leerGeorreferencia(contexto.assets.open("campus/${sede.carpeta}/georreferencia.json").use { it.readBytes().decodeToString() })
                 val (nx, nz) = norteEnModelo(geo).let { it.first.toFloat() to it.second.toFloat() }
                 // transformToUnitCube deja el campus centrado en (0, 0, -4) y de 2 unidades de ancho.
@@ -150,6 +161,32 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
         update = { it.visibility = if (visible) View.VISIBLE else View.INVISIBLE },
         modifier = Modifier.fillMaxSize().onSizeChanged { tamano[0] = it.width; tamano[1] = it.height },
     )
+    if (visible && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
+        Canvas(Modifier.fillMaxSize()) {
+            if (noche) focos.forEach { (posicion, radio) ->
+                if (radio > 0f) {
+                    drawCircle(Brush.radialGradient(listOf(Color(0x96FFCD73), Color.Transparent), posicion, radio), radio, posicion)
+                    drawCircle(Color(0xFFFFE1A7), radio.coerceIn(1f, 2.5f), posicion)
+                }
+            }
+            autobuses.forEach { (c, f) ->
+                val longitud = (f - c).getDistance().coerceIn(3f, 140f)
+                val delta = f - c
+                val rumbo = delta / delta.getDistance().coerceAtLeast(1f)
+                val lateral = Offset(-rumbo.y, rumbo.x) * (longitud * .21f).coerceAtLeast(2.dp.toPx())
+                val frente = c + rumbo * longitud
+                val atras = c - rumbo * longitud
+                val carroceria = Path().apply {
+                    moveTo((frente + lateral).x, (frente + lateral).y)
+                    listOf(frente - lateral, atras - lateral, atras + lateral).forEach { lineTo(it.x, it.y) }
+                    close()
+                }
+                drawPath(carroceria, Color(0xFFC11D40))
+                drawPath(carroceria, Color(0xFFE1E2E7), style = Stroke(1.dp.toPx()))
+                drawLine(Color(0xFFF6E2B7), frente - lateral * .65f, frente + lateral * .65f, 2.dp.toPx())
+            }
+        }
+    }
     if (visible && enModelo.size >= 2 && trazo.size >= 2) {
         Canvas(Modifier.fillMaxSize()) {
             val camino = Path().apply { moveTo(trazo[0].x, trazo[0].y); trazo.drop(1).forEach { lineTo(it.x, it.y) } }
@@ -201,15 +238,45 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     // Solo se dibuja mientras se ve.
     DisposableEffect(visible) {
         val reloj = Choreographer.getInstance()
+        var demoVisto = demo.value
+        var inicioDemo: Long? = null
+        var ultimaConsulta = 0L
+        var vehiculos: List<MetrobusAndroid.Autobus> = emptyList()
         val cuadro = object : Choreographer.FrameCallback {
             override fun doFrame(tiempo: Long) {
                 reloj.postFrameCallback(this)
                 val v = visor[0] ?: return
-                if (System.nanoTime() < v.dibujarHasta) {
+                val cambioDemo = demoVisto != demo.value
+                if (cambioDemo) {
+                    demoVisto = demo.value
+                    inicioDemo = tiempo
+                }
+                val mostrarMetrobus = entorno[0]?.metrobus
+                if (mostrarMetrobus != null && (cambioDemo || tiempo - ultimaConsulta >= 1_000_000_000L || vehiculos.isNotEmpty())) {
+                    vehiculos = mostrarMetrobus.posiciones(frecuencia.value, inicioDemo?.let { (tiempo - it) / 1_000_000 })
+                    ultimaConsulta = tiempo
+                }
+                if (System.nanoTime() < v.dibujarHasta || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
                     v.noBajarDelSuelo()
                     v.modelo.render(tiempo)
                     val puntos = enModeloActual.value
                     trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano[0], tamano[1]) else emptyList()
+                    autobuses = vehiculos.mapNotNull { vehiculo ->
+                        val (a, b) = v.proyectarNodos(
+                            listOf(vehiculo.centro, vehiculo.frente).map { PuntoEntorno(it.first, 1.5, it.second) },
+                            tamano[0], tamano[1],
+                        )
+                        if (a != null && b != null) a to b else null
+                    }
+                    if (vistaNocturna.value) {
+                        val posiciones = entorno[0]?.lamparas.orEmpty()
+                        val proyectadas = v.proyectarNodos(posiciones, tamano[0], tamano[1])
+                        val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano[0], tamano[1])
+                        focos = proyectadas.zip(radios).mapNotNull { (centro, radio) ->
+                            if (centro == null || radio == null) null
+                            else centro to (centro - radio).getDistance().coerceAtMost(80f)
+                        }
+                    }
                 }
             }
         }

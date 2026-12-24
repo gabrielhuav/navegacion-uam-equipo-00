@@ -1,7 +1,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ExtrudeGeometry, Path, Shape, ShapeGeometry } from '../../../campus/vendor/three.module.js';
+import { BoxGeometry, ExtrudeGeometry, Path, Shape, ShapeGeometry } from '../../../campus/vendor/three.module.js';
 
 const carpeta = fileURLToPath(new URL('.', import.meta.url));
 const repositorio = fileURLToPath(new URL('../../../', import.meta.url));
@@ -25,6 +25,7 @@ const suelos = {
   senda: [0.87, 0.82, 0.70],
   edificio: [0.73, 0.63, 0.51],
   exterior: [0.72, 0.70, 0.65],
+  marcaEstacionamiento: [0.92, 0.91, 0.83],
 };
 // Separación gráfica entre capas superpuestas. Las cotas reales no están en el conjunto de datos.
 const cotas = { predio: 0, jardin: 0.04, campo: 0.08, agua: 0.09, plaza: 0.12, via: 0.16, senda: 0.20 };
@@ -354,6 +355,16 @@ for (const sede of seleccion.length ? seleccion : Object.keys(sedes)) {
   const destino = join(carpeta, 'modelos', sede);
   mkdirSync(destino, { recursive: true });
   const { gltf, binario, incorporar } = ensamblar(datos, geo, modelo, nombre, limites);
+  if (sede === 'azcapotzalco') {
+    const { estacionamiento } = leer(join(base, 'entorno-movil.json'));
+    const extras = { fuente: 'Geometría original de la maqueta UAM', aproximado: true };
+    incorporar('Vado_vehicular_V2', extras, new Float32Array(estacionamiento.vado), 'via');
+    estacionamiento.marcasMotos.forEach(([x0, z0, x1, z1], indice) => {
+      const geometria = new BoxGeometry(x1 - x0, 0.016, z1 - z0).toNonIndexed();
+      geometria.translate((x0 + x1) / 2, 0.32, (z0 + z1) / 2);
+      incorporar('Cajon_moto_' + (indice + 1), extras, geometria.getAttribute('position').array, 'marcaEstacionamiento');
+    });
+  }
   guardarGLB(join(destino, 'modelo_sin_marca.glb'), gltf, binario);
   marca(incorporar, limites);
   guardarGLB(join(destino, 'modelo.glb'), gltf, binario);

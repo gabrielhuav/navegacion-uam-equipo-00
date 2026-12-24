@@ -8,7 +8,7 @@ cartografia="$SRCROOT/planos-osm"
 copiar_campus() {
     destino="$recursos/campus/$1"
     mkdir -p "$destino"
-    cp "$repositorio/$2/georreferencia.json" "$destino/"
+    cp "$repositorio/$2/georreferencia.json" "$repositorio/$2/entorno-movil.json" "$destino/"
     cp "$cartografia/recursos/$1/plano_2d.png" "$cartografia/recursos/$1/plano_2d_sin_marca.png" "$destino/"
     cp "$cartografia/modelos/$1/modelo.glb" "$cartografia/modelos/$1/modelo_sin_marca.glb" "$destino/"
 }

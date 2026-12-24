@@ -7,7 +7,9 @@
 // lo que distingue a la copia publicada: el aviso «copyright @gabrielhuav» queda fijo y sin casilla.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { planoConAtribucion } from './auditoria-png.mjs';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(aqui, '..');
@@ -21,6 +23,7 @@ export const UNIDADES = [
 ];
 
 const CASILLA = /<label class="toggle"><input id="copyrightToggle"[^>]*>[^<]*<\/label>/g;
+const NOMBRES = { azcapotzalco: "Azcapotzalco", cuajimalpa: "Cuajimalpa", iztapalapa: "Iztapalapa", lerma: "Lerma", xochimilco: "Xochimilco" };
 const VOLVER = '<a href="../" style="display:inline-block;margin-bottom:14px;font-size:12px">← Unidades de la UAM</a>';
 
 function unaVez(html, patron, reemplazo, que) {
@@ -34,25 +37,111 @@ const lf = texto => texto.replace(/\r\n/g, '\n');
 const copiarTexto = async (origen, destino) => fs.writeFile(destino, lf(await fs.readFile(origen, 'utf8')));
 
 // Convierte el visor autónomo de una unidad en su página publicada.
-export function publicarVisor(html) {
+export function publicarVisor(html, slug) {
   html = unaVez(lf(html), '<html lang="es">', '<html lang="es" data-copyright="fijo">', 'la etiqueta <html>');
   html = unaVez(html, CASILLA, '', 'la casilla del copyright');
-  html = unaVez(html, '<aside>', '<aside>' + VOLVER, 'el panel lateral');
+  const vistaApp = slug ? ` <a href="../ios/${slug}/" style="font-size:12px">Vista de iOS</a>` : '';
+  html = unaVez(html, '<aside>', '<aside>' + VOLVER + vistaApp, 'el panel lateral');
   if (!html.includes('<div id="watermark">copyright @gabrielhuav</div>')) throw Error('Falta el aviso de copyright.');
   if (!html.includes('function copyrightLocked()')) throw Error('El visor no trae el bloqueo del aviso: reconstruye el visor autónomo.');
   return html;
+}
+
+async function copiarVisorIOS(salida) {
+  const fuente = path.join(raiz, 'app-kmp', 'iosApp', 'visor3d');
+  const visor = path.join(salida, 'visor');
+  const vendor = path.join(raiz, 'campus', 'vendor');
+  const copiarModulo = async (entrada, destino, three) => {
+    const codigo = lf(await fs.readFile(entrada, 'utf8')).replaceAll("from 'three';", `from '${three}';`);
+    await fs.writeFile(destino, codigo);
+  };
+  await fs.mkdir(path.join(visor, 'vendor', 'loaders'), { recursive: true });
+  await fs.mkdir(path.join(visor, 'vendor', 'utils'), { recursive: true });
+  for (const nombre of ['visor.mjs', 'alumbrado.mjs']) {
+    await copiarTexto(path.join(fuente, nombre), path.join(visor, nombre));
+  }
+  await copiarModulo(path.join(raiz, 'campus', 'metrobus-azc.js'), path.join(visor, 'metrobus.mjs'), './vendor/three.module.js');
+  await copiarModulo(path.join(raiz, 'campus', 'lluvia-visor.js'), path.join(visor, 'clima.mjs'), './vendor/three.module.js');
+  for (const nombre of ['three.module.js', 'LICENSE_three.txt']) {
+    await copiarTexto(path.join(vendor, nombre), path.join(visor, 'vendor', nombre));
+  }
+  await copiarModulo(path.join(vendor, 'OrbitControls.js'), path.join(visor, 'vendor', 'OrbitControls.js'), './three.module.js');
+  for (const nombre of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js']) {
+    await copiarModulo(path.join(fuente, 'vendor', nombre), path.join(visor, 'vendor', nombre), '../three.module.js');
+  }
+  await copiarTexto(path.join(aqui, 'vista-ios.mjs'), path.join(salida, 'vista-ios.mjs'));
+}
+
+const INVENTARIOS = 'https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/main';
+const DATOS_ATLAS = /<script id="datos" type="application\/json">(.*?)<\/script>/s;
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+async function copiarAuditoria(destino) {
+  const fuente = path.join(raiz, 'docs', 'auditoria-500-zonas');
+  const html = lf(await fs.readFile(path.join(fuente, 'index.html'), 'utf8'));
+  const datosOriginales = html.match(DATOS_ATLAS)?.[1];
+  if (!datosOriginales) throw Error('El atlas no tiene datos. Reconstruye la auditoría.');
+  const { inventario, ...resumen } = JSON.parse(datosOriginales);
+  resumen.publicado = true;
+  await fs.mkdir(path.join(destino, 'planos'), { recursive: true });
+  await fs.mkdir(path.join(destino, 'cortes'), { recursive: true });
+  await copiarTexto(path.join(fuente, 'zonas.csv'), path.join(destino, 'zonas.csv'));
+  for (const archivo of new Set(Object.values(resumen.cortes).flatMap(c => [c.antes, c.despues]))) {
+    await fs.copyFile(path.join(fuente, archivo), path.join(destino, archivo));
+  }
+  for (const unidad of UNIDADES) {
+    const sede = resumen.sedes.find(s => s.carpeta === unidad.carpeta);
+    const archivo = 'plano_2d_sin_marca.png';
+    const hashes = sede.archivos[archivo];
+    const pngActual = await fs.readFile(path.join(raiz, unidad.carpeta, archivo));
+    const compartenPlano = sede.imagen_antes === sede.imagen_despues;
+    const pngBase = compartenPlano ? pngActual : await fs.readFile(path.join(fuente, sede.imagen_antes));
+    if (sha256(pngActual) !== hashes.despues || sha256(pngBase) !== (sede.plano_antes_controlado?.sha256 || hashes.antes)) {
+      throw Error(`Los PNG de evidencia de ${sede.nombre} cambiaron. Reconstruye la auditoría.`);
+    }
+    const nombreBase = `planos/${unidad.slug}${compartenPlano ? '' : '-antes'}.png`;
+    const nombreActual = compartenPlano ? nombreBase : `planos/${unidad.slug}-despues.png`;
+    const base = planoConAtribucion(pngBase);
+    const actual = compartenPlano ? base : planoConAtribucion(pngActual);
+    await fs.writeFile(path.join(destino, nombreBase), base);
+    if (!compartenPlano) await fs.writeFile(path.join(destino, nombreActual), actual);
+    sede.imagen_antes = nombreBase;
+    sede.imagen_despues = nombreActual;
+    sede.inventario_url = `${INVENTARIOS}/${unidad.carpeta}/CONTRASTE_MAPS_100_ZONAS.md`;
+    sede.planos_publicados = { sha256_antes: sha256(base), sha256_despues: sha256(actual) };
+  }
+  const datosPublicados = JSON.stringify({ ...resumen, inventario }).replaceAll('<', '\\u003c');
+  const pagina = unaVez(html, datosOriginales, datosPublicados, 'los datos del atlas');
+  await fs.writeFile(path.join(destino, 'index.html'), pagina);
+  await fs.writeFile(path.join(destino, 'resumen.json'), JSON.stringify(resumen, null, 2) + '\n');
 }
 
 export async function construir(salida) {
   await fs.rm(salida, { recursive: true, force: true });
   await fs.mkdir(salida, { recursive: true });
   await copiarTexto(path.join(aqui, 'portada.html'), path.join(salida, 'index.html'));
+  await copiarAuditoria(path.join(salida, 'auditoria'));
+  const salidaIOS = path.join(salida, 'ios');
+  const cartografia = path.join(raiz, 'app-kmp', 'iosApp', 'planos-osm');
+  const plantillaIOS = await fs.readFile(path.join(aqui, 'vista-ios.html'), 'utf8');
+  await copiarVisorIOS(salidaIOS);
+  await fs.copyFile(path.join(cartografia, 'recursos', 'cartografia-openstreetmap.zip'), path.join(salidaIOS, 'cartografia-openstreetmap.zip'));
   for (const { slug, carpeta, datos } of UNIDADES) {
     const destino = path.join(salida, slug);
     await fs.mkdir(destino);
     const visor = await fs.readFile(path.join(raiz, carpeta, 'Visor_UAM_autonomo.html'), 'utf8');
-    await fs.writeFile(path.join(destino, 'index.html'), publicarVisor(visor));
+    await fs.writeFile(path.join(destino, 'index.html'), publicarVisor(visor, slug));
     for (const archivo of datos) await copiarTexto(path.join(raiz, carpeta, archivo), path.join(destino, archivo));
+
+    const destinoIOS = path.join(salidaIOS, slug);
+    await fs.mkdir(destinoIOS);
+    await fs.writeFile(path.join(destinoIOS, 'index.html'),
+      plantillaIOS.replaceAll('__SLUG__', slug).replaceAll('__UNIDAD__', NOMBRES[slug]));
+    await fs.copyFile(path.join(cartografia, 'recursos', slug, 'plano_2d.png'), path.join(destinoIOS, 'plano_2d.png'));
+    await fs.copyFile(path.join(cartografia, 'modelos', slug, 'modelo.glb'), path.join(destinoIOS, 'modelo.glb'));
+    for (const archivo of ['georreferencia.json', 'entorno-movil.json']) {
+      await fs.copyFile(path.join(raiz, carpeta, archivo), path.join(destinoIOS, archivo));
+    }
   }
   return salida;
 }

@@ -11,6 +11,8 @@ struct Campus3DView: UIViewRepresentable {
     let ruta: Ruta?
     var reinicio: Int32 = 0
     var colorRuta: UInt32? = nil
+    var metrobus = 0
+    var demoMetrobus = 0
     var visible: Bool = true
     @Environment(\.colorScheme) private var tema
 
@@ -47,6 +49,7 @@ struct Campus3DView: UIViewRepresentable {
                 inclinada: inclinada,
                 reinicio: reinicio,
                 visible: visible,
+                metrobus: metrobus, demoMetrobus: demoMetrobus,
                 colorRuta: String(format: "#%06x", color & 0x00ff_ffff),
                 ruta: ruta?.enModelo.compactMap { par in
                     guard let x = par.first?.doubleValue, let z = par.second?.doubleValue,
@@ -70,6 +73,8 @@ struct AjustesCampus3D: Equatable {
     let inclinada: Bool
     let reinicio: Int32
     let visible: Bool
+    let metrobus: Int
+    let demoMetrobus: Int
     let colorRuta: String
     let ruta: [[Double]]
 }
@@ -81,6 +86,7 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
     private var carpeta: String?
     private var tituloModelo = ""
     private var norte = [0.0, -1.0]
+    private var lamparas: [[Double]] = []
     private var ajustes: AjustesCampus3D?
 
     func mostrar(en visor: WKWebView, sede: Unidad, ajustes: AjustesCampus3D) {
@@ -89,6 +95,7 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
             carpeta = carpetaNueva
             tituloModelo = "Modelo 3D de \(sede.titulo)"
             norte = leerNorte(carpetaNueva)
+            lamparas = leerLamparas(carpetaNueva)
         } else if ajustes == self.ajustes {
             return
         }
@@ -112,6 +119,9 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
             "reinicio": ajustes.reinicio,
             "visible": ajustes.visible,
             "colorRuta": ajustes.colorRuta,
+            "metrobus": ajustes.metrobus,
+            "demoMetrobus": ajustes.demoMetrobus,
+            "lamparas": lamparas,
             "ruta": ajustes.ruta,
         ]
         visor.callAsyncJavaScript(
@@ -129,6 +139,14 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate {
             in: .page,
             completionHandler: nil
         )
+    }
+
+    private func leerLamparas(_ carpeta: String) -> [[Double]] {
+        struct Entorno: Decodable { let lamparas: [[Double]] }
+        guard let url = Bundle.main.url(forResource: "entorno-movil", withExtension: "json", subdirectory: "campus/\(carpeta)"),
+              let datos = try? Data(contentsOf: url),
+              let entorno = try? JSONDecoder().decode(Entorno.self, from: datos) else { return [] }
+        return entorno.lamparas
     }
 
     private func leerNorte(_ carpeta: String) -> [Double] {
@@ -193,6 +211,8 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
     private static let visor: [String: String] = [
         "/visor3d/index.html": "text/html",
         "/visor3d/visor.mjs": "text/javascript",
+        "/visor3d/alumbrado.mjs": "text/javascript",
+        "/visor3d/metrobus.mjs": "text/javascript",
         "/visor3d/vendor/three.module.js": "text/javascript",
         "/visor3d/vendor/OrbitControls.js": "text/javascript",
         "/visor3d/vendor/loaders/GLTFLoader.js": "text/javascript",

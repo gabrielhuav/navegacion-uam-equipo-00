@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -60,6 +61,7 @@ fun App(
     ubicacion: Ubicacion?, mensaje: String, onUbicar: () -> Unit = {}, redes: Map<Unidad, String> = emptyMap(),
     // Experimento: reconocer el edificio con la cámara en los campus con galería (por ahora sólo Android).
     onReconocer: ((Unidad) -> Unit)? = null, reconocido: Reconocido? = null,
+    consultarClima: (suspend (Unidad) -> Boolean?)? = null,
 ) {
     val sistemaOscuro = isSystemInDarkTheme()
     // Lo último que se eligió en «Tema ▾»; la primera vez, claro u oscuro como el teléfono.
@@ -98,24 +100,46 @@ fun App(
         Iluminacion.DIA -> false
         Iluminacion.NOCHE -> true
     }
+    var clima by rememberSaveable { mutableStateOf(Preferencias.leerEnum("clima", ModoClima.AUTOMATICO)) }
+    var lluviaActual by remember(sede, clima) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(sede, clima, consultarClima) {
+        if (clima != ModoClima.AUTOMATICO || consultarClima == null) return@LaunchedEffect
+        while (true) {
+            lluviaActual = consultarClima(sede)
+            delay(if (lluviaActual == null) 120_000 else 900_000)
+        }
+    }
+    val llueve = clima == ModoClima.LLUVIA || clima == ModoClima.AUTOMATICO && lluviaActual == true
+    val urls = LocalUriHandler.current
     MaterialTheme(colorScheme = esquemaDeColor(unidad, oscuro)) {
         var proveedor by rememberSaveable { mutableStateOf(0) }
         var centrar by rememberSaveable { mutableStateOf(0) }
         var vista by rememberSaveable { mutableStateOf(Vista.MAPA) }
         var enLaUam by rememberSaveable { mutableStateOf(false) } // «UAM» centra el campus; «Ubicarme», a ti
         var inclinada by rememberSaveable { mutableStateOf(false) }
+        var frecuenciaMetrobus by rememberSaveable {
+            mutableStateOf(Preferencias.leer("metrobusFrecuencia")?.toIntOrNull()?.takeIf { it in 2..30 } ?: 8)
+        }
+        var demoMetrobus by remember { mutableStateOf(0) }
         // Cada modelo 3D se carga la primera vez que se pide y ya no se libera: sólo se oculta y deja de dibujarse.
         val con3D = remember { mutableStateListOf<Unidad>() }
         if (vista == Vista.TRES_D && sede.carpeta != null && sede !in con3D) con3D.add(sede)
         Box(Modifier.fillMaxSize()) {
             con3D.forEach { s ->
-                key(s) { Campus3D(s, visible = vista == Vista.TRES_D && s == sede, inclinada, noche, conMarca, ruta.takeIf { s == sede }, Modifier.fillMaxSize()) }
+                key(s) {
+                    Campus3D(
+                        s, visible = vista == Vista.TRES_D && s == sede, inclinada, noche, conMarca,
+                        ruta.takeIf { s == sede }, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus,
+                    )
+                }
             }
             if (vista == Vista.TRES_D && sede.carpeta == null) EnDesarrollo(sede, Modifier.fillMaxSize())
             if (vista != Vista.TRES_D) {
                 val centro = if (enLaUam || ubicacion == null) sede.centro else ubicacion
                 Mapa(centro, ubicacion, proveedor, centrar, conTeselas = vista == Vista.MAPA, noche, sede, conMarca, ruta, Modifier.fillMaxSize())
             }
+
+            if (llueve) LluviaEnPantalla(Modifier.fillMaxSize())
 
             Card(Modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 480.dp).fillMaxWidth()) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -155,6 +179,29 @@ fun App(
                             onOscuro = { oscuro = it; Preferencias.guardar("oscuro", it.toString()) },
                             onIluminacion = { iluminacion = it; Preferencias.guardar("iluminacion", it.name) },
                         )
+                        Box {
+                            var climaAbierto by remember { mutableStateOf(false) }
+                            TextButton(onClick = { climaAbierto = true }) { Text("Clima ▾") }
+                            DropdownMenu(climaAbierto, onDismissRequest = { climaAbierto = false }) {
+                                ModoClima.entries.forEach { modo ->
+                                    DropdownMenuItem(
+                                        text = { Text((if (clima == modo) "✓  " else "     ") + modo.titulo) },
+                                        onClick = {
+                                            clima = modo
+                                            Preferencias.guardar("clima", modo.name)
+                                            climaAbierto = false
+                                        },
+                                    )
+                                }
+                                if (clima == ModoClima.AUTOMATICO) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (lluviaActual == null) "Tiempo sin confirmar · Open-Meteo"
+                                            else if (llueve) "Lluvia · Open-Meteo" else "Seco · Open-Meteo") },
+                                        onClick = { urls.openUri(atribucionClima) },
+                                    )
+                                }
+                            }
+                        }
                         TextButton(onClick = { configurando = true }) { Text("⚙ Ajustes") }
                         Box {
                             var abierto by remember { mutableStateOf(false) }
@@ -195,6 +242,28 @@ fun App(
                     }
                 }
                 if (vista == Vista.TRES_D) {
+                    if (sede == Unidad.AZCAPOTZALCO) {
+                        Box {
+                            var metrobusAbierto by remember { mutableStateOf(false) }
+                            TextButton(onClick = { metrobusAbierto = true }) { Text("Metrobús L6") }
+                            DropdownMenu(metrobusAbierto, onDismissRequest = { metrobusAbierto = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Ver pasar un autobús · Simulación") },
+                                    onClick = { demoMetrobus++; metrobusAbierto = false },
+                                )
+                                listOf(5, 8, 10, 15, 20).forEach { minutos ->
+                                    DropdownMenuItem(
+                                        text = { Text((if (frecuenciaMetrobus == minutos) "✓  " else "     ") + "Cada $minutos min") },
+                                        onClick = {
+                                            frecuenciaMetrobus = minutos
+                                            Preferencias.guardar("metrobusFrecuencia", minutos.toString())
+                                            metrobusAbierto = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
                     ExtendedFloatingActionButton(onClick = { inclinada = !inclinada }) {
                         Text(if (inclinada) "Desde arriba" else "Inclinar")
                     }

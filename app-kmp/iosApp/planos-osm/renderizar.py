@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
-from generar import ATRIBUCION, CARPETA, CREDITOS, LICENCIA, Marco, SEDES, contiene, leer_georreferencia
+from generar import ATRIBUCION, CARPETA, CREDITOS, LICENCIA, Marco, REPOSITORIO, SEDES, contiene, leer_georreferencia
 
 FACTOR = 2
 TIPOGRAFIA = Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
@@ -178,8 +178,19 @@ def dibujar_formas(datos, marco):
     return imagen, candidatos
 
 
-def dibujar_png(datos, marco, nombre, destino):
+def dibujar_png(datos, marco, nombre, destino, estacionamiento=None):
     imagen, candidatos = dibujar_formas(datos, marco)
+    if estacionamiento:
+        dibujo = ImageDraw.Draw(imagen)
+
+        def punto(x, z):
+            return (x + 390) * 2 * FACTOR, (z + 150) * 2 * FACTOR
+
+        vado = estacionamiento["vado"]
+        for i in range(0, len(vado), 9):
+            dibujo.polygon([punto(vado[j], vado[j + 2]) for j in range(i, i + 9, 3)], fill="#b6bec0")
+        for x0, z0, x1, z1 in estacionamiento["marcasMotos"]:
+            dibujo.rectangle([punto(x0, z0), punto(x1, z1)], fill="#696054")
     giro = orientacion(marco)
     destino.mkdir(parents=True, exist_ok=True)
     metadatos = PngImagePlugin.PngInfo()
@@ -209,7 +220,11 @@ def exportar():
     for sede, (carpeta, _, nombre) in SEDES.items():
         datos = json.loads((CARPETA / "datos" / f"{sede}.geojson").read_text(encoding="utf-8"))
         marco = Marco(leer_georreferencia(carpeta))
-        dibujar_png(datos, marco, nombre, recursos / sede)
+        estacionamiento = None
+        if sede == "azcapotzalco":
+            entorno = REPOSITORIO / carpeta / "entorno-movil.json"
+            estacionamiento = json.loads(entorno.read_text(encoding="utf-8"))["estacionamiento"]
+        dibujar_png(datos, marco, nombre, recursos / sede, estacionamiento)
     empaquetar_datos(recursos)
 
 

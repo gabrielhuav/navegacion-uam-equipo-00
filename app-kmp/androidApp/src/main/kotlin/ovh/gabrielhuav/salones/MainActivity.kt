@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             App(
                 ubicacion, mensaje, onUbicar = { pedirUbicacion() }, redes = redes,
+                consultarClima = ::consultarClima,
                 onReconocer = { s -> reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("sede", s.name)) }, reconocido = reconocido,
             )
         }

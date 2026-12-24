@@ -12,6 +12,9 @@ import {
 } from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { crearAlumbradoEsquematico } from './alumbrado.mjs';
+import { crearCapaMetrobus, caminosMetrobusAzc,
+  horaMetrobusCDMX, progresoMetrobus, DURACION_PASO_METROBUS } from './metrobus.mjs';
 
 const modeloCanvas = document.getElementById('modelo');
 const rutaCanvas = document.getElementById('ruta');
@@ -70,6 +73,9 @@ function iniciarVisor() {
   const sol = new DirectionalLight(0xfff6e5, 2.6);
   sol.position.set(-300, 500, -220);
   escena.add(ambiente, sol);
+  const faroles = crearAlumbradoEsquematico(escena);
+  const metrobus = crearCapaMetrobus({scene: escena, caminos: caminosMetrobusAzc});
+  let paseDemo = null, ultimoDemo, ultimoSegundo = -1, pasos = {};
 
   const lectorGLB = new GLTFLoader();
   const centro = new Vector3();
@@ -145,12 +151,43 @@ function iniciarVisor() {
     marcar(puntos.at(-1), configuracion.colorRuta);
   }
 
+  function dibujarMetrobus(tiempo) {
+    const activo = configuracion.sede === 'azcapotzalco' && Boolean(configuracion.metrobus);
+    metrobus.capa.visible = activo && Boolean(modelo);
+    if (!metrobus.capa.visible) return false;
+    if (ultimoDemo !== configuracion.demoMetrobus) {
+      if (ultimoDemo !== undefined) {
+        paseDemo = tiempo;
+        const [x, z] = caminosMetrobusAzc.aRosario[0];
+        const objetivo = new Vector3(x + 75, 1, z);
+        const direccion = camara.position.clone().sub(controles.target).setLength(135);
+        controles.target.copy(objetivo);
+        camara.position.copy(objetivo).add(direccion);
+        controles.update();
+      }
+      ultimoDemo = configuracion.demoMetrobus;
+    }
+    const segundo = Math.floor(tiempo / 1000);
+    if (segundo !== ultimoSegundo) {
+      ultimoSegundo = segundo;
+      pasos = progresoMetrobus(horaMetrobusCDMX(), configuracion.metrobus);
+    }
+    const demo = paseDemo === null ? 1 : .078 + (tiempo - paseDemo) / 1000 / DURACION_PASO_METROBUS;
+    const interpolacion = (tiempo / 1000 - segundo) / DURACION_PASO_METROBUS;
+    metrobus.posicionar(demo < 1 ? {aRosario: demo} : {
+      aVilla: pasos.aVilla === null ? null : pasos.aVilla + interpolacion,
+      aRosario: pasos.aRosario === null ? null : pasos.aRosario + interpolacion,
+    });
+    return demo < 1 || pasos.aVilla !== null || pasos.aRosario !== null;
+  }
+
   function pedirDibujo() {
     if (cuadroSolicitado || !configuracion?.visible) return;
     cuadroSolicitado = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(tiempo => {
       cuadroSolicitado = false;
       if (!configuracion.visible) return;
+      const enMovimiento = dibujarMetrobus(tiempo);
       renderer.render(escena, camara);
       trazarRuta();
       if (modelo && !renderer.getContext().isContextLost()) {
@@ -158,6 +195,7 @@ function iniciarVisor() {
         modeloCanvas.removeAttribute('aria-hidden');
         mostrarEstado('');
       }
+      if (enMovimiento) pedirDibujo();
     });
   }
 
@@ -196,6 +234,7 @@ function iniciarVisor() {
     sol.color.set(noche ? 0x91adff : 0xfff6e5);
     sol.intensity = noche ? 0.34 : 2.6;
     ambiente.intensity = noche ? 0.32 : 1.3;
+    faroles.mostrar(noche);
     for (const [material, color] of coloresOriginales) {
       // Las superficies sin iluminación también reflejan el cambio a Noche.
       material.color.copy(color);
@@ -309,6 +348,10 @@ function iniciarVisor() {
     pedirDibujo();
   });
   ajustarLienzo();
+  // Detecta la llegada de un autobús con un solo cuadro cada segundo.
+  setInterval(() => {
+    if (configuracion?.visible && configuracion.sede === 'azcapotzalco' && configuracion.metrobus) pedirDibujo();
+  }, 1000);
 
   return nuevoEstado => {
     if (configuracion?.secuencia > nuevoEstado.secuencia) return;
@@ -316,6 +359,8 @@ function iniciarVisor() {
     configuracion = nuevoEstado;
     if (!nuevoEstado.visible) return;
     const anterior = estadoAplicado;
+    if (anterior?.sede !== nuevoEstado.sede) faroles.cambiarPosiciones(nuevoEstado.lamparas ?? []);
+    if (anterior?.metrobus !== nuevoEstado.metrobus) ultimoSegundo = -1;
     const reencuadrar = anterior?.sede === nuevoEstado.sede
       && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio);
     estadoAplicado = nuevoEstado;

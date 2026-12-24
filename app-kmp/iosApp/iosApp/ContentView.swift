@@ -86,12 +86,16 @@ private struct PlanoCampusView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     @Environment(\.colorScheme) private var temaDelSistema
+    @Environment(\.scenePhase) private var fase
+    @AppStorage("clima") private var clima: ModoClimaIOS = .automatico
     @AppStorage("sede") private var sedeGuardada = "AZCAPOTZALCO"
     @AppStorage("unidad") private var colorGuardado = "AZCAPOTZALCO"
     @AppStorage("oscuro") private var temaOscuro = ""
     @AppStorage("iluminacion") private var iluminacion = "AUTOMATICA"
     @AppStorage("desarrollador") private var desarrollador = "false"
     @AppStorage("marca") private var marca = "true"
+    @AppStorage("metrobusActivo") private var metrobusActivo = true
+    @AppStorage("metrobusFrecuencia") private var metrobusFrecuencia = 8
 
     @StateObject private var gps = UbicacionIOS()
     @State private var vista: VistaCampus = .mapa
@@ -111,10 +115,13 @@ struct ContentView: View {
     @State private var solicitudRuta: SolicitudRutaIOS?
     @State private var mostrarReconocimiento = false
     @State private var destinoPendiente: String?
+    @State private var lluviaActual: Bool?
+    @State private var demoMetrobus = 0
 
     private var sede: Unidad { Unidad.companion.desdeNombre(nombre: sedeGuardada) }
     private var unidad: Unidad { Unidad.companion.desdeNombre(nombre: colorGuardado) }
     private var oscuro: Bool { temaOscuro.isEmpty ? temaDelSistema == .dark : temaOscuro == "true" }
+    private var llueve: Bool { clima == .lluvia || (clima == .automatico && lluviaActual == true) }
     private var conMarca: Bool { desarrollador != "true" || marca == "true" }
     private var red: Red? { Rutas_iosKt.cargarRedIOS(sede: sede) }
     private var centro: Ubicacion? { enLaUam ? nil : gps.ubicacion }
@@ -139,7 +146,9 @@ struct ContentView: View {
                     if conVisor3D || vista == .tresD {
                         Campus3DView(
                             sede: sede, noche: noche, conMarca: conMarca, inclinada: inclinada,
-                            ruta: ruta, colorRuta: UInt32(bitPattern: argb), visible: vista == .tresD
+                            ruta: ruta, colorRuta: UInt32(bitPattern: argb),
+                            metrobus: metrobusActivo ? metrobusFrecuencia : 0, demoMetrobus: demoMetrobus,
+                            visible: vista == .tresD
                         )
                         .opacity(vista == .tresD ? 1 : 0)
                         .allowsHitTesting(vista == .tresD)
@@ -158,6 +167,7 @@ struct ContentView: View {
                         .allowsHitTesting(vista == .plano)
                         .accessibilityHidden(vista != .plano)
                     }
+                    if llueve { LluviaIOS() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -168,6 +178,17 @@ struct ContentView: View {
         .tint(color)
         .preferredColorScheme(temaOscuro.isEmpty ? nil : (oscuro ? .dark : .light))
         .task { gps.solicitar() }
+        .task(id: "\(sedeGuardada)-\(clima.rawValue)-\(fase)") {
+            lluviaActual = nil
+            guard clima == .automatico, fase == .active else { return }
+            while !Task.isCancelled {
+                let respuesta = await ClimaIOS.llueve(en: sede)
+                guard !Task.isCancelled else { return }
+                lluviaActual = respuesta
+                let segundos: UInt64 = respuesta == nil ? 120 : 900
+                try? await Task.sleep(nanoseconds: segundos * 1_000_000_000)
+            }
+        }
         .onChange(of: vista) { nueva in
             if nueva == .tresD { conVisor3D = true }
             if nueva == .plano { conPlano = true }
@@ -194,6 +215,13 @@ struct ContentView: View {
         .sheet(isPresented: $mostrarAjustes) {
             NavigationStack {
                 Form {
+                    Link("Datos meteorológicos · Open-Meteo", destination: ClimaIOS.fuente)
+                    Section("Metrobús L6 · Simulación") {
+                        Toggle("Mostrar en el 3D de Azcapotzalco", isOn: $metrobusActivo)
+                        if metrobusActivo {
+                            Stepper("Cada \(metrobusFrecuencia) min", value: $metrobusFrecuencia, in: 2...30)
+                        }
+                    }
                     Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
                     if desarrollador == "true" {
                         Toggle("Marca de agua", isOn: preferenciaBooleana($marca))
@@ -296,6 +324,15 @@ struct ContentView: View {
                         opcionMarcada("Según la hora", marcada: iluminacion == "AUTOMATICA") { iluminacion = "AUTOMATICA" }
                         opcionMarcada("Día", marcada: iluminacion == "DIA") { iluminacion = "DIA" }
                         opcionMarcada("Noche", marcada: iluminacion == "NOCHE") { iluminacion = "NOCHE" }
+                    }
+                }
+                Menu("Clima") {
+                    ForEach(ModoClimaIOS.allCases) { modo in
+                        opcionMarcada(modo.titulo, marcada: clima == modo) { clima = modo }
+                    }
+                    if clima == .automatico {
+                        let estado = lluviaActual.map { $0 ? "Lluvia" : "Seco" } ?? "Tiempo sin confirmar"
+                        Link("\(estado) · Open-Meteo", destination: ClimaIOS.fuente)
                     }
                 }
                 Button { mostrarAjustes = true } label: {
@@ -406,6 +443,13 @@ struct ContentView: View {
             .fixedSize(horizontal: true, vertical: false)
         }
         if vista == .tresD {
+            if sede == Unidad.azcapotzalco, metrobusActivo {
+                Menu("Metrobús L6") {
+                    Button("Ver pasar un autobús") { demoMetrobus += 1 }
+                    Text("Simulación · cada \(metrobusFrecuencia) min")
+                }
+                .buttonStyle(.bordered)
+            }
             Button(inclinada ? "Desde arriba" : "Inclinar") { inclinada.toggle() }
                 .buttonStyle(.borderedProminent)
                 .fixedSize(horizontal: true, vertical: false)

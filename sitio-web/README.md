@@ -13,6 +13,8 @@ Los cinco visores de la UAM se publican en <https://gabrielhuav.github.io/navega
 
 El sitio se sirve desde la rama `gh-pages`. Su raíz tiene la página de la app y `privacidad.html`, que es la política enlazada desde Google Play. La publicación de los mapas sólo reemplaza la carpeta `mapas/`.
 
+**Vista de iOS** abre el plano y el modelo esquemático empaquetados en Xcode, con los mismos archivos de georreferencia y entorno. La maqueta detallada corresponde a las exportaciones canónicas de Android. El [atlas de 500 zonas](../docs/AUDITORIA_500_ZONAS.md) enlaza las comparaciones antes y después.
+
 ## Aviso de copyright
 
 En local, la casilla **Capas → Copyright en la maqueta** sigue funcionando como siempre. En la copia publicada:

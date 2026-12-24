@@ -107,7 +107,7 @@ val copiarCampus = tasks.register<CopiarCampus>("copiarCampus") {
         // Con y sin marca de agua: la segunda la usa el modo desarrollador.
         val sinMarca = glb.removeSuffix(".glb") + "_sin_marca.glb"
         archivos.from(
-            listOf(glb, sinMarca, "plano_2d.png", "plano_2d_sin_marca.png", "georreferencia.json", "rutas.json")
+            listOf(glb, sinMarca, "plano_2d.png", "plano_2d_sin_marca.png", "georreferencia.json", "rutas.json", "entorno-movil.json")
                 .map { rootProject.file("../$carpeta/$it") }
                 .filter { it.exists() }, // rutas.json: por ahora sólo Azcapotzalco
         )

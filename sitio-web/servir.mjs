@@ -12,7 +12,11 @@ import { fileURLToPath } from 'node:url';
 const port = Number(process.env.PORT || 8790);
 const base = '/navegacion-uam-equipo-00';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '_salida');
-const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.js': 'text/javascript' };
+const types = {
+  '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
+  '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp',
+  '.csv': 'text/csv; charset=utf-8', '.glb': 'model/gltf-binary', '.zip': 'application/zip',
+};
 
 http.createServer(async (req, res) => {
   try {

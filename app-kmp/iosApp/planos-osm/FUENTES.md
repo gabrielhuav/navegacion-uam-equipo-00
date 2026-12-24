@@ -26,14 +26,19 @@ de los usados por la UAM. La cartografía conserva los marcos de los PNG canóni
 la calibración histórica de las esquinas. La red peatonal de Azcapotzalco se carga por
 separado desde el grafo del proyecto, con sus destinos y aproximaciones interiores.
 El archivo descargable ofrece los datos cartográficos usados en los planos y el modelo
-esquemático bajo su licencia ODbL.
+esquemático bajo su licencia ODbL. En Azcapotzalco, el vado V2 y la pintura de las
+bahías de motos proceden de la geometría propia del proyecto. El archivo
+`campus/entorno-movil.json` contiene esos elementos, las posiciones aproximadas de
+luminarias y la trayectoria esquemática del Metrobús para la simulación.
 
 ## Regeneración desde macOS
 
 Con Python 3 y Pillow instalados en un entorno virtual, ejecuta:
 
 ```sh
+node campus/exportar-entorno-movil.mjs
 python app-kmp/iosApp/planos-osm/generar.py
+python app-kmp/iosApp/planos-osm/renderizar.py
 node app-kmp/iosApp/planos-osm/generar-modelos.mjs
 ```
 
