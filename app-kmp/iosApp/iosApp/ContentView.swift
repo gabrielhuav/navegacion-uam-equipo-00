@@ -11,6 +11,11 @@ private enum VistaCampus: String, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
+private struct SolicitudRutaIOS: Identifiable {
+    let id = UUID()
+    let destinoSugerido: String?
+}
+
 private struct MapaCampusView: UIViewRepresentable {
     let sede: Unidad
     let centrar: Int32
@@ -103,9 +108,9 @@ struct ContentView: View {
     @State private var falloCarga = false
     @State private var ruta: Ruta?
     @State private var textoRuta = ""
-    @State private var mostrarRuta = false
+    @State private var solicitudRuta: SolicitudRutaIOS?
     @State private var mostrarReconocimiento = false
-    @State private var destinoReconocido: String?
+    @State private var destinoPendiente: String?
 
     private var sede: Unidad { Unidad.companion.desdeNombre(nombre: sedeGuardada) }
     private var unidad: Unidad { Unidad.companion.desdeNombre(nombre: colorGuardado) }
@@ -179,7 +184,8 @@ struct ContentView: View {
                 sedeGuardada = destino.name
                 ruta = nil
                 textoRuta = ""
-                destinoReconocido = nil
+                destinoPendiente = nil
+                solicitudRuta = nil
                 volverAlCampus()
             }
         } message: { _ in
@@ -220,10 +226,10 @@ struct ContentView: View {
                 }
             }
         }
-        .sheet(isPresented: $mostrarRuta) {
+        .sheet(item: $solicitudRuta) { solicitud in
             if let red {
                 SeleccionRutaIOS(
-                    red: red, sede: sede, ubicacion: gps.ubicacion, destinoSugerido: destinoReconocido
+                    red: red, sede: sede, ubicacion: gps.ubicacion, destinoSugerido: solicitud.destinoSugerido
                 ) { resultado in
                     ruta = resultado.ruta
                     textoRuta = resultado.texto
@@ -232,10 +238,12 @@ struct ContentView: View {
             }
         }
         .fullScreenCover(isPresented: $mostrarReconocimiento, onDismiss: {
-            if destinoReconocido != nil { mostrarRuta = true }
+            guard let destino = destinoPendiente else { return }
+            destinoPendiente = nil
+            solicitudRuta = SolicitudRutaIOS(destinoSugerido: destino)
         }) {
             ReconocimientoIOS(sede: sede) { reconocido in
-                destinoReconocido = red?.destinos.first { $0.id == reconocido.destino }?.id
+                destinoPendiente = red?.destinos.first { $0.id == reconocido.destino }?.id
             }
         }
     }
@@ -347,7 +355,7 @@ struct ContentView: View {
         VStack(alignment: .trailing, spacing: 8) {
             if vista != .tresD, ReconocimientoKt.reconocedorDe(sede: sede) != nil, red != nil {
                 Button("Reconocer edificio") {
-                    destinoReconocido = nil
+                    destinoPendiente = nil
                     mostrarReconocimiento = true
                 }
                 .buttonStyle(.bordered)
@@ -389,8 +397,7 @@ struct ContentView: View {
             Button(ruta == nil ? "Ruta" : "Quitar ruta") {
                 textoRuta = ""
                 if ruta == nil {
-                    destinoReconocido = nil
-                    mostrarRuta = true
+                    solicitudRuta = SolicitudRutaIOS(destinoSugerido: nil)
                 } else {
                     ruta = nil
                 }

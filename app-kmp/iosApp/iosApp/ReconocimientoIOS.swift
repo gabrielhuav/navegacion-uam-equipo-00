@@ -298,6 +298,7 @@ private final class ModeloReconocimientoIOS: NSObject, ObservableObject, CLLocat
         let puntaje = String(format: "%.2f", estado.puntaje)
         if estado.resultado != nil { return "Posible edificio: \(nombre) (similitud \(puntaje))" }
         guard estado.clase == galeria?.edificioObjetivo else { return "No identifico el Edificio T desde este ángulo." }
+        if estado.puntaje >= estado.umbral { return "Mantén el Edificio T dentro del encuadre para confirmar." }
         let umbral = String(format: "%.2f", estado.umbral)
         return "No identifico el edificio; prueba otro ángulo. Se parece más a \(nombre): " +
             "similitud \(puntaje), necesita \(umbral). La similitud no es un porcentaje de certeza."

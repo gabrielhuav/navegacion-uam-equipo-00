@@ -26,7 +26,7 @@ En Azcapotzalco, **Ruta** usa la red peatonal incluida y muestra el trazado en l
 
 Para probar **Reconocer edificio** en un iPhone físico con Xcode 27, detén la visualización del teléfono en Device Hub y abre la cámara directamente en el iPhone. Durante el control remoto, iOS puede entregar fotogramas vacíos a las apps que usan la cámara. [Documentación de Device Hub](https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub)
 
-La versión local de iOS es **0.6.1 (13)**. **Ajustes → Fuentes cartográficas** permite consultar la licencia y compartir los datos incluidos. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora el manifiesto de privacidad de la app a la compilación.
+La versión local de iOS es **0.6.1 (14)**. **Ajustes → Fuentes cartográficas** permite consultar la licencia y compartir los datos incluidos. En **Ajustes → Privacidad** se puede leer el [aviso de iOS](../docs/privacidad-ios.html), incluso sin conexión. Xcode incorpora el manifiesto de privacidad de la app a la compilación.
 
 ## Qué cambió respecto a HolaMundoKMP
 
