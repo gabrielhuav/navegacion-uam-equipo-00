@@ -1,5 +1,7 @@
 # Salones UAM · Prototipo 1 en Kotlin Multiplatform
 
+> Esta guía describe el proyecto docente de esta rama. Consulta la [guía de desarrollo de app-kmp](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/app-kmp/README.md) para las rutas de las cinco unidades y el [registro de la 0.6.1](../docs/publicacion/0.6.1/PUBLICACION.md) para los binarios de Android e iOS.
+
 Abres la app estando en la UAM y el mapa se centra en tu ubicación. Basado en [HolaMundoKMP](https://github.com/gabrielhuav/HolaMundoKMP) y en [Kotlin-Maps-Example](https://github.com/gabrielhuav/Kotlin-Maps-Example), pero con Compose Multiplatform.
 
 ## Ejecutar

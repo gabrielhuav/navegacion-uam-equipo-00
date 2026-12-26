@@ -1,4 +1,11 @@
 # Memoria compartida del campus · Web y app móvil
+> **Publicación y revisión de caminos · 26 de diciembre de 2026**
+>
+> La [versión 0.6.1](docs/publicacion/0.6.1/PUBLICACION.md) está disponible en App Store (21) y Google Play (12). Se renovaron los enlaces de la portada y la [guía para IAs](README_PARA_IAS.md). Las capturas de la ficha de Apple quedan como trabajo futuro. TestFlight queda pendiente y el PR #24 sigue abierto.
+>
+> El código de las cinco redes vive en [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15). La [auditoría de las 500 zonas](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/AUDITORIA_RUTAS.md) documenta 207 destinos y 11,335.70 m de tramos. Se compararon los 6,516 pares seleccionables en el visor con un segundo algoritmo. Se conserva la geometría de la entrega de iOS. [Comparador público](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Memoria técnica y pruebas](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/MEMORIA_COMPARTIDA_CAMPUS.md)
+>
+> La aplicación que se encuentra en esta rama principal conserva su estado docente. Para las nuevas rutas usa el árbol de desarrollo. Las cuatro redes nuevas están pendientes de comprobación en campo.
 
 ## COSEI: letras, palmeras y Caracol · 22 octubre 2026
 

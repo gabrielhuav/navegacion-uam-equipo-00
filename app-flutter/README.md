@@ -1,5 +1,7 @@
 # Salones UAM · Prototipo 1 en Flutter
 
+> Esta guía describe el proyecto docente de esta rama. Consulta la [guía de desarrollo de app-flutter](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/app-flutter/README.md) para las rutas de las cinco unidades y el [registro de la 0.6.1](../docs/publicacion/0.6.1/PUBLICACION.md) para los binarios de Android e iOS.
+
 Abres la app estando en la UAM y el mapa se centra en tu ubicación. Basado en [HolaMundoFlutter](https://github.com/gabrielhuav/Flutter-Projects/tree/main/HolaMundoFlutter); la instalación de Flutter, Android Studio y el emulador está en ese tutorial.
 
 ## Ejecutar
