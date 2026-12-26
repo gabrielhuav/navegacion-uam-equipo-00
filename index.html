@@ -1,24 +1,40 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Campus UAM · app de ejemplo</title><link rel="stylesheet" href="estilo.css"></head>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salones UAM · Mapas y rutas de las cinco unidades</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.descargas{display:flex;flex-wrap:wrap;gap:1.3rem;align-items:center;justify-content:center;margin:2rem 0}
+.descargas img{max-width:100%;display:block}
+.descargas a:focus-visible{outline:3px solid var(--rojo);outline-offset:5px}
+.caja h2{margin:0 0 .6em}
+.caja p{margin:.5em 0}
+</style>
+</head>
 <body><main>
 <p class="etiqueta">UAM Azcapotzalco · UEA 1151055</p>
-<h1>Campus UAM</h1>
-<p class="suave">App de ejemplo de la UEA Administración de Proyectos de Software para orientarse en el campus.</p>
+<h1>Salones UAM</h1>
+<p>Encuentra edificios y salones en Azcapotzalco, Cuajimalpa, Iztapalapa, Lerma y Xochimilco. Descarga gratis la app para iPhone, iPad o Android.</p>
+<nav aria-label="Descargar la aplicación" class="descargas">
+  <a href="https://apps.apple.com/mx/app/salones-uam/id6851437845"><img src="tiendas/app-store.svg" alt="Descargar Salones UAM en el App Store" width="299"></a>
+  <a href="https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones"><img src="tiendas/google-play.svg" alt="Descargar Salones UAM en Google Play" width="337"></a>
+</nav>
 <div class="caja">
-<ul>
-<li><b>¿Dónde estoy?</b> El mapa se centra en tu ubicación y te dice si estás en el campus.</li>
-<li><b>El campus</b> de las cinco unidades de la UAM y de la ESCOM (IPN) en mapa, plano 2D y modelo 3D, de día o de noche.</li>
-<li><b>Rutas</b> a pie de un lugar a otro, con metros y minutos (Azcapotzalco y ESCOM).</li>
-</ul>
+<h2><a href="mapas/">Abrir los mapas en el navegador</a></h2>
+<p>Selecciona una unidad y elige un origen y un destino. Puedes seguir el trayecto en el plano o girar la maqueta 3D para orientarte.</p>
+<p>Las nuevas rutas de Cuajimalpa, Iztapalapa, Lerma y Xochimilco son aproximadas y están pendientes de verificación en campo. <a href="mapas/rutas/">Compara las 500 zonas revisadas</a>.</p>
 </div>
-<h2>Prueba cerrada en Google Play</h2>
-<p>La app está en prueba cerrada. Si eres alumno del curso, tu profesor te da el enlace para unirte con el correo de tu teléfono Android.</p>
-<h2>Más información</h2>
+<h2>En tu teléfono</h2>
+<p>En la versión 0.6.1 de las tiendas, cambia de unidad en <b>Tema</b> y abre <b>Mapa</b>, <b>2D</b> o <b>3D</b>. Los planos y modelos se incluyen con la app. La opción <b>Ruta</b> está disponible en Azcapotzalco. Prueba ir de Puerta 2 al Edificio T.</p>
+<h2>Ayuda y privacidad</h2>
+<p>Para reportar un error escribe a <a href="mailto:gaha@azc.uam.mx">gaha@azc.uam.mx</a>. Indica la unidad, el modelo del dispositivo y en qué pantalla ocurrió.</p>
 <ul>
-<li><a href="mapas/">Mapas web de las cinco unidades de la UAM</a></li>
-<li><a href="privacidad.html">Política de privacidad</a></li>
-<li><a href="https://github.com/gabrielhuav/navegacion-uam-equipo-00">Código fuente en GitHub</a> (licencia MIT)</li>
+<li><a href="privacidad-ios.html">Aviso de privacidad para iOS</a></li>
+<li><a href="privacidad.html">Política de privacidad para Android</a></li>
+<li><a href="https://github.com/gabrielhuav/navegacion-uam-equipo-00">Código fuente y documentación</a></li>
 </ul>
-<footer>Proyecto docente de la Universidad Autónoma Metropolitana, Unidad Azcapotzalco. No es una app oficial de la UAM ni del IPN. Croquis aproximados; los datos de mapas son © colaboradores de OpenStreetMap (ODbL).<br>Contacto: M. en C. Gabriel Hurtado Avilés · <a href="mailto:gaha@azc.uam.mx">gaha@azc.uam.mx</a></footer>
-</main></body></html>
+<footer>Proyecto docente de M. en C. Gabriel Hurtado Avilés. No es una app oficial de la Universidad Autónoma Metropolitana. Croquis aproximados. Datos derivados de © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL).</footer>
+</main></body>
+</html>

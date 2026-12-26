@@ -1180,6 +1180,42 @@
       "z": -66.4671,
       "nivel": 0,
       "tipo": "cruce"
+    },
+    {
+      "id": "n130",
+      "lat": 19.50313072,
+      "lon": -99.18762155,
+      "x": 28.8024,
+      "z": -7.0234,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n131",
+      "lat": 19.50318202,
+      "lon": -99.18795298,
+      "x": 61.1497,
+      "z": -7.0234,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n132",
+      "lat": 19.50337457,
+      "lon": -99.18919696,
+      "x": 182.5629,
+      "z": -7.0234,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n133",
+      "lat": 19.50307061,
+      "lon": -99.18743619,
+      "x": 10.1916,
+      "z": -10.1916,
+      "nivel": 0,
+      "tipo": "entrada"
     }
   ],
   "aristas": [
@@ -2134,6 +2170,34 @@
       "metros": 30.38,
       "tipo": "exterior",
       "accesible": false
+    },
+    {
+      "de": "n43",
+      "a": "n130",
+      "metros": 3.93,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n130",
+      "a": "n131",
+      "metros": 35.2,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n131",
+      "a": "n132",
+      "metros": 132.13,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n44",
+      "a": "n133",
+      "metros": 4.61,
+      "tipo": "exterior",
+      "accesible": false
     }
   ],
   "destinos": [
@@ -2921,6 +2985,30 @@
       "edificio": "K",
       "nivel": 3,
       "referencia": "La ruta termina en el acceso de K. Busca el aula K-310 en el tercer piso."
+    },
+    {
+      "id": "AJEDREZ_HO",
+      "nombre": "Plaza de ajedrez de HO",
+      "nodo": "n39",
+      "referencia": "Desde el cruce junto a HO, busca las mesas bajo la lona."
+    },
+    {
+      "id": "AJEDREZ_HP",
+      "nombre": "Plaza de ajedrez de HP",
+      "nodo": "n133",
+      "referencia": "El andador termina junto a las mesas bajo la lona de HP."
+    },
+    {
+      "id": "PIEL_DEL_MAR",
+      "nombre": "La piel del mar",
+      "nodo": "n131",
+      "referencia": "Busca la escultura junto al andador exterior de K, frente al estacionamiento."
+    },
+    {
+      "id": "JARDINERA_WPR",
+      "nombre": "Jardinera entre W, P y R",
+      "nodo": "n132",
+      "referencia": "La ruta llega al andador junto a la jardinera, del lado de P."
     }
   ]
 }

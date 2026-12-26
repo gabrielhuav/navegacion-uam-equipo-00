@@ -5,13 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Azcapotzalco · Salones UAM</title>
 <style>
-:root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
-body { margin:0; min-height:100dvh; display:grid; grid-template-rows:auto minmax(340px,1fr) auto; background:Canvas; color:CanvasText; }
+:root { color-scheme:light dark; font:16px system-ui,sans-serif; --borde:#ccd2d8; --suave:#4c5965; --acento:#a80226; }
+@media (prefers-color-scheme:dark) { :root { --borde:#4c565f; --suave:#c2cbd5; --acento:#ff8da0; } }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(340px,1fr) auto; background:Canvas; color:CanvasText; }
 header, footer { padding:12px clamp(12px, 3vw, 36px); }
-h1 { margin:.25em 0 .45em; font-size:1.4rem; }
-nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
-button, select { font:inherit; padding:5px 9px; }
-button[aria-pressed="true"] { color:white; background:#9d0527; border-color:#9d0527; }
+header { position:relative; z-index:1; border-bottom:1px solid var(--borde); }
+a { color:var(--acento); }
+.cabecera, nav, .acciones, .trayecto { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+nav { position:relative; }
+.cabecera { margin-bottom:10px; justify-content:space-between; }
+.cabecera a { font-size:.9rem; }
+h1 { margin:0; font-size:1.35rem; }
+button, select, input, summary { font:inherit; }
+button, select, input:not([type=checkbox]), summary { padding:7px 10px; min-height:38px; border:1px solid var(--borde);
+  border-radius:8px; background:Canvas; color:CanvasText; }
+button, summary, select { cursor:pointer; }
+button[aria-pressed="true"], .principal { color:white; background:#a80226; border-color:#a80226; font-weight:600; }
+button:disabled { opacity:.5; cursor:default; }
+button:enabled:hover, summary:hover { border-color:var(--acento); }
+input[type=checkbox] { width:17px; height:17px; vertical-align:middle; accent-color:#a80226; }
+.vistas { display:flex; }
+.vistas button:first-child { border-radius:8px 0 0 8px; }
+.vistas button:last-child { border-radius:0 8px 8px 0; }
+#abrirRuta { display:inline-flex; align-items:center; gap:7px; }
+#simulacion > div { position:absolute; top:calc(100% + 8px); left:0; width:min(420px,100%);
+  max-height:55dvh; overflow:auto; padding:16px; display:grid; gap:12px; background:Canvas;
+  border:1px solid var(--borde); border-radius:10px; box-shadow:0 4px 12px #0003; }
+@media (min-width:900px) {
+  #simulacion { position:relative; }
+  #simulacion > div { left:auto; right:0; width:420px; }
+}
+#simulacion select { max-width:100%; }
+#planificador { width:min(28rem,100% - 24px); padding:20px; }
+#planificador h2 { margin:0; font-size:1.25rem; }
+#elegirRuta label { display:block; font-weight:600; margin:16px 0 6px; }
+#elegirRuta select, #buscarDestino { width:100%; }
+#buscarDestino { margin-bottom:6px; }
+#avisoRuta:empty, #indicaciones:empty { display:none; }
+.acciones { margin-top:20px; justify-content:flex-end; }
+#resumenRuta { margin-top:12px; padding-top:10px; border-top:1px solid var(--borde); }
+#lugaresRuta { flex:1 1 230px; }
+#indicaciones, #aproximada { margin:6px 0 0; color:var(--suave); font-size:.9rem; line-height:1.4; }
+@media (max-width:600px) {
+  nav { gap:7px; }
+  nav button, nav select, summary { padding-inline:7px; }
+  .cabecera a { font-size:.83rem; }
+  h1 { font-size:1.1rem; }
+  #lugaresRuta { order:3; flex-basis:100%; font-size:.93rem; }
+  #limpiar { margin-left:auto; }
+}
 #visor { position:relative; min-height:340px; background:#eef1eb; overflow:hidden; }
 body.oscuro #visor { background:#141720; color:white; }
 canvas { position:absolute; inset:0; width:100%; height:100%; }
@@ -23,8 +66,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; }
 #ruta, #lluvia, #estado { pointer-events:none; }
 #estado { position:absolute; top:45%; left:12px; right:12px; text-align:center; }
 #panelPlano { position:absolute; inset:0; overflow:hidden; }
-#panelPlano:not([hidden]) { display:grid; place-items:center; }
-#plano { display:block; object-fit:contain; }
+#lamina { display:block; width:100%; height:100%; }
 body.oscuro #plano { filter:brightness(.56) saturate(.75); }
 footer { font-size:.84rem; }
 dialog { width:min(28rem, calc(100% - 3rem)); border:1px solid GrayText; border-radius:12px; }
@@ -34,16 +76,28 @@ dialog h2 { margin-top:0; }
 </head>
 <body data-sede="azcapotzalco" data-titulo="Azcapotzalco">
 <header>
+<div class="cabecera">
 <a href="../../">← Unidades de la UAM</a>
 <h1>Azcapotzalco</h1>
+</div>
 <nav aria-label="Vista del campus">
+<div class="vistas">
 <button id="vista2d" type="button" aria-pressed="false">2D</button>
 <button id="vista3d" type="button" aria-pressed="true">3D</button>
+</div>
 <button id="inclinada" type="button" aria-pressed="false">Inclinar</button>
+<button id="abrirRuta" type="button" class="principal" aria-haspopup="dialog">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/>
+</svg>Ruta</button>
+<button id="encuadre" type="button" hidden>Ver unidad</button>
 <label>Noche <input type="checkbox" id="noche"></label>
 <label>Clima
 <select id="clima"><option value="real">Tiempo real</option><option value="seco">Seco</option><option value="lluvia">Lluvia</option></select>
 </label>
+<details id="simulacion" hidden>
+<summary>Tráfico y Metrobús</summary>
+<div>
 <label id="controlTrafico" hidden>Tráfico
 <select id="nivelTrafico"><option value="apagado">Apagado</option><option value="bajo" selected>Bajo</option><option value="medio">Medio</option><option value="alto">Alto</option></select>
 </label>
@@ -79,16 +133,54 @@ dialog h2 { margin-top:0; }
 <label id="controlFrecuencia" hidden>Simulación
 <input id="frecuencia" type="number" value="30" min="30" max="120" step="10" aria-label="Segundos entre autobuses"> s
 </label>
+</div>
+</details>
 </nav>
+<section id="resumenRuta" aria-label="Ruta a pie" aria-live="polite" hidden>
+<div class="trayecto">
+<strong id="distanciaRuta"></strong>
+<span id="lugaresRuta"></span>
+<button id="limpiar" type="button">Limpiar ruta</button>
+</div>
+<p id="indicaciones"></p>
+</section>
 </header>
 <main id="visor">
-<div id="panelPlano" hidden><img id="plano" src="plano_2d.png" alt="Plano 2D de Azcapotzalco"></div>
+<div id="panelPlano" hidden>
+<svg id="lamina" role="img" aria-label="Plano 2D de Azcapotzalco">
+<g id="orientacion">
+<image id="plano" href="plano_2d.png"/>
+<g id="trazo" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" display="none">
+<polyline id="bordeRuta" stroke-width="9" vector-effect="non-scaling-stroke"/>
+<polyline id="lineaRuta" stroke-width="5" vector-effect="non-scaling-stroke"/>
+<circle id="inicioRuta" fill="#2e7d32" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<circle id="finRuta" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</g>
+</g>
+</svg>
+</div>
 <canvas id="modelo" role="img" aria-hidden="true"></canvas>
 <canvas id="ruta" aria-hidden="true"></canvas>
 <div id="estado" role="status">Cargando modelo 3D…</div>
 <canvas id="lluvia" aria-hidden="true" hidden></canvas>
 <div id="indicadoresMetrobus" hidden></div>
 </main>
+<dialog id="planificador" aria-labelledby="tituloRuta">
+<h2 id="tituloRuta">Ruta en Azcapotzalco</h2>
+<form id="elegirRuta" hidden>
+<label for="desde">Desde</label>
+<select id="desde" required><option value="">Elige un lugar de salida</option></select>
+<label for="hasta">Hasta</label>
+<input type="search" id="buscarDestino" aria-label="Buscar destino" placeholder="Buscar por nombre o código">
+<select id="hasta" required></select>
+<p id="aproximada" hidden>Ruta aproximada, pendiente de verificación en campo.</p>
+</form>
+<p id="avisoRuta" role="status"></p>
+<form class="acciones" method="dialog">
+<button type="submit">Cancelar</button>
+<button id="trazar" type="submit" form="elegirRuta" class="principal" disabled>Trazar</button>
+</form>
+</dialog>
 <dialog id="fichaMetrobus" aria-labelledby="tituloMetrobus">
 <h2 id="tituloMetrobus">Metrobús · Línea 6</h2>
 <p id="detalleMetrobus"></p>

@@ -1,0 +1,2295 @@
+{
+  "version": 1,
+  "unidad": "iztapalapa",
+  "aproximada": true,
+  "perimetro": [
+    {
+      "lat": 19.36568882,
+      "lon": -99.07330408
+    },
+    {
+      "lat": 19.36559853,
+      "lon": -99.07289518
+    },
+    {
+      "lat": 19.36548224,
+      "lon": -99.07228773
+    },
+    {
+      "lat": 19.36542329,
+      "lon": -99.07165596
+    },
+    {
+      "lat": 19.36539599,
+      "lon": -99.07110978
+    },
+    {
+      "lat": 19.36536535,
+      "lon": -99.0711086
+    },
+    {
+      "lat": 19.36533975,
+      "lon": -99.07079662
+    },
+    {
+      "lat": 19.36532821,
+      "lon": -99.07067406
+    },
+    {
+      "lat": 19.36324658,
+      "lon": -99.0713989
+    },
+    {
+      "lat": 19.36214739,
+      "lon": -99.07178089
+    },
+    {
+      "lat": 19.36196379,
+      "lon": -99.07089217
+    },
+    {
+      "lat": 19.36190374,
+      "lon": -99.07090594
+    },
+    {
+      "lat": 19.36183028,
+      "lon": -99.07092024
+    },
+    {
+      "lat": 19.36164904,
+      "lon": -99.07096425
+    },
+    {
+      "lat": 19.36161392,
+      "lon": -99.0710398
+    },
+    {
+      "lat": 19.361349,
+      "lon": -99.07112647
+    },
+    {
+      "lat": 19.36130434,
+      "lon": -99.0710979
+    },
+    {
+      "lat": 19.36089145,
+      "lon": -99.07124105
+    },
+    {
+      "lat": 19.36085202,
+      "lon": -99.0712516
+    },
+    {
+      "lat": 19.36032998,
+      "lon": -99.07140362
+    },
+    {
+      "lat": 19.35954481,
+      "lon": -99.07166711
+    },
+    {
+      "lat": 19.35950248,
+      "lon": -99.07168541
+    },
+    {
+      "lat": 19.35945364,
+      "lon": -99.07170664
+    },
+    {
+      "lat": 19.3596907,
+      "lon": -99.07245692
+    },
+    {
+      "lat": 19.35919071,
+      "lon": -99.0726253
+    },
+    {
+      "lat": 19.35903096,
+      "lon": -99.07212117
+    },
+    {
+      "lat": 19.35903008,
+      "lon": -99.07211855
+    },
+    {
+      "lat": 19.35877966,
+      "lon": -99.07220482
+    },
+    {
+      "lat": 19.35878054,
+      "lon": -99.07220763
+    },
+    {
+      "lat": 19.3589403,
+      "lon": -99.07271188
+    },
+    {
+      "lat": 19.358182,
+      "lon": -99.07296068
+    },
+    {
+      "lat": 19.35833189,
+      "lon": -99.0734887
+    },
+    {
+      "lat": 19.35874476,
+      "lon": -99.07339915
+    },
+    {
+      "lat": 19.35889204,
+      "lon": -99.07400664
+    },
+    {
+      "lat": 19.3591015,
+      "lon": -99.07412708
+    },
+    {
+      "lat": 19.35942005,
+      "lon": -99.07424489
+    },
+    {
+      "lat": 19.35969375,
+      "lon": -99.0743258
+    },
+    {
+      "lat": 19.36004533,
+      "lon": -99.0743855
+    },
+    {
+      "lat": 19.36035694,
+      "lon": -99.07441297
+    },
+    {
+      "lat": 19.36073172,
+      "lon": -99.07444608
+    },
+    {
+      "lat": 19.36095039,
+      "lon": -99.07444738
+    },
+    {
+      "lat": 19.36149622,
+      "lon": -99.07445058
+    },
+    {
+      "lat": 19.36190155,
+      "lon": -99.07448216
+    },
+    {
+      "lat": 19.36226923,
+      "lon": -99.07448862
+    },
+    {
+      "lat": 19.36252508,
+      "lon": -99.07448278
+    },
+    {
+      "lat": 19.36264749,
+      "lon": -99.0744866
+    },
+    {
+      "lat": 19.3632014,
+      "lon": -99.07450407
+    },
+    {
+      "lat": 19.36413031,
+      "lon": -99.07455828
+    },
+    {
+      "lat": 19.36414865,
+      "lon": -99.07455783
+    },
+    {
+      "lat": 19.36426169,
+      "lon": -99.07457035
+    },
+    {
+      "lat": 19.36496829,
+      "lon": -99.07461156
+    },
+    {
+      "lat": 19.3658042,
+      "lon": -99.07466178
+    },
+    {
+      "lat": 19.36602495,
+      "lon": -99.07467206
+    },
+    {
+      "lat": 19.36590497,
+      "lon": -99.07421599
+    },
+    {
+      "lat": 19.36580666,
+      "lon": -99.07382996
+    }
+  ],
+  "nodos": [
+    {
+      "id": "n1",
+      "lat": 19.36303853,
+      "lon": -99.07149774,
+      "x": 112.83,
+      "z": -146.64,
+      "nivel": 0,
+      "tipo": "acceso"
+    },
+    {
+      "id": "n2",
+      "lat": 19.36303443,
+      "lon": -99.07154554,
+      "x": 108.0,
+      "z": -146.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n3",
+      "lat": 19.3629467,
+      "lon": -99.07157395,
+      "x": 105.0,
+      "z": -136.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n4",
+      "lat": 19.36295254,
+      "lon": -99.07169692,
+      "x": 92.6,
+      "z": -136.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n5",
+      "lat": 19.36289835,
+      "lon": -99.07198942,
+      "x": 63.0,
+      "z": -129.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n6",
+      "lat": 19.36281095,
+      "lon": -99.07202775,
+      "x": 59.0,
+      "z": -119.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n7",
+      "lat": 19.36273088,
+      "lon": -99.07201961,
+      "x": 59.7,
+      "z": -110.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n8",
+      "lat": 19.36256821,
+      "lon": -99.07203402,
+      "x": 58.0,
+      "z": -91.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n9",
+      "lat": 19.36255713,
+      "lon": -99.07210123,
+      "x": 51.2,
+      "z": -90.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n10",
+      "lat": 19.36222153,
+      "lon": -99.07222205,
+      "x": 38.5,
+      "z": -51.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n11",
+      "lat": 19.36217052,
+      "lon": -99.07231542,
+      "x": 29.0,
+      "z": -45.7,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n12",
+      "lat": 19.36214563,
+      "lon": -99.07244783,
+      "x": 15.6,
+      "z": -42.4,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n13",
+      "lat": 19.36308411,
+      "lon": -99.07154629,
+      "x": 108.0,
+      "z": -151.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n14",
+      "lat": 19.36315389,
+      "lon": -99.07161868,
+      "x": 100.8,
+      "z": -159.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n15",
+      "lat": 19.36317372,
+      "lon": -99.0716824,
+      "x": 94.4,
+      "z": -161.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n16",
+      "lat": 19.36320921,
+      "lon": -99.07189797,
+      "x": 72.7,
+      "z": -164.4,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n17",
+      "lat": 19.3632256,
+      "lon": -99.07193785,
+      "x": 68.7,
+      "z": -166.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n18",
+      "lat": 19.36322717,
+      "lon": -99.07198544,
+      "x": 63.9,
+      "z": -166.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n19",
+      "lat": 19.36331275,
+      "lon": -99.07229491,
+      "x": 32.8,
+      "z": -174.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n20",
+      "lat": 19.36329464,
+      "lon": -99.07231049,
+      "x": 31.2,
+      "z": -172.5,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n21",
+      "lat": 19.36294094,
+      "lon": -99.07242013,
+      "x": 19.6,
+      "z": -132.2,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n22",
+      "lat": 19.36233561,
+      "lon": -99.07240114,
+      "x": 20.6,
+      "z": -64.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n23",
+      "lat": 19.36247859,
+      "lon": -99.07243499,
+      "x": 17.4,
+      "z": -80.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n24",
+      "lat": 19.36246638,
+      "lon": -99.07260228,
+      "x": 0.5,
+      "z": -78.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n25",
+      "lat": 19.36249912,
+      "lon": -99.07225099,
+      "x": 36.0,
+      "z": -83.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n26",
+      "lat": 19.36235947,
+      "lon": -99.07231826,
+      "x": 29.0,
+      "z": -67.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n27",
+      "lat": 19.36186195,
+      "lon": -99.07250303,
+      "x": 9.6,
+      "z": -10.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n28",
+      "lat": 19.36180668,
+      "lon": -99.07254779,
+      "x": 5.0,
+      "z": -3.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n29",
+      "lat": 19.36181631,
+      "lon": -99.07278576,
+      "x": -19.0,
+      "z": -4.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n30",
+      "lat": 19.36177752,
+      "lon": -99.07295363,
+      "x": -36.0,
+      "z": 1.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n31",
+      "lat": 19.36174661,
+      "lon": -99.0730919,
+      "x": -50.0,
+      "z": 5.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n32",
+      "lat": 19.361866,
+      "lon": -99.07316306,
+      "x": -57.0,
+      "z": -8.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n33",
+      "lat": 19.36185699,
+      "lon": -99.07321247,
+      "x": -62.0,
+      "z": -7.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n34",
+      "lat": 19.36184033,
+      "lon": -99.07324492,
+      "x": -65.3,
+      "z": -5.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n35",
+      "lat": 19.36187837,
+      "lon": -99.07305424,
+      "x": -46.0,
+      "z": -10.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n36",
+      "lat": 19.36197529,
+      "lon": -99.07303588,
+      "x": -44.0,
+      "z": -21.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n37",
+      "lat": 19.36201932,
+      "lon": -99.07302663,
+      "x": -43.0,
+      "z": -26.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n38",
+      "lat": 19.36208964,
+      "lon": -99.07300787,
+      "x": -41.0,
+      "z": -34.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n39",
+      "lat": 19.36208183,
+      "lon": -99.07293244,
+      "x": -33.4,
+      "z": -33.4,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n40",
+      "lat": 19.36164547,
+      "lon": -99.07271383,
+      "x": -12.0,
+      "z": 15.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n41",
+      "lat": 19.36152884,
+      "lon": -99.07267244,
+      "x": -8.0,
+      "z": 28.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n42",
+      "lat": 19.36149049,
+      "lon": -99.07266592,
+      "x": -7.4,
+      "z": 32.3,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n43",
+      "lat": 19.36146772,
+      "lon": -99.07270125,
+      "x": -11.0,
+      "z": 35.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n44",
+      "lat": 19.36135305,
+      "lon": -99.07271935,
+      "x": -13.0,
+      "z": 48.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n45",
+      "lat": 19.36124666,
+      "lon": -99.07274649,
+      "x": -15.9,
+      "z": 60.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n46",
+      "lat": 19.36122228,
+      "lon": -99.07278675,
+      "x": -20.0,
+      "z": 63.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n47",
+      "lat": 19.36112792,
+      "lon": -99.07277542,
+      "x": -19.0,
+      "z": 73.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n48",
+      "lat": 19.36091936,
+      "lon": -99.07274256,
+      "x": -16.0,
+      "z": 97.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n49",
+      "lat": 19.36082308,
+      "lon": -99.07278076,
+      "x": -20.0,
+      "z": 108.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n50",
+      "lat": 19.36076699,
+      "lon": -99.07285424,
+      "x": -27.5,
+      "z": 114.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n51",
+      "lat": 19.36072121,
+      "lon": -99.07291796,
+      "x": -34.0,
+      "z": 120.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n52",
+      "lat": 19.36070278,
+      "lon": -99.07316542,
+      "x": -59.0,
+      "z": 123.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n53",
+      "lat": 19.36163954,
+      "lon": -99.07280292,
+      "x": -21.0,
+      "z": 16.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n54",
+      "lat": 19.36159039,
+      "lon": -99.07287997,
+      "x": -28.85,
+      "z": 21.83,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n55",
+      "lat": 19.36141142,
+      "lon": -99.07233871,
+      "x": 25.5,
+      "z": 40.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n56",
+      "lat": 19.36132629,
+      "lon": -99.07209663,
+      "x": 49.8,
+      "z": 48.7,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n57",
+      "lat": 19.36170466,
+      "lon": -99.07257301,
+      "x": 2.3,
+      "z": 7.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n58",
+      "lat": 19.36137646,
+      "lon": -99.07235404,
+      "x": 23.9,
+      "z": 44.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n59",
+      "lat": 19.36178426,
+      "lon": -99.07227147,
+      "x": 32.85,
+      "z": -2.3,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n60",
+      "lat": 19.36172922,
+      "lon": -99.07200061,
+      "x": 60.1,
+      "z": 2.9,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n61",
+      "lat": 19.36162806,
+      "lon": -99.07167605,
+      "x": 92.7,
+      "z": 13.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n62",
+      "lat": 19.36174567,
+      "lon": -99.07201572,
+      "x": 58.6,
+      "z": 1.1,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n63",
+      "lat": 19.36165355,
+      "lon": -99.0720183,
+      "x": 58.2,
+      "z": 11.5,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n64",
+      "lat": 19.3615542,
+      "lon": -99.07169476,
+      "x": 90.7,
+      "z": 21.5,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n65",
+      "lat": 19.36129006,
+      "lon": -99.07177799,
+      "x": 81.9,
+      "z": 51.6,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n66",
+      "lat": 19.36107025,
+      "lon": -99.07183415,
+      "x": 75.9,
+      "z": 76.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n67",
+      "lat": 19.36103757,
+      "lon": -99.07178411,
+      "x": 80.9,
+      "z": 80.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n68",
+      "lat": 19.36097068,
+      "lon": -99.07124011,
+      "x": 135.696,
+      "z": 85.619,
+      "nivel": 0,
+      "tipo": "acceso"
+    },
+    {
+      "id": "n69",
+      "lat": 19.36099489,
+      "lon": -99.07132367,
+      "x": 127.3,
+      "z": 83.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n70",
+      "lat": 19.36101105,
+      "lon": -99.07135662,
+      "x": 124.0,
+      "z": 81.5,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n71",
+      "lat": 19.3610315,
+      "lon": -99.07146593,
+      "x": 113.0,
+      "z": 79.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n72",
+      "lat": 19.36102097,
+      "lon": -99.07206034,
+      "x": 53.0,
+      "z": 83.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n73",
+      "lat": 19.36106215,
+      "lon": -99.07220662,
+      "x": 38.3,
+      "z": 78.9,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n74",
+      "lat": 19.3610846,
+      "lon": -99.07237641,
+      "x": 21.2,
+      "z": 77.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n75",
+      "lat": 19.36126235,
+      "lon": -99.07212044,
+      "x": 47.3,
+      "z": 56.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n76",
+      "lat": 19.36110799,
+      "lon": -99.07217164,
+      "x": 41.9,
+      "z": 73.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n77",
+      "lat": 19.36082281,
+      "lon": -99.07215448,
+      "x": 43.2,
+      "z": 105.7,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n78",
+      "lat": 19.36058446,
+      "lon": -99.07221333,
+      "x": 36.9,
+      "z": 132.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n79",
+      "lat": 19.36062023,
+      "lon": -99.07232981,
+      "x": 25.2,
+      "z": 129.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n80",
+      "lat": 19.36068607,
+      "lon": -99.07260529,
+      "x": -2.5,
+      "z": 122.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n81",
+      "lat": 19.36079651,
+      "lon": -99.07200247,
+      "x": 58.5,
+      "z": 108.1,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n82",
+      "lat": 19.36084362,
+      "lon": -99.07227469,
+      "x": 31.1,
+      "z": 103.8,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n83",
+      "lat": 19.36074489,
+      "lon": -99.07229204,
+      "x": 29.2,
+      "z": 115.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n84",
+      "lat": 19.36070868,
+      "lon": -99.07232321,
+      "x": 26.0,
+      "z": 119.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n85",
+      "lat": 19.360394,
+      "lon": -99.07243343,
+      "x": 14.4,
+      "z": 155.1,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n86",
+      "lat": 19.36015694,
+      "lon": -99.07250419,
+      "x": 6.9,
+      "z": 182.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n87",
+      "lat": 19.3599919,
+      "lon": -99.07258099,
+      "x": -1.1,
+      "z": 201.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n88",
+      "lat": 19.36104221,
+      "lon": -99.07442293,
+      "x": -185.386,
+      "z": 89.399,
+      "nivel": 0,
+      "tipo": "acceso"
+    },
+    {
+      "id": "n89",
+      "lat": 19.36102199,
+      "lon": -99.07424043,
+      "x": -167.0,
+      "z": 91.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n90",
+      "lat": 19.36100069,
+      "lon": -99.07386355,
+      "x": -129.0,
+      "z": 92.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n91",
+      "lat": 19.3610004,
+      "lon": -99.07380112,
+      "x": -122.7,
+      "z": 91.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n92",
+      "lat": 19.36096211,
+      "lon": -99.07363506,
+      "x": -106.0,
+      "z": 95.5,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n93",
+      "lat": 19.36090933,
+      "lon": -99.07354012,
+      "x": -96.5,
+      "z": 101.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n94",
+      "lat": 19.36085471,
+      "lon": -99.07333616,
+      "x": -76.0,
+      "z": 106.5,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n95",
+      "lat": 19.36082526,
+      "lon": -99.07322275,
+      "x": -64.6,
+      "z": 109.4,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n96",
+      "lat": 19.36075298,
+      "lon": -99.07318203,
+      "x": -60.6,
+      "z": 117.4,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n97",
+      "lat": 19.36084229,
+      "lon": -99.0731477,
+      "x": -57.0,
+      "z": 107.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n98",
+      "lat": 19.36088849,
+      "lon": -99.07312362,
+      "x": -54.5,
+      "z": 101.9,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n99",
+      "lat": 19.36121859,
+      "lon": -99.0738034,
+      "x": -122.6,
+      "z": 67.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n100",
+      "lat": 19.36126436,
+      "lon": -99.07379319,
+      "x": -121.5,
+      "z": 62.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n101",
+      "lat": 19.3612985,
+      "lon": -99.07375307,
+      "x": -117.4,
+      "z": 58.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n102",
+      "lat": 19.36140224,
+      "lon": -99.07367238,
+      "x": -109.1,
+      "z": 46.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n103",
+      "lat": 19.36144585,
+      "lon": -99.07381177,
+      "x": -123.1,
+      "z": 41.6,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n104",
+      "lat": 19.36101663,
+      "lon": -99.07354074,
+      "x": -96.4,
+      "z": 89.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n105",
+      "lat": 19.36108166,
+      "lon": -99.07352289,
+      "x": -94.5,
+      "z": 81.6,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n106",
+      "lat": 19.36112125,
+      "lon": -99.07348682,
+      "x": -90.8,
+      "z": 77.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n107",
+      "lat": 19.36142071,
+      "lon": -99.0733724,
+      "x": -78.8,
+      "z": 42.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n108",
+      "lat": 19.36132997,
+      "lon": -99.07306781,
+      "x": -48.2,
+      "z": 51.9,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n109",
+      "lat": 19.3612706,
+      "lon": -99.07285387,
+      "x": -26.7,
+      "z": 57.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n110",
+      "lat": 19.36145582,
+      "lon": -99.07349581,
+      "x": -91.2,
+      "z": 39.3,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n111",
+      "lat": 19.36150554,
+      "lon": -99.07363231,
+      "x": -104.9,
+      "z": 34.2,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n112",
+      "lat": 19.36057902,
+      "lon": -99.07312293,
+      "x": -54.9,
+      "z": 136.8,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n113",
+      "lat": 19.36060542,
+      "lon": -99.07322441,
+      "x": -65.1,
+      "z": 134.2,
+      "nivel": 0,
+      "tipo": "entrada"
+    },
+    {
+      "id": "n114",
+      "lat": 19.36055079,
+      "lon": -99.07315422,
+      "x": -58.1,
+      "z": 140.1,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n115",
+      "lat": 19.36040247,
+      "lon": -99.07320055,
+      "x": -63.0,
+      "z": 157.0,
+      "nivel": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "n116",
+      "lat": 19.3602535,
+      "lon": -99.07325381,
+      "x": -68.6,
+      "z": 174.0,
+      "nivel": 0,
+      "tipo": "entrada"
+    }
+  ],
+  "aristas": [
+    {
+      "de": "n1",
+      "a": "n2",
+      "metros": 5.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n2",
+      "a": "n3",
+      "metros": 10.2,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n3",
+      "a": "n4",
+      "metros": 12.92,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n4",
+      "a": "n5",
+      "metros": 31.27,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n5",
+      "a": "n6",
+      "metros": 10.52,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n6",
+      "a": "n7",
+      "metros": 8.94,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n7",
+      "a": "n8",
+      "metros": 18.15,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n8",
+      "a": "n9",
+      "metros": 7.16,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n9",
+      "a": "n10",
+      "metros": 39.41,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n10",
+      "a": "n11",
+      "metros": 11.32,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n11",
+      "a": "n12",
+      "metros": 14.16,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n2",
+      "a": "n13",
+      "metros": 5.52,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n13",
+      "a": "n14",
+      "metros": 10.86,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n14",
+      "a": "n15",
+      "metros": 7.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n15",
+      "a": "n16",
+      "metros": 22.96,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n16",
+      "a": "n17",
+      "metros": 4.56,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n17",
+      "a": "n18",
+      "metros": 5.0,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n18",
+      "a": "n19",
+      "metros": 33.83,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n19",
+      "a": "n20",
+      "metros": 2.59,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n20",
+      "a": "n21",
+      "metros": 40.98,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n12",
+      "a": "n22",
+      "metros": 21.69,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n22",
+      "a": "n23",
+      "metros": 16.29,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n23",
+      "a": "n24",
+      "metros": 17.6,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n9",
+      "a": "n25",
+      "metros": 16.98,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n25",
+      "a": "n26",
+      "metros": 17.06,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n26",
+      "a": "n22",
+      "metros": 9.09,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n11",
+      "a": "n26",
+      "metros": 21.01,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n12",
+      "a": "n27",
+      "metros": 32.07,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n27",
+      "a": "n28",
+      "metros": 7.73,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n28",
+      "a": "n29",
+      "metros": 24.99,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n29",
+      "a": "n30",
+      "metros": 18.13,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n30",
+      "a": "n31",
+      "metros": 14.91,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n31",
+      "a": "n32",
+      "metros": 15.23,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n32",
+      "a": "n33",
+      "metros": 5.28,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n33",
+      "a": "n34",
+      "metros": 3.88,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n31",
+      "a": "n35",
+      "metros": 15.17,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n35",
+      "a": "n36",
+      "metros": 10.95,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n36",
+      "a": "n37",
+      "metros": 4.99,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n37",
+      "a": "n38",
+      "metros": 8.06,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n38",
+      "a": "n39",
+      "metros": 7.96,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n29",
+      "a": "n40",
+      "metros": 20.44,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n40",
+      "a": "n41",
+      "metros": 13.68,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n41",
+      "a": "n42",
+      "metros": 4.32,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n42",
+      "a": "n43",
+      "metros": 4.49,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n43",
+      "a": "n44",
+      "metros": 12.89,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n44",
+      "a": "n45",
+      "metros": 12.17,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n45",
+      "a": "n46",
+      "metros": 5.02,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n46",
+      "a": "n47",
+      "metros": 10.56,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n47",
+      "a": "n48",
+      "metros": 23.45,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n48",
+      "a": "n49",
+      "metros": 11.43,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n49",
+      "a": "n50",
+      "metros": 9.92,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n50",
+      "a": "n51",
+      "metros": 8.4,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n51",
+      "a": "n52",
+      "metros": 26.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n40",
+      "a": "n53",
+      "metros": 9.37,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n53",
+      "a": "n54",
+      "metros": 9.76,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n42",
+      "a": "n55",
+      "metros": 35.43,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n55",
+      "a": "n56",
+      "metros": 27.1,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n27",
+      "a": "n57",
+      "metros": 18.97,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n57",
+      "a": "n42",
+      "metros": 25.73,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n55",
+      "a": "n58",
+      "metros": 4.21,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n27",
+      "a": "n59",
+      "metros": 25.78,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n59",
+      "a": "n60",
+      "metros": 29.07,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n60",
+      "a": "n61",
+      "metros": 35.86,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n60",
+      "a": "n62",
+      "metros": 2.42,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n60",
+      "a": "n63",
+      "metros": 8.62,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n61",
+      "a": "n64",
+      "metros": 8.44,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n64",
+      "a": "n65",
+      "metros": 30.64,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n65",
+      "a": "n66",
+      "metros": 25.14,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n66",
+      "a": "n67",
+      "metros": 6.38,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n68",
+      "a": "n69",
+      "metros": 9.17,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n69",
+      "a": "n70",
+      "metros": 3.9,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n70",
+      "a": "n71",
+      "metros": 11.69,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n71",
+      "a": "n67",
+      "metros": 33.39,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n67",
+      "a": "n72",
+      "metros": 29.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n72",
+      "a": "n73",
+      "metros": 16.01,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n73",
+      "a": "n74",
+      "metros": 17.99,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n74",
+      "a": "n47",
+      "metros": 42.14,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n56",
+      "a": "n75",
+      "metros": 7.54,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n75",
+      "a": "n76",
+      "metros": 17.98,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n76",
+      "a": "n73",
+      "metros": 6.28,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n72",
+      "a": "n77",
+      "metros": 24.15,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n77",
+      "a": "n78",
+      "metros": 27.21,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n78",
+      "a": "n79",
+      "metros": 12.85,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n79",
+      "a": "n80",
+      "metros": 29.81,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n80",
+      "a": "n50",
+      "metros": 27.62,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n77",
+      "a": "n81",
+      "metros": 16.21,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n73",
+      "a": "n82",
+      "metros": 25.33,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n82",
+      "a": "n83",
+      "metros": 11.13,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n83",
+      "a": "n84",
+      "metros": 5.19,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n84",
+      "a": "n79",
+      "metros": 9.86,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n79",
+      "a": "n85",
+      "metros": 27.4,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n85",
+      "a": "n86",
+      "metros": 27.39,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n86",
+      "a": "n87",
+      "metros": 20.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n88",
+      "a": "n89",
+      "metros": 19.28,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n89",
+      "a": "n90",
+      "metros": 39.61,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n90",
+      "a": "n91",
+      "metros": 6.55,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n91",
+      "a": "n92",
+      "metros": 17.93,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n92",
+      "a": "n93",
+      "metros": 11.56,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n93",
+      "a": "n94",
+      "metros": 22.24,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n94",
+      "a": "n95",
+      "metros": 12.34,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n95",
+      "a": "n96",
+      "metros": 9.1,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n96",
+      "a": "n52",
+      "metros": 5.85,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n96",
+      "a": "n97",
+      "metros": 10.56,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n97",
+      "a": "n98",
+      "metros": 5.72,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n91",
+      "a": "n99",
+      "metros": 24.26,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n99",
+      "a": "n100",
+      "metros": 5.2,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n100",
+      "a": "n101",
+      "metros": 5.67,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n101",
+      "a": "n102",
+      "metros": 14.31,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n102",
+      "a": "n103",
+      "metros": 15.41,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n93",
+      "a": "n104",
+      "metros": 11.93,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n104",
+      "a": "n105",
+      "metros": 7.47,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n105",
+      "a": "n106",
+      "metros": 5.81,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n106",
+      "a": "n107",
+      "metros": 35.4,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n107",
+      "a": "n108",
+      "metros": 33.51,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n108",
+      "a": "n109",
+      "metros": 23.39,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n109",
+      "a": "n45",
+      "metros": 11.58,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n107",
+      "a": "n110",
+      "metros": 13.52,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n110",
+      "a": "n111",
+      "metros": 15.35,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n111",
+      "a": "n102",
+      "metros": 12.23,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n52",
+      "a": "n112",
+      "metros": 14.47,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n112",
+      "a": "n113",
+      "metros": 11.04,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n112",
+      "a": "n114",
+      "metros": 4.54,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n114",
+      "a": "n115",
+      "metros": 17.19,
+      "tipo": "exterior",
+      "accesible": false
+    },
+    {
+      "de": "n115",
+      "a": "n116",
+      "metros": 17.48,
+      "tipo": "exterior",
+      "accesible": false
+    }
+  ],
+  "destinos": [
+    {
+      "id": "ACCESO_PEATONAL_CASETA_4",
+      "nombre": "Caseta 4 · Michoacán",
+      "nodo": "n1",
+      "referencia": "Acceso de Michoacán. Sigue el paso peatonal habilitado junto al estacionamiento."
+    },
+    {
+      "id": "ACCESO_PEATONAL_NAO",
+      "nombre": "NAO · La Purísima",
+      "nodo": "n68",
+      "referencia": "Acceso peatonal oriente por La Purísima y calle 8. Verifica el control de ingreso."
+    },
+    {
+      "id": "ACCESO_PEATONAL_CASETA_6",
+      "nombre": "Caseta 6 · San Rafael Atlixco",
+      "nodo": "n88",
+      "referencia": "Inicio interior del acceso peatonal de Ferrocarril San Rafael Atlixco. Verifica el control de ingreso."
+    },
+    {
+      "id": "A",
+      "nombre": "A · Rectoría",
+      "nodo": "n81",
+      "referencia": "Ubica la entrada en la fachada poniente de Rectoría, entre los dos espejos de agua."
+    },
+    {
+      "id": "B",
+      "nombre": "B · Aulas",
+      "nodo": "n44",
+      "referencia": "Busca el extremo poniente de B junto al eje de las explanadas."
+    },
+    {
+      "id": "TEATRO_FUEGO_NUEVO",
+      "nombre": "Teatro del Fuego Nuevo",
+      "nodo": "n58",
+      "referencia": "Busca la puerta amarilla bajo la marquesina de la fachada norte de B, en planta baja."
+    },
+    {
+      "id": "C",
+      "nombre": "C · Aulas",
+      "nodo": "n63",
+      "referencia": "La ruta llega a la fachada de C desde el andador entre los edificios C y D."
+    },
+    {
+      "id": "D",
+      "nombre": "D · Aulas",
+      "nodo": "n62",
+      "referencia": "La ruta llega a la fachada de D desde el andador entre los edificios C y D."
+    },
+    {
+      "id": "E",
+      "nombre": "E · Aulas",
+      "nodo": "n39",
+      "referencia": "Identifica el frente de E desde el borde de la explanada de F."
+    },
+    {
+      "id": "F",
+      "nombre": "F · CSH",
+      "nodo": "n34",
+      "referencia": "Ubica la fachada de F desde el andador de su explanada."
+    },
+    {
+      "id": "G",
+      "nombre": "G · Sala Cuicacalli",
+      "nodo": "n54",
+      "referencia": "Desde la explanada localiza el pórtico de la Sala Cuicacalli."
+    },
+    {
+      "id": "H",
+      "nombre": "H · CSH",
+      "nodo": "n65",
+      "referencia": "Ubica la fachada de H desde el andador de su costado poniente."
+    },
+    {
+      "id": "I",
+      "nombre": "I · Laboratorio central",
+      "nodo": "n103",
+      "referencia": "Ubica el Laboratorio central desde el paso exterior en el costado de I."
+    },
+    {
+      "id": "L",
+      "nombre": "L · Biblioteca",
+      "nodo": "n98",
+      "referencia": "Desde la plaza entre L y T busca el pórtico de la Biblioteca."
+    },
+    {
+      "id": "M",
+      "nombre": "M · Servicios",
+      "nodo": "n21",
+      "referencia": "Ubica el edificio de Servicios en el paso transversal del conjunto M. Se propone un rodeo por el norte."
+    },
+    {
+      "id": "M_CAF",
+      "nombre": "M · Cafetería",
+      "nodo": "n24",
+      "referencia": "Llegada exterior junto a la Cafetería, desde la Plaza del Estudiante."
+    },
+    {
+      "id": "P",
+      "nombre": "P · Posgrado",
+      "nodo": "n100",
+      "referencia": "Ubica el edificio de Posgrado desde el andador del lado de I."
+    },
+    {
+      "id": "R",
+      "nombre": "R · CBS y CBI",
+      "nodo": "n85",
+      "referencia": "Busca la fachada de R en el andador que baja de la explanada de Rectoría."
+    },
+    {
+      "id": "T",
+      "nombre": "T · Carlos Graef · CBI",
+      "nodo": "n113",
+      "referencia": "Desde la plaza de la Biblioteca sigue el andador frente al extremo oriente de T."
+    },
+    {
+      "id": "AT",
+      "nombre": "AT · Anexo CBI",
+      "nodo": "n116",
+      "referencia": "Ubica el extremo oriente de AT junto al andador que sale de la plaza de la Biblioteca."
+    },
+    {
+      "id": "AS",
+      "nombre": "AS · Anexo CBS",
+      "nodo": "n87",
+      "referencia": "Ubica el anexo en el andador que pasa por el costado de R."
+    },
+    {
+      "id": "EXPLANADA_F",
+      "nombre": "Explanada de F",
+      "nodo": "n29",
+      "referencia": "Cruce de la explanada frente a F y el eje hacia la Sala Cuicacalli."
+    },
+    {
+      "id": "PLAZA_BIBLIOTECA",
+      "nombre": "Plaza de la Biblioteca",
+      "nodo": "n52",
+      "referencia": "Explanada exterior compartida por la Biblioteca y el edificio T."
+    },
+    {
+      "id": "PLAZA_ESTUDIANTE",
+      "nombre": "Plaza del Estudiante",
+      "nodo": "n23",
+      "referencia": "Espacio abierto a un lado del edificio de la Cafetería."
+    },
+    {
+      "id": "EXPLANADA_PRINCIPAL",
+      "nombre": "Explanada principal",
+      "nodo": "n82",
+      "referencia": "Espacio abierto entre Rectoría, la Biblioteca y B."
+    }
+  ]
+}
