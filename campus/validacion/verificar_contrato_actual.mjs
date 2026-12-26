@@ -27,7 +27,11 @@ assert.deepEqual(JSON.parse(await read('campus_base.json')),ORIGINAL,'Base incom
 assert.deepEqual(net,BASE_ROUTES,'Portátil/red incorporada obsoletos');assert.deepEqual(geo,ROUTE_GEO);
 assert.deepEqual(routeIssues(net,data,geo),[],'Rutas cortan obstáculos canónicos o tienen datos inválidos');
 assert.ok(net.nodos.length>=115&&net.aristas.length>=120);
-assert.equal(net.destinos.filter(d=>!d.edificio).length,32);
+const exteriores = net.destinos.filter(d => !d.edificio);
+assert.equal(exteriores.length, 36);
+for (const id of ['AJEDREZ_HO', 'AJEDREZ_HP', 'PIEL_DEL_MAR', 'JARDINERA_WPR']) {
+  assert.ok(exteriores.some(d => d.id === id && d.referencia), 'Falta referencia de llegada a ' + id);
+}
 assert.ok(net.perimetro?.length>=3,'Falta el límite para iniciar rutas desde el GPS');
 assert.ok(net.destinos.some(d=>d.edificio==='G'&&d.id==='G302-A'));
 assert.ok(net.destinos.some(d=>d.edificio==='T'&&d.id==='T_CSE'));

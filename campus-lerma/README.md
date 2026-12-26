@@ -1,5 +1,11 @@
 # UAM Lerma · visor y editor 2D/3D
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/lerma/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Explanada de G, canchas y Los Capulines
 
 La cámara «SOY uam · detalle» muestra las seis letras macizas, el zócalo violeta, el borde de la plaza y los atrios de vidrio de la fachada larga. En las canchas bajo el arco se distinguen los tableros suspendidos y las marcas de voleibol. Al sur, el suelo y las copas distinguen el manchón de capulines del arbolado más abierto. El selector de A2 incluye la equivalencia de los laboratorios G12 y G17.

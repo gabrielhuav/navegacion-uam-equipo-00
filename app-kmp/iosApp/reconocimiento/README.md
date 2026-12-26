@@ -32,4 +32,4 @@ Cada consulta excluyó todas las referencias de su grupo. Una segunda exclusión
 
 El umbral de T incluido en la galería es 0,8708294. I, G, W, P2 y `otro` siguen compitiendo al comparar la imagen. La evaluación no encontró un umbral estable para las otras cuatro clases, de modo que el reconocimiento por cámara confirma únicamente T. Los demás destinos siguen disponibles en Ruta. Sin aplicar umbrales, el promedio de tres fotos acertó 64 de 118 consultas.
 
-La evaluación se ejecutó en macOS con fotos del curso. Queda por medir el reconocimiento frente al edificio en iPhone y el efecto de la votación sobre siete cuadros de cámara.
+La evaluación se ejecutó en macOS con fotos del curso. En una copia de prueba de la compilación 14 se contrastaron la votación y la apertura de la ruta. El iPhone propuso T con una imagen del curso y abrió la ruta manual desde Puerta 2. Una foto de G no activó la confirmación. En simulador también se comprobó el rechazo con poca luz. Falta repetir el ensayo en campo, con la cámara frente a T, y medir la precisión de la votación en condiciones reales. [Registro de las versiones públicas](../../../docs/publicacion/0.6.1/PUBLICACION.md)

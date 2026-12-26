@@ -6,11 +6,9 @@ import platform.Foundation.NSBundle
 import platform.Foundation.NSData
 import platform.Foundation.dataWithContentsOfFile
 
-private val redesIOS by lazy {
-    Unidad.entries.mapNotNull { sede -> cargarRedEmpaquetada(sede)?.let { sede to it } }.toMap()
-}
+private val redesIOS = Unidad.entries.associateWith { sede -> lazy { cargarRedEmpaquetada(sede) } }
 
-fun cargarRedIOS(sede: Unidad): Red? = redesIOS[sede]
+fun cargarRedIOS(sede: Unidad): Red? = redesIOS[sede]?.value
 
 @OptIn(ExperimentalForeignApi::class)
 private fun cargarRedEmpaquetada(sede: Unidad): Red? {

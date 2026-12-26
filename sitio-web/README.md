@@ -1,6 +1,10 @@
 # Mapas web en GitHub Pages
 
-La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone el plano, el GLB marcado, la georreferencia y el entorno. Su enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
+En cada unidad pulsa **Ruta**, selecciona origen y destino y elige **Trazar**. El visor dibuja el camino en el PNG y el modelo 3D. El cálculo es local, con `rutas.mjs` y `rutas.json`. El navegador usa orígenes manuales. La app móvil en desarrollo permite además iniciar con el GPS. Las tiendas 0.6.1 solo ofrecen rutas en Azcapotzalco.
+
+El [comparador de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) lee `docs/auditoria-rutas/`. Si cambia una red, regenera sus datos con `node auditar-rutas.mjs --escribir` antes de construir. [Auditoría y reproducción](../docs/AUDITORIA_RUTAS.md)
+
+La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone el plano, el GLB marcado, la georreferencia, la red peatonal y el entorno de la misma revisión. Su enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
 
 | Unidad | Visor 2D y 3D compartido | Visor completo |
 |---|---|---|
@@ -10,7 +14,7 @@ La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equ
 | Lerma | `mapas/ios/lerma/` | `mapas/lerma/` |
 | Xochimilco | `mapas/ios/xochimilco/` | `mapas/xochimilco/` |
 
-El sitio se sirve desde la rama `gh-pages`. Su raíz tiene la página de la app y `privacidad.html`, que es la política enlazada desde Google Play. La publicación de los mapas sólo reemplaza la carpeta `mapas/`.
+El sitio se sirve desde la rama `gh-pages`. Su raíz contiene la página de soporte, los botones de `tiendas/`, `privacidad.html` para Android y `privacidad-ios.html` para iOS. La publicación de los mapas sólo reemplaza la carpeta `mapas/`.
 
 Xcode y GitHub Pages leen [el mismo manifiesto](../app-kmp/iosApp/recursos-campus.tsv) y copian los archivos canónicos byte a byte. La vista principal comparte también el renderizador 3D con iOS. Los cambios de modelo se distribuyen al reconstruir Pages y al instalar o publicar una nueva compilación de iOS.
 
@@ -41,4 +45,6 @@ node sitio-web/servir.mjs
 
 La vista previa queda en <http://127.0.0.1:8790/navegacion-uam-equipo-00/mapas/>, con la misma ruta base que el sitio publicado.
 
-Al integrar un cambio en `main`, el flujo [`pages.yml`](../.github/workflows/pages.yml) comprueba el sitio y actualiza `mapas/` en `gh-pages`. Si cambias el `app.js` de una unidad, reconstruye antes su visor autónomo con `node build.mjs`: el comprobador falla cuando no coinciden.
+El código de esta revisión vive en `fix/ios-campus-0.6.1-15`. Desde esa rama, comprueba que la copia de `origin/gh-pages` esté limpia y actualizada, ejecuta `node sitio-web/construir.mjs /ruta/a/la/copia/mapas` y revisa su diff. **El constructor vacía el destino**. Usa solo la subcarpeta `mapas/`.
+
+Cuando se integre en `main`, el flujo [`pages.yml`](../.github/workflows/pages.yml) comprueba el sitio y actualiza `mapas/` en `gh-pages`. Si cambias el `app.js` de una unidad, reconstruye antes su visor autónomo con `node build.mjs`: el comprobador falla cuando no coinciden.

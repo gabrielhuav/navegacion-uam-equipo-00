@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { UNIDADES, construir } from './construir.mjs';
 import { ALTO_PIE, leerPlano } from './auditoria-png.mjs';
 
@@ -20,6 +20,34 @@ const leer = async (...partes) => lf(await fs.readFile(path.join(...partes), 'ut
 const salida = await fs.mkdtemp(path.join(os.tmpdir(), 'mapas-uam-'));
 const appIOS = path.join(raiz, 'app-kmp', 'iosApp');
 const puedeEmpaquetar = process.platform !== 'win32';
+
+// Contrasta Dijkstra con Floyd–Warshall para todos los pares seleccionables en el visor.
+function verificarTrayectos(red, rutaMasCorta) {
+  const indices = new Map(red.nodos.map((nodo, i) => [nodo.id, i]));
+  const dist = red.nodos.map((_, i) => red.nodos.map((_, j) => i === j ? 0 : Infinity));
+  for (const { de, a, metros } of red.aristas) {
+    const i = indices.get(de), j = indices.get(a);
+    dist[i][j] = dist[j][i] = Math.min(dist[i][j], metros);
+  }
+  for (let k = 0; k < dist.length; k++) {
+    for (const fila of dist) {
+      for (let j = 0; j < dist.length; j++) fila[j] = Math.min(fila[j], fila[k] + dist[k][j]);
+    }
+  }
+  const origenes = red.destinos.filter(d => !d.edificio);
+  assert.ok(origenes.some(d => d.id.startsWith('ACCESO_')), red.unidad + ' sin acceso');
+  for (const origen of origenes) {
+    for (const destino of red.destinos) {
+      if (origen === destino) continue;
+      const caso = `${red.unidad}: ${origen.id} → ${destino.id}`;
+      const ruta = rutaMasCorta(red, origen.nodo, destino.nodo);
+      const minima = dist[indices.get(origen.nodo)][indices.get(destino.nodo)];
+      assert.ok(ruta && Math.abs(ruta.metros - minima) < 1e-8, caso);
+      assert.equal(ruta.nodos[0].id, origen.nodo, caso);
+      assert.equal(ruta.nodos.at(-1).id, destino.nodo, caso);
+    }
+  }
+}
 
 async function verificarAuditoria() {
   const origen = path.join(raiz, 'docs', 'auditoria-500-zonas');
@@ -74,6 +102,7 @@ try {
   await construir(salida);
   assert.deepEqual(UNIDADES.map(({ slug }) => slug),
     ['azcapotzalco', 'cuajimalpa', 'iztapalapa', 'lerma', 'xochimilco']);
+  const { rutaMasCorta, puntoEnPlano } = await import(pathToFileURL(path.join(salida, 'ios', 'rutas.mjs')));
   // En Windows se comprueba Pages directamente con los canónicos. CI también ejecuta el empaquetado POSIX.
   if (puedeEmpaquetar) {
     execFileSync('/bin/sh', [path.join(appIOS, 'copiar-recursos.sh')], {
@@ -121,7 +150,27 @@ try {
     assert.ok(vistaIOS.includes('copyright @gabrielhuav'));
     const publicos = recursos.filter(r => r.publico).map(r => r.archivo);
     assert.deepEqual(publicos.sort(), ['entorno-movil.json', 'georreferencia.json', 'modelo.glb', 'plano_2d.png',
-      ...(slug === 'azcapotzalco' ? ['rutas.json'] : [])].sort(), donde + 'recursos públicos incompletos');
+      'rutas.json'], donde + 'recursos públicos incompletos');
+    const red = JSON.parse(await leer(ios, 'rutas.json'));
+    const geo = JSON.parse(await leer(ios, 'georreferencia.json'));
+    assert.equal(red.unidad, slug);
+    verificarTrayectos(red, rutaMasCorta);
+    // Comprueba que la proyección de la ruta sobre el PNG coincide con la traza X/Z del GLB.
+    const marco = JSON.parse(await leer(raiz, carpeta, 'campus_editado.json')).unit?.plan
+      ?? { xMin: -390, zMin: -150, pxPorMetro: 2 };
+    for (const nodo of red.nodos) {
+      const [x, y] = puntoEnPlano(geo, nodo);
+      assert.ok(Math.abs(x - (nodo.x - marco.xMin) * marco.pxPorMetro) < 1 &&
+        Math.abs(y - (nodo.z - marco.zMin) * marco.pxPorMetro) < 1, donde + nodo.id + ' desalineado');
+    }
+    if (slug === 'azcapotzalco') {
+      const nodo = id => red.destinos.find(d => d.id === id).nodo;
+      const ruta = rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('T'));
+      assert.deepEqual([Math.trunc(ruta.metros), ruta.minutos], [921, 13]);
+      assert.ok(rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('I')).escaleras);
+    } else {
+      assert.equal(red.aproximada, true);
+    }
     assert.deepEqual((await fs.readdir(ios)).sort(), ['index.html', ...publicos].sort());
     if (puedeEmpaquetar) {
       assert.deepEqual((await fs.readdir(paquete)).sort(), [...publicos, 'modelo_sin_marca.glb', 'plano_2d_sin_marca.png'].sort());
@@ -148,10 +197,26 @@ try {
   // Los enlaces relativos de la portada existen dentro del sitio.
   const portada = await leer(salida, 'index.html');
   const enlaces = [...portada.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !/^(https?:|mailto:|\.\.\/)/.test(h));
-  assert.deepEqual(enlaces.sort(), [...UNIDADES.map(u => 'ios/' + u.slug + '/'), 'auditoria/'].sort(), 'La portada debe enlazar el visor compartido de las cinco unidades y su auditoría');
+  assert.deepEqual(enlaces.sort(), [...UNIDADES.map(u => 'ios/' + u.slug + '/'), 'auditoria/', 'rutas/'].sort(), 'La portada debe enlazar el visor compartido de las cinco unidades y su auditoría');
   for (const enlace of enlaces) await fs.access(path.join(salida, enlace, 'index.html'));
   assert.ok(portada.includes('copyright @gabrielhuav'), 'La portada muestra el aviso');
   await verificarAuditoria();
+  const atlas = JSON.parse(await leer(salida, 'rutas', 'datos.json'));
+  assert.deepEqual(atlas.unidades.map(u => u.slug), UNIDADES.map(u => u.slug));
+  assert.equal((await leer(salida, 'rutas', 'zonas.csv')).trim().split('\n').length, 501);
+  assert.equal((await leer(salida, 'rutas', 'referencias.csv')).trim().split('\n').length, 501);
+  await fs.access(path.join(salida, 'rutas', 'mapa.mjs'));
+  for (const u of atlas.unidades) {
+    const red = JSON.parse(await leer(salida, 'ios', u.slug, 'rutas.json'));
+    assert.equal(u.sha256, createHash('sha256').update(JSON.stringify(red)).digest('hex'),
+      'Vuelve a generar la auditoría de ' + u.nombre);
+    assert.equal(u.referenciasVisuales.length, 100);
+    assert.equal(u.zonas.length, 100);
+    assert.ok(u.zonas.every(z => z.predio && z.limites.length === 4));
+    assert.equal(new Set(u.zonas.map(z => z.id)).size, 100);
+    assert.equal(u.zonas.flatMap(z => z.despues.destinos).length, red.destinos.length);
+    assert.equal(u.trazosDespues.length, red.aristas.length);
+  }
 
   console.log(`Sitio de mapas correcto: ${UNIDADES.length} unidades, aviso fijo, recursos de iOS y atlas de 500 zonas.`);
 } finally {

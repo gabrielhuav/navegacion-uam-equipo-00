@@ -1,5 +1,6 @@
 import { configurarCampus3D } from './visor/visor.mjs';
 import { consultaMeteo, lluviaActual } from './visor/clima.mjs';
+import { activarPlanificador, puntoEnPlano } from './rutas.mjs';
 
 const id = nombre => document.getElementById(nombre);
 const { sede, titulo } = document.body.dataset;
@@ -15,19 +16,53 @@ const sign = Math.sign(ax * (sur[0] - origen[0]) / geo.alto - bx * (este[0] - or
 const norma = Math.hypot(ax, bx);
 const norte = [-bx * sign / norma, ax * sign / norma];
 const panelPlano = id('panelPlano');
-const plano = id('plano');
 const giroPlano = Math.atan2(-norte[0], -norte[1]);
-const coseno = Math.abs(Math.cos(giroPlano)), seno = Math.abs(Math.sin(giroPlano));
-const anchoGirado = geo.ancho * coseno + geo.alto * seno;
-const altoGirado = geo.ancho * seno + geo.alto * coseno;
+const coseno = Math.cos(giroPlano), seno = Math.sin(giroPlano);
+const esquinas = [[0, 0], [geo.ancho, 0], [0, geo.alto], [geo.ancho, geo.alto]];
+const colorRuta = {
+  azcapotzalco:'#cd032e', cuajimalpa:'#f08200', iztapalapa:'#57a519', lerma:'#ad25a8', xochimilco:'#0072ce',
+}[sede];
+let puntos2D = [], puntos3D = [], acercarRuta = false, reinicio = 0;
+id('plano').setAttribute('width', geo.ancho);
+id('plano').setAttribute('height', geo.alto);
+id('orientacion').setAttribute('transform', `rotate(${giroPlano * 180 / Math.PI})`);
+id('lineaRuta').setAttribute('stroke', colorRuta);
+id('finRuta').setAttribute('fill', colorRuta);
 
-plano.style.transform = `rotate(${giroPlano}rad)`;
-new ResizeObserver(() => {
-  if (panelPlano.hidden) return;
-  const escala = Math.min(panelPlano.clientWidth / anchoGirado, panelPlano.clientHeight / altoGirado);
-  plano.style.width = `${geo.ancho * escala}px`;
-  plano.style.height = `${geo.alto * escala}px`;
-}).observe(panelPlano);
+function encuadrarPlano() {
+  if (panelPlano.hidden || !panelPlano.clientWidth || !panelPlano.clientHeight) return;
+  const puntos = acercarRuta ? puntos2D : esquinas;
+  const xs = puntos.map(([x, y]) => x * coseno - y * seno);
+  const ys = puntos.map(([x, y]) => x * seno + y * coseno);
+  const ancho = Math.max(...xs) - Math.min(...xs), alto = Math.max(...ys) - Math.min(...ys);
+  const margen = acercarRuta ? Math.max(36, Math.max(ancho, alto) * 0.12) : 0;
+  const marco = [Math.min(...xs) - margen, Math.min(...ys) - margen, ancho + 2 * margen, alto + 2 * margen];
+  id('lamina').setAttribute('viewBox', marco.join(' '));
+  id('encuadre').textContent = acercarRuta ? 'Ver unidad' : 'Acercar ruta';
+  // Los marcadores, igual que en 3D, conservan su tamaño aparente al cambiar el encuadre.
+  const escala = Math.min(panelPlano.clientWidth / marco[2], panelPlano.clientHeight / marco[3]);
+  for (const nombre of ['inicioRuta', 'finRuta']) id(nombre).setAttribute('r', 7 / escala);
+}
+
+new ResizeObserver(encuadrarPlano).observe(panelPlano);
+id('encuadre').onclick = () => { acercarRuta = !acercarRuta; encuadrarPlano(); };
+activarPlanificador(sede, nodos => {
+  puntos2D = nodos.map(nodo => puntoEnPlano(geo, nodo));
+  puntos3D = nodos.map(nodo => [nodo.x, nodo.z]);
+  acercarRuta = nodos.length > 0;
+  id('trazo').setAttribute('display', acercarRuta ? 'inline' : 'none');
+  if (acercarRuta) {
+    reinicio++;
+    const trazado = puntos2D.join(' ');
+    id('bordeRuta').setAttribute('points', trazado);
+    id('lineaRuta').setAttribute('points', trazado);
+    for (const [nombre, punto] of [['inicioRuta', puntos2D[0]], ['finRuta', puntos2D.at(-1)]]) {
+      id(nombre).setAttribute('cx', punto[0]);
+      id(nombre).setAttribute('cy', punto[1]);
+    }
+  }
+  mostrar();
+});
 const azcapotzalco = sede === 'azcapotzalco';
 const trafico = id('nivelTrafico');
 const motos = id('motosTrafico');
@@ -73,9 +108,12 @@ function mostrar() {
   id('modelo').hidden = id('ruta').hidden = id('estado').hidden = !modelo;
   id('vista2d').setAttribute('aria-pressed', String(!modelo));
   id('vista3d').setAttribute('aria-pressed', String(modelo));
+  id('encuadre').hidden = modelo || !puntos2D.length;
+  encuadrarPlano();
   id('inclinada').hidden = !modelo;
   id('inclinada').setAttribute('aria-pressed', String(inclinada));
   id('inclinada').textContent = inclinada ? 'Desde arriba' : 'Inclinar';
+  id('simulacion').hidden = !mostrarCorredor;
   id('controlTrafico').hidden = id('controlMotos').hidden = id('controlPeatones').hidden =
     id('controlManiobras').hidden = id('controlSemaforos').hidden = id('controlMetrobus').hidden =
     id('estacionBus').hidden = id('controlEstacion').hidden = !mostrarCorredor;
@@ -88,7 +126,7 @@ function mostrar() {
   configurarCampus3D({
     secuencia: ++secuencia, sede, tituloModelo: 'Modelo 3D de ' + titulo, archivo: './modelo.glb',
     noche, oscuro: noche, visible: modelo, norte,
-    inclinada, reinicio: 0, ruta: [], lamparas: entorno.lamparas,
+    inclinada, reinicio, ruta: puntos3D, colorRuta, lamparas: entorno.lamparas,
     nivelTrafico: trafico.value, motosTrafico: motos.checked, peatonesTrafico: peatones.checked,
     maniobras: maniobras.checked, semaforos: semaforos.checked,
     nivelPeatones: nivelPeatones.value, autosEstacionados: autosEstacionados.checked,
@@ -105,9 +143,19 @@ id('noche').onchange = mostrar;
 id('metrobusActivo').onchange = mostrar;
 id('frecuencia').onchange = mostrar;
 id('estacionMetrobus').onchange = mostrar;
-id('verBus').onclick = () => { demoMetrobus++; mostrar(); };
+document.addEventListener('pointerdown', evento => {
+  if (!id('simulacion').contains(evento.target)) id('simulacion').open = false;
+});
+id('simulacion').onkeydown = evento => {
+  if (evento.key === 'Escape' && id('simulacion').open) {
+    id('simulacion').open = false;
+    id('simulacion').querySelector('summary').focus();
+  }
+};
+id('verBus').onclick = () => { id('simulacion').open = false; demoMetrobus++; mostrar(); };
 id('verAcceso').onchange = evento => {
   if (!evento.target.value) return;
+  id('simulacion').open = false;
   enfoqueAcceso = evento.target.value;
   evento.target.value = '';
   revisionAcceso++;

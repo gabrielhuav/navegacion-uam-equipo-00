@@ -362,8 +362,8 @@ function iniciarVisor() {
     });
   }
 
-  function guardarEncuadre({ sede, inclinada }) {
-    encuadres.set(sede, { inclinada, posicion: camara.position.clone(), objetivo: controles.target.clone() });
+  function guardarEncuadre({ sede, inclinada, ruta }) {
+    encuadres.set(sede, { inclinada, ruta: JSON.stringify(ruta), posicion: camara.position.clone(), objetivo: controles.target.clone() });
   }
 
   function encuadrar(encuadreAnterior) {
@@ -372,10 +372,20 @@ function iniciarVisor() {
     const elevacion = (inclinada ? 39 : 80) * Math.PI / 180;
     const alSur = Math.cos(elevacion);
     desplazamientoCamara.set(-norteX * alSur, Math.sin(elevacion), -norteZ * alSur).normalize();
+    // Mantén el campus como límite de navegación aunque la cámara enfoque un andador corto.
     const distancia = distanciaDeEncuadre(areaCampus, centro, desplazamientoCamara, camara);
-    if (encuadreAnterior?.inclinada === inclinada) {
+    const ruta = estadoAplicado.ruta;
+    if (encuadreAnterior?.inclinada === inclinada && encuadreAnterior.ruta === JSON.stringify(ruta)) {
       controles.target.copy(encuadreAnterior.objetivo);
       camara.position.copy(encuadreAnterior.posicion);
+    } else if (ruta.length >= 2) {
+      const limites = new Box3();
+      for (const [x, z] of ruta) limites.expandByPoint(new Vector3(x, escalaPlano * 0.004, z));
+      // Margen para los marcadores y para que se vean también las fachadas a la llegada.
+      limites.expandByScalar(10);
+      limites.getCenter(controles.target);
+      const cerca = distanciaDeEncuadre(limites, controles.target, desplazamientoCamara, camara);
+      camara.position.copy(controles.target).addScaledVector(desplazamientoCamara, cerca);
     } else {
       controles.target.copy(centro);
       camara.position.copy(centro).addScaledVector(desplazamientoCamara, distancia);
@@ -513,6 +523,7 @@ function iniciarVisor() {
   controles.addEventListener('change', pedirDibujo);
   new ResizeObserver(() => {
     ajustarLienzo();
+    if (configuracion?.visible && configuracion.ruta.length >= 2 && modelo) encuadrar();
     pedirDibujo();
   }).observe(modeloCanvas);
   modeloCanvas.addEventListener('webglcontextlost', evento => {
@@ -548,7 +559,8 @@ function iniciarVisor() {
       paseDemo = null;
     }
     const reencuadrar = anterior?.sede === nuevoEstado.sede
-      && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio);
+      && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio
+        || JSON.stringify(anterior.ruta) !== JSON.stringify(nuevoEstado.ruta));
     estadoAplicado = nuevoEstado;
     if (reencuadrar) encuadres.delete(nuevoEstado.sede);
     iluminar();

@@ -6,6 +6,7 @@ import * as THREE from './vendor/three.module.js';
 import * as clearance from './site-clearance.js';
 import {andadorHHP,parcelasVerdesHHP,trazadosHHP} from './paisaje-h-hp.js';
 import {andadorAcademico,jardinesAcademicos} from './paisaje-academico.js';
+import {camionesA,motosA} from './vehiculos-estacionados-azc.js';
 
 const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const original=JSON.parse(fs.readFileSync(new URL('./campus_editado.json',import.meta.url),'utf8'));
@@ -15,7 +16,7 @@ const accessSource=fs.readFileSync(new URL('./detalles-maps-accesos.js',import.m
 const {crearDetallesMapsAccesos}=await import('data:text/javascript;base64,'+Buffer.from(accessSource).toString('base64'));
 const register=source.slice(source.indexOf('function registerEditable('),source.indexOf('// Las reservas son visuales'));
 const parking=source.slice(source.indexOf('let parkingObstaclesCache=null;'),source.indexOf('function editSnapshot()'));
-const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable};');
+const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable};');
 
 function projectedHull(mesh){const p=mesh.geometry.getAttribute('position'),points=[];for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);points.push({x:v.x,z:v.z});}return clearance.convexHull(points);}
 function intersectionArea(a,b){return clearance.polygonArea(clearance.intersectConvex(a,b));}
@@ -54,7 +55,7 @@ for(const transformed of [false,true]){
   const g=new THREE.Group();g.position.set(b.offsetX||0,0,b.offsetZ||0);world.add(g);buildingGroups.set(b.id,g);
   for(const r of b.rects){const factor=b.diamond?Math.SQRT1_2:1;const mesh=box(g,'fixture',X((r[0]+r[2])/2),3,Z((r[1]+r[3])/2),(r[2]-r[0])*S()*factor,6,(r[3]-r[1])*S()*factor);if(b.diamond)mesh.rotation.y=b.facadeYaw??Math.PI/4;}
  }
- const api=factory(THREE,...['rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex'].map(k=>clearance[k]),data,world,editables,buildingGroups,null,net,S,X,Z,box,material,new THREE.CylinderGeometry(1,1,1,7),parcelasVerdesHHP,trazadosHHP,andadorHHP,jardinesAcademicos,andadorAcademico);
+ const api=factory(THREE,...['rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex'].map(k=>clearance[k]),data,world,editables,buildingGroups,null,net,S,X,Z,box,material,new THREE.CylinderGeometry(1,1,1,7),parcelasVerdesHHP,trazadosHHP,andadorHHP,jardinesAcademicos,andadorAcademico,camionesA,motosA);
  for(const [key,id,radius] of [['serpentina','sculpture_serpentina_H',4],['universitas','sculpture_universitas',5.6],['casaAbierta','sculpture_casa_abierta',6.8],['habitacionesLuz','sculpture_habitaciones_luz',6.5]]){
   const spec=data[key];if(!spec)continue;const g=new THREE.Group();g.position.set(X(spec.position[0]),0,Z(spec.position[1]));g.scale.setScalar(spec.scale||1);world.add(g);api.registerEditable(id,id,'sculpture',g);box(g,'fixture sculpture',0,1,0,radius*2,2,radius*2);
  }
@@ -74,7 +75,7 @@ for(const transformed of [false,true]){
  assertCoverage(masks.gardens,gardenTriangles,'La reserva verde');
  assertCoverage(masks.pavimentosPeatonales,[...walks,...reservasAccesos],'Los andadores y paños de Puerta 2');
  const landscapeMasks=[['garden',masks.gardens],['walkway',masks.pavimentosPeatonales]];
- let count=0,stalls=0,landscapeChecks=0,motorcycleMarkings=0,roadsideLamps=0,vadosV2=0,checkedPaint=0;
+ let count=0,stalls=0,landscapeChecks=0,motorcycleMarkings=0,busMarkings=0,roadsideLamps=0,vadosV2=0,checkedPaint=0;
  const pavement=[];
  // Revisar cualquier descendiente de los grupos de parking, incluidas las cebras,
  // cabeceras, casetas y demás objetos que no tienen exclusión peatonal general.
@@ -116,6 +117,7 @@ for(const transformed of [false,true]){
    assert(!clearance.subtractObstacles(projectedHull(mesh),masks.paved,.002).length,
     `La marca ${mesh.name} debe quedar sobre el firme.`);
    if(mesh.name==='Cajon_moto')motorcycleMarkings++;
+   if(mesh.name==='Bahia_camion_foraneo')busMarkings++;
   }
   if(mesh.name==='Luminaria_estacionamiento'&&mesh.userData.approximate){
    roadsideLamps++;
@@ -137,6 +139,7 @@ for(const transformed of [false,true]){
  assert.equal(vadosV2,1,'El vano V2 necesita un vado continuo hasta la calle.');
  if(!transformed){
   assert.equal(motorcycleMarkings,93,'Conservar las cuatro filas de la bahía de motos en el modelo base.');
+  assert.equal(busMarkings,6,'Las cuatro bahías de camiones foráneos de A requieren cinco rayas transversales y una lateral.');
   assert.equal(roadsideLamps,5,'El modelo base debe incorporar las luminarias de los márgenes previstos.');
  }
  const stallsByLot={};
@@ -147,6 +150,6 @@ for(const transformed of [false,true]){
  assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
  if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
-  checkedPaint,motorcycleMarkings,vadosV2,roadsideLamps,collisions:failures.length});
+  checkedPaint,motorcycleMarkings,busMarkings,vadosV2,roadsideLamps,collisions:failures.length});
 }
 console.log(JSON.stringify({checks:'actual parking functions; full emitted polygons; real canonical data + transformed fixtures',results},null,2));

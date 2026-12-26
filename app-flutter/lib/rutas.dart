@@ -1,5 +1,5 @@
 /// Rutas dentro del campus. Comparte la red con Rutas.kt de KMP.
-/// La red de caminos sale de `campus/rutas.json` (la dibuja Codex en el visor web): nodos con su latitud y
+/// Cada unidad mantiene su propio archivo rutas.json: nodos con su latitud y
 /// longitud, aristas con sus metros y un nodo por destino (edificios y accesos).
 library;
 
@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Nodo {
   const Nodo(this.id, this.lugar, this.tipo);
@@ -59,7 +60,13 @@ class Ruta {
 typedef Arista = ({String de, String a, double metros, String tipo});
 
 class Red {
-  Red(this.nodos, this._aristas, this.destinos, {this.perimetro = const []}) {
+  Red(
+    this.nodos,
+    this._aristas,
+    this.destinos, {
+    this.perimetro = const [],
+    this.aproximada = false,
+  }) {
     for (final arista in _aristas) {
       (_vecinos[arista.de] ??= []).add((arista.a, arista));
       (_vecinos[arista.a] ??= []).add((arista.de, arista));
@@ -69,6 +76,7 @@ class Red {
   final Map<String, Nodo> nodos;
   final List<Destino> destinos;
   final List<LatLng> perimetro;
+  final bool aproximada;
   final List<Arista> _aristas;
   final _vecinos = <String, List<(String, Arista)>>{};
   static const _distancia = Distance(roundResult: false);
@@ -143,7 +151,8 @@ class Red {
         final accesos = destinos
             .where(
               (d) =>
-                  _accesosPeatonalesAzc.contains(d.id) &&
+                  (_accesosPeatonalesAzc.contains(d.id) ||
+                      d.id.startsWith('ACCESO_PEATONAL_')) &&
                   nodos[d.nodo]?.tipo == 'acceso',
             )
             .toList();
@@ -288,6 +297,7 @@ Red leerRed(String json) {
           referencia: x['referencia'] as String?,
         ),
     ],
+    aproximada: d['aproximada'] == true,
     perimetro: [
       if (d['perimetro'] != null)
         for (final p in lista('perimetro')) punto(p),
@@ -305,7 +315,7 @@ Future<(Destino?, Destino)?> elegirRuta(
   final lugares = [...red.destinos]
     ..sort((a, b) => a.nombre.compareTo(b.nombre));
   final origenes = lugares.where((d) => d.edificio == null).toList();
-  final buscar = origenes.length != lugares.length;
+  final buscar = red.aproximada || origenes.length != lugares.length;
   Destino? desde, hasta;
   var filtro = '';
   return showDialog<(Destino?, Destino)>(
@@ -353,6 +363,14 @@ Future<(Destino?, Destino)?> elegirRuta(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (red.aproximada) ...[
+                const Text('Ruta aproximada. Falta verificar los andadores en campo.'),
+                TextButton(
+                  onPressed: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+                  child: const Text('© OpenStreetMap contributors (ODbL)'),
+                ),
+                const SizedBox(height: 12),
+              ],
               const Text('Desde'),
               const SizedBox(height: 4),
               selector(

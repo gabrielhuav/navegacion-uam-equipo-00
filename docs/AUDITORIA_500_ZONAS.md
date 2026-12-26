@@ -1,5 +1,7 @@
 # Auditoría de las 500 zonas UAM
 
+> Este informe conserva la evidencia de su fecha. La [auditoría de rutas del 26 de diciembre](AUDITORIA_RUTAS.md) vuelve a contrastar las 500 referencias UAM y añade una cuadrícula por plano.
+
 Abre el [atlas interactivo](auditoria-500-zonas/index.html) desde una copia local del repositorio. Se pueden elegir las 100 zonas de cada sede, filtrar por resultado y compartir un enlace directo a una zona. El [registro CSV](auditoria-500-zonas/zonas.csv) reúne los 500 ordinales, las anclas originales y las fuentes de cada observación. El [resumen JSON](auditoria-500-zonas/resumen.json) conserva las huellas SHA-256 de todos los archivos comparados y el resultado de cada corte interior.
 
 | Sede | Zonas | Pares cenitales | Zonas con corte del visor | Sólo referencia documental |

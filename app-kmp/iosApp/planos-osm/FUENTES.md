@@ -1,5 +1,7 @@
 # Cartografía esquemática de las cinco unidades UAM para iOS
 
+> La representación esquemática corresponde a la compilación 14. La versión 21 recuperó los modelos detallados de `campus*`. Se conservan los extractos como fuentes de contraste para las redes peatonales y su atribución. El [manifiesto](../recursos-campus.tsv) determina qué se instala.
+
 Datos © OpenStreetMap contributors. Los extractos GeoJSON incluidos se distribuyen bajo
 la [Open Data Commons Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Consulta también [créditos y licencia de OpenStreetMap](https://www.openstreetmap.org/copyright).

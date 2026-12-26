@@ -1,5 +1,11 @@
 # UAM Cuajimalpa · Croquis inicial de Práctica 3
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/cuajimalpa/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Revisión por zonas de noviembre de 2026
 
 Desde Vasco de Quiroga se distingue el filtro de la portería, la franja roja que une las canchas con la explanada y el frente de vidrio que recibe al peatón. La cancha de básquetbol, el muro de contención y las dos cubiertas longitudinales tienen detalles nuevos referidos a sus propias huellas. [Comparativas, fuentes y pendientes de las seis zonas](REVISION_POR_ZONAS.md).

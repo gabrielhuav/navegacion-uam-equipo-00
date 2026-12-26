@@ -232,7 +232,7 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                // Rutas en las vistas disponibles donde hay red de caminos (Azcapotzalco).
+                // La red activa corresponde a la sede seleccionada.
                 if (red != null && (vista != Vista.TRES_D || sede.carpeta != null)) {
                     ExtendedFloatingActionButton(onClick = {
                         rutaTexto = ""

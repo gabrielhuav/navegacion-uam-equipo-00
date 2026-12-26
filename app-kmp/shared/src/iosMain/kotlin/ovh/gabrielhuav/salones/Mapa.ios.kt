@@ -98,7 +98,7 @@ actual fun Mapa(
             factory = { VistaMapaCampus { falloCarga = it } },
             modifier = Modifier.fillMaxSize(),
             update = {
-                it.mostrar(sede, centro, centrar, proveedor, noche, conMarca)
+                it.mostrar(sede, centro, centrar, proveedor, noche, conMarca, ruta)
                 it.capas.actualizar(it, ruta, colorRuta, marcador)
             },
             onRelease = { it.delegate = null },
@@ -216,6 +216,7 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
     private var ultimoProveedor: Int? = null
     private var ultimaMarca: Boolean? = null
     private var ultimaNoche: Boolean? = null
+    private var rutaAnterior: Ruta? = null
     private var regionCampus: CValue<MKMapRect>? = null
     private var requiereCentrar = false
     private var anotacion: MKPointAnnotation? = null
@@ -226,7 +227,7 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
         rotateEnabled = false
     }
 
-    fun mostrar(sede: Unidad, centro: Ubicacion, centrar: Int, proveedor: Int, noche: Boolean, conMarca: Boolean) {
+    fun mostrar(sede: Unidad, centro: Ubicacion, centrar: Int, proveedor: Int, noche: Boolean, conMarca: Boolean, ruta: Ruta?) {
         if (ultimoProveedor != proveedor) {
             ultimoProveedor = proveedor
             preferredConfiguration = when (proveedor) {
@@ -252,13 +253,18 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
             anotacion?.let(::removeAnnotation)
             anotacion = MKPointAnnotation(sede.centro.coordenada(), "UAM ${sede.nombre}", null).also(::addAnnotation)
         }
-        if (sedeActual != sede || centroActual != centro || ultimoCentrado != centrar) {
+        val cambioRuta = ruta != rutaAnterior
+        rutaAnterior = ruta
+        if (cambioRuta || sedeActual != sede || centroActual != centro || ultimoCentrado != centrar) {
             sedeActual = sede
             centroActual = centro
             ultimoCentrado = centrar
             val plano = delegadoMapa.plano
-            regionCampus = if (centro == sede.centro && plano != null) plano.poligono.boundingMapRect
-                else rectanguloAlrededor(centro, sede.radio)
+            regionCampus = when {
+                cambioRuta && centro == sede.centro && ruta != null && ruta.puntos.size >= 2 -> rectanguloRuta(ruta)
+                centro == sede.centro && plano != null -> plano.poligono.boundingMapRect
+                else -> rectanguloAlrededor(centro, sede.radio)
+            }
             requiereCentrar = true
             aplicarEncuadre()
         }
@@ -279,6 +285,15 @@ private class VistaMapaCampus(falloCarga: (Boolean) -> Unit = {}) :
         val margenes = UIEdgeInsetsMake(24.0, 24.0, 30.0, 24.0)
         setVisibleMapRect(encuadre, edgePadding = margenes, animated = false)
     }
+}
+
+private fun rectanguloRuta(ruta: Ruta): CValue<MKMapRect> {
+    val puntos = ruta.puntos.map { MKMapPointForCoordinate(it.coordenada()).useContents { x to y } }
+    val margen = 15.0 * MKMapPointsPerMeterAtLatitude(ruta.puntos.first().latitud)
+    val izquierda = puntos.minOf { it.first } - margen
+    val arriba = puntos.minOf { it.second } - margen
+    return MKMapRectMake(izquierda, arriba,
+        puntos.maxOf { it.first } + margen - izquierda, puntos.maxOf { it.second } + margen - arriba)
 }
 
 private fun rectanguloAlrededor(centro: Ubicacion, radioMetros: Double): CValue<MKMapRect> {
@@ -304,6 +319,6 @@ fun actualizarMapaCampusIos(
     colorRuta: Int,
 ) {
     val vista = mapa as? VistaMapaCampus ?: return
-    vista.mostrar(sede, centro ?: sede.centro, centrar, proveedor, noche, conMarca)
+    vista.mostrar(sede, centro ?: sede.centro, centrar, proveedor, noche, conMarca, ruta)
     vista.capas.actualizar(vista, ruta, colorRuta, marcador)
 }

@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -115,11 +117,25 @@ internal fun PlanoCampus(
             val puntoEnfocado = remember(proyeccion, enfocar) {
                 enfocar?.let(proyeccion::punto)?.takeIf(proyeccion::contiene)
             }
-            val ancla = (puntoEnfocado ?: Offset(ancho / 2f, alto / 2f)) - Offset(ancho / 2f, alto / 2f)
-            val anclaGirada = Offset(
-                (ancla.x * cos(giro) - ancla.y * sin(giro)).toFloat(),
-                (ancla.x * sin(giro) + ancla.y * cos(giro)).toFloat(),
-            )
+            fun girar(punto: Offset): Offset {
+                val p = punto - Offset(ancho / 2f, alto / 2f)
+                return Offset(
+                    (p.x * cos(giro) - p.y * sin(giro)).toFloat(),
+                    (p.x * sin(giro) + p.y * cos(giro)).toFloat(),
+                )
+            }
+            // Enfoca una sola vez al trazar. «UAM» y «Ubicarme» vuelven a decidir el centro.
+            val revisionRuta = remember(sede, ruta) { centrar }
+            val limites = remember(puntosRuta, giro) {
+                if (puntosRuta.size < 2) null else {
+                    val puntos = puntosRuta.map(::girar)
+                    val min = Offset(puntos.minOf { it.x }, puntos.minOf { it.y })
+                    val max = Offset(puntos.maxOf { it.x }, puntos.maxOf { it.y })
+                    min to max
+                }
+            }?.takeIf { puntoEnfocado == null && revisionRuta == centrar }
+            val anclaGirada = limites?.let { (min, max) -> (min + max) / 2f }
+                ?: puntoEnfocado?.let(::girar) ?: Offset.Zero
             val camino = remember(puntosRuta) {
                 puntosRuta.takeIf { it.size >= 2 }?.let { puntos ->
                     Path().apply {
@@ -128,15 +144,25 @@ internal fun PlanoCampus(
                     }
                 }
             }
-            var zoom by remember(sede, centrar, puntoEnfocado) { mutableStateOf(1f) }
-            var desplazamiento by remember(sede, centrar, puntoEnfocado) { mutableStateOf(Offset.Zero) }
+            var ventana by remember { mutableStateOf(IntSize.Zero) }
+            var zoom by remember(sede, centrar, puntoEnfocado, limites, ventana) {
+                val inicial = if (limites != null && ventana.width > 0 && ventana.height > 0) {
+                    val recorrido = limites.second - limites.first
+                    val base = 0.92 * minOf(ventana.width / anchoGirado, ventana.height / altoGirado)
+                    val escala = minOf(ventana.width / maxOf(1f, recorrido.x), ventana.height / maxOf(1f, recorrido.y))
+                    (0.78 * escala / base).toFloat().coerceIn(1f, 6f)
+                } else 1f
+                mutableStateOf(inicial)
+            }
+            var desplazamiento by remember(sede, centrar, puntoEnfocado, limites, ventana) { mutableStateOf(Offset.Zero) }
 
             Canvas(
                 Modifier.fillMaxSize()
                     .safeDrawingPadding()
                     .clipToBounds()
+                    .onSizeChanged { ventana = it }
                     .semantics { contentDescription = "Plano 2D de la UAM ${sede.nombre}" }
-                    .pointerInput(sede, centrar, puntoEnfocado) {
+                    .pointerInput(sede, centrar, puntoEnfocado, limites, ventana) {
                         detectTransformGestures { centroGesto, arrastre, escala, _ ->
                             val nuevoZoom = (zoom * escala).coerceIn(0.75f, 8f)
                             val desdeCentro = centroGesto - Offset(size.width / 2f, size.height / 2f)

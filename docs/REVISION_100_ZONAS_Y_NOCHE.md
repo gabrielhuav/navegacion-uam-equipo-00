@@ -1,5 +1,7 @@
 # Revisión de 500 zonas de la UAM
 
+> Este informe conserva la evidencia de su fecha. La [auditoría de rutas del 26 de diciembre](AUDITORIA_RUTAS.md) vuelve a contrastar las 500 referencias UAM y añade una cuadrícula por plano.
+
 Se revisaron 100 zonas por plantel. Cada registro permite volver a un edificio, patio, acceso, tramo de andador o recinto interior y consultar la fuente de la observación. Varias zonas pueden pertenecer al mismo edificio. En las cinco UAM se retomaron las primeras 50 y se amplió el recorrido a 100.
 
 Las [comparativas antes y después](COMPARATIVA_DICIEMBRE.md) muestran los estacionamientos de Azcapotzalco y los cambios de las cinco UAM.

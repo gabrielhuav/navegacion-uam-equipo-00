@@ -1,5 +1,7 @@
 # Lluvia y Metrobús en los visores UAM
 
+En el visor principal de Pages, abre **Tráfico y Metrobús** para ajustar la simulación en Azcapotzalco. El botón **Ruta** abre el planificador en las cinco unidades. Sus trayectos se mantienen al cambiar de 2D a 3D. [Alcance por versión](publicacion/0.6.1/PUBLICACION.md)
+
 Abre el `Visor_UAM_autonomo.html` de la unidad o el visor servido por el proyecto. En **Ambiente → Lluvia** puedes elegir **Tiempo real**, **Seco** o **Lluvia** y combinarlo con **Día**, **Noche** o el deslizador solar de la unidad.
 
 **Tiempo real** consulta las condiciones meteorológicas modeladas cada 15 minutos mientras el visor está a la vista. La hora que aparece junto al estado corresponde a la estimación local de Open-Meteo. La consulta emplea las coordenadas fijas de la unidad, comparte el criterio de lluvia líquida con la app y funciona sin clave para el uso académico. Si falla, el panel muestra el error y siguen disponibles los dos modos manuales. [Documentación de Open-Meteo](https://open-meteo.com/en/docs) · [Condiciones de uso](https://open-meteo.com/en/terms).
@@ -53,4 +55,4 @@ La vista iOS de GitHub Pages comparte con la app el motor Three.js, los PNG y GL
 
 XCUITest comprobó en un iPhone 18 Pro simulado con iOS 27.0 que la Release carga los planos y modelos de las cinco sedes. En Azcapotzalco se eligieron **Seco** y **Lluvia** en 2D, después **Noche** y **Ver pasar un autobús** en 3D. [Lluvia en el plano](capturas/ios-azc-lluvia.jpg) · [Metrobús en modo Noche](capturas/ios-azc-noche-metrobus.jpg)
 
-El APK Salones UAM Prueba compiló con `:shared:testAndroidHostTest` y se ejecutó en un Pixel 9 emulado con Android 16. Se recorrieron los cinco planos y modelos. En Azcapotzalco se alternaron seco y lluvia y se abrió la demostración del Metrobús en Noche. La prueba del contrato vigente conserva 109 destinos y el verificador histórico `verificar-rutas.mjs` sigue esperando 31, igual que en la base.
+El APK Salones UAM Prueba compiló con `:shared:testAndroidHostTest` y se ejecutó en un Pixel 9 emulado con Android 16. Se recorrieron los cinco planos y modelos. En Azcapotzalco se alternaron seco y lluvia y se abrió la demostración del Metrobús en Noche. La prueba de aquella entrega conservó 109 destinos. La [nueva auditoría](AUDITORIA_RUTAS.md) incorpora cuatro destinos más en Azcapotzalco y actualiza el verificador.

@@ -92,7 +92,9 @@ async function copiarVisorIOS(salida) {
   for (const nombre of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js']) {
     await copiarModulo(path.join(fuente, 'vendor', nombre), path.join(visor, 'vendor', nombre), '../three.module.js');
   }
-  await copiarTexto(path.join(aqui, 'vista-ios.mjs'), path.join(salida, 'vista-ios.mjs'));
+  for (const nombre of ['vista-ios.mjs', 'rutas.mjs']) {
+    await copiarTexto(path.join(aqui, nombre), path.join(salida, nombre));
+  }
 }
 
 const INVENTARIOS = 'https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/main';
@@ -144,6 +146,13 @@ export async function construir(salida) {
   await fs.mkdir(salida, { recursive: true });
   await copiarTexto(path.join(aqui, 'portada.html'), path.join(salida, 'index.html'));
   await copiarAuditoria(path.join(salida, 'auditoria'));
+  const rutas = path.join(salida, 'rutas');
+  await fs.mkdir(rutas);
+  await copiarTexto(path.join(aqui, 'auditoria-rutas.html'), path.join(rutas, 'index.html'));
+  await copiarTexto(path.join(aqui, 'auditoria-rutas.mjs'), path.join(rutas, 'mapa.mjs'));
+  for (const archivo of ['datos.json', 'zonas.csv', 'referencias.csv']) {
+    await copiarTexto(path.join(raiz, 'docs', 'auditoria-rutas', archivo), path.join(rutas, archivo));
+  }
   const salidaIOS = path.join(salida, 'ios');
   const plantillaIOS = await fs.readFile(path.join(aqui, 'vista-ios.html'), 'utf8');
   await copiarVisorIOS(salidaIOS);

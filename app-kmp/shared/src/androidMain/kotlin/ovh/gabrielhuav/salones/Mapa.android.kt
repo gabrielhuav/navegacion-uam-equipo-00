@@ -104,6 +104,16 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
     val pedidas = remember(proveedor) { mutableSetOf<Triple<Int, Int, Int>>() }
     var falla by remember(proveedor) { mutableStateOf(false) }
     val alcance = rememberCoroutineScope()
+    val densidad = LocalDensity.current.density
+
+    // Solo al trazar o cambiar el tamaño. Un gesto, «UAM» o «Ubicarme» conserva su efecto después.
+    LaunchedEffect(ruta, tamano) {
+        if (ruta != null && ruta.puntos.isNotEmpty() && tamano.width > 0 && tamano.height > 0) {
+            val (nivelRuta, ajuste) = encuadreMapa(ruta.puntos, centro, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
+            zoom = nivelRuta
+            desplazamiento = ajuste
+        }
+    }
 
     // Nivel de teselas que se descarga y a qué tamaño se dibuja cada una con el zoom actual.
     val nivel = zoom.roundToInt().coerceAtMost(p.zoomMaximo)

@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Red peatonal · 26 de diciembre de 2026
+
+Ahora hay 133 nodos, 140 tramos y 113 destinos. El plano y el modelo se conservan. La red añade cuatro referencias peatonales exteriores. [Detalle de las rutas](RUTAS.md) · [Comparación de las cinco unidades](../docs/AUDITORIA_RUTAS.md). Las cifras de entregas anteriores se conservan en sus apartados históricos.
+
 ## Edificio A en su sitio real · 16 diciembre 2026
 
 La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 m al poniente, donde la imagen aérea (Esri y Google Maps) muestra el edificio, al sur del extremo de B. El andador norte-sur (`paths[1]`) corre ahora por su costado oriente, `[164,240,181,447]`, y los nodos de ruta `n4`, `n25` y `n26` se alinearon con él sin cambiar ningún ID. Para mover un edificio conviene cambiar su rectángulo y no `offsetX`: el arbolado ambiental de `app.js` no suma desplazamientos. Detalle, evidencia y pendientes en `MEMORIA_COMPARTIDA_CAMPUS.md`.
@@ -138,7 +142,7 @@ Ejecutar `node campus/build.mjs` después de modificar código o datos: el port�
 
 ## Red peatonal editable · P3 Rutas
 
-`rutas.json` sustituye la red provisional: 115 nodos, 120 tramos no dirigidos, 31 destinos y un componente. La capa «Red peatonal · PB» permite ver/editar nodos, tramos y destinos, deshacer/rehacer e importar una red. Guardar cambios valida y exporta rutas.json, además de las versiones del campus con/sin marca. La red no se hornea en los assets visuales. [Contrato, coordenadas, uso, pruebas y límites de la red](RUTAS.md).
+En la primera versión de `rutas.json` había 115 nodos, 120 tramos no dirigidos y 31 destinos en un componente. La capa «Red peatonal · PB» permite ver/editar nodos, tramos y destinos, deshacer/rehacer e importar una red. Guardar cambios valida y exporta rutas.json, además de las versiones del campus con/sin marca. La red no se hornea en los assets visuales. [Contrato, coordenadas, uso, pruebas y límites de la red](RUTAS.md).
 
 Vista previa de esta entrega: http://127.0.0.1:8780/Visor_UAM_autonomo.html. El inicio normal sigue usando 8768, pero un servidor anterior ya abierto necesita reiniciarse para admitir los nuevos guardados. No se cambia la georreferencia ni el tamaño del plano. También se orientó el texto del copyright al norte calibrado, manteniendo encuadre y colores.
 

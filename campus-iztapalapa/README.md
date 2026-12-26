@@ -1,5 +1,11 @@
 # UAM Iztapalapa · Croquis inicial de Práctica 3
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/iztapalapa/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Perímetro y andadores exteriores · 29 noviembre 2026
 
 El croquis incluye reja continua sobre zócalo bajo en los cinco frentes, con vanos esquemáticos de las casetas 4, 5 y 6 y el NAO. El eje peatonal visual enlaza las llegadas de las plazas de F, Cuicacalli G y Biblioteca L. El Gallito queda como aproximación vehicular separada. Son referencias exteriores, no rutas operativas. El acceso poniente futuro y el anexo IA no se habilitan.

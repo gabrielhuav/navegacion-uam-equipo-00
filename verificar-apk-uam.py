@@ -35,9 +35,10 @@ def comprobar(apk_file, plataforma):
             "plano_2d.png": "plano_2d.png",
             "plano_2d_sin_marca.png": "plano_2d_sin_marca.png",
             "georreferencia.json": "georreferencia.json",
+            "rutas.json": "rutas.json",
         }
-        if sede == "azcapotzalco":
-            nombres["rutas.json"] = "rutas.json"
+        if plataforma == "kmp":
+            nombres["entorno-movil.json"] = "entorno-movil.json"
         esperados.update({
             f"{prefijo}{sede}/{asset}": ROOT / carpeta / origen
             for asset, origen in nombres.items()

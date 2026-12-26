@@ -1,5 +1,11 @@
 # UAM Xochimilco · croquis editable
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/xochimilco/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Revisión de diciembre de 2026
 
 El recorrido desde Bombas incorpora un ensanche donde se separan el andador deportivo y el corredor entre J y C. Otro paño marca la bifurcación hacia la biblioteca. La [revisión de 50 zonas](REVISION_50_ZONAS_DICIEMBRE.md) permite localizar ambos encuentros y contrastarlos con el inventario.

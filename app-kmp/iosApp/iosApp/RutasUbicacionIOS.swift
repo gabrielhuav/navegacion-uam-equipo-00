@@ -178,6 +178,11 @@ struct SeleccionRutaIOS: View {
     var body: some View {
         NavigationStack {
             Form {
+                if red.aproximada {
+                    Text("Ruta aproximada. Falta verificar los andadores en campo.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if let sugerido {
                     Text(avisoReconocimiento(sugerido))
                         .foregroundStyle(.secondary)
@@ -188,8 +193,7 @@ struct SeleccionRutaIOS: View {
                             titulo: "Desde",
                             destinos: destinos.filter { $0.edificio == nil },
                             elegido: $desdeID,
-                            incluirUbicacion: ubicacion != nil,
-                            conBusqueda: false
+                            incluirUbicacion: ubicacion != nil
                         )
                     } label: {
                         Text(desde?.nombre ?? (ubicacion == nil ? "Elige un lugar" : "Mi ubicación"))
@@ -200,7 +204,7 @@ struct SeleccionRutaIOS: View {
                     NavigationLink {
                         SelectorLugarRutaIOS(
                             titulo: "Hasta", destinos: destinos, elegido: $hastaID,
-                            incluirUbicacion: false, conBusqueda: true
+                            incluirUbicacion: false
                         )
                     } label: {
                         Text(hasta?.nombre ?? "Elige tu destino")
@@ -251,7 +255,6 @@ private struct SelectorLugarRutaIOS: View {
     let destinos: [Destino]
     @Binding var elegido: String?
     let incluirUbicacion: Bool
-    let conBusqueda: Bool
 
     @Environment(\.dismiss) private var cerrar
     @State private var consulta = ""
@@ -266,16 +269,11 @@ private struct SelectorLugarRutaIOS: View {
     }
 
     var body: some View {
-        Group {
-            if conBusqueda {
-                lugares.searchable(text: $consulta, placement: .navigationBarDrawer(displayMode: .always),
-                                   prompt: "Nombre o código")
-            } else {
-                lugares
-            }
-        }
-        .navigationTitle(titulo)
-        .navigationBarTitleDisplayMode(.inline)
+        lugares
+            .searchable(text: $consulta, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Nombre o código")
+            .navigationTitle(titulo)
+            .navigationBarTitleDisplayMode(.inline)
     }
 
     private var lugares: some View {

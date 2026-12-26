@@ -1,5 +1,13 @@
 # Red peatonal de Azcapotzalco · PB
 
+## Revisión del 26 de diciembre de 2026
+
+La red actual consta de **133 nodos, 140 tramos y 113 destinos** en un componente. Las plazas de ajedrez de HO y HP, La piel del mar y la jardinera entre W, P y R se conectan a los andadores existentes. Los cuatro puntos nuevos (`n130` a `n133`) suman 175.87 m al trazado. Se conservan los nodos, tramos y destinos anteriores. Las referencias exteriores solo guían hasta el punto de llegada en el andador.
+
+Regenera los datos del visor con `node campus/build.mjs` desde la raíz y comprueba `node verificar-rutas.mjs` y `node auditar-rutas.mjs`. [Informe por unidad](../docs/AUDITORIA_RUTAS.md)
+
+## Origen y evolución de la red
+
 `rutas.json` sustituye completa la red provisional de Claude. Contrato versión 1, unidad `azcapotzalco`, aristas **no dirigidas**. Entrega inicial: **115 nodos, 120 aristas, 31 destinos, un componente**. No se modifica el diseño de edificios ni los planos de las otras unidades.
 
 En el [piloto T, G y biblioteca](PILOTO_T_G_BIBLIOTECA.md) la red tiene 123 nodos, 130 tramos y 53 destinos. Se añade `perimetro` como lista de puntos `{lat, lon}` derivados del predio canónico. `destinos` admite `referencia` para orientar la llegada y, para un destino interior, `edificio` y `nivel` (0 para planta baja). El destino interior conserva el nodo de su edificio. Al reasignar la llegada en el editor se actualizan sus destinos interiores juntos. KMP y Flutter usan la red; las redes anteriores que carecen de estos campos conservan su lectura y el criterio de inicio previo. El contrato vigente se comprueba con `node campus/validacion/verificar_contrato_actual.mjs`.

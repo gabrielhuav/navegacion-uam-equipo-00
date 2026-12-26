@@ -2,7 +2,11 @@
 
 La cámara compara imágenes con una galería local de Azcapotzalco. No envía ni guarda los cuadros. El reconocimiento es experimental y la evaluación del corpus no sustituye una prueba de campo.
 
-## Galerías de la app
+## Galería de iOS
+
+iPhone y iPad usan [Apple Vision y los vectores del corpus del curso](../app-kmp/iosApp/reconocimiento/README.md). Solo se confirma el Edificio T. La cámara en vivo y el recorrido con imágenes de prueba se comprobaron por separado. Falta la prueba frente a la fachada. Las nuevas redes de las otras cuatro unidades se usan desde Ruta y carecen de galería.
+
+## Galerías de Android
 
 Android permite elegir **Actual (0.5.0)**, **Maestro confirmado** o **Combinado experimental**. Actual es la opción predeterminada. Se conservan sus assets y el AAB histórico. Las otras cuatro unidades UAM tienen identidad visual propia, pero no cuentan con una galería habilitada.
 

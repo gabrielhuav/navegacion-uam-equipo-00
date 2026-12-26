@@ -97,6 +97,10 @@ class _PantallaMapaState extends State<PantallaMapa> {
   String _rutaTexto = '';
   LatLng? _centrarAlVolver; // si se eligió otra sede estando en 3D, el mapa se mueve al volver a Mapa o 2D
   final _mapa = MapController();
+  final _lienzo = GlobalKey();
+  final _tarjeta = GlobalKey();
+  final _botones = GlobalKey();
+  bool _encuadreAutomatico = false;
   int _hora = DateTime.now().hour;
   Timer? _reloj;
 
@@ -121,7 +125,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
       }, onError: (_) {}); // sin red, no hay botón «Ruta»
     }
     ajustesTema.addListener(_alCambiarTema);
-    _ubicar();
+    _ubicar(inicial: true);
     // Revisa la hora cada minuto: al dar las 19:00 el campus se hace de noche.
     _reloj = Timer.periodic(const Duration(minutes: 1), (_) {
       if (DateTime.now().hour != _hora) setState(() => _hora = DateTime.now().hour);
@@ -131,6 +135,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
   @override
   void dispose() {
     _reloj?.cancel();
+    _mapa.dispose();
     ajustesTema.removeListener(_alCambiarTema);
     super.dispose();
   }
@@ -162,6 +167,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
       ajustesTema.value = ajustesTema.value.copyWith(sede: u);
       setState(() {
         _irALaSede = true;
+        _encuadreAutomatico = false;
         _ruta = null; // la ruta era del otro campus
         _rutaTexto = '';
       });
@@ -205,8 +211,46 @@ class _PantallaMapaState extends State<PantallaMapa> {
         null => 'No hay camino hacia ${hasta.nombre}.',
       };
       _irALaSede = true;
+      _encuadreAutomatico = _ruta != null;
     });
-    _mapa.move(Unidad.azcapotzalco.centro, 17);
+    if (_ruta == null) _mapa.move(_sede.centro, 17);
+  }
+
+  // Se mide después de dibujar la referencia de llegada. Su altura depende del
+  // destino, del tamaño de letra y de la orientación del teléfono.
+  void _encuadrarRuta() {
+    final ruta = _ruta;
+    if (!mounted || !_encuadreAutomatico || _vista == Vista.tresD || ruta == null || ruta.puntos.isEmpty) return;
+    final mapa = _lienzo.currentContext?.findRenderObject() as RenderBox?;
+    if (mapa == null || mapa.size.isEmpty) return;
+    Rect posicion(GlobalKey clave) {
+      final caja = clave.currentContext!.findRenderObject() as RenderBox;
+      return (caja.localToGlobal(Offset.zero) - mapa.localToGlobal(Offset.zero)) & caja.size;
+    }
+
+    final tarjeta = posicion(_tarjeta);
+    final botones = posicion(_botones);
+    final visible = MediaQuery.paddingOf(context).deflateRect(Offset.zero & mapa.size);
+    final limites = LatLngBounds.fromPoints(ruta.puntos);
+    // Para una ruta vertical puede caber más mapa a la izquierda de los botones.
+    // En horizontal también queda espacio a la derecha de la tarjeta.
+    const pie = 64.0; // crédito del mapa y marca de agua
+    MapCamera? mejor;
+    for (final inicio in [Offset(visible.left, tarjeta.bottom), Offset(tarjeta.right, visible.top)]) {
+      for (final fin in [Offset(visible.right, botones.top), Offset(botones.left, visible.bottom - pie)]) {
+        final area = Rect.fromLTRB(inicio.dx, inicio.dy, fin.dx, fin.dy).deflate(20);
+        if (area.isEmpty) continue;
+        final margen = EdgeInsets.fromLTRB(
+          area.left,
+          area.top,
+          mapa.size.width - area.right,
+          mapa.size.height - area.bottom,
+        );
+        final camara = CameraFit.bounds(bounds: limites, padding: margen).fit(_mapa.camera);
+        if (mejor == null || camara.zoom > mejor.zoom) mejor = camara;
+      }
+    }
+    if (mejor != null) _mapa.move(mejor.center, mejor.zoom);
   }
 
   /// Fondo y luz del 3D sin recargar el modelo: de noche baja la exposición.
@@ -223,15 +267,18 @@ class _PantallaMapaState extends State<PantallaMapa> {
     visor.runJavaScript(js).catchError((_) => _aplicado3D.remove(sede)); // aún cargando: se reintenta al dibujar
   }
 
-  Future<void> _ubicar() async {
+  Future<void> _ubicar({bool inicial = false}) async {
+    _encuadreAutomatico = false;
     final ubicacion = await obtenerUbicacion();
     if (!mounted) return;
+    // Una lectura de GPS tardía no debe sustituir una ruta recién trazada.
+    final conservar = _encuadreAutomatico || (inicial && _irALaSede);
     setState(() {
       _ubicacion = ubicacion;
-      _irALaSede = false;
+      if (!conservar) _irALaSede = false;
     });
     // Si el mapa se arrastró o se acercó, «Ubicarme» lo regresa al lugar y al zoom 17.
-    if (_vista != Vista.tresD) _mapa.move(ubicacion.punto ?? _sede.centro, 17);
+    if (!conservar && _vista != Vista.tresD) _mapa.move(ubicacion.punto ?? _sede.centro, 17);
   }
 
   /// Posición de la cámara 3D: casi encima con el norte arriba, como el mapa; o inclinada.
@@ -257,11 +304,16 @@ class _PantallaMapaState extends State<PantallaMapa> {
     final geo = _geo[sede];
     if (_vista == Vista.tresD && sede.carpeta != null && !_con3D.contains(sede)) _con3D.add(sede);
     WidgetsBinding.instance.addPostFrameCallback((_) => _actualizar3D(colores.surfaceContainer));
+    if (_encuadreAutomatico && _vista != Vista.tresD) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _encuadrarRuta());
+    }
     final noche = _noche;
 
     return Scaffold(
       body: Stack(
         children: [
+          // Mantener el área del mapa mientras se carga la vista 3D.
+          const SizedBox.expand(),
           for (final u in _con3D)
             if (_geo[u] case final g?)
               Offstage(
@@ -289,6 +341,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
           if (_vista == Vista.tresD && sede.carpeta == null) _EnDesarrollo(sede),
           if (_vista != Vista.tresD)
             FlutterMap(
+              key: _lienzo,
               mapController: _mapa,
               options: MapOptions(
                 initialCenter: _irALaSede ? sede.centro : (yo ?? sede.centro),
@@ -305,6 +358,9 @@ class _PantallaMapaState extends State<PantallaMapa> {
                 backgroundColor: _vista == Vista.plano ? colores.surfaceContainer : const Color(0xFFE8E8E8),
                 // Se arrastra y se acerca con dos dedos, sin girar, igual que en KMP.
                 interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+                onPositionChanged: (_, gesto) {
+                  if (gesto) _encuadreAutomatico = false;
+                },
               ),
               children: [
                 if (_vista == Vista.mapa)
@@ -398,8 +454,12 @@ class _PantallaMapaState extends State<PantallaMapa> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: BoxConstraints(
+                  maxWidth: 480,
+                  maxHeight: max(200, MediaQuery.sizeOf(context).height * .52),
+                ),
                 child: Card(
+                  key: _tarjeta,
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
@@ -413,7 +473,11 @@ class _PantallaMapaState extends State<PantallaMapa> {
                               Text('Campus UAM', style: texto.titleLarge),
                               Text(yo != null ? describir(yo, sede) : _ubicacion.mensaje, style: texto.bodyMedium),
                               if (_rutaTexto.isNotEmpty)
-                                Text(_rutaTexto, style: texto.bodyMedium?.copyWith(color: colores.primary)),
+                                Flexible(
+                                  child: SingleChildScrollView(
+                                    child: Text(_rutaTexto, style: texto.bodyMedium?.copyWith(color: colores.primary)),
+                                  ),
+                                ),
                               const SizedBox(height: 8),
                               // Mapa real con el plano encima, solo el plano, o el modelo 3D.
                               SegmentedButton<Vista>(
@@ -421,7 +485,10 @@ class _PantallaMapaState extends State<PantallaMapa> {
                                   for (final v in Vista.values) ButtonSegment(value: v, label: Text(v.nombre)),
                                 ],
                                 selected: {_vista},
-                                onSelectionChanged: (s) => setState(() => _vista = s.first),
+                                onSelectionChanged: (s) => setState(() {
+                                  if (_vista == Vista.tresD) _encuadreAutomatico = _ruta != null;
+                                  _vista = s.first;
+                                }),
                               ),
                             ],
                           ),
@@ -489,6 +556,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
         ],
       ),
       floatingActionButton: Column(
+        key: _botones,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 12,
@@ -501,13 +569,13 @@ class _PantallaMapaState extends State<PantallaMapa> {
                 ),
               ]
             : [
-                // Rutas: sólo en Azcapotzalco, mientras las otras unidades no tienen red de caminos.
                 if (_red != null)
                   FloatingActionButton.extended(
                     heroTag: 'ruta',
                     onPressed: _ruta != null
                         ? () => setState(() {
                             _ruta = null;
+                            _encuadreAutomatico = false;
                             _rutaTexto = '';
                           })
                         : () => _pedirRuta(yo),
@@ -516,7 +584,10 @@ class _PantallaMapaState extends State<PantallaMapa> {
                 FloatingActionButton.extended(
                   heroTag: 'uam',
                   onPressed: () {
-                    setState(() => _irALaSede = true);
+                    setState(() {
+                      _encuadreAutomatico = false;
+                      _irALaSede = true;
+                    });
                     _mapa.move(sede.centro, 17);
                   },
                   label: const Text('UAM'),

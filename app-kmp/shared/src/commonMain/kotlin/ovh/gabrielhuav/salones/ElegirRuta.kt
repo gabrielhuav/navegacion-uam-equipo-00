@@ -1,5 +1,8 @@
 package ovh.gabrielhuav.salones
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -35,12 +38,17 @@ fun ElegirRuta(
     var desde by remember { mutableStateOf<Destino?>(null) }
     var hasta by remember { mutableStateOf(hastaInicial) }
     val lugares = red.destinos.sortedBy { it.nombre }
+    val navegador = LocalUriHandler.current
     val exteriores = lugares.filter { it.edificio == null }
     AlertDialog(
         onDismissRequest = onCerrar,
         title = { Text("Ruta en $lugar") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (red.aproximada) {
+                    Text("Ruta aproximada. Falta verificar los andadores en campo.", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(12.dp))
+                }
                 aviso?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(12.dp))
@@ -50,7 +58,12 @@ fun ElegirRuta(
                          primera = if (conUbicacion) "Mi ubicación" else null) { desde = it }
                 Spacer(Modifier.height(12.dp))
                 Text("Hasta", style = MaterialTheme.typography.labelLarge)
-                Selector(hasta?.nombre ?: "Elige tu destino", lugares, buscar = exteriores.size != lugares.size) { hasta = it }
+                Selector(hasta?.nombre ?: "Elige tu destino", lugares, buscar = true) { hasta = it }
+                if (red.aproximada) {
+                    TextButton(onClick = { navegador.openUri("https://www.openstreetmap.org/copyright") }) {
+                        Text("© OpenStreetMap contributors (ODbL)", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
                 hasta?.let { destino ->
                     destino.nivel?.let { Text("Edificio ${destino.edificio} · ${nombrePiso(it)}", style = MaterialTheme.typography.bodyMedium) }
                 }

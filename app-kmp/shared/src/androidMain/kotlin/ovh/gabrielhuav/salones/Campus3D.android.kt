@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.view.TextureView
 import android.view.View
@@ -33,6 +35,7 @@ import com.google.android.filament.utils.Manipulator
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
+import kotlin.math.hypot
 
 /** Un solo motor de Filament para toda la app: crearlo cuesta y se reutiliza. */
 private val motor: Engine by lazy {
@@ -68,6 +71,47 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
         else ultimaBuena = camara.currentBookmark
     }
     fun avisarCambio() { dibujarHasta = System.nanoTime() + 1_500_000_000L }
+
+    private var encuadrePendiente = true
+    fun pedirEncuadre() {
+        encuadrePendiente = true
+        avisarCambio()
+    }
+
+    fun ajustarCamara(puntos: List<Pair<Double, Double>>, inclinada: Boolean, tamano: IntSize, densidad: Float, azc: Boolean) {
+        if (!encuadrePendiente || tamano.width <= 0 || tamano.height <= 0) return
+        // La proyección se actualiza cuando Filament recibe la dimensión real de la superficie.
+        val viewport = modelo.view.viewport
+        if (viewport.width != tamano.width || viewport.height != tamano.height) return
+        encuadrePendiente = false
+        camara.jumpToBookmark(if (inclinada) this.inclinada else arriba)
+        if (puntos.isEmpty()) return
+        val caja = modelo.asset?.boundingBox ?: return
+        val c = caja.center
+        val escala = 1.0 / caja.halfExtent.max()
+        val suelo = (-c[1] * escala + .004).toFloat()
+        val posiciones = puntos.map { (x, z) -> (x - c[0]) * escala to ((z - c[2]) * escala - 4.0) }
+        camara.getLookAt(ojo, centro, haciaArriba)
+        val dx = (ojo[0] - centro[0]).toDouble()
+        val dy = (ojo[1] - centro[1]).toDouble()
+        val dz = (ojo[2] - centro[2]).toDouble()
+        val horizontal = hypot(dx, dz)
+        val distancia = hypot(horizontal, dy)
+        if (horizontal <= 0.0 || dy <= 0.0) return
+        modelo.camera.getProjectionMatrix(proyeccion)
+        val focal = proyeccion[5] * tamano.height / 2
+        if (!focal.isFinite() || focal <= 0.0) return
+        val objetivo = encuadreModelo(
+            posiciones, -dx / horizontal, -dz / horizontal, dy / distancia, horizontal / distancia,
+            focal, tamano, marcoRuta(tamano, densidad, azc),
+        )
+        val factor = objetivo.distancia / distancia
+        val ajustada = Manipulator.Builder()
+            .targetPosition(objetivo.x, suelo, objetivo.z)
+            .orbitHomePosition(objetivo.x + (dx * factor).toFloat(), suelo + (dy * factor).toFloat(), objetivo.z + (dz * factor).toFloat())
+            .build(Manipulator.Mode.ORBIT)
+        camara.jumpToBookmark(ajustada.currentBookmark)
+    }
 
     /**
      * Prototipo 4: lleva puntos X/Z del modelo (metros, en el suelo) a píxeles de la pantalla.
@@ -116,10 +160,12 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     var autobuses by remember { mutableStateOf<List<Pair<Offset, Offset>>>(emptyList()) }
     // Prototipo 4: la ruta en píxeles, recalculada en cada cuadro que se dibuja (encima del 3D, sin ocultarse tras edificios).
     var trazo by remember { mutableStateOf<List<Offset>>(emptyList()) }
-    val tamano = remember { IntArray(2) }
+    var tamano by remember { mutableStateOf(IntSize.Zero) }
+    val densidad = LocalDensity.current.density
+    val inclinacionActual = rememberUpdatedState(inclinada)
     val enModelo = ruta?.enModelo.orEmpty()
     val enModeloActual = rememberUpdatedState(enModelo) // el ciclo de dibujo es de antes y debe ver la ruta nueva
-    LaunchedEffect(ruta) { visor[0]?.avisarCambio() }
+    LaunchedEffect(ruta, inclinada, tamano) { visor[0]?.pedirEncuadre() }
     val color = MaterialTheme.colorScheme.primary
     Box(modifier) {
     AndroidView(
@@ -159,7 +205,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             }
         },
         update = { it.visibility = if (visible) View.VISIBLE else View.INVISIBLE },
-        modifier = Modifier.fillMaxSize().onSizeChanged { tamano[0] = it.width; tamano[1] = it.height },
+        modifier = Modifier.fillMaxSize().onSizeChanged { tamano = it },
     )
     if (visible && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
         Canvas(Modifier.fillMaxSize()) {
@@ -198,12 +244,6 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             drawCircle(color, 7.dp.toPx(), trazo.last())
         }
     }
-    }
-    LaunchedEffect(inclinada) {
-        visor[0]?.let {
-            it.camara.jumpToBookmark(if (inclinada) it.inclinada else it.arriba)
-            it.avisarCambio()
-        }
     }
     // Modo desarrollador: con o sin la marca de agua.
     LaunchedEffect(conMarca, visor[0]) {
@@ -257,21 +297,22 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                     ultimaConsulta = tiempo
                 }
                 if (System.nanoTime() < v.dibujarHasta || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
+                    val puntos = enModeloActual.value
+                    v.ajustarCamara(puntos, inclinacionActual.value, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
                     v.noBajarDelSuelo()
                     v.modelo.render(tiempo)
-                    val puntos = enModeloActual.value
-                    trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano[0], tamano[1]) else emptyList()
+                    trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano.width, tamano.height) else emptyList()
                     autobuses = vehiculos.mapNotNull { vehiculo ->
                         val (a, b) = v.proyectarNodos(
                             listOf(vehiculo.centro, vehiculo.frente).map { PuntoEntorno(it.first, 1.5, it.second) },
-                            tamano[0], tamano[1],
+                            tamano.width, tamano.height,
                         )
                         if (a != null && b != null) a to b else null
                     }
                     if (vistaNocturna.value) {
                         val posiciones = entorno[0]?.lamparas.orEmpty()
-                        val proyectadas = v.proyectarNodos(posiciones, tamano[0], tamano[1])
-                        val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano[0], tamano[1])
+                        val proyectadas = v.proyectarNodos(posiciones, tamano.width, tamano.height)
+                        val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano.width, tamano.height)
                         focos = proyectadas.zip(radios).mapNotNull { (centro, radio) ->
                             if (centro == null || radio == null) null
                             else centro to (centro - radio).getDistance().coerceAtMost(80f)
