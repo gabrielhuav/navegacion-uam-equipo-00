@@ -4,6 +4,8 @@
 
 La versión pública comprobada en [Google Play México](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX) era 0.6.1 (12) el 27 de diciembre de 2026. La ficha antigua tenía dos imágenes de otra institución. [Historial de ambas tiendas](../../tiendas/README.md)
 
+El paquete firmado se generó en la [rama completa de desarrollo](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/d468011174b5447479444cf8be4e9b8b74032cce). Este PR conserva su propia versión de los mapas y las redes. Para reproducir las pruebas de la entrega, usa el código de la compilación 14.
+
 ## Capturas de producción
 
 Las imágenes del APK de producción corresponden al paquete `ovh.gabrielhuav.salones` y a la [fuente de Android](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/d468011174b5447479444cf8be4e9b8b74032cce). Se usó el emulador API 36 en Windows con tres configuraciones de tamaño y densidad. Se eligió el origen manualmente y se desactivó la marca desde Ajustes. Se conservaron los píxeles RGB originales al exportar en PNG de 24 bits sin alfa. Cada carpeta incluye un inventario con orden, dimensiones, peso y SHA-256.
