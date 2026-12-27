@@ -664,7 +664,7 @@ La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM
 
 - La [comparación de las fichas de México](docs/tiendas/README.md) conserva la 0.6.1 publicada y separa las 24 capturas enviadas para iOS 0.6.2 (22) de las pruebas de Android. Las imágenes antiguas de ESCOM se enlazan desde Google Play. Sustituirlas junto con el texto de la ficha al preparar la siguiente versión de Android.
 - La prueba de Android usó una copia limpia de `d95ce96` de `fix/ios-campus-0.6.1-15`. Pasaron 37 pruebas y coincidieron los 35 recursos de campus del APK y el AAB sin firmar. Este cambio en el PR #24 conserva el código, los identificadores, los modelos, los planos y la georreferencia.
-- En Iztapalapa se detectó la [separación entre el trazo de Caseta 4 a Cafetería y el andador en 2D](docs/publicacion/0.6.2/ANDROID.md#corrección-del-plano-de-iztapalapa). La medición de 181 m del emulador coincide con iOS. Queda por verificar la geometría y recorrer el acceso en campo.
+- En Iztapalapa se detectó la [separación entre el trazo de Caseta 4 a Cafetería y el andador en 2D](docs/iztapalapa-2d/README.md). La medición de 181 m del emulador coincide con iOS. Queda por verificar la geometría y recorrer el acceso en campo.
 
 ## 27 de diciembre de 2026 · Plano 2D de Iztapalapa
 
