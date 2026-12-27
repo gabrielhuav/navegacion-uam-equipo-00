@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -45,7 +46,6 @@ import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.log2
@@ -75,15 +75,33 @@ private val NOCHE = ColorFilter.tint(Color(0xFF4A5680), BlendMode.Modulate)
 private data class PlanoCampus(val imagen: ImageBitmap, val geo: Georreferencia)
 
 /**
+ * Transforma del píxel del PNG a la pantalla. Los vectores de las dos aristas
+ * pueden formar un ángulo distinto de 90° en la proyección de las teselas.
+ */
+internal fun matrizPlano(geo: Georreferencia, enPantalla: (Ubicacion) -> Offset): Matrix {
+    val origen = enPantalla(geo.superiorIzquierda)
+    val derecha = (enPantalla(geo.superiorDerecha) - origen) / geo.ancho.toFloat()
+    val abajo = (enPantalla(geo.inferiorIzquierda) - origen) / geo.alto.toFloat()
+    return Matrix().apply {
+        this[0, 0] = derecha.x
+        this[0, 1] = derecha.y
+        this[1, 0] = abajo.x
+        this[1, 1] = abajo.y
+        this[3, 0] = origen.x
+        this[3, 1] = origen.y
+    }
+}
+
+/**
  * En Android, el mapa se arma con las teselas del proveedor y se dibuja en un Canvas de Compose,
  * sin WebView ni JavaScript. Se arrastra con un dedo y se acerca o aleja con dos, como en Flutter.
  * Pasado el zoom máximo del proveedor, se agrandan las teselas de su último nivel.
  *
  * El plano del campus es una sola imagen: sus esquinas (latitud y longitud) se pasan a pantalla
- * con `posicionEnTeselas` y `enPantalla`, igual que cada tesela, y se gira y escala para que quepa entre ellas.
+ * con `posicionEnTeselas` y `enPantalla`, igual que la ruta y el marcador. Las tres esquinas determinan el ajuste afín.
  */
 @Composable
-actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta?, modifier: Modifier) {
+actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, red: Red?) {
     val activos = LocalContext.current.assets
     val colorRuta = MaterialTheme.colorScheme.primary
     // El plano de la unidad; sin carpeta (aún sin croquis) no hay plano y se dibuja el cuadro «En desarrollo…».
@@ -95,6 +113,11 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 leerGeorreferencia(activos.open("campus/${sede.carpeta}/georreferencia.json").use { it.readBytes().decodeToString() }),
             )
         }.getOrNull()
+    }
+    val andadores = remember(sede, plano, red, conTeselas) {
+        if (sede == Unidad.IZTAPALAPA && !conTeselas && plano != null && red != null) {
+            ProyeccionPlano(plano.geo).andadores(red)
+        } else null
     }
     val p = PROVEEDORES[proveedor]
     var tamano by remember { mutableStateOf(IntSize.Zero) }
@@ -163,16 +186,10 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 )
             }
             plano?.let { (imagen, geo) ->
-                val esquina = enPantalla(geo.superiorIzquierda)
-                val derecha = enPantalla(geo.superiorDerecha) - esquina
-                val abajo = enPantalla(geo.inferiorIzquierda) - esquina
-                withTransform({
-                    translate(esquina.x, esquina.y)
-                    rotate(Math.toDegrees(atan2(derecha.y, derecha.x).toDouble()).toFloat(), pivot = Offset.Zero)
-                    scale(derecha.getDistance() / geo.ancho, abajo.getDistance() / geo.alto, pivot = Offset.Zero)
-                }) {
+                withTransform({ transform(matrizPlano(geo, ::enPantalla)) }) {
                     // De noche, el plano se oscurece con un tono azul.
                     drawImage(imagen, alpha = if (conTeselas) 0.85f else 1f, colorFilter = if (noche) NOCHE else null)
+                    if (andadores != null) dibujarAndadores(andadores, noche)
                 }
             }
             if (sede.carpeta == null) {

@@ -163,6 +163,26 @@ try {
       assert.ok(Math.abs(x - (nodo.x - marco.xMin) * marco.pxPorMetro) < 1 &&
         Math.abs(y - (nodo.z - marco.zMin) * marco.pxPorMetro) < 1, donde + nodo.id + ' desalineado');
     }
+    if (slug === 'iztapalapa') {
+      const d = vistaIOS.match(/<path id="redExterior" d="([^"]+)"/)?.[1];
+      assert.ok(d && vistaIOS.indexOf(d) > vistaIOS.indexOf('id="plano"') &&
+        vistaIOS.indexOf(d) < vistaIOS.indexOf('id="trazo"'), 'Los andadores deben quedar bajo la ruta');
+      const lineas = d.slice(1).split('M');
+      const exterior = red.aristas.filter(a => a.tipo === 'exterior');
+      assert.equal(lineas.length, exterior.length);
+      const puntos = new Map(red.nodos.map(n => [n.id, puntoEnPlano(geo, n)]));
+      for (const [i, tramo] of exterior.entries()) {
+        const coords = lineas[i].split(/[L ]/).map(Number);
+        const esperadas = [...puntos.get(tramo.de), ...puntos.get(tramo.a)];
+        assert.equal(coords.length, 4);
+        assert.ok(coords.every((v, j) => Math.abs(v - esperadas[j]) < .001), 'Andador desalineado ' + i);
+      }
+      const extremo = id => red.destinos.find(d => d.id === id).nodo;
+      const ruta = rutaMasCorta(red, extremo('ACCESO_PEATONAL_CASETA_4'), extremo('M_CAF'));
+      assert.deepEqual([ruta.metros.toFixed(2), ruta.minutos], ['181.22', 3]);
+    } else {
+      assert.ok(!vistaIOS.includes('id="redExterior"'));
+    }
     if (slug === 'azcapotzalco') {
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       const ruta = rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('T'));

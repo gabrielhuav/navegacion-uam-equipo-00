@@ -31,6 +31,10 @@ Para definir los recorridos se superpusieron las sendas del modelo y el [extract
 
 **Pendiente de campo**. El [contraste de W](CONTRASTE_MAPS_100_ZONAS.md) localiza el edificio y recoge una referencia interior a W-106. Faltan evidencias de un andador continuo en el brazo sur entre los volúmenes observados. Se conserva la huella de W en el plano y se deja su ruta pendiente.
 
+## Plano 2D de la red
+
+El [control de alineación del 27 de diciembre](../docs/iztapalapa-2d/README.md) cubre el acceso de Caseta 4, el ramal a M y la llegada a la Cafetería. En el plano 2D los trazos color arena representan los tramos exteriores de esta red aproximada. La senda gris original de la maqueta no contiene todos esos ramales. La línea verde sigue la ruta elegida y se puede quitar sin ocultar la red.
+
 ## Coordenadas y comprobación
 
 El contrato es [rutas v1](../campus/RUTAS.md), con `unidad: iztapalapa`, `aproximada: true` y `nivel: 0`. X/Z se calculan respecto del origen del [modelo editado](campus_editado.json) en (895, 390). Se conserva el marco del PNG de −480 a 480 en X y de −500 a 500 en Z, a dos píxeles por metro. Los 55 vértices de `site` y los nodos se proyectan interpolando las tres esquinas de [georreferencia.json](georreferencia.json). Las distancias en planta siguen [edgeMeters](../campus/route-space.js) sobre coordenadas geográficas redondeadas a ocho decimales.

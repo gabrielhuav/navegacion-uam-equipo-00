@@ -112,6 +112,9 @@ internal fun PlanoCampus(
             val anchoGirado = abs(ancho * cos(giro)) + abs(alto * sin(giro))
             val altoGirado = abs(ancho * sin(giro)) + abs(alto * cos(giro))
             val proyeccion = remember(plano) { ProyeccionPlano(plano.georreferencia) }
+            val andadores = remember(sede, proyeccion) {
+                if (sede == Unidad.IZTAPALAPA) cargarRedIOS(sede)?.let(proyeccion::andadores) else null
+            }
             val puntosRuta = remember(proyeccion, ruta) { ruta?.puntos.orEmpty().map(proyeccion::punto) }
             val puntoUbicacion = remember(proyeccion, ubicacion) { ubicacion?.let(proyeccion::punto) }
             val puntoEnfocado = remember(proyeccion, enfocar) {
@@ -182,6 +185,7 @@ internal fun PlanoCampus(
                     translate(-ancho / 2f, -alto / 2f)
                 }) {
                     drawImage(plano.imagen, colorFilter = if (noche) tinteNocturno else null)
+                    if (andadores != null) dibujarAndadores(andadores, noche)
                     if (camino != null) {
                         val borde = Stroke(9 * dpLocal, cap = StrokeCap.Round, join = StrokeJoin.Round)
                         drawPath(camino, Color.White, style = borde)
@@ -205,28 +209,4 @@ fun ubicacionEnPlanoIos(sede: Unidad, ubicacion: Ubicacion): Boolean {
     val geo = leerGeorreferenciaCampus(sede) ?: return false
     val proyeccion = ProyeccionPlano(geo)
     return proyeccion.contiene(proyeccion.punto(ubicacion))
-}
-
-private class ProyeccionPlano(private val geo: Georreferencia) {
-    private val origen = posicionEnTeselas(geo.superiorIzquierda)
-    private val derecha = posicionEnTeselas(geo.superiorDerecha)
-    private val abajo = posicionEnTeselas(geo.inferiorIzquierda)
-    private val ax = derecha.first - origen.first
-    private val ay = derecha.second - origen.second
-    private val bx = abajo.first - origen.first
-    private val by = abajo.second - origen.second
-    private val determinante = ax * by - ay * bx
-
-    fun contiene(punto: Offset): Boolean =
-        punto.x in 0f..geo.ancho.toFloat() && punto.y in 0f..geo.alto.toFloat()
-
-    fun punto(ubicacion: Ubicacion): Offset {
-        val (x, y) = posicionEnTeselas(ubicacion)
-        val dx = x - origen.first
-        val dy = y - origen.second
-        return Offset(
-            ((dx * by - dy * bx) / determinante * geo.ancho).toFloat(),
-            ((dy * ax - dx * ay) / determinante * geo.alto).toFloat(),
-        )
-    }
 }

@@ -9,6 +9,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { puntoEnPlano } from './rutas.mjs';
 import { planoConAtribucion } from './auditoria-png.mjs';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -61,6 +62,22 @@ export function publicarVisor(html, slug) {
   if (!html.includes('<div id="watermark">copyright @gabrielhuav</div>')) throw Error('Falta el aviso de copyright.');
   if (!html.includes('function copyrightLocked()')) throw Error('El visor no trae el bloqueo del aviso: reconstruye el visor autónomo.');
   return html;
+}
+
+// La red se dibuja en el mismo grupo girado que el PNG y la ruta. Se genera
+// al publicar para que el plano muestre los ramales incluso antes de abrir Ruta.
+async function andadoresIztapalapa(carpeta) {
+  const leer = async archivo => JSON.parse(await fs.readFile(path.join(raiz, carpeta, archivo), 'utf8'));
+  const [red, geo] = await Promise.all([leer('rutas.json'), leer('georreferencia.json')]);
+  const puntos = new Map(red.nodos.map(n => [n.id, puntoEnPlano(geo, n).map(v => v.toFixed(3)).join(' ')]));
+  const d = red.aristas.filter(a => a.tipo === 'exterior')
+    .map(a => `M${puntos.get(a.de)}L${puntos.get(a.a)}`).join('');
+  return `<style>body.oscuro #andadores {stroke:#424756} body.oscuro #piso {stroke:#747583}</style>
+<g fill="none" stroke-linecap="round" pointer-events="none">
+  <defs><path id="redExterior" d="${d}"/></defs>
+  <use id="andadores" href="#redExterior" stroke="#978f80" stroke-width="10" opacity=".82"/>
+  <use id="piso" href="#redExterior" stroke="#e7dfcc" stroke-width="8" opacity=".93"/>
+</g>`;
 }
 
 async function copiarVisorIOS(salida) {
@@ -165,8 +182,11 @@ export async function construir(salida) {
 
     const destinoIOS = path.join(salidaIOS, slug);
     await fs.mkdir(destinoIOS);
-    await fs.writeFile(path.join(destinoIOS, 'index.html'),
-      plantillaIOS.replaceAll('__SLUG__', slug).replaceAll('__UNIDAD__', NOMBRES[slug]));
+    let pagina = plantillaIOS.replaceAll('__SLUG__', slug).replaceAll('__UNIDAD__', NOMBRES[slug]);
+    if (slug === 'iztapalapa') {
+      pagina = unaVez(pagina, '<g id="trazo"', await andadoresIztapalapa(carpeta) + '\n<g id="trazo"', 'la ruta 2D');
+    }
+    await fs.writeFile(path.join(destinoIOS, 'index.html'), pagina);
     for (const { origen, archivo, publico } of recursos) {
       if (publico) await fs.copyFile(path.join(raiz, origen), path.join(destinoIOS, archivo));
     }

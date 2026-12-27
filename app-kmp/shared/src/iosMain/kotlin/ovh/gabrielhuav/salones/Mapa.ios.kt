@@ -84,6 +84,7 @@ actual fun Mapa(
     conMarca: Boolean,
     ruta: Ruta?,
     modifier: Modifier,
+    red: Red?,
 ) {
     if (!conTeselas) {
         PlanoCampus(sede, conMarca, noche, centrar, modifier, ruta, marcador, centro.takeIf { it != sede.centro })
