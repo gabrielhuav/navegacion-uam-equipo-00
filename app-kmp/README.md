@@ -16,6 +16,8 @@ Pruebas de la lógica compartida, en la JVM de la computadora:
 
 En Windows: `gradlew.bat :shared:testAndroidHostTest`.
 
+[Comprobar el visor 3D en un emulador Android](PRUEBA_3D_ANDROID.md) · [Prueba automática de cambio de densidad](herramientas/probar-visor-3d.py)
+
 ## Qué cambió respecto a HolaMundoKMP
 
 | Archivo | Cambio |

@@ -10,8 +10,8 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 | `release/0.6.1` · `5f1a996` | Base de partida de iOS. El AAB 12 de Android se compiló con `4b9132e`. |
 | `b8be20d` | Fuente del binario iOS 0.6.1 (21). El 26 de diciembre de 2026 se comprobó la 0.6.1 en las dos tiendas. [Registro](docs/publicacion/0.6.1/PUBLICACION.md) |
 | `0457051` y `d95ce96` | [iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) enviada el 27 de diciembre de 2026. El segundo commit registra la entrega. |
-| [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5) | [Base para continuar Android en Windows](docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows) con la [corrección del plano 2D de Iztapalapa](docs/iztapalapa-2d/README.md), posterior a la compilación 22. |
-| `chore/separar-salones-ipn` | PR #24. Incluye el [archivo de las fichas mexicanas](docs/tiendas/README.md) y la corrección de Iztapalapa para Android KMP. Compila las cinco redes desde la rama de desarrollo. |
+| [`b30699d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b30699df1494a43818ae2cedc5a28360fc390d9a) | [Base para continuar Android en Windows](docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows) con el [visor 3D corregido](app-kmp/PRUEBA_3D_ANDROID.md) y la [alineación del plano 2D de Iztapalapa](docs/iztapalapa-2d/README.md). |
+| `chore/separar-salones-ipn` | PR #24. Incluye el [archivo de las fichas mexicanas](docs/tiendas/README.md) y las correcciones del plano de Iztapalapa y del visor 3D en Android KMP. Compila las cinco redes desde la rama de desarrollo. |
 | [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15) | Desarrollo posterior. Incluye las rutas de cinco unidades en KMP, la referencia Flutter y el sitio. El sufijo 15 es histórico. |
 | `gh-pages` | Salida publicada. El directorio `mapas/` se genera desde la rama de desarrollo. Conserva la raíz, los distintivos y ambos avisos de privacidad. |
 

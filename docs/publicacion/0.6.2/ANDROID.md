@@ -62,14 +62,14 @@ Ahora puedes trazar rutas a pie en las cinco unidades, consultar distancia y tie
 
 ## Recuperar el código en Windows
 
-La rama del [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) contiene esta documentación y la corrección de Iztapalapa para Android KMP. Para compilar la actualización de Android usa la rama de desarrollo `fix/ios-campus-0.6.1-15`. El nombre es histórico. Incluye [Kotlin Multiplatform y las dos apps](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/a3a1f3b643ac3663f462d48d0a3680c5329676c5/app-kmp/README.md).
+La rama del [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) contiene esta documentación y las correcciones de Iztapalapa y del visor 3D de Android KMP. Para compilar la actualización de Android usa la rama de desarrollo `fix/ios-campus-0.6.1-15`. El nombre es histórico. Incluye [Kotlin Multiplatform y las dos apps](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/b30699df1494a43818ae2cedc5a28360fc390d9a/app-kmp/README.md).
 
 Desde una carpeta de trabajo en PowerShell, para obtener una copia nueva y partir del código comprobado, ejecuta lo siguiente.
 
 ```powershell
 git clone --branch fix/ios-campus-0.6.1-15 https://github.com/gabrielhuav/navegacion-uam-equipo-00.git salones-uam-android
 Set-Location salones-uam-android
-git switch -c trabajo/android-0.6.2 a3a1f3b643ac3663f462d48d0a3680c5329676c5
+git switch -c trabajo/android-0.6.2 b30699df1494a43818ae2cedc5a28360fc390d9a
 git status --short --branch
 Set-Location app-kmp
 ```
@@ -81,9 +81,15 @@ Abre `app-kmp` en Android Studio. Usa el JDK incluido o JDK 21 e instala Android
 py -3 ..\verificar-apk-uam.py kmp androidApp\build\outputs\apk\debug\androidApp-debug.apk
 ```
 
-En macOS, con [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5), pasaron las 39 pruebas y se comprobaron los 35 recursos de campus del APK de prueba. Los 35 archivos del módulo base del AAB sin firma coinciden byte por byte con los del APK. Quedan por validar la compilación en Windows y la firma de subida.
+En macOS, con [`b30699d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b30699df1494a43818ae2cedc5a28360fc390d9a), pasaron las 39 pruebas y se comprobaron los 35 recursos de campus del APK de prueba. Los 35 archivos del módulo base del AAB sin firma coinciden byte por byte con los del APK. Quedan por validar la compilación en Windows y la firma de subida.
+
+### Verificación del visor 3D
+
+Con [`b30699d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b30699df1494a43818ae2cedc5a28360fc390d9a) se probaron las cinco maquetas en el mismo proceso, incluidos diez cambios de densidad y la vuelta de 3D a 2D y a 3D. Se puede [repetir el caso en un emulador de Android Studio](../../../app-kmp/PRUEBA_3D_ANDROID.md). Antes de publicar, prueba en un teléfono Android el cambio de unidad, la reanudación y una ruta en 2D y 3D. El emulador puede tardar más de diez segundos en mostrar la maqueta.
 
 ## Antes de generar el AAB de publicación
+
+Revisa el icono del lanzador. Android Lint detectó que el manifiesto de la app no declara `android:icon`. Comprueba cómo se identifica la instalación en el teléfono, independientemente de la imagen de la ficha de Google Play.
 
 1. En `androidApp/build.gradle.kts` cambia `versionName` de `0.6.1` a `0.6.2` y elige un `versionCode` mayor que el último usado en Play Console. El proyecto conserva el 12. Usa 13 solo si sigue disponible y es el siguiente. Conserva `ovh.gabrielhuav.salones`. [Versionado de Android](https://developer.android.com/studio/publish/versioning)
 2. Recupera en Windows la **llave de subida** y configura localmente `app-kmp/keystore.properties` con `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Usa una ruta absoluta con barras `/` para el almacén. Estos archivos privados quedan fuera de Git. Contrasta el certificado con la [huella de la entrega anterior](../0.6.1/PUBLICACION.md#android) y Play Console. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing)

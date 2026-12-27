@@ -672,3 +672,9 @@ La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM
 - El prototipo Flutter también copia la red de Iztapalapa al compilar. El verificador del PR exige el mismo archivo en ambos APK. Pasaron el análisis estático, 23 pruebas de Flutter y la comparación de 27 recursos de cada paquete contra las fuentes. La prueba visual de Android corresponde a KMP.
 - La [comparación del recorrido de Caseta 4 a M · Cafetería](docs/iztapalapa-2d/README.md) registra 181 m y 3 minutos en Android emulado, iPhone 15 y Pages. Las cinco redes, iOS y la fuente web se prueban desde [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5). La actualización de Pages es `db53aca`. La entrega de iOS 0.6.2 (22) a Apple es anterior.
 - Queda verificar el recorrido en campo e investigar el cierre de Filament al forzar un cambio de densidad en el emulador Android y reabrir 3D.
+
+## 27 de diciembre de 2026 · Recreación del visor 3D en Android
+
+Se reprodujo tres veces el cierre de Filament en Iztapalapa con `a3a1f3b`. En Android KMP cada `ModelViewer` crea su propio motor. Cambiar de sede libera el anterior y ocultar el visor cancela el dibujo. Se conservan los modelos, el plano, la georreferencia, los IDs y la red. El cambio se limita a Salones UAM y deja intacto el repositorio de Salones IPN.
+
+La [prueba del visor](app-kmp/PRUEBA_3D_ANDROID.md) detalla cómo reproducir el caso y comparar ambas ramas. Cada APK recorrió las cinco sedes sin cambiar de proceso. La versión completa [`b30699d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b30699df1494a43818ae2cedc5a28360fc390d9a) pasó además el cambio de densidad y la reapertura por sede. Queda probar el rendimiento del paquete firmado en Android físico antes de publicar.
