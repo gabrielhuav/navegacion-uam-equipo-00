@@ -1007,3 +1007,9 @@ El flujo de reconocimiento y rutas de la compilación enviada continúa vigente.
 ## Iztapalapa · alineación del plano 2D · 27 de diciembre de 2026
 
 Se corrigió la transformación afín en Android y se hizo visible en Android, iOS y Pages la red peatonal aproximada de Iztapalapa. Se mantuvieron las coordenadas, los identificadores, los límites de los PNG, la georreferencia y los GLB. En Caseta 4 → M · Cafetería se conservan 181.22 m y 3 min. La [comparación antes y después](docs/iztapalapa-2d/README.md) incluye pruebas en Android emulado, iPhone 15 y el sitio publicado en `db53aca`. Quedan la verificación en campo y una incidencia separada al forzar cambios de densidad en Android. Esta corrección es posterior al envío de iOS 0.6.2 (22).
+
+## 27 de diciembre de 2026 · Recreación del visor 3D en Android
+
+Se reprodujo tres veces el cierre de Filament en Iztapalapa con `a3a1f3b`. En Android KMP cada `ModelViewer` crea su propio motor. Cambiar de sede libera el anterior y ocultar el visor cancela el dibujo. Se conservan los modelos, el plano, la georreferencia, los IDs y la red. El cambio se limita a Salones UAM y deja intacto el repositorio de Salones IPN.
+
+La [prueba del visor](app-kmp/PRUEBA_3D_ANDROID.md) detalla cómo reproducir el caso y comparar ambas ramas. Cada APK recorrió las cinco sedes sin cambiar de proceso. La rama de desarrollo pasó además el cambio de densidad y la reapertura por sede. Queda probar el rendimiento del paquete firmado en Android físico antes de publicar.

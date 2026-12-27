@@ -28,7 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -121,15 +121,15 @@ fun App(
             mutableStateOf(Preferencias.leer("metrobusFrecuencia")?.toIntOrNull()?.takeIf { it in 2..30 } ?: 8)
         }
         var demoMetrobus by remember { mutableStateOf(0) }
-        // Cada modelo 3D se carga la primera vez que se pide y ya no se libera: sólo se oculta y deja de dibujarse.
-        val con3D = remember { mutableStateListOf<Unidad>() }
-        if (vista == Vista.TRES_D && sede.carpeta != null && sede !in con3D) con3D.add(sede)
+        // Mantener la cámara al alternar 2D/3D en esta sede, sin acumular motores al visitar otras.
+        var conservar3D by remember(sede) { mutableStateOf(false) }
         Box(Modifier.fillMaxSize()) {
-            con3D.forEach { s ->
-                key(s) {
+            if (sede.carpeta != null && (vista == Vista.TRES_D || conservar3D)) {
+                key(sede) {
+                    SideEffect { conservar3D = true }
                     Campus3D(
-                        s, visible = vista == Vista.TRES_D && s == sede, inclinada, noche, conMarca,
-                        ruta.takeIf { s == sede }, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus,
+                        sede, visible = vista == Vista.TRES_D, inclinada, noche, conMarca,
+                        ruta, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus,
                     )
                 }
             }

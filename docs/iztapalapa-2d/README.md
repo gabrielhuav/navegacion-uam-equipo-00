@@ -32,4 +32,4 @@ node sitio-web/verificar.mjs
 - En el simulador y en el iPhone 15 físico pasó la secuencia 2D → 3D → 2D → quitar ruta. La imagen del plano se conservó al volver de 3D. La Release local lleva la numeración 0.6.2 (22). La compilación que ya se había enviado a Apple es anterior a esta corrección.
 - En el [sitio publicado](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/db53acae9622c1cacf0294cfb0088b5c550ca73d) se comprobó el mismo recorrido, incluida la vista nocturna. El HTML servido coincide con el construido y el PNG, la red y la georreferencia coinciden byte por byte con el proyecto.
 
-En una prueba separada, al forzar un cambio de densidad del emulador Android y reabrir 3D se observó un cierre de Filament al usar un motor destruido. Queda por revisar el ciclo de vida del visor. El cambio normal de 2D a 3D y de vuelta sí pasó.
+En una prueba separada, al forzar un cambio de densidad del emulador Android y reabrir 3D se observó un cierre de Filament al usar un motor destruido. Se corrigió la gestión del motor y se añadió una [prueba de recreación del visor](../../app-kmp/PRUEBA_3D_ANDROID.md). El cambio normal de 2D a 3D y de vuelta sí pasó.

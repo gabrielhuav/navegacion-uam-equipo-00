@@ -15,6 +15,10 @@ python3 ../verificar-apk-uam.py kmp androidApp/build/outputs/apk/debug/androidAp
 
 El APK **Salones UAM Prueba** usa `ovh.gabrielhuav.salones.prueba`. Se instala junto a la versión de producción con Android Studio o con `adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Para probar la posición en el emulador selecciona **Extended controls → Location** y cambia de sede desde **Tema**. La app usa Compose, Filament y el proveedor de ubicación de Android.
 
+[Comprobar el visor 3D en un emulador Android](PRUEBA_3D_ANDROID.md) · [Prueba automática de cambio de densidad](herramientas/probar-visor-3d.py)
+
+Para preparar Google Play en Windows, consulta la [guía de compilación y firma](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/chore/separar-salones-ipn/docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows). El APK de prueba y el AAB local sin firma sirven para verificar la app. Antes de subir una actualización, revisa el icono y confirma la versión, el código de versión y la firma de subida.
+
 ## iPhone y iPad
 
 En Apple Silicon usa Xcode 26 o posterior y un simulador ARM64 con iOS 16 o posterior. Xcode compila el framework Kotlin y ejecuta [la copia de recursos](iosApp/copiar-recursos.sh). Abre `iosApp/iosApp.xcodeproj` y selecciona el esquema `iosApp`. También puedes compilar sin firma en la terminal.
