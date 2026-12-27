@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -293,7 +298,9 @@ private fun CreditoMapa(p: Proveedor, falla: Boolean, modifier: Modifier) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Text(
+        if ("/MapServer/tile/" in p.teselas) {
+            CreditoEsri(p, enlace, fondo)
+        } else Text(
             credito,
             modifier = fondo.clickable(onClickLabel = "Consultar créditos de ${p.nombre}") {
                 try {
@@ -307,4 +314,64 @@ private fun CreditoMapa(p: Proveedor, falla: Boolean, modifier: Modifier) {
             textDecoration = TextDecoration.Underline,
         )
     }
+}
+
+/** El crédito permanece visible. En pantallas pequeñas la lista de fuentes se puede ampliar. */
+@Composable
+private fun CreditoEsri(proveedor: Proveedor, servicio: String, fondo: Modifier) {
+    val navegador = LocalUriHandler.current
+    val contexto = LocalContext.current
+    var abierto by remember(servicio) { mutableStateOf(false) }
+    var fuentes by remember(servicio) { mutableStateOf(fuentesEsri(servicio)) }
+    fun abrir(url: String) {
+        try {
+            navegador.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            Toast.makeText(contexto, url, Toast.LENGTH_LONG).show()
+        }
+    }
+    Text(
+        "Powered by Esri · Fuentes",
+        modifier = fondo.clickable(onClickLabel = "Mostrar proveedores de ${proveedor.nombre}") {
+            abierto = true
+        }.padding(horizontal = 6.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelSmall,
+        textDecoration = TextDecoration.Underline,
+    )
+    if (!abierto) return
+    // Los metadatos del servicio son públicos e independientes de la posición del usuario.
+    // Si no hay conexión, el diálogo conserva la lista integrada en la aplicación.
+    LaunchedEffect(servicio) {
+        val actual = withContext(Dispatchers.IO) {
+            runCatching {
+                val conexion = URI.create("$servicio?f=json").toURL().openConnection() as HttpURLConnection
+                conexion.connectTimeout = 5_000
+                conexion.readTimeout = 5_000
+                conexion.useCaches = true
+                try {
+                    val respuesta = conexion.inputStream.bufferedReader().use { it.readText() }
+                    JSONObject(respuesta).optString("copyrightText")
+                        .removePrefix("Sources:").removePrefix("Source:").trim()
+                        .takeIf { it.isNotBlank() && it.length <= 4096 && it.contains("Esri") }
+                } finally {
+                    conexion.disconnect()
+                }
+            }.getOrNull()
+        }
+        if (actual != null) fuentes = actual
+    }
+    AlertDialog(
+        onDismissRequest = { abierto = false },
+        title = { Text(proveedor.nombre) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Powered by Esri", Modifier.clickable { abrir("https://www.esri.com/") }.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+                Text("Sources: $fuentes")
+                TextButton(onClick = { abrir(servicio) }) { Text("Ver servicio y créditos originales") }
+            }
+        },
+        confirmButton = { TextButton(onClick = { abierto = false }) { Text("Cerrar") } },
+    )
 }

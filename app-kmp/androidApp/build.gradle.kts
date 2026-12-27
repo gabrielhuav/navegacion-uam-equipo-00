@@ -24,7 +24,7 @@ android {
         applicationId = "ovh.gabrielhuav.salones"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 13
+        versionCode = 14
         versionName = "0.6.2"
         manifestPlaceholders["appLabel"] = "Salones UAM"
     }

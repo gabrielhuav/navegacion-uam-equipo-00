@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // Sólo en la app de depuración, para probar en el emulador la mascota sobre la cámara (demo_sede es opcional):
+        // Sólo en la app de depuración, para probar en el emulador el indicador sobre la cámara (demo_sede es opcional):
         // adb shell am start -n ovh.gabrielhuav.salones/.MainActivity --ez demo_reconocer true --es demo_sede AZCAPOTZALCO
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
             intent.getBooleanExtra("demo_reconocer", false) && savedInstanceState == null) {

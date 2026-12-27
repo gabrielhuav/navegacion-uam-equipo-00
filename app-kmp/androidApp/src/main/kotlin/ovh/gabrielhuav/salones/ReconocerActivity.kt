@@ -113,7 +113,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     private val preferencias by lazy { getSharedPreferences("reconocimiento", MODE_PRIVATE) }
 
     private val sede by lazy { Unidad.desdeNombre(intent.getStringExtra("sede")) }
-    // Sin galería propia (sólo pasa en la demo) se usa la de Azcapotzalco, para ver la playera de cualquier unidad.
+    // Sin galería propia (sólo pasa en la demo) se usa la de Azcapotzalco, para probar el indicador de edificio.
     private val reconocedor by lazy { reconocedorDe(sede) ?: reconocedorDe(Unidad.AZCAPOTZALCO)!! }
 
     /** Sólo en la app de depuración: `adb shell am start … --ez demo true` simula reconocer el edificio objetivo (para el emulador). */
