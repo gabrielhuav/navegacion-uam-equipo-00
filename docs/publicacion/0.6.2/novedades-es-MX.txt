@@ -1,0 +1,3 @@
+Ya puedes trazar rutas a pie en las cinco unidades de la UAM. Elige el origen y el destino para consultar la distancia y el tiempo estimado. Cambia entre el plano 2D y la maqueta 3D sin perder la ruta.
+
+Los recorridos de Cuajimalpa, Iztapalapa, Lerma y Xochimilco son aproximados. Sigue la señalización y los accesos habilitados en cada unidad.

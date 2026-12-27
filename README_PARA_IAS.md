@@ -9,6 +9,8 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 | `main` | Documentación de entrada y proyecto docente anterior a la integración móvil actual. Puede incluir archivos históricos de ESCOM. |
 | `release/0.6.1` · `5f1a996` | Base de partida de iOS. El AAB 12 de Android se compiló con `4b9132e`. |
 | `b8be20d` | Fuente del binario iOS 0.6.1 (21). El 26 de diciembre de 2026 se comprobó la 0.6.1 en las dos tiendas. [Registro](docs/publicacion/0.6.1/PUBLICACION.md) |
+| `0457051` y `d95ce96` | [iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) enviada el 27 de diciembre de 2026. El segundo commit registra la entrega y es la [base verificada para continuar Android en Windows](docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows). |
+| `chore/separar-salones-ipn` | PR #24. Incluye el [archivo de las fichas mexicanas](docs/tiendas/README.md). Compila las rutas nuevas desde la rama de desarrollo. |
 | [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15) | Desarrollo posterior. Incluye las rutas de cinco unidades en KMP, la referencia Flutter y el sitio. El sufijo 15 es histórico. |
 | `gh-pages` | Salida publicada. El directorio `mapas/` se genera desde la rama de desarrollo. Conserva la raíz, los distintivos y ambos avisos de privacidad. |
 
@@ -51,7 +53,8 @@ En una Mac puedes ejecutar `app-kmp/herramientas/mantener-mac-activa.sh 300` dur
 ## Próxima entrega
 
 1. Verifica los recorridos en los planteles y registra obstáculos y accesos reales. Actualiza la memoria con la evidencia y los pendientes.
-2. Renueva las capturas de App Store de iPhone y iPad en la próxima ficha. Las dos tiendas conservan las rutas de Azcapotzalco hasta publicar nuevos binarios.
-3. TestFlight queda pendiente. Esta revisión no cambia firma, identificadores, números de compilación ni distribución.
+2. Conserva las [24 capturas enviadas](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) y distingue la aprobación de la disponibilidad pública. En esta rama ejecuta `python3 docs/tiendas/verificar.py --en-linea` para contrastar las fichas mexicanas. Al detectar cambios, revisa la tienda y actualiza la [referencia pública](docs/tiendas/README.md#cómo-mantener-las-fichas-al-día) y la portada.
+3. En Google Play siguen pendientes las imágenes y la descripción que muestran ESCOM. Las [capturas de Android](docs/publicacion/0.6.2/ANDROID.md) se tomaron con la variante de prueba. Para publicar, confirma el código de versión y la llave de subida en Windows. Mantén las credenciales fuera de Git.
+4. TestFlight queda pendiente. Esta revisión no cambia firma, identificadores, números de compilación ni distribución.
 
 [Mapas públicos](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Atlas de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Atlas visual histórico](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)

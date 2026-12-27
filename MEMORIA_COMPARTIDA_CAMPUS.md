@@ -659,3 +659,9 @@ El [selector de mapas del IPN](https://github.com/gabrielhuav/Salones-IPN/tree/m
 La [revisión de 500 zonas UAM](docs/REVISION_100_ZONAS_Y_NOCHE.md) identifica las fuentes por plantel y distingue fotos, pines, planos interiores y datos pendientes. Las cinco UAM cuentan con selector Día/Noche. Se reutilizaron las luminarias en AZC, CUA y LER y se añadieron faroles de posición aproximada en IZT y XOC. Los efectos de noche pertenecen al visor. La conmutación y el plano diurno se comprueban con `node verificar-alumbrado-uam.mjs`.
 
 La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM crecen en conjunto 363,953 bytes. Los cinco registros UAM detallan 100 zonas de revisión por unidad, con sectores y recintos que pueden compartir el mismo edificio seleccionable.
+
+## 27 de diciembre de 2026 · Fichas de Salones UAM y traspaso a Windows
+
+- La [comparación de las fichas de México](docs/tiendas/README.md) conserva la 0.6.1 publicada y separa las 24 capturas enviadas para iOS 0.6.2 (22) de las pruebas de Android. Las imágenes antiguas de ESCOM se enlazan desde Google Play. Sustituirlas junto con el texto de la ficha al preparar la siguiente versión de Android.
+- La prueba de Android usó una copia limpia de `d95ce96` de `fix/ios-campus-0.6.1-15`. Pasaron 37 pruebas y coincidieron los 35 recursos de campus del APK y el AAB sin firmar. Este cambio en el PR #24 conserva el código, los identificadores, los modelos, los planos y la georreferencia.
+- En Iztapalapa, revisar la [separación entre el trazo de Caseta 4 a Cafetería y el andador en 2D](docs/publicacion/0.6.2/ANDROID.md#pendiente-de-comprobar-en-iztapalapa). La medición de 181 m del emulador coincide con iOS. Queda por verificar la geometría y recorrer el acceso en campo.

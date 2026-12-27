@@ -3,10 +3,21 @@
 <p align="center">
   <a href="https://apps.apple.com/mx/app/salones-uam/id6851437845"><img src="docs/tiendas/app-store.svg" alt="Descargar Salones UAM en el App Store" width="299"></a>
   &nbsp; &nbsp;
-  <a href="https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones"><img src="docs/tiendas/google-play.svg" alt="Descargar Salones UAM en Google Play" width="337"></a>
+  <a href="https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&amp;hl=es_MX&amp;gl=MX"><img src="docs/tiendas/google-play.svg" alt="Descargar Salones UAM en Google Play" width="337"></a>
 </p>
 
 **Encuentra tu salón en las cinco unidades de la Universidad Autónoma Metropolitana.** Consulta el plano, recorre el modelo 3D y ubica los accesos antes de ir a clase. Descarga gratis la app o [abre los mapas sin instalar nada](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/).
+
+[Comparar las fichas públicas de México](docs/tiendas/README.md) · [Las 24 capturas enviadas a Apple](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) · [Capturas y textos para Google Play](docs/publicacion/0.6.2/ANDROID.md)
+
+## Así se ven las nuevas rutas
+
+| App Store · 0.6.2 (22) enviada a revisión | Google Play · actualización en preparación |
+| :---: | :---: |
+| <a href="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png"><img src="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png" height="272" alt="Ruta al Edificio T en el plano 2D de iPhone"></a> <a href="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png"><img src="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png" height="272" alt="Biblioteca de Xochimilco en 3D en el iPad"></a> | <a href="docs/publicacion/0.6.2/android-prueba/02-Azcapotzalco-Edificio-T-2D.png"><img src="docs/publicacion/0.6.2/android-prueba/02-Azcapotzalco-Edificio-T-2D.png" height="272" alt="Azcapotzalco Edificio T 2D en Android"></a> <a href="docs/publicacion/0.6.2/android-prueba/05-Xochimilco-Biblioteca-3D.png"><img src="docs/publicacion/0.6.2/android-prueba/05-Xochimilco-Biblioteca-3D.png" height="272" alt="Xochimilco Biblioteca 3D en Android"></a> |
+| [iPhone y iPad](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) · 8 escenas por formato | [Android en emulador](docs/publicacion/0.6.2/ANDROID.md#capturas-de-android-en-desarrollo) · versión de prueba |
+
+## Mapas de las cinco unidades
 
 | Unidad | Mapa y rutas en el navegador | Cómo se trazaron los caminos |
 | --- | --- | --- |
@@ -28,12 +39,16 @@
 
 ## Versiones publicadas
 
+Consulta de México del **27 de diciembre de 2026**. La [ficha de Apple](docs/tiendas/README.md#app-store--061-publicada) conserva las imágenes anteriores. La [ficha de Google Play](docs/tiendas/README.md#google-play--061-publicada) todavía muestra dos capturas de ESCOM y menciona al IPN. Se prepararon imágenes y textos de la UAM para la próxima entrega.
+
 | Descarga | Versión | Código de la entrega | Aviso |
 | --- | --- | --- | --- |
 | [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845) | 0.6.1 (21) | [b8be20d](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e) | [iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad-ios.html) |
-| [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) | 0.6.1 (12) | [4b9132e](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/4b9132ed480be4dd28f945376c23057830a0a109) | [Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
+| [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX) | 0.6.1 (12) | [4b9132e](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/4b9132ed480be4dd28f945376c23057830a0a109) | [Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
 
-El [registro de publicación](docs/publicacion/0.6.1/PUBLICACION.md) conserva la evidencia de ambas entregas. Como trabajo futuro queda **renovar las capturas de la ficha de App Store** para iPhone y iPad. Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
+[Registro de las dos entregas](docs/publicacion/0.6.1/PUBLICACION.md) · [Envío de iOS a revisión](docs/publicacion/0.6.2/PUBLICACION.md) · [Preparar Android en Windows](docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows)
+
+Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
 
 ## Mapas y simulación
 

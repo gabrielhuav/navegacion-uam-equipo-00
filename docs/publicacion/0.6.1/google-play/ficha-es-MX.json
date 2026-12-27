@@ -1,0 +1,15 @@
+{
+  "url": "https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX",
+  "consulta": "2026-12-27",
+  "nombre": "Salones UAM",
+  "desarrollador": "gabrielhuav",
+  "version_metadatos": "0.6.1",
+  "ultima_actualizacion": "17 dic 2026",
+  "descripcion_breve": "Mapas y recorridos de campus UAM y otras instituciones. App no oficial.",
+  "descripcion": "Salones UAM es una app diseñada para la UAM que permite explorar mapas y recorridos de campus de la UAM y algunas otras instituciones.\n\nExplora mapas de campus, planos 2D y modelos 3D, consulta tu ubicación y prueba recorridos dentro del campus. Incluye campus de la Universidad Autónoma Metropolitana y de ESCOM del Instituto Politécnico Nacional.\n\nEl permiso de ubicación es opcional. Los mapas en línea se descargan de proveedores externos, que reciben la dirección IP y la zona del mapa solicitada, como se explica en la política de privacidad.\n\nSalones UAM no es una app oficial de la Universidad Autónoma Metropolitana (UAM) ni del Instituto Politécnico Nacional (IPN).",
+  "novedades": "Mapas 3D renovados en las cinco unidades de la UAM: arbolado, estacionamientos, canchas y construcciones revisados zona por zona contra imagen aérea. Azcapotzalco integra sus estacionamientos con accesos y andadores. La app queda dedicada a la UAM: el croquis y el reconocimiento de ESCOM pasan al proyecto Salones IPN.",
+  "capturas": [
+    "Captura de pantalla 1 de 2",
+    "Captura de pantalla 2 de 2"
+  ]
+}

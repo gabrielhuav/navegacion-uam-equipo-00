@@ -28,8 +28,8 @@ La rama `release/0.6.1` integra los modelos de `c6d6e77` y la separación de Sal
 
 Las pruebas del módulo compartido, AAB, APK de publicación y depuración y lint pasaron. Lint informó nueve advertencias. Play señaló la ausencia de archivo de desofuscación en una compilación sin R8. Los dos APK coincidieron con los 26 recursos UAM de aquella revisión. En emulador API 36 se comprobó el selector de las cinco unidades y el plano y modelo de Xochimilco. No se midió rendimiento en teléfono Android. El comprobador histórico que esperaba 31 destinos se corrigió después del lanzamiento.
 
-## Trabajo futuro
+## Seguimiento de la siguiente entrega
 
-1. **Renovar las capturas de la ficha de App Store** en los formatos de iPhone y iPad. Mostrar un plano legible, una ruta, el modelo detallado con arbolado y una vista nocturna. Capturar cada escena en la versión que se vaya a ofrecer y evitar datos personales. El video de revisión se conserva por separado.
+1. El 27 de diciembre de 2026 se enviaron [24 capturas nuevas para iPhone y iPad](../0.6.2/PUBLICACION.md#capturas-enviadas) con la 0.6.2 (22). Las [fichas públicas de México](../../tiendas/README.md) conservan las imágenes de la 0.6.1 en la fecha de la consulta.
 2. Recorrer los accesos y los tramos nuevos, medir la precisión del reconocimiento de T en sitio y verificar ambos sistemas en dispositivos físicos antes de preparar otra entrega.
 3. TestFlight queda pendiente de autorización. El [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) mantiene separado su alcance de estas entregas.

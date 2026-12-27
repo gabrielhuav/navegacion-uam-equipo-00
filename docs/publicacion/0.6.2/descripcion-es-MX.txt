@@ -1,0 +1,7 @@
+Explora las cinco unidades de la Universidad Autónoma Metropolitana y planea tu recorrido a pie en Azcapotzalco, Cuajimalpa, Iztapalapa, Lerma y Xochimilco.
+
+Elige una entrada o un edificio como punto de partida y busca tu destino. Consulta la distancia y el tiempo estimado, sigue el trazo en el plano 2D y cambia a la maqueta 3D para identificar los edificios y las áreas verdes. Los planos, las maquetas y el cálculo de rutas funcionan sin conexión. También puedes consultar el mapa en línea.
+
+En Azcapotzalco puedes usar la cámara para reconocer la fachada del Edificio T y seleccionarlo como destino. La vista 3D incluye una simulación del Metrobús y del tránsito junto al campus.
+
+Las rutas son orientativas. Los nuevos recorridos de Cuajimalpa, Iztapalapa, Lerma y Xochimilco están pendientes de verificación en campo. Respeta la señalización y los accesos habilitados en cada unidad.
