@@ -1,26 +1,46 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacidad · Salones UAM</title>
-<style>body{font:18px/1.6 system-ui,sans-serif;color:#202124;background:#fafafa;margin:0}main{max-width:850px;margin:auto;padding:32px 24px}h1,h2{color:#842747}a{color:#175cd3}.suave{color:#555}</style></head>
-<body><main>
-<p><a href="https://gabrielhuav.github.io/navegacion-uam-equipo-00/">Salones UAM</a></p>
-<h1>Política de privacidad</h1>
-<p class="suave">Vigente desde el 15 de noviembre de 2026. Versión Android 0.5.0, paquete ovh.gabrielhuav.salones.</p>
-<p>Salones UAM es una app diseñada para la UAM que permite explorar mapas y recorridos de campus de la UAM y algunas otras instituciones. No es una app oficial de la Universidad Autónoma Metropolitana (UAM) ni del Instituto Politécnico Nacional (IPN). No tiene cuentas, anuncios, compras ni herramientas propias de analítica publicitaria. El proyecto no vende datos personales.</p>
-<h2>Ubicación y permiso opcional</h2>
-<p>Con tu permiso, la app lee la ubicación aproximada o precisa del teléfono para mostrar tu posición, indicar la distancia al campus y trazar recorridos. Puedes negar o retirar el permiso en los ajustes de Android y seguir explorando los campus. El proyecto no almacena un historial de tus ubicaciones en servidores propios.</p>
-<p>Al cargar el mapa en línea se solicitan imágenes de la zona visible. Cuando esa zona está centrada en tu ubicación, las solicitudes permiten al proveedor conocer la zona en la que te encuentras, incluso con precisión inferior a 3 km². Por ello, el uso de la ubicación no se limita en todos los casos al procesamiento dentro del teléfono.</p>
-<h2>Cámara y reconocimiento opcional</h2>
-<p>La función experimental «Reconocer edificio» solicita permiso de cámara únicamente si decides usarla. Analiza los cuadros de la cámara dentro del teléfono para reconocer edificios; las imágenes no se guardan ni se envían a servidores. Si niegas o retiras el permiso, puedes seguir explorando los campus y elegir manualmente un destino para las rutas.</p>
-<h2>Proveedores de mapas y datos de conexión</h2>
-<p>La app solicita imágenes de mapas mediante HTTPS al proveedor seleccionado: OpenStreetMap, OSM Humanitario, CyclOSM, OpenTopoMap o Esri. El proveedor recibe la dirección IP, las imágenes o zonas solicitadas y los datos técnicos de la conexión. Las solicitudes también pueden reflejar interacciones con el mapa y su fecha y hora. La conexión inicial al mapa en línea ocurre aunque no se conceda el permiso de ubicación.</p>
-<p>Estos datos sirven para entregar las imágenes, operar y proteger los servicios y, según la política de cada proveedor, analizar su uso y mejorar los mapas. Los proveedores pueden conservar registros de conexión; no se garantiza un procesamiento exclusivamente efímero ni la eliminación automática en 90 días. La dirección IP también puede permitir inferir una ubicación aproximada. El proyecto no controla los registros de los proveedores.</p>
-<p>Consulta las políticas de <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</a>, <a href="https://www.openstreetmap.fr/mentions-legales/">OpenStreetMap France</a>, <a href="https://opentopomap.org/about">OpenTopoMap</a> y <a href="https://www.esri.com/en-us/privacy/overview">Esri</a>. El plano 2D y el modelo 3D del campus vienen dentro de la app.</p>
-<h2>Datos guardados en el teléfono</h2>
-<p>La app conserva preferencias de apariencia y funcionamiento, como tema, campus, día o noche y modo desarrollador. Android o la biblioteca de imágenes también pueden conservar imágenes en caché. Puedes borrar los datos y la caché desde los ajustes de Android o desinstalar la app. Esto no elimina los registros que conserven los proveedores de mapas.</p>
-<h2>Eliminación y contacto</h2>
-<p>No hay cuentas de usuario que eliminar ni un mecanismo integrado para borrar los registros de los proveedores. Para consultas sobre el proyecto, escribe a <a href="mailto:gabrielhuav@gmail.com">gabrielhuav@gmail.com</a>. Para solicitudes sobre registros de los servicios de mapas, consulta los canales indicados en las políticas de sus proveedores.</p>
-<h2>Otros permisos y público objetivo</h2>
-<p>Esta versión declara Internet, ubicación aproximada y precisa, y cámara opcional para el reconocimiento de edificios. No solicita micrófono ni contactos. Está dirigida a estudiantes de 16 a 17 años y a mayores de 18. Las transferencias a servicios de mapas descritas en esta política pueden ocurrir para todos esos grupos de edad.</p>
-<footer><a href="https://github.com/gabrielhuav/navegacion-uam-equipo-00">Código fuente</a></footer>
-</main></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Política de privacidad de Salones UAM para Android</title>
+  <style>
+    body { margin: 1.25rem; background: Canvas; color: CanvasText; font: 1.05rem/1.55 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: auto; overflow-wrap: anywhere; }
+    h1 { font-size: 1.65rem; line-height: 1.2; }
+    h2 { margin-top: 1.5em; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="https://gabrielhuav.github.io/navegacion-uam-equipo-00/">Salones UAM</a>
+    <h1>Política de privacidad de Salones UAM para Android</h1>
+    <p>Actualizada el 27 de diciembre de 2026 · <code>ovh.gabrielhuav.salones</code></p>
+    <p>Salones UAM es un proyecto independiente de Gabriel Hurtado Avilés para orientarte en las cinco unidades de la Universidad Autónoma Metropolitana. No es una aplicación oficial de la Universidad. Funciona sin cuentas, anuncios, compras ni herramientas propias de analítica publicitaria. El proyecto no vende datos personales.</p>
+
+    <h2>Ubicación y rutas</h2>
+    <p>Puedes consultar los planos, explorar los modelos 3D y elegir un origen en <strong>Ruta</strong> sin conceder permisos. El teléfono calcula el recorrido. La app no mantiene un historial de tus posiciones ni de tus rutas en servidores propios.</p>
+    <p>Desde la versión 0.6.2, al pulsar <strong>Ubicarme</strong> puedes autorizar que Salones UAM consulte tu ubicación aproximada o precisa para mostrar tu posición, calcular distancias y orientar el reconocimiento. Con tu autorización y el permiso de Android, la app también consulta la ubicación al abrirse. Las versiones anteriores podían solicitar ese permiso al iniciar. La app no solicita acceso a tu ubicación en segundo plano.</p>
+    <p>Salones UAM usa los servicios de ubicación de Google Play. Si no obtiene una lectura nueva, puede usar la última posición disponible. Consulta los <a href="https://support.google.com/android/answer/3467281?hl=es">ajustes de ubicación de Android</a> y la <a href="https://policies.google.com/privacy?hl=es">política de Google</a>.</p>
+
+    <h2>Qué recibe el proveedor del mapa</h2>
+    <p>Al abrir la app, la vista <strong>Mapa</strong> solicita por HTTPS imágenes de la zona visible, incluso si deniegas el permiso de ubicación. El proveedor recibe tu dirección IP, las zonas y los niveles de zoom solicitados, la hora y datos técnicos de la conexión. Estas peticiones reflejan cómo interactúas con el mapa.</p>
+    <p><strong>Si centras el mapa en ti, el proveedor puede deducir tu ubicación precisa</strong> a partir de esas imágenes, incluso dentro de un área inferior a 3 km². La IP también puede revelar una zona aproximada. Las vistas <strong>2D</strong> y <strong>3D</strong> usan archivos incluidos en la app y no necesitan descargar el fondo del mapa.</p>
+    <p>Según el fondo que elijas, el servicio corresponde a <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</a>, <a href="https://www.openstreetmap.fr/mentions-legales/">OpenStreetMap France</a> (OSM Humanitario y CyclOSM), <a href="https://opentopomap.org/about">OpenTopoMap</a> o <a href="https://www.esri.com/en-us/privacy/overview">Esri</a>. Estos proveedores pueden conservar registros para prestar y proteger sus servicios, analizar el uso y mejorar sus mapas. Sus plazos y procedimientos de eliminación dependen de cada proveedor.</p>
+
+    <h2>Clima</h2>
+    <p>En las versiones con <strong>Clima → Tiempo real</strong>, opción inicial, la app consulta periódicamente por HTTPS el pronóstico de Open-Meteo, incluso si estás en 2D o 3D. Envía las coordenadas públicas del centro de la unidad elegida. La consulta del clima no incluye tu posición GPS. El servicio recibe tu IP y puede conservar registros técnicos de las solicitudes durante 90 días según su <a href="https://open-meteo.com/en/terms">política para la API gratuita</a>. Elige <strong>Seco</strong> o <strong>Lluvia</strong> para detener estas consultas.</p>
+
+    <h2>Cámara y orientación</h2>
+    <p>En Azcapotzalco, <strong>Reconocer edificio</strong> usa la cámara trasera con tu permiso. La app analiza las imágenes en el teléfono para sugerir un destino. No guarda ni envía las imágenes ni los vectores que calcula a partir de ellas. Si hay datos de orientación y has autorizado la ubicación, la app puede usarlos para indicar hacia dónde está el edificio. Si no tienes cámara o prefieres no usarla, elige el destino manualmente en <strong>Ruta</strong>.</p>
+
+    <h2>Conservación y eliminación</h2>
+    <p>La app guarda en el dispositivo preferencias como unidad, tema, iluminación, configuración del clima y de reconocimiento, y si aceptaste usar la ubicación. Android puede incluir estas preferencias en las <a href="https://developer.android.com/identity/data/autobackup?hl=es-419">copias de seguridad del sistema</a> según tu configuración. También puede haber imágenes temporales en caché.</p>
+    <p>En <strong>Ajustes de Android → Aplicaciones → Salones UAM</strong>, puedes retirar los permisos de ubicación y cámara o borrar los datos y la caché en <strong>Almacenamiento</strong>. Desinstalar la app elimina sus datos locales. Estas acciones no borran las copias del sistema ni los registros que conserven los proveedores externos. Para gestionar esos registros, consulta los enlaces de cada servicio.</p>
+
+    <h2>Contacto</h2>
+    <p>Para consultas sobre esta política o solicitudes relacionadas con tus datos, escribe a <a href="mailto:gabrielhuav@gmail.com">gabrielhuav@gmail.com</a>.</p>
+  </main>
+</body>
+</html>
