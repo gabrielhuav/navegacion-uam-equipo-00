@@ -33,7 +33,7 @@
 | [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845) | 0.6.1 (21) | [b8be20d](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e) | [iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad-ios.html) |
 | [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) | 0.6.1 (12) | [4b9132e](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/4b9132ed480be4dd28f945376c23057830a0a109) | [Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
 
-El [registro de publicación](docs/publicacion/0.6.1/PUBLICACION.md) conserva la evidencia de ambas entregas. Como trabajo futuro queda **renovar las capturas de la ficha de App Store** para iPhone y iPad. Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
+El [registro de publicación](docs/publicacion/0.6.1/PUBLICACION.md) conserva la evidencia de ambas entregas. El 27 de diciembre se envió a revisión la [versión de iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) con rutas en las cinco unidades y capturas nuevas de iPhone y iPad. Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
 
 ## Mapas y simulación
 

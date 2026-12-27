@@ -9,6 +9,7 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 | `main` | Documentación de entrada y proyecto docente anterior a la integración móvil actual. Puede incluir archivos históricos de ESCOM. |
 | `release/0.6.1` · `5f1a996` | Base de partida de iOS. El AAB 12 de Android se compiló con `4b9132e`. |
 | `b8be20d` | Fuente del binario iOS 0.6.1 (21). El 26 de diciembre de 2026 se comprobó la 0.6.1 en las dos tiendas. [Registro](docs/publicacion/0.6.1/PUBLICACION.md) |
+| `0457051` | Fuente de la compilación 22 de iOS. [Pruebas y ficha de la 0.6.2](docs/publicacion/0.6.2/PUBLICACION.md) |
 | [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15) | Desarrollo posterior. Incluye las rutas de cinco unidades en KMP, la referencia Flutter y el sitio. El sufijo 15 es histórico. |
 | `gh-pages` | Salida publicada. El directorio `mapas/` se genera desde la rama de desarrollo. Conserva la raíz, los distintivos y ambos avisos de privacidad. |
 
@@ -51,7 +52,7 @@ En una Mac puedes ejecutar `app-kmp/herramientas/mantener-mac-activa.sh 300` dur
 ## Próxima entrega
 
 1. Verifica los recorridos en los planteles y registra obstáculos y accesos reales. Actualiza la memoria con la evidencia y los pendientes.
-2. Renueva las capturas de App Store de iPhone y iPad en la próxima ficha. Las dos tiendas conservan las rutas de Azcapotzalco hasta publicar nuevos binarios.
-3. TestFlight queda pendiente. Esta revisión no cambia firma, identificadores, números de compilación ni distribución.
+2. El 27 de diciembre de 2026 se envió [iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) a App Review con publicación automática y 24 capturas. El último estado comprobado al enviar fue **Pendiente de revisión**. Consulta App Store Connect antes de hacer otro envío y confirma la versión en la ficha pública antes de actualizar la tabla de tiendas.
+3. TestFlight sigue pendiente de autorización. Conserva el equipo de firma, el identificador de la app y el PR #24 abierto. Android sigue en 0.6.1 (12) en Google Play.
 
 [Mapas públicos](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Atlas de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Atlas visual histórico](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
