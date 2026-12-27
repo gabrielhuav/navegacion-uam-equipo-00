@@ -7,11 +7,34 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class RedesCampusTest {
+    private fun cargarRed(sede: Unidad): Red {
+        val carpeta = if (sede == Unidad.AZCAPOTZALCO) "campus" else "campus-${sede.carpeta}"
+        return leerRed(File("../../$carpeta/rutas.json").readText())
+    }
+
+    @Test
+    fun lasCincoRutasDeReferenciaConservanDistanciaYTiempo() {
+        fun comprobar(sede: Unidad, desde: String, hasta: String, metros: Int, minutos: Int) {
+            val red = cargarRed(sede)
+            val caso = "${sede.nombre} · $desde → $hasta"
+            fun nodo(id: String) = red.destinos.single { it.id == id }.nodo
+            val ruta = assertNotNull(red.rutaMasCorta(nodo(desde), nodo(hasta)), caso)
+            // La interfaz muestra metros enteros sin redondear.
+            assertEquals(metros, ruta.metros.toInt(), caso)
+            assertEquals(minutos, ruta.minutos, caso)
+        }
+
+        comprobar(Unidad.AZCAPOTZALCO, "G", "A", 430, 6)
+        comprobar(Unidad.CUAJIMALPA, "ACCESO_PEATONAL_VASCO", "TORRE_III", 172, 3)
+        comprobar(Unidad.IZTAPALAPA, "ACCESO_PEATONAL_CASETA_4", "M_CAF", 181, 3)
+        comprobar(Unidad.LERMA, "ACCESO_PEATONAL_LAS_GARZAS", "B2", 204, 3)
+        comprobar(Unidad.XOCHIMILCO, "ACCESO_PEATONAL_HUESO", "C", 778, 11)
+    }
+
     @Test
     fun cadaSedeLeeSuRedYTrazaDesdeElExteriorYDesdeElAcceso() {
         for (sede in Unidad.entries) {
-            val carpeta = if (sede == Unidad.AZCAPOTZALCO) "campus" else "campus-${sede.carpeta}"
-            val red = leerRed(File("../../$carpeta/rutas.json").readText())
+            val red = cargarRed(sede)
             assertEquals(sede != Unidad.AZCAPOTZALCO, red.aproximada, sede.titulo)
             val acceso = red.destinos.first { red.nodos.getValue(it.nodo).tipo == "acceso" }
             val exterior = Ubicacion(19.0, -100.0)

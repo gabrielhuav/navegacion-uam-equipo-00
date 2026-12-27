@@ -56,9 +56,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.scale
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import org.json.JSONObject
@@ -133,6 +136,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                     Card(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp).fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Reconocer edificio · experimento", style = MaterialTheme.typography.titleMedium)
+                            Text("Las imágenes se analizan aquí, sin guardarlas ni enviarlas.", style = MaterialTheme.typography.bodySmall)
                             if (reconocedorDe(sede) != null) {
                                 Box {
                                     OutlinedButton(enabled = !cargando, onClick = { mostrarCorpus = true }) {
@@ -184,7 +188,9 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             val x = desvio?.let { (it / 30.0).coerceIn(-1.0, 1.0).toFloat() } ?: 0f
             // Nunca sale de la pantalla: a lo más, su orilla toca la de la pantalla.
             Column(
-                Modifier.align(Alignment.Center).offset(x = (mitad - 110.dp) * x, y = (-60 + vaiven).dp),
+                Modifier.align(Alignment.Center).offset {
+                    IntOffset(((mitad - 110.dp) * x).roundToPx(), (-60 + vaiven).dp.roundToPx())
+                },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Image(imagen.asImageBitmap(), "UAMito, pantera negra de la UAM", Modifier.width(160.dp))
@@ -223,6 +229,10 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     private fun pedirOIniciar() {
         if (demo) simularObjetivo()
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+            camaraNoDisponible()
+            return
+        }
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) iniciarCamara()
         else pedirCamara.launch(Manifest.permission.CAMERA)
     }
@@ -273,7 +283,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                     objetivo = posicion
                     ladosReferencia = lados
                     mascota = imagenMascota
-                    preferencias.edit().putString("corpus_${sede.name}", seleccionado.id).apply()
+                    preferencias.edit { putString("corpus_${sede.name}", seleccionado.id) }
                     cargando = false
                     texto = aviso ?: "Apunta a la fachada de un edificio de ${sede.titulo}."
                     if (!camaraIniciada) pedirOIniciar() else if (demo) simularObjetivo()
@@ -293,6 +303,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     /** Una lectura de GPS al abrir (si ya hay permiso de ubicación); basta para saber de qué lado del edificio estás. */
     @SuppressLint("MissingPermission")
     private fun ubicar() {
+        if (Preferencias.leer("avisoUbicacion") != "true") return
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
         val cliente = LocationServices.getFusedLocationProviderClient(this)
@@ -330,21 +341,40 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+    private fun camaraNoDisponible() {
+        camaraIniciada = false
+        if (!demo) {
+            estable = null
+            texto = "La cámara trasera no está disponible. Vuelve al mapa y elige tu destino en «Ruta»."
+        }
+    }
+
     private fun iniciarCamara() {
         val futuro = ProcessCameraProvider.getInstance(this)
         futuro.addListener({
             if (cerrando) return@addListener
-            val proveedor = futuro.get()
-            proveedorCamara = proveedor
-            val vistaPrevia = Preview.Builder().build().also { it.setSurfaceProvider(vista.surfaceProvider) }
-            val analisis = ImageAnalysis.Builder()
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                .build()
-            analisis.setAnalyzer(hilo, ::analizar)
-            proveedor.unbindAll()
-            proveedor.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, vistaPrevia, analisis)
-            camaraIniciada = true
+            try {
+                val proveedor = futuro.get()
+                val trasera = CameraSelector.DEFAULT_BACK_CAMERA
+                if (!proveedor.hasCamera(trasera)) {
+                    camaraNoDisponible()
+                    return@addListener
+                }
+                val vistaPrevia = Preview.Builder().build().also { it.setSurfaceProvider(vista.surfaceProvider) }
+                val analisis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                    .build()
+                analisis.setAnalyzer(hilo, ::analizar)
+                proveedor.unbindAll()
+                proveedor.bindToLifecycle(this, trasera, vistaPrevia, analisis)
+                proveedorCamara = proveedor
+                camaraIniciada = true
+            } catch (error: Exception) {
+                // CameraX puede fallar al inicializarse, al consultar la cámara o al vincularla.
+                if (error is InterruptedException) Thread.currentThread().interrupt()
+                camaraNoDisponible()
+            }
         }, ContextCompat.getMainExecutor(this))
     }
 
@@ -390,7 +420,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         val orientada = Bitmap.createBitmap(original, 0, 0, original.width, original.height,
             Matrix().apply { postRotate(grados.toFloat()) }, true)
         val factor = minOf(1f, 1024f / maxOf(orientada.width, orientada.height))
-        val base = if (factor < 1f) Bitmap.createScaledBitmap(orientada,
+        val base = if (factor < 1f) orientada.scale(
             maxOf(1, round(orientada.width * factor).toInt()), maxOf(1, round(orientada.height * factor).toInt()), true) else orientada
         val w = base.width
         val h = base.height
@@ -408,7 +438,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             val escala = 224.0 / minOf(b.width, b.height)
             val ancho = maxOf(224, round(b.width * escala).toInt())
             val alto = maxOf(224, round(b.height * escala).toInt())
-            val redimensionada = Bitmap.createScaledBitmap(b, ancho, alto, true)
+            val redimensionada = b.scale(ancho, alto, true)
             temporales.add(redimensionada)
             Bitmap.createBitmap(redimensionada, (ancho - 224) / 2, (alto - 224) / 2, 224, 224)
         }
@@ -421,7 +451,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         val lado = minOf(b.width, b.height)
         val m = Matrix().apply { postRotate(grados.toFloat()); postScale(224f / lado, 224f / lado) }
         return Bitmap.createBitmap(b, (b.width - lado) / 2, (b.height - lado) / 2, lado, lado, m, true)
-            .let { if (it.width == 224 && it.height == 224) it else Bitmap.createScaledBitmap(it, 224, 224, true) }
+            .let { if (it.width == 224 && it.height == 224) it else it.scale(224, 224, true) }
     }
 
     /** RGB float32 de 0 a 255: la normalización de MobileNet ya va dentro del modelo. */

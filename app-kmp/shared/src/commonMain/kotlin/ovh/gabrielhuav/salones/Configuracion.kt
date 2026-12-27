@@ -28,6 +28,7 @@ fun Configuracion(
     onDesarrollador: (Boolean) -> Unit,
     onMarca: (Boolean) -> Unit,
     onCerrar: () -> Unit,
+    onPrivacidad: (() -> Unit)? = null,
 ) {
     AlertDialog(
         onDismissRequest = onCerrar,
@@ -42,6 +43,11 @@ fun Configuracion(
             }
         },
         confirmButton = { TextButton(onClick = onCerrar) { Text("Listo") } },
+        dismissButton = {
+            if (onPrivacidad != null) {
+                TextButton(onClick = { onCerrar(); onPrivacidad() }) { Text("Política de privacidad") }
+            }
+        },
     )
 }
 

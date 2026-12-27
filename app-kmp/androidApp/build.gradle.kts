@@ -24,8 +24,8 @@ android {
         applicationId = "ovh.gabrielhuav.salones"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 12
-        versionName = "0.6.1"
+        versionCode = 13
+        versionName = "0.6.2"
         manifestPlaceholders["appLabel"] = "Salones UAM"
     }
 
@@ -123,7 +123,7 @@ dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
     // Location trae Fragment 1.1.0 de forma transitiva; Activity Result requiere >= 1.3.0.
-    implementation("androidx.fragment:fragment:1.8.9")
+    implementation(libs.androidx.fragment)
     implementation(libs.play.services.location)
     // Prototipo 4 · experimento: cámara (CameraX) y modelo de reconocimiento (LiteRT, antes TFLite).
     implementation(libs.compose.foundation)

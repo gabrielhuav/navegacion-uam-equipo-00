@@ -15,11 +15,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.view.TextureView
 import android.view.View
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.withFrameNanos
@@ -33,7 +36,9 @@ import com.google.android.filament.utils.Manipulator
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 
 /** El visor y sus dos posiciones de cámara: desde arriba (como el mapa) e inclinada. */
@@ -48,7 +53,22 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
     }
 
     /** Hasta cuándo dibujar (System.nanoTime). Sin animaciones, basta dibujar un momento después de cada cambio. */
-    @Volatile var dibujarHasta = 0L
+    private var dibujarHasta = 0L
+    private var cuadroPendiente = true
+
+    fun necesitaDibujo() = cuadroPendiente || System.nanoTime() < dibujarHasta
+
+    fun dibujar(tiempo: Long): Boolean {
+        // Filament puede omitir cuadros mientras se prepara la superficie o la GPU está ocupada.
+        // La carga asíncrona del GLB también avanza al renderizar. No parar por el reloj antes
+        // de que Filament acepte un cuadro con todos los recursos de la maqueta.
+        if (!modelo.render(tiempo)) return false
+        if (cuadroPendiente && modelo.progress >= 1f) {
+            cuadroPendiente = false
+            dibujarHasta = System.nanoTime() + 1_500_000_000L
+        }
+        return true
+    }
 
     /** Última posición de cámara por encima del suelo: si un arrastre la baja de más, se regresa a ella. */
     private var ultimaBuena = camara.currentBookmark
@@ -63,7 +83,7 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
         if (ojo[1] - centro[1] < 0.2f * kotlin.math.sqrt(dx * dx + dz * dz)) camara.jumpToBookmark(ultimaBuena)
         else ultimaBuena = camara.currentBookmark
     }
-    fun avisarCambio() { dibujarHasta = System.nanoTime() + 1_500_000_000L }
+    fun avisarCambio() { cuadroPendiente = true }
 
     private var encuadrePendiente = true
     fun pedirEncuadre() {
@@ -144,10 +164,27 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
  */
 @Composable
 actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, metrobus: Int, demoMetrobus: Int) {
+    // Descomprimir el GLB y leer el entorno fuera del hilo de la interfaz. Si se cambia
+    // de sede o de actividad, Compose cancela la entrega antes de crear el motor.
+    val app = LocalContext.current.applicationContext
+    var datos by remember(sede) { mutableStateOf<Pair<ByteBuffer, EntornoAndroid?>?>(null) }
+    LaunchedEffect(sede) {
+        datos = withContext(Dispatchers.IO) {
+            val bytes = app.assets.open("campus/${sede.carpeta}/modelo.glb").use { it.readBytes() }
+            val glb = ByteBuffer.allocateDirect(bytes.size).put(bytes).apply { rewind() }
+            glb to EntornoAndroid.leer(app, sede)
+        }
+    }
+    val recursos = datos
+    if (recursos == null) {
+        if (visible) Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+
     var visor by remember { mutableStateOf<Visor?>(null) }
     // Un efecto encolado puede ejecutarse después de que Filament haya separado la superficie.
     fun visorActivo() = visor?.takeIf { it.modelo.engine.isValid }
-    val entorno = remember { arrayOfNulls<EntornoAndroid>(1) }
+    val entorno = recursos.second
     val frecuencia = rememberUpdatedState(metrobus)
     val demo = rememberUpdatedState(demoMetrobus)
     val vistaNocturna = rememberUpdatedState(noche)
@@ -167,7 +204,6 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
         factory = { contexto ->
             TextureView(contexto).also { superficie ->
                 Utils.init() // Las bibliotecas nativas deben estar listas antes de construir la cámara.
-                entorno[0] = EntornoAndroid.leer(contexto, sede)
                 val geo = leerGeorreferencia(contexto.assets.open("campus/${sede.carpeta}/georreferencia.json").use { it.readBytes().decodeToString() })
                 val (nx, nz) = norteEnModelo(geo).let { it.first.toFloat() to it.second.toFloat() }
                 // transformToUnitCube deja el campus centrado en (0, 0, -4) y de 2 unidades de ancho.
@@ -180,8 +216,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                 val desdeArriba = camara(altura = 2.8f, alSur = 0.5f)
                 val deLado = camara(altura = 1.3f, alSur = 1.6f)
                 val modelo = ModelViewer(superficie, manipulator = desdeArriba)
-                val bytes = contexto.assets.open("campus/${sede.carpeta}/modelo.glb").use { it.readBytes() }
-                modelo.loadModelGlb(ByteBuffer.allocateDirect(bytes.size).put(bytes).rewind())
+                modelo.loadModelGlb(recursos.first.duplicate())
                 modelo.transformToUnitCube()
                 // Luz ambiental pareja, para que las caras a la sombra no queden negras.
                 modelo.scene.indirectLight = IndirectLight.Builder()
@@ -294,16 +329,16 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                 demoVisto = demo.value
                 inicioDemo = tiempo
             }
-            val mostrarMetrobus = entorno[0]?.metrobus
+            val mostrarMetrobus = entorno?.metrobus
             if (mostrarMetrobus != null && (cambioDemo || tiempo - ultimaConsulta >= 1_000_000_000L || vehiculos.isNotEmpty())) {
                 vehiculos = mostrarMetrobus.posiciones(frecuencia.value, inicioDemo?.let { (tiempo - it) / 1_000_000 })
                 ultimaConsulta = tiempo
             }
-            if (System.nanoTime() < v.dibujarHasta || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
+            if (v.necesitaDibujo() || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
                 val puntos = enModeloActual.value
                 v.ajustarCamara(puntos, inclinacionActual.value, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
                 v.noBajarDelSuelo()
-                v.modelo.render(tiempo)
+                if (!v.dibujar(tiempo)) continue
                 trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano.width, tamano.height) else emptyList()
                 autobuses = vehiculos.mapNotNull { vehiculo ->
                     val (a, b) = v.proyectarNodos(
@@ -313,7 +348,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                     if (a != null && b != null) a to b else null
                 }
                 if (vistaNocturna.value) {
-                    val posiciones = entorno[0]?.lamparas.orEmpty()
+                    val posiciones = entorno?.lamparas.orEmpty()
                     val proyectadas = v.proyectarNodos(posiciones, tamano.width, tamano.height)
                     val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano.width, tamano.height)
                     focos = proyectadas.zip(radios).mapNotNull { (centro, radio) ->

@@ -1,12 +1,17 @@
 package ovh.gabrielhuav.salones
 
 import android.graphics.BitmapFactory
+import android.net.http.HttpResponseCache
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,13 +43,18 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -54,14 +64,16 @@ import kotlin.math.roundToInt
 
 /** Descarga una tesela; si falla, lanza la excepción con el motivo. */
 private fun descargar(url: String): ImageBitmap {
-    val conexion = URL(url).openConnection() as HttpURLConnection
+    val conexion = URI.create(url).toURL().openConnection() as HttpURLConnection
     conexion.connectTimeout = 8_000
     conexion.readTimeout = 8_000
-    // Los servidores de mapas piden identificar la app.
-    conexion.setRequestProperty("User-Agent", "SalonesUAM/0.1 (ovh.gabrielhuav.salones)")
+    conexion.useCaches = true
+    conexion.setRequestProperty("User-Agent", "SalonesUAM (ovh.gabrielhuav.salones; +https://gabrielhuav.github.io/navegacion-uam-equipo-00/)")
     try {
         if (conexion.responseCode != 200) error("HTTP ${conexion.responseCode}")
-        return BitmapFactory.decodeStream(conexion.inputStream)?.asImageBitmap()
+        // Leer hasta el final permite a HttpResponseCache guardar la respuesta completa.
+        val bytes = conexion.inputStream.use { it.readBytes() }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
             ?: error("la imagen no se pudo leer")
     } finally {
         conexion.disconnect()
@@ -102,7 +114,8 @@ internal fun matrizPlano(geo: Georreferencia, enPantalla: (Ubicacion) -> Offset)
  */
 @Composable
 actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, red: Red?) {
-    val activos = LocalContext.current.assets
+    val contexto = LocalContext.current.applicationContext
+    val activos = contexto.assets
     val colorRuta = MaterialTheme.colorScheme.primary
     // El plano de la unidad; sin carpeta (aún sin croquis) no hay plano y se dibuja el cuadro «En desarrollo…».
     // Sin marca (modo desarrollador): el plano que el editor exportó sin «copyright @gabrielhuav».
@@ -154,6 +167,19 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
         xs.flatMap { x -> ys.map { y -> Triple(nivel, x, y) } }.filter { it.second in 0 until n && it.third in 0 until n }
     }
     LaunchedEffect(proveedor, visibles) {
+        if (visibles.isEmpty()) return@LaunchedEffect
+        // La caché HTTP del proceso respeta las cabeceras del servidor y revalida las teselas vencidas.
+        if (HttpResponseCache.getInstalled() == null) {
+            try {
+                withContext(Dispatchers.IO) {
+                    HttpResponseCache.install(File(contexto.cacheDir, "http"), 32L * 1024 * 1024)
+                }
+            } catch (_: IOException) {
+                // Sin espacio para la caché, evitar descargas repetidas. El plano local sigue disponible.
+                falla = true
+                return@LaunchedEffect
+            }
+        }
         visibles.filter { pedidas.add(it) }.forEach { t ->
             alcance.launch(Dispatchers.IO) {
                 runCatching { descargar(urlTesela(p, t.second, t.third, t.first)) }
@@ -227,14 +253,57 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 drawCircle(Color(0xFF1A73E8), radius = 9.dp.toPx(), center = punto)
             }
         }
+        if (conTeselas) {
+            CreditoMapa(p, falla, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 132.dp))
+        } else {
+            Text(
+                "Plano 2D aproximado del campus",
+                modifier = Modifier.align(Alignment.BottomStart).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** El crédito sigue disponible aunque falte una tesela o se quite la marca de la maqueta. */
+@Composable
+private fun CreditoMapa(p: Proveedor, falla: Boolean, modifier: Modifier) {
+    val contexto = LocalContext.current
+    val navegador = LocalUriHandler.current
+    val fondo = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+    val enlace = when {
+        "/MapServer/tile/" in p.teselas -> p.teselas.substringBefore("/tile/")
+        "openstreetmap.fr/" in p.teselas -> "https://www.openstreetmap.fr/open-data/"
+        "opentopomap.org/" in p.teselas -> "https://opentopomap.org/about"
+        else -> "https://www.openstreetmap.org/copyright"
+    }
+    val credito = when (p.nombre) {
+        "OSM Humanitario" -> "© OpenStreetMap contributors\nHOT · OpenStreetMap France"
+        "CyclOSM" -> "© OpenStreetMap contributors\nCyclOSM · OpenStreetMap France"
+        "OpenTopoMap" -> "© OpenStreetMap contributors\nSRTM · OpenTopoMap (CC BY-SA)"
+        else -> p.credito
+    }
+    Column(modifier) {
+        if (falla) {
+            Text(
+                "Faltan imágenes. Prueba otro mapa o usa 2D.",
+                Modifier.padding(bottom = 44.dp).then(fondo).padding(6.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         Text(
-            when {
-                !conTeselas -> "Plano 2D aproximado del campus"
-                falla -> "${p.nombre} no carga: elige otro mapa."
-                else -> p.credito
-            },
-            modifier = Modifier.align(Alignment.BottomStart).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
+            credito,
+            modifier = fondo.clickable(onClickLabel = "Consultar créditos de ${p.nombre}") {
+                try {
+                    navegador.openUri(enlace)
+                } catch (_: IllegalArgumentException) {
+                    Toast.makeText(contexto, enlace, Toast.LENGTH_LONG).show()
+                }
+            }.padding(horizontal = 6.dp, vertical = 2.dp),
             color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelSmall,
+            textDecoration = TextDecoration.Underline,
         )
     }
 }

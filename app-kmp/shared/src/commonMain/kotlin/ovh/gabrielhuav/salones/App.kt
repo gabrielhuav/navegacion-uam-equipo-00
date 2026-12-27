@@ -62,6 +62,7 @@ fun App(
     // Experimento: reconocer el edificio con la cámara en los campus con galería (por ahora sólo Android).
     onReconocer: ((Unidad) -> Unit)? = null, reconocido: Reconocido? = null,
     consultarClima: (suspend (Unidad) -> Boolean?)? = null,
+    onPrivacidad: (() -> Unit)? = null,
 ) {
     val sistemaOscuro = isSystemInDarkTheme()
     // Lo último que se eligió en «Tema ▾»; la primera vez, claro u oscuro como el teléfono.
@@ -311,6 +312,7 @@ fun App(
                     onDesarrollador = { desarrollador = it; Preferencias.guardar("desarrollador", it.toString()) },
                     onMarca = { marcaPedida = it; Preferencias.guardar("marca", it.toString()) },
                     onCerrar = { configurando = false },
+                    onPrivacidad = onPrivacidad,
                 )
             }
 
