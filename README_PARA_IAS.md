@@ -2,7 +2,7 @@
 
 ## Elige el código antes de editar
 
-Primero revisa `git status --short --branch`, `git worktree list`, `git remote -v` y `git log -1 --oneline`. Respeta los cambios locales. Lee [AGENTS.md](AGENTS.md) y el [README principal](README.md). Hay varios árboles del mismo repositorio.
+Primero revisa `git status --short --branch`, `git worktree list`, `git remote -v` y `git log -1 --oneline`. Respeta los cambios locales. Lee [AGENTS.md](AGENTS.md) y el [README principal](README.md). Verifica las referencias remotas antes de elegir una base.
 
 | Referencia | Qué contiene |
 | --- | --- |
@@ -13,15 +13,7 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 | [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15) | Desarrollo posterior. Incluye las rutas de cinco unidades en KMP, la referencia Flutter y el sitio. El sufijo 15 es histórico. |
 | `gh-pages` | Salida publicada. El directorio `mapas/` se genera desde la rama de desarrollo. Conserva la raíz, los distintivos y ambos avisos de privacidad. |
 
-Si el árbol de desarrollo ya existe, úsalo. Para una inspección independiente desde la raíz de un clon con historial completo se puede crear otro con estos comandos.
-
-```sh
-git fetch origin
-git worktree add --detach ../salones-uam-rutas origin/fix/ios-campus-0.6.1-15
-cd ../salones-uam-rutas
-```
-
-Para editar una copia separada crea una rama con `git switch -c trabajo/rutas`. Antes de modificar mapas o integración lee la [memoria de campus](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/MEMORIA_COMPARTIDA_CAMPUS.md), [campus/README.md](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus/README.md) y la guía de la unidad. La carpeta de Descargas es una réplica. Los documentos fechados describen el estado que se probó entonces.
+Trabaja en una rama del clon existente. Antes de modificar mapas o integración lee la [memoria de campus](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/MEMORIA_COMPARTIDA_CAMPUS.md), [campus/README.md](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus/README.md) y la guía de la unidad. La carpeta de Descargas es una réplica. Los documentos fechados describen el estado que se probó entonces.
 
 ## Datos y componentes
 
@@ -53,6 +45,30 @@ En una Mac puedes ejecutar `app-kmp/herramientas/mantener-mac-activa.sh 300` dur
 
 1. Verifica los recorridos en los planteles y registra obstáculos y accesos reales. Actualiza la memoria con la evidencia y los pendientes.
 2. El 27 de diciembre de 2026 se envió [iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) a App Review con publicación automática y 24 capturas. El último estado comprobado al enviar fue **Pendiente de revisión**. Consulta App Store Connect antes de hacer otro envío y confirma la versión en la ficha pública antes de actualizar la tabla de tiendas.
-3. TestFlight sigue pendiente de autorización. Conserva el equipo de firma, el identificador de la app y el PR #24 abierto. Android sigue en 0.6.1 (12) en Google Play.
+3. TestFlight sigue pendiente de autorización. Conserva el equipo de firma, el identificador de la app y el PR #24 abierto. Play Console muestra 0.6.1 (12). La candidata de Windows es 0.6.2 (13) sobre b30699d.
 
 [Mapas públicos](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Atlas de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Atlas visual histórico](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
+
+## Acuerdos recuperados de Windows · 27 de diciembre de 2026
+
+### Repositorio y responsables
+
+- El único clon de trabajo en Windows es `D:\Proyectos\Salones UAM\repositorio-principal`. La ruta de Codex que termina en `navegacion-uam-equipo-00` es un enlace al mismo directorio. Abre solo el principal en GitHub Desktop. Antes de sincronizar comprueba el remoto, la rama y los archivos sin seguimiento. Conserva cambios pendientes y originales. Usa D para las compilaciones grandes y los emuladores.
+- El [PR #23](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/23) quedó integrado en `be57da2`. El propietario aprueba e integra los PR. Mantén el [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) abierto. Para nuevas propuestas, título en inglés y descripción en inglés con versión completa en español. Distingue el envío de código del envío a tiendas. La autorización de esta entrega cubre Google Play 0.6.2. No cambia la compilación enviada a Apple ni autoriza TestFlight.
+- Conserva la separación entre Salones UAM y Salones IPN. Al comparar comportamientos usa las pantallas, navegación y controles de UAM como referencia. Cada institución conserva su propia app, ficha, identificador, firma, datos y modelos. El nombre histórico del extractor no justifica retirarlo.
+- En este equipo, el SDK está en `D:\Android\Sdk`. El AVD `Salones_UAM_050_QA` vive en `D:\Android\avd`. Comprueba el dispositivo y paquete reales antes de una instalación en el Xiaomi. La prueba y la producción usan identificadores distintos. Conserva los respaldos verificados de diciembre en D y los archivos históricos de COSEI, incluido el cambio `c406419` de la rotonda.
+
+### Continuidad de mapas y reconocimiento
+
+- Ante cambios cartográficos revisa zona por zona con fotos propias o autorizadas, planos, recorridos, referencias de calle y evidencia reciente. Compara el antes y después con el mismo encuadre. Distingue el lugar de la cámara del objeto fotografiado y un interior de una fachada. No deduzcas un acceso a partir del nombre de una foto. Documenta fuente, fecha, certeza y dudas. [Veinte zonas](campus/CUARTA_PASADA_20_ZONAS_AZC_2026-11-22.md) · [Auditoría de las cinco unidades](docs/AUDITORIA_RUTAS.md).
+- En Azcapotzalco conserva la rejilla de 1560 × 640, transparencia, vegetación, rejas unidas a jambas, estacionamientos, esculturas, alumbrado y la capa observada del GLB. Las puertas peatonales 2, 4, 5 y 6 enlazan con la red. La 7 es vehicular. No habilites 1 y 3 sin evidencia. Verifica en sitio el tramo de la 2 entre estacionamientos, horarios, desniveles, continuidad de andadores, apertura del paso J–K y letrero de pesas de Q. La grabación del recorrido permite ver el piso, pero no confirma acceso actual. Respeta el acceso a Q por las canchas, las plazas y jardines de H, HP y HO y los laboratorios de W.
+- En el [entrenamiento](entrenamiento/README.md) conserva las galerías Actual, Maestro y Combinado. Compara en el mismo conjunto y umbral, examina falsos positivos, duplicados, cambios de iluminación y edificios parecidos antes de sustituir una galería. Etiqueta clase, lugar, interior y comentario. Para I, G, W y P2 usa material propio o autorizado. No uses fotos de Maps como corpus ni publiques los originales, correspondencias de alumnos o el corpus privado de Internet. En una copia autorizada elimina EXIF y datos personales y pixela los rostros, manteniendo color y textura de los edificios.
+- Para Pages conserva la marca fija incluso con datos importados que pidan ocultarla. No distribuyas en la web las exportaciones sin marca. Mantén la portada y avisos de privacidad, prueba enlaces directos, recarga y controles táctiles. Para las capturas móviles desactiva la marca desde el ajuste integrado y conserva los créditos de terceros.
+
+### Archivo privado y alcance de la limpieza
+
+Se revisaron «Preparar versión 0.5.0 para prueba» y «Consolidar clones y mover emulador» con sus sesiones auxiliares. El historial previo registra que «Conectar Unidades Y Progreso», «Separar Salones UAM IPN» y «Mejorar mapa UAM Azcapotzalco» ya se habían eliminado de ChatGPT antes de esta sesión. La guía local de Windows conservaba su síntesis. El conector y la web muestran el proyecto de nube vacío y sin archivados. No se dispone de las transcripciones completas de esos tres chats.
+
+El [índice del respaldo](README%20for%20IAS/README.md) explica la verificación y el alcance de las transcripciones de Codex. Se mantienen en privado junto al clon. Nunca publiques el ZIP, las llaves, la configuración local, los binarios firmados ni datos de revisión privados.
+
+El 27 de diciembre se verificaron los mensajes de 112 segmentos con SHA-256 antes de retirar por UUID con el CLI las dos conversaciones y sus 109 auxiliares. Los 112 segmentos ocupaban 2 285 311 644 bytes. En una segunda comprobación se eliminaron dos entradas huérfanas del catálogo y las referencias de esos identificadores en el estado de escritorio. El índice, el historial y el catálogo se revisaron con la conversación actual intacta, sin tocar otros proyectos. Las bases pasaron la comprobación de integridad. El borrador local y el adjunto disponible se conservaron en privado.
