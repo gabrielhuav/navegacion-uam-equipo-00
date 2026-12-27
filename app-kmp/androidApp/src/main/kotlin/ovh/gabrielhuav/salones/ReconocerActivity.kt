@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
@@ -30,7 +29,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,7 +42,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -55,7 +56,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -78,7 +83,7 @@ import kotlin.math.round
  * Todo ocurre en el teléfono: no se guardan ni se envían imágenes. Devuelve a [MainActivity] el edificio
  * reconocido (clase, destino, puntaje) cuando el usuario pulsa «Ir a este edificio».
  *
- * Si reconoce el Edificio T, dibuja sobre la cámara a UAMito con la playera de su unidad.
+ * Si reconoce el Edificio T, muestra un indicador de edificio sobre la cámara.
  * Con la brújula y el GPS lo coloca hacia donde está el edificio y dice desde qué lado se le ve, y cuántas
  * fotos de referencia hay de ese lado (las que guardaron GPS en el entrenamiento).
  */
@@ -88,7 +93,6 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     private var estable by mutableStateOf<Reconocido?>(null)
     private var rumboCamara by mutableStateOf<Double?>(null) // hacia dónde apunta la cámara (0 = norte)
     private var yo by mutableStateOf<Ubicacion?>(null)
-    private var mascota by mutableStateOf<Bitmap?>(null)
     private var corpus by mutableStateOf(CorpusReconocimiento.ACTUAL)
     private var cargando by mutableStateOf(true)
     private var mostrarCorpus by mutableStateOf(false)
@@ -132,7 +136,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             MaterialTheme(colorScheme = esquemaDeColor(sede, true)) {
                 Box(Modifier.fillMaxSize()) {
                     AndroidView({ vista }, Modifier.fillMaxSize())
-                    if (estable?.clase == reconocedor.objetivo) mascota?.let { Mascota(it) }
+                    if (estable?.clase == reconocedor.objetivo) IndicadorEdificio()
                     Card(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp).fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Reconocer edificio · experimento", style = MaterialTheme.typography.titleMedium)
@@ -174,12 +178,12 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     }
 
     /**
-     * La mascota sobre la cámara, flotando. Con brújula y GPS se mueve a lo ancho hacia donde está el edificio
+     * El indicador sobre la cámara. Con brújula y GPS se mueve a lo ancho hacia donde está el edificio
      * (campo de visión horizontal de unos 60°); si queda fuera de cuadro, se queda en la orilla con una flecha.
      */
     @Composable
-    private fun Mascota(imagen: Bitmap) {
-        val vaiven by rememberInfiniteTransition(label = "mascota").animateFloat(
+    private fun IndicadorEdificio() {
+        val vaiven by rememberInfiniteTransition(label = "edificio").animateFloat(
             -8f, 8f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "vaiven",
         )
         val desvio = desvioHaciaObjetivo()
@@ -193,11 +197,29 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                 },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Image(imagen.asImageBitmap(), "UAMito, pantera negra de la UAM", Modifier.width(160.dp))
-                when {
-                    desvio == null -> {}
-                    desvio > 30 -> Text("Gira a la derecha →", color = MaterialTheme.colorScheme.onSurface)
-                    desvio < -30 -> Text("← Gira a la izquierda", color = MaterialTheme.colorScheme.onSurface)
+                // Símbolo geométrico propio. Funciona sin descargar ilustraciones ni tipografías.
+                Canvas(Modifier.size(76.dp).semantics { contentDescription = "Edificio T reconocido" }) {
+                    val u = size.minDimension / 32f
+                    val tinta = Color(0xFF172432)
+                    drawCircle(tinta.copy(alpha = .88f))
+                    fun bloque(x: Int, y: Int, ancho: Int, alto: Int, color: Color) =
+                        drawRect(color, Offset(x * u, y * u), Size(ancho * u, alto * u))
+                    bloque(7, 7, 11, 18, Color.White)
+                    bloque(19, 12, 6, 13, Color.White)
+                    for (fila in listOf(10, 14, 18)) {
+                        for (columna in listOf(9, 13)) bloque(columna, fila, 3, 2, tinta)
+                    }
+                    bloque(11, 22, 3, 3, tinta)
+                    for (fila in listOf(15, 19)) bloque(21, fila, 2, 2, tinta)
+                    bloque(5, 25, 22, 1, Color.White)
+                }
+                if (desvio != null && kotlin.math.abs(desvio) > 30) {
+                    Text(
+                        if (desvio > 0) "Gira a la derecha →" else "← Gira a la izquierda",
+                        Modifier.padding(top = 6.dp).background(Color.Black.copy(alpha = .8f), CircleShape)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        color = Color.White,
+                    )
                 }
             }
         }
@@ -271,7 +293,6 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                 val lados = if (seleccionado == CorpusReconocimiento.ACTUAL)
                     extras.getJSONArray("lados_objetivo").let { a -> List(a.length()) { if (a.isNull(it)) null else a.getString(it) } }
                 else emptyList()
-                val imagenMascota = assets.open("reconocimiento/${mascotaDe(sede)}").use { BitmapFactory.decodeStream(it) }
                 if (numero != generacion || cerrando) return@execute
                 galeria = nueva
                 votacion = Votacion(nueva)
@@ -282,7 +303,6 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                     corpus = seleccionado
                     objetivo = posicion
                     ladosReferencia = lados
-                    mascota = imagenMascota
                     preferencias.edit { putString("corpus_${sede.name}", seleccionado.id) }
                     cargando = false
                     texto = aviso ?: "Apunta a la fachada de un edificio de ${sede.titulo}."

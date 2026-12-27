@@ -12,7 +12,7 @@ data class Reconocido(val clase: String, val destino: String, val puntaje: Float
 
 /**
  * Lo que reconoce un campus: el prefijo de sus archivos en assets/reconocimiento/ y el edificio que hace aparecer
- * la mascota. Cada campus tiene su propia galería: nunca se mezclan edificios de campus distintos.
+ * el indicador. Cada campus tiene su propia galería: nunca se mezclan edificios de campus distintos.
  */
 data class Reconocedor(val prefijo: String, val objetivo: String)
 
@@ -21,9 +21,6 @@ fun reconocedorDe(sede: Unidad): Reconocedor? = when (sede) {
     Unidad.AZCAPOTZALCO -> Reconocedor("uam_azcapotzalco", "T")
     else -> null
 }
-
-/** La mascota que aparece sobre la cámara: UAMito con la playera de su unidad. */
-fun mascotaDe(sede: Unidad): String = "uamito_${sede.carpeta}.png"
 
 /** Las fotos no se empaquetan: cada opción carga únicamente su galería numérica. */
 enum class CorpusReconocimiento(val id: String, val titulo: String) {

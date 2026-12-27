@@ -258,7 +258,8 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
         } else {
             Text(
                 "Plano 2D aproximado del campus",
-                modifier = Modifier.align(Alignment.BottomStart).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
+                modifier = Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 132.dp)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }

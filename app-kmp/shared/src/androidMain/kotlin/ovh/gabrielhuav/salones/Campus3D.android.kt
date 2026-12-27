@@ -30,11 +30,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.filament.Engine
-import com.google.android.filament.IndirectLight
+import android.graphics.SurfaceTexture
+import com.google.android.filament.utils.GestureDetector
 import com.google.android.filament.utils.Bookmark
 import com.google.android.filament.utils.Manipulator
-import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
 import kotlinx.coroutines.Dispatchers
@@ -43,9 +42,9 @@ import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 
 /** El visor y sus dos posiciones de cámara: desde arriba (como el mapa) e inclinada. */
-private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba: Bookmark, val inclinada: Bookmark) {
+private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba: Bookmark, val inclinada: Bookmark) {
     /** Las piezas de la marca de agua («Copyright_integrado_*», hijas de «Marca_copyright_modelo»). */
-    val marca: List<Int> = modelo.asset?.let { a -> a.entities.filter { a.getName(it)?.startsWith("Copyright_integrado") == true } }.orEmpty()
+    val marca: List<Int> = modelo.asset.let { a -> a.entities.filter { a.getName(it)?.startsWith("Copyright_integrado") == true } }
 
     /** Se ocultan con la capa de visibilidad (no se quitan de la escena: así no se libera nada del modelo). */
     fun mostrarMarca(si: Boolean) {
@@ -61,10 +60,8 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
 
     fun dibujar(tiempo: Long): Boolean {
         // Filament puede omitir cuadros mientras se prepara la superficie o la GPU está ocupada.
-        // La carga asíncrona del GLB también avanza al renderizar. No parar por el reloj antes
-        // de que Filament acepte un cuadro con todos los recursos de la maqueta.
         if (!modelo.render(tiempo)) return false
-        if (cuadroPendiente && modelo.progress >= 1f) {
+        if (cuadroPendiente) {
             cuadroPendiente = false
             dibujarHasta = System.nanoTime() + 1_500_000_000L
         }
@@ -100,7 +97,7 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
         encuadrePendiente = false
         camara.jumpToBookmark(if (inclinada) this.inclinada else arriba)
         if (puntos.isEmpty()) return
-        val caja = modelo.asset?.boundingBox ?: return
+        val caja = modelo.asset.boundingBox
         val c = caja.center
         val escala = 1.0 / caja.halfExtent.max()
         val suelo = (-c[1] * escala + .004).toFloat()
@@ -138,7 +135,7 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
         proyectarNodos(puntos.map { (x, z) -> PuntoEntorno(x, 0.0, z) }, ancho, alto).filterNotNull()
 
     fun proyectarNodos(puntos: List<PuntoEntorno>, ancho: Int, alto: Int): List<Offset?> {
-        val caja = modelo.asset?.boundingBox ?: return List(puntos.size) { null }
+        val caja = modelo.asset.boundingBox
         val c = caja.center
         val escala = 1.0 / maxOf(caja.halfExtent[0], caja.halfExtent[1], caja.halfExtent[2])
         modelo.camera.getViewMatrix(vista)
@@ -158,10 +155,8 @@ private class Visor(val modelo: ModelViewer, val camara: Manipulator, val arriba
 
 /**
  * El GLB que exporta el editor web de la unidad (Gradle lo copia como campus/<carpeta>/modelo.glb), dibujado con Filament.
- * Un dedo lo gira (a los lados) y lo inclina (arriba y abajo); dos dedos acercan o desplazan: lo hace ModelViewer.
- *
- * El motor pertenece a un solo ModelViewer. Al separar la TextureView, Filament destruye ambos.
- * Al recrearse la pantalla o cambiar de sede, el visor nuevo debe crear su propio motor.
+ * Un dedo gira e inclina el modelo. Dos dedos acercan o desplazan.
+ * Cada textura conserva su propio motor y se libera después de la última orden de dibujo.
  */
 @Composable
 actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, metrobus: Int, demoMetrobus: Int) {
@@ -183,8 +178,13 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     }
 
     var visor by remember { mutableStateOf<Visor?>(null) }
-    // Un efecto encolado puede ejecutarse después de que Filament haya separado la superficie.
-    fun visorActivo() = visor?.takeIf { it.modelo.engine.isValid }
+    var esperandoCuadro by remember { mutableStateOf(true) }
+    var fallo by remember { mutableStateOf(false) }
+    // Una orden en cola puede ejecutarse después de la destrucción de la superficie.
+    suspend fun aplicar(accion: (Visor) -> Unit) {
+        val actual = visor ?: return
+        withContext(hilo3D) { if (actual.modelo.engine.isValid) accion(actual) }
+    }
     val entorno = recursos.second
     val frecuencia = rememberUpdatedState(metrobus)
     val demo = rememberUpdatedState(demoMetrobus)
@@ -198,7 +198,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     val inclinacionActual = rememberUpdatedState(inclinada)
     val enModelo = ruta?.enModelo.orEmpty()
     val enModeloActual = rememberUpdatedState(enModelo) // el ciclo de dibujo es de antes y debe ver la ruta nueva
-    LaunchedEffect(ruta, inclinada, tamano, visor) { visorActivo()?.pedirEncuadre() }
+    LaunchedEffect(ruta, inclinada, tamano, visor) { aplicar { it.pedirEncuadre() } }
     val color = MaterialTheme.colorScheme.primary
     Box(modifier) {
     AndroidView(
@@ -214,46 +214,83 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                     .orbitHomePosition(-nx * alSur, altura, -4f - nz * alSur)
                     .orbitSpeed(0.01f, 0.006f) // a los lados gira; arriba y abajo inclina (con tope: noBajarDelSuelo)
                     .build(Manipulator.Mode.ORBIT)
-                val desdeArriba = camara(altura = 2.8f, alSur = 0.5f)
-                val deLado = camara(altura = 1.3f, alSur = 1.6f)
-                // Hay hasta 21 mil nodos en un GLB, muchos de ellos con la misma malla y material.
-                // Agrupar las instancias evita enviar una orden por cada árbol u objeto repetido.
-                // Se reserva más espacio para los identificadores en las dos escenas grandes.
-                // El motor pertenece exclusivamente a este ModelViewer, que lo destruye al salir.
-                val motor = if (sede == Unidad.AZCAPOTZALCO || sede == Unidad.XOCHIMILCO) {
-                    Engine.Builder().config(Engine.Config().apply { driverHandleArenaSizeMB = 16L }).build()
-                } else Engine.create()
-                motor.setAutomaticInstancingEnabled(true)
-                val modelo = ModelViewer(superficie, motor, manipulator = desdeArriba)
-                modelo.loadModelGlb(recursos.first.duplicate())
-                modelo.transformToUnitCube()
-                // Luz ambiental pareja, para que las caras a la sombra no queden negras.
-                modelo.scene.indirectLight = IndirectLight.Builder()
-                    .irradiance(1, floatArrayOf(1f, 1f, 1f))
-                    .intensity(30_000f)
-                    .build(modelo.engine)
-                modelo.renderer.clearOptions = modelo.renderer.clearOptions.apply {
-                    clear = true
-                    clearColor = doubleArrayOf(0.93, 0.945, 0.93, 1.0) // el mismo fondo que el editor web
+                superficie.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                    // La cola posee estos objetos. La interfaz solo recibe el visor listo.
+                    private var actual: Visor? = null
+                    @Volatile private var texturaActiva: SurfaceTexture? = null
+
+                    override fun onSurfaceTextureAvailable(textura: SurfaceTexture, ancho: Int, alto: Int) {
+                        texturaActiva = textura
+                        esperandoCuadro = true
+                        fallo = false
+                        cola3D.post {
+                            if (texturaActiva !== textura) return@post
+                            val arriba = camara(altura = 2.8f, alSur = 0.5f)
+                            val lado = camara(altura = 1.3f, alSur = 1.6f)
+                            val modelo = try {
+                                MotorCampus(textura, recursos.first.duplicate(), arriba, sede)
+                            } catch (error: RuntimeException) {
+                                android.util.Log.e("SalonesUAM", "No se pudo cargar la maqueta", error)
+                                superficie.post { if (texturaActiva === textura) fallo = true }
+                                return@post
+                            }
+                            val nuevo = Visor(modelo, arriba, arriba.currentBookmark, lado.currentBookmark)
+                            actual = nuevo
+                            modelo.medir(ancho, alto)
+                            superficie.post {
+                                if (texturaActiva === textura) {
+                                    visor = nuevo
+                                    val gestos = GestureDetector(superficie, arriba)
+                                    // El detector lee la altura de la vista. La interfaz solo
+                                    // comparte el controlador de cámara, nunca espera a la GPU.
+                                    superficie.setOnTouchListener { _, evento ->
+                                        synchronized(arriba) { gestos.onTouchEvent(evento) }
+                                        cola3D.post { if (actual === nuevo) nuevo.avisarCambio() }
+                                        true
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    override fun onSurfaceTextureSizeChanged(textura: SurfaceTexture, ancho: Int, alto: Int) {
+                        cola3D.post {
+                            actual?.modelo?.medir(ancho, alto)
+                            actual?.pedirEncuadre()
+                        }
+                    }
+
+                    override fun onSurfaceTextureUpdated(textura: SurfaceTexture) {
+                        if (esperandoCuadro) esperandoCuadro = false
+                    }
+
+                    override fun onSurfaceTextureDestroyed(textura: SurfaceTexture): Boolean {
+                        superficie.setOnTouchListener(null)
+                        texturaActiva = null
+                        visor = null
+                        cola3D.post {
+                            try {
+                                actual?.modelo?.cerrar()
+                            } finally {
+                                actual = null
+                                textura.release()
+                            }
+                        }
+                        // Filament termina de usar la textura en su propio hilo.
+                        return false
+                    }
                 }
-                // currentBookmark guarda el ángulo; homeBookmark de Filament lo pierde (queda al ras del suelo).
-                val v = Visor(modelo, desdeArriba, desdeArriba.currentBookmark, deLado.currentBookmark)
-                superficie.setOnTouchListener { vista, evento ->
-                    if (!modelo.engine.isValid) return@setOnTouchListener false
-                    v.avisarCambio()
-                    modelo.onTouch(vista, evento)
-                }
-                v.avisarCambio()
-                visor = v
             }
         },
-        onRelease = {
-            it.setOnTouchListener(null)
-            visor = null // ModelViewer se encarga de liberar el motor al desconectar la vista.
-        },
+        onRelease = { it.setOnTouchListener(null) },
         update = { it.visibility = if (visible) View.VISIBLE else View.INVISIBLE },
         modifier = Modifier.fillMaxSize().onSizeChanged { tamano = it },
     )
+    if (visible && fallo) {
+        androidx.compose.material3.Text("No se pudo abrir la maqueta. Usa el plano 2D.", Modifier.align(Alignment.Center))
+    } else if (visible && esperandoCuadro) {
+        CircularProgressIndicator(Modifier.align(Alignment.Center))
+    }
     if (visible && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
         Canvas(Modifier.fillMaxSize()) {
             if (noche) focos.forEach { (posicion, radio) ->
@@ -294,14 +331,14 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     }
     // Modo desarrollador: con o sin la marca de agua.
     LaunchedEffect(conMarca, visor) {
-        visorActivo()?.let {
+        aplicar {
             it.mostrarMarca(conMarca)
             it.avisarCambio()
         }
     }
     // De día o de noche: el sol y la luz ambiental bajan y se vuelven azulados.
     LaunchedEffect(noche, visor) {
-        visorActivo()?.let {
+        aplicar {
             val luces = it.modelo.engine.lightManager
             val sol = luces.getInstance(it.modelo.light)
             luces.setIntensity(sol, if (noche) 8_000f else 100_000f)
@@ -313,10 +350,11 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     // El fondo sigue al tema (claro u oscuro).
     val fondo = MaterialTheme.colorScheme.surfaceContainer
     LaunchedEffect(fondo, visor) {
-        visorActivo()?.let {
+        aplicar {
             it.modelo.renderer.clearOptions = it.modelo.renderer.clearOptions.apply {
                 // Filament espera color lineal; el del tema es sRGB.
                 fun lineal(c: Float) = Math.pow(c.toDouble(), 2.2)
+                clear = true
                 clearColor = doubleArrayOf(lineal(fondo.red), lineal(fondo.green), lineal(fondo.blue), 1.0)
             }
             it.avisarCambio()
@@ -325,14 +363,14 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     // Compose cancela la espera del siguiente cuadro al salir, cambiar de visor u ocultar el 3D.
     LaunchedEffect(visible, visor, densidad) {
         if (!visible) return@LaunchedEffect
-        visorActivo()?.avisarCambio() ?: return@LaunchedEffect
+        val v = visor ?: return@LaunchedEffect
+        aplicar { it.avisarCambio() }
         var demoVisto = demo.value
         var inicioDemo: Long? = null
         var ultimaConsulta = 0L
         var vehiculos: List<MetrobusAndroid.Autobus> = emptyList()
         while (isActive) {
             val tiempo = withFrameNanos { it }
-            val v = visorActivo() ?: break
             val cambioDemo = demoVisto != demo.value
             if (cambioDemo) {
                 demoVisto = demo.value
@@ -343,26 +381,33 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                 vehiculos = mostrarMetrobus.posiciones(frecuencia.value, inicioDemo?.let { (tiempo - it) / 1_000_000 })
                 ultimaConsulta = tiempo
             }
-            if (v.necesitaDibujo() || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
-                val puntos = enModeloActual.value
-                v.ajustarCamara(puntos, inclinacionActual.value, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
-                v.noBajarDelSuelo()
-                if (!v.dibujar(tiempo)) continue
-                trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano.width, tamano.height) else emptyList()
-                autobuses = vehiculos.mapNotNull { vehiculo ->
-                    val (a, b) = v.proyectarNodos(
-                        listOf(vehiculo.centro, vehiculo.frente).map { PuntoEntorno(it.first, 1.5, it.second) },
-                        tamano.width, tamano.height,
-                    )
-                    if (a != null && b != null) a to b else null
-                }
-                if (vistaNocturna.value) {
-                    val posiciones = entorno?.lamparas.orEmpty()
-                    val proyectadas = v.proyectarNodos(posiciones, tamano.width, tamano.height)
-                    val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano.width, tamano.height)
-                    focos = proyectadas.zip(radios).mapNotNull { (centro, radio) ->
-                        if (centro == null || radio == null) null
-                        else centro to (centro - radio).getDistance().coerceAtMost(80f)
+            // Como máximo un cuadro en vuelo. Al suspenderse Compose sigue atendiendo
+            // gestos y cambios de unidad durante la compilación de shaders y las esperas.
+            withContext(hilo3D) {
+                if (!v.modelo.engine.isValid) return@withContext
+                if (v.necesitaDibujo() || vehiculos.isNotEmpty() || autobuses.isNotEmpty()) {
+                    val puntos = enModeloActual.value
+                    synchronized(v.camara) {
+                        v.ajustarCamara(puntos, inclinacionActual.value, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
+                        v.noBajarDelSuelo()
+                    }
+                    if (!v.dibujar(tiempo)) return@withContext
+                    trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano.width, tamano.height) else emptyList()
+                    autobuses = vehiculos.mapNotNull { vehiculo ->
+                        val (a, b) = v.proyectarNodos(
+                            listOf(vehiculo.centro, vehiculo.frente).map { PuntoEntorno(it.first, 1.5, it.second) },
+                            tamano.width, tamano.height,
+                        )
+                        if (a != null && b != null) a to b else null
+                    }
+                    if (vistaNocturna.value) {
+                        val posiciones = entorno?.lamparas.orEmpty()
+                        val proyectadas = v.proyectarNodos(posiciones, tamano.width, tamano.height)
+                        val radios = v.proyectarNodos(posiciones.map { it.copy(x = it.x + 7.0) }, tamano.width, tamano.height)
+                        focos = proyectadas.zip(radios).mapNotNull { (centro, radio) ->
+                            if (centro == null || radio == null) null
+                            else centro to (centro - radio).getDistance().coerceAtMost(80f)
+                        }
                     }
                 }
             }

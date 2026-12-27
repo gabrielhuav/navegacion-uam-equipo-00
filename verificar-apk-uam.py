@@ -63,6 +63,7 @@ def comprobar(apk_file, plataforma):
         } - {EXTRACTOR}
         assert not exclusivos_ipn, sorted(exclusivos_ipn)
         if plataforma == "kmp":
+            assert not any("uamito" in n.lower() for n in archivos), "Ilustraciones sin permiso en el APK"
             assert GALERIAS <= archivos, sorted(GALERIAS - archivos)
             assert sha256(apk.read(EXTRACTOR)).hexdigest() == EXTRACTOR_SHA256, EXTRACTOR
     print(f"{plataforma}: 5 sedes UAM, {len(esperados)} recursos idénticos y sin datos exclusivos del IPN.")

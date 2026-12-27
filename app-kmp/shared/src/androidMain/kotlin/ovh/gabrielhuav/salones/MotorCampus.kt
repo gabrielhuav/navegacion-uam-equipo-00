@@ -1,0 +1,140 @@
+package ovh.gabrielhuav.salones
+
+import android.graphics.SurfaceTexture
+import android.os.Handler
+import android.os.HandlerThread
+import android.view.Surface
+import com.google.android.filament.Colors
+import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
+import com.google.android.filament.IndirectLight
+import com.google.android.filament.LightManager
+import com.google.android.filament.Viewport
+import com.google.android.filament.gltfio.AssetLoader
+import com.google.android.filament.gltfio.ResourceLoader
+import com.google.android.filament.gltfio.UbershaderProvider
+import com.google.android.filament.utils.Manipulator
+import kotlinx.coroutines.android.asCoroutineDispatcher
+import java.nio.ByteBuffer
+
+// Serializar también la liberación de la escena anterior. Un único hilo evita acumular
+// motores cuando Android recrea la actividad varias veces antes de completar la carga.
+internal val cola3D by lazy { Handler(HandlerThread("SalonesUAM-3D").apply { start() }.looper) }
+internal val hilo3D by lazy { cola3D.asCoroutineDispatcher() }
+
+/**
+ * Una superficie, un motor. Todas las llamadas, incluidas las esperas de la GPU,
+ * se hacen en hilo3D. El propietario conserva la textura hasta terminar cerrar().
+ */
+internal class MotorCampus(
+    textura: SurfaceTexture,
+    datos: ByteBuffer,
+    private val control: Manipulator,
+    sede: Unidad,
+) {
+    val engine = Engine.Builder().config(Engine.Config().apply {
+        if (sede == Unidad.AZCAPOTZALCO || sede == Unidad.XOCHIMILCO) {
+            driverHandleArenaSizeMB = 16L
+            // El búfer de órdenes se reserva dentro de la memoria de cada pase.
+            perRenderPassArenaSizeMB = 8L
+            perFrameCommandsSizeMB = 6L
+        }
+    }).build().apply { setAutomaticInstancingEnabled(true) }
+    private val superficie = Surface(textura)
+    private val cadena = engine.createSwapChain(superficie)
+    val renderer = engine.createRenderer()
+    val scene = engine.createScene()
+    private val entidades = EntityManager.get()
+    private val idCamara = entidades.create()
+    val camera = engine.createCamera(idCamara).apply { setExposure(16f, 1f / 125f, 100f) }
+    val view = engine.createView().also {
+        it.scene = scene
+        it.camera = camera
+    }
+    val light = entidades.create()
+    private val ambiente = IndirectLight.Builder()
+        .irradiance(1, floatArrayOf(1f, 1f, 1f))
+        .intensity(30_000f)
+        .build(engine)
+    private val materiales = UbershaderProvider(engine)
+    private val modelos = AssetLoader(engine, materiales, entidades)
+    private val recursos = ResourceLoader(engine, true)
+    val asset = checkNotNull(modelos.createAsset(datos))
+    private val ojo = DoubleArray(3)
+    private val objetivo = DoubleArray(3)
+    private val vertical = DoubleArray(3)
+    private val inicio = System.nanoTime()
+
+    init {
+        val blanco = Colors.cct(6500f)
+        LightManager.Builder(LightManager.Type.SUN)
+            .color(blanco[0], blanco[1], blanco[2])
+            .direction(0f, -1f, 0f).intensity(100_000f).castShadows(true).build(engine, light)
+        scene.indirectLight = ambiente
+        scene.addEntity(light)
+        // Misma transformación que transformToUnitCube. La proyección de la ruta usa
+        // exactamente el mismo centro, escala y desplazamiento de cuatro unidades.
+        val centro = asset.boundingBox.center
+        val s = 1f / asset.boundingBox.halfExtent.max()
+        val transformaciones = engine.transformManager
+        transformaciones.setTransform(transformaciones.getInstance(asset.root), floatArrayOf(
+            s, 0f, 0f, 0f, 0f, s, 0f, 0f, 0f, 0f, s, 0f,
+            -s * centro[0], -s * centro[1], -s * centro[2] - 4f, 1f,
+        ))
+        // La carga síncrona se ejecuta en el hilo de Filament. Solo se muestra el
+        // primer cuadro una vez que todas las mallas y texturas están disponibles.
+        recursos.loadResources(asset)
+        asset.releaseSourceData()
+        val visibles = engine.renderableManager
+        val objetos = asset.entities
+        for (id in objetos) {
+            val instancia = visibles.getInstance(id)
+            if (instancia != 0) visibles.setScreenSpaceContactShadows(instancia, true)
+        }
+        scene.addEntities(objetos)
+    }
+
+    fun medir(ancho: Int, alto: Int) {
+        if (ancho <= 0 || alto <= 0) return
+        if (view.viewport.width > 0) engine.flushAndWait()
+        view.viewport = Viewport(0, 0, ancho, alto)
+        synchronized(control) { control.setViewport(ancho, alto) }
+        camera.setLensProjection(28.0, ancho.toDouble() / alto, .05, 1000.0)
+    }
+
+    fun render(tiempo: Long): Boolean {
+        synchronized(control) { control.getLookAt(ojo, objetivo, vertical) }
+        camera.lookAt(ojo[0], ojo[1], ojo[2], objetivo[0], objetivo[1], objetivo[2],
+            vertical[0], vertical[1], vertical[2])
+        val animador = asset.instance.animator
+        if (animador.animationCount > 0) {
+            animador.applyAnimation(0, ((tiempo - inicio).coerceAtLeast(0L) / 1e9).toFloat())
+            animador.updateBoneMatrices()
+        }
+        if (!renderer.beginFrame(cadena, tiempo)) return false
+        renderer.render(view)
+        renderer.endFrame()
+        return true
+    }
+
+    fun cerrar() {
+        engine.destroySwapChain(cadena)
+        engine.flushAndWait()
+        superficie.release()
+        scene.removeEntities(asset.entities)
+        modelos.destroyAsset(asset)
+        modelos.destroy()
+        materiales.destroyMaterials()
+        materiales.destroy()
+        recursos.destroy()
+        engine.destroyEntity(light)
+        engine.destroyRenderer(renderer)
+        engine.destroyView(view)
+        engine.destroyScene(scene)
+        engine.destroyIndirectLight(ambiente)
+        engine.destroyCameraComponent(idCamara)
+        entidades.destroy(idCamara)
+        entidades.destroy(light)
+        engine.destroy()
+    }
+}
