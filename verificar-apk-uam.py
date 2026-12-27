@@ -36,7 +36,7 @@ def comprobar(apk_file, plataforma):
             "plano_2d_sin_marca.png": "plano_2d_sin_marca.png",
             "georreferencia.json": "georreferencia.json",
         }
-        if sede == "azcapotzalco":
+        if sede == "azcapotzalco" or (plataforma == "kmp" and sede == "iztapalapa"):
             nombres["rutas.json"] = "rutas.json"
         esperados.update({
             f"{prefijo}{sede}/{asset}": ROOT / carpeta / origen

@@ -664,4 +664,10 @@ La base de esta pasada es `8eb9eb4`. Los 25 archivos de distribución de las UAM
 
 - La [comparación de las fichas de México](docs/tiendas/README.md) conserva la 0.6.1 publicada y separa las 24 capturas enviadas para iOS 0.6.2 (22) de las pruebas de Android. Las imágenes antiguas de ESCOM se enlazan desde Google Play. Sustituirlas junto con el texto de la ficha al preparar la siguiente versión de Android.
 - La prueba de Android usó una copia limpia de `d95ce96` de `fix/ios-campus-0.6.1-15`. Pasaron 37 pruebas y coincidieron los 35 recursos de campus del APK y el AAB sin firmar. Este cambio en el PR #24 conserva el código, los identificadores, los modelos, los planos y la georreferencia.
-- En Iztapalapa, revisar la [separación entre el trazo de Caseta 4 a Cafetería y el andador en 2D](docs/publicacion/0.6.2/ANDROID.md#pendiente-de-comprobar-en-iztapalapa). La medición de 181 m del emulador coincide con iOS. Queda por verificar la geometría y recorrer el acceso en campo.
+- En Iztapalapa se detectó la [separación entre el trazo de Caseta 4 a Cafetería y el andador en 2D](docs/publicacion/0.6.2/ANDROID.md#corrección-del-plano-de-iztapalapa). La medición de 181 m del emulador coincide con iOS. Queda por verificar la geometría y recorrer el acceso en campo.
+
+## 27 de diciembre de 2026 · Plano 2D de Iztapalapa
+
+- Se integraron en Android KMP la [red peatonal](campus-iztapalapa/RUTAS.md), el encuadre de la ruta y la proyección afín por tres esquinas. Se conservan los IDs, los límites del PNG, la georreferencia y los modelos. Pasaron las 37 pruebas y la verificación de los 27 recursos del APK del PR.
+- La [comparación del recorrido de Caseta 4 a M · Cafetería](docs/iztapalapa-2d/README.md) registra 181 m y 3 minutos en Android emulado, iPhone 15 y Pages. Las cinco redes, iOS y la fuente web se prueban desde [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5). La actualización de Pages es `db53aca`. La entrega de iOS 0.6.2 (22) a Apple es anterior.
+- Queda verificar el recorrido en campo e investigar el cierre de Filament al forzar un cambio de densidad en el emulador Android y reabrir 3D.

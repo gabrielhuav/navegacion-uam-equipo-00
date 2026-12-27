@@ -6,8 +6,8 @@ import kotlin.math.ceil
 import kotlin.math.cos
 
 /**
- * Prototipo 3: rutas dentro del campus (por ahora sólo Azcapotzalco).
- * La red de caminos sale de `campus/rutas.json` (la dibuja Codex en el visor web; mismo archivo en Flutter):
+ * Rutas peatonales de las unidades con red empaquetada.
+ * Cada red se lee del rutas.json de la unidad:
  * nodos con su latitud y longitud, aristas con sus metros y un nodo por destino (edificios y accesos).
  */
 data class Nodo(val id: String, val lugar: Ubicacion, val tipo: String, val x: Double? = null, val z: Double? = null)
@@ -41,6 +41,7 @@ class Red(
     val aristas: List<Arista>,
     val destinos: List<Destino>,
     val perimetro: List<Ubicacion> = emptyList(),
+    val aproximada: Boolean = false,
 ) {
     private data class Paso(val nodo: String, val arista: Arista)
 
@@ -113,7 +114,10 @@ class Red(
 
     private fun rutaDesdeAcceso(yo: Ubicacion, hasta: String): Ruta? = destinos
         .asSequence()
-        .filter { it.id in ACCESOS_PEATONALES_AZC && nodos[it.nodo]?.tipo == "acceso" }
+        .filter { destino ->
+            nodos[destino.nodo]?.tipo == "acceso" &&
+                (destino.id.startsWith("ACCESO_PEATONAL_") || destino.id in ACCESOS_PEATONALES_AZC)
+        }
         .sortedBy { distanciaMetros(yo, nodos.getValue(it.nodo).lugar) }
         .firstNotNullOfOrNull { acceso ->
             rutaMasCorta(acceso.nodo, hasta)?.copy(inicioAcceso = acceso.id)
@@ -223,5 +227,6 @@ fun leerRed(json: String): Red {
         },
         lista("perimetro", requerida = false).map { Ubicacion(numero(it, "lat"), numero(it, "lon")) }
             .also { require(it.isEmpty() || it.size >= 3) { "Perímetro incompleto en rutas.json" } },
+        aproximada = Regex(""""aproximada"\s*:\s*true""").containsMatchIn(json),
     )
 }

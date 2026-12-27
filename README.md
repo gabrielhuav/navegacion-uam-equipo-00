@@ -23,9 +23,11 @@
 | --- | --- | --- |
 | Azcapotzalco | [Abrir Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus/RUTAS.md) |
 | Cuajimalpa | [Abrir Cuajimalpa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/cuajimalpa/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-cuajimalpa/RUTAS.md) |
-| Iztapalapa | [Abrir Iztapalapa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/iztapalapa/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-iztapalapa/RUTAS.md) |
+| Iztapalapa | [Abrir Iztapalapa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/iztapalapa/) | [Red peatonal](campus-iztapalapa/RUTAS.md) |
 | Lerma | [Abrir Lerma](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/lerma/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-lerma/RUTAS.md) |
 | Xochimilco | [Abrir Xochimilco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/xochimilco/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-xochimilco/RUTAS.md) |
+
+En Iztapalapa, la ruta de **Caseta 4 a M · Cafetería** mide 181 m. [Compara el plano 2D antes y después en Android y iPhone y consulta la prueba en la web](docs/iztapalapa-2d/README.md).
 
 ## Cómo llegar
 

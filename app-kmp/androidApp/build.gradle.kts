@@ -109,7 +109,7 @@ val copiarCampus = tasks.register<CopiarCampus>("copiarCampus") {
         archivos.from(
             listOf(glb, sinMarca, "plano_2d.png", "plano_2d_sin_marca.png", "georreferencia.json", "rutas.json")
                 .map { rootProject.file("../$carpeta/$it") }
-                .filter { it.exists() }, // rutas.json: por ahora sólo Azcapotzalco
+                .filter { it.exists() }, // rutas.json se incluye donde existe una red
         )
     }
 }

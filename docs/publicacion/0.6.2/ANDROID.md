@@ -24,9 +24,9 @@ Los ocho PNG de 1080 × 1920 cumplen el [formato de 24 bits sin alfa de Google P
 
 [PNG para teléfono](android-prueba/) · [Orden, dimensiones y SHA-256](android-prueba/capturas-es-MX.csv)
 
-### Pendiente de comprobar en Iztapalapa
+### Corrección del plano de Iztapalapa
 
-En el plano 2D, **Caseta 4 → M · Cafetería** da 181 m y 3 minutos, igual que en iOS. Con el encuadre de la ruta, parte de la línea verde aparece a la derecha del andador dibujado y el origen queda fuera del contorno visible. [Ver la captura de diagnóstico](iztapalapa-revision-2d.png). Antes de publicar, contrasta el grafo, el plano y la transformación de coordenadas con la [referencia de Iztapalapa](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/d95ce96371bd898402ab60e2e7363173ad88fea4/campus-iztapalapa/RUTAS.md). Falta comprobar el recorrido en sitio.
+En la [captura anterior](iztapalapa-revision-2d.png) el origen se veía fuera del predio. En [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5) el plano de Android respeta la inclinación de los dos ejes y se muestran los andadores de la red en Android, iOS y Pages. **Caseta 4 → M · Cafetería** da 181 m y 3 minutos en las tres plataformas. La [comparación con capturas](../../iztapalapa-2d/README.md) incluye los pasos para repetir la prueba. Falta comprobar el recorrido en sitio.
 
 ### Rutas comparadas en el emulador
 
@@ -62,14 +62,14 @@ Ahora puedes trazar rutas a pie en las cinco unidades, consultar distancia y tie
 
 ## Recuperar el código en Windows
 
-La rama del [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) contiene esta documentación. Para compilar la actualización de Android usa la rama de desarrollo `fix/ios-campus-0.6.1-15`. El nombre es histórico. Incluye [Kotlin Multiplatform y las dos apps](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/d95ce96371bd898402ab60e2e7363173ad88fea4/app-kmp/README.md).
+La rama del [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) contiene esta documentación y la corrección de Iztapalapa para Android KMP. Para compilar la actualización de Android usa la rama de desarrollo `fix/ios-campus-0.6.1-15`. El nombre es histórico. Incluye [Kotlin Multiplatform y las dos apps](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/a3a1f3b643ac3663f462d48d0a3680c5329676c5/app-kmp/README.md).
 
 Desde una carpeta de trabajo en PowerShell, para obtener una copia nueva y partir del código comprobado, ejecuta lo siguiente.
 
 ```powershell
 git clone --branch fix/ios-campus-0.6.1-15 https://github.com/gabrielhuav/navegacion-uam-equipo-00.git salones-uam-android
 Set-Location salones-uam-android
-git switch -c trabajo/android-0.6.2 d95ce96371bd898402ab60e2e7363173ad88fea4
+git switch -c trabajo/android-0.6.2 a3a1f3b643ac3663f462d48d0a3680c5329676c5
 git status --short --branch
 Set-Location app-kmp
 ```
@@ -81,7 +81,7 @@ Abre `app-kmp` en Android Studio. Usa el JDK incluido o JDK 21 e instala Android
 py -3 ..\verificar-apk-uam.py kmp androidApp\build\outputs\apk\debug\androidApp-debug.apk
 ```
 
-En una copia limpia del commit hecha en macOS pasaron las 37 pruebas y se generaron el APK de prueba y el AAB sin firma. Se comprobaron los 35 recursos de las cinco unidades en ambos paquetes. Quedan por validar la compilación en Windows y la firma de subida.
+En macOS, con [`a3a1f3b`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/a3a1f3b643ac3663f462d48d0a3680c5329676c5), pasaron las 39 pruebas y se comprobaron los 35 recursos de campus del APK de prueba. Los 35 archivos del módulo base del AAB sin firma coinciden byte por byte con los del APK. Quedan por validar la compilación en Windows y la firma de subida.
 
 ## Antes de generar el AAB de publicación
 
