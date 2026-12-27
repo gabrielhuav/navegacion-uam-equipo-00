@@ -55,7 +55,13 @@ En una Mac puedes ejecutar `app-kmp/herramientas/mantener-mac-activa.sh 300` dur
 
 1. Verifica los recorridos en los planteles y registra obstáculos y accesos reales. Actualiza la memoria con la evidencia y los pendientes.
 2. Conserva las [24 capturas enviadas](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) y distingue la aprobación de la disponibilidad pública. En esta rama ejecuta `python3 docs/tiendas/verificar.py --en-linea` para contrastar las fichas mexicanas. Al detectar cambios, revisa la tienda y actualiza la [referencia pública](docs/tiendas/README.md#cómo-mantener-las-fichas-al-día) y la portada.
-3. En Google Play siguen pendientes las imágenes y la descripción que muestran ESCOM. Las [capturas de Android](docs/publicacion/0.6.2/ANDROID.md) se tomaron con la variante de prueba. Para publicar, confirma el código de versión y la llave de subida en Windows. Mantén las credenciales fuera de Git.
+3. La [entrega de Google Play](docs/publicacion/0.6.2/ANDROID.md) usa las capturas del paquete de producción 0.6.2 (14) en Windows. Conserva las credenciales fuera de Git y distingue lo enviado de lo publicado.
 4. TestFlight queda pendiente. Esta revisión no cambia firma, identificadores, números de compilación ni distribución.
 
 [Mapas públicos](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Atlas de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Atlas visual histórico](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
+
+## Android 0.6.2 (14) en Windows
+
+El [registro de la entrega](docs/publicacion/0.6.2/ANDROID.md) corresponde al [código de producción](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/d468011174b5447479444cf8be4e9b8b74032cce). Usa la rama completa para publicar. Conserva OpenStreetMap como proveedor inicial. El PR #24 recibe la identidad del lanzador, los créditos ampliados de Esri, el símbolo propio de la cámara, la exclusión de las ilustraciones sin autorización y las galerías de la tienda. Se conservan sus redes y sus modelos anteriores.
+
+Consulta los [acuerdos recuperados y el resultado de la limpieza](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/README_PARA_IAS.md). El historial de mensajes se conserva en privado. No subas a Git credenciales, ni originales privados ni binarios firmados. Mantén el PR abierto y la distribución de Google Play limitada a México.

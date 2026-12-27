@@ -10,12 +10,31 @@
 
 [Comparar las fichas públicas de México](docs/tiendas/README.md) · [Las 24 capturas enviadas a Apple](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) · [Capturas y textos para Google Play](docs/publicacion/0.6.2/ANDROID.md)
 
-## Así se ven las nuevas rutas
+## Así se ven las nuevas rutas en iPhone y iPad
 
-| App Store · 0.6.2 (22) enviada a revisión | Google Play · actualización en preparación |
-| :---: | :---: |
-| <a href="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png"><img src="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png" height="272" alt="Ruta al Edificio T en el plano 2D de iPhone"></a> <a href="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png"><img src="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png" height="272" alt="Biblioteca de Xochimilco en 3D en el iPad"></a> | <a href="docs/publicacion/0.6.2/android-prueba/02-Azcapotzalco-Edificio-T-2D.png"><img src="docs/publicacion/0.6.2/android-prueba/02-Azcapotzalco-Edificio-T-2D.png" height="272" alt="Azcapotzalco Edificio T 2D en Android"></a> <a href="docs/publicacion/0.6.2/android-prueba/05-Xochimilco-Biblioteca-3D.png"><img src="docs/publicacion/0.6.2/android-prueba/05-Xochimilco-Biblioteca-3D.png" height="272" alt="Xochimilco Biblioteca 3D en Android"></a> |
-| [iPhone y iPad](docs/publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) · 8 escenas por formato | [Android en emulador](docs/publicacion/0.6.2/ANDROID.md#capturas-de-android-en-desarrollo) · versión de prueba |
+<a href="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png"><img src="docs/publicacion/0.6.2/app-store/iPhone/02-Azcapotzalco-Edificio-T-2D.png" height="272" alt="Ruta al Edificio T en el plano 2D de iPhone"></a> <a href="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png"><img src="docs/publicacion/0.6.2/app-store/iPad/03-Xochimilco-Biblioteca-3D.png" height="272" alt="Biblioteca de Xochimilco en 3D en el iPad"></a>
+
+## Android 0.6.2 · rutas en las cinco unidades
+
+El 27 de diciembre de 2026 se confirmó el envío de la 0.6.2 (14) a Google Play México. La tabla de versiones publicadas conserva la referencia pública hasta comprobar la actualización.
+
+Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En Azcapotzalco, del Edificio G al CICTE hay 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
+
+<p align="center">
+  <a href="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png" width="190" alt="Ruta del Edificio G al CICTE en Azcapotzalco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/02-Azcapotzalco-CICTE-2D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/02-Azcapotzalco-CICTE-2D.png" width="190" alt="Los 430 metros del recorrido en el plano de Azcapotzalco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/03-Cuajimalpa-Torre-III-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/03-Cuajimalpa-Torre-III-3D.png" width="190" alt="Recorrido de Vasco de Quiroga a Torre III en Cuajimalpa"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/04-Iztapalapa-Cafeteria-2D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/04-Iztapalapa-Cafeteria-2D.png" width="190" alt="Plano de Caseta 4 a la cafetería de Iztapalapa"></a>
+</p>
+
+<p align="center">
+  <a href="docs/publicacion/0.6.2/google-play/telefono/05-Iztapalapa-Cafeteria-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/05-Iztapalapa-Cafeteria-3D.png" width="190" alt="Ruta a la cafetería entre los árboles de Iztapalapa"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/06-Lerma-B2-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/06-Lerma-B2-3D.png" width="190" alt="Ruta a B2 desde Las Garzas en Lerma"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/07-Xochimilco-Cafeteria-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/07-Xochimilco-Cafeteria-3D.png" width="190" alt="De Calzada del Hueso a la cafetería de Xochimilco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/08-Azcapotzalco-maqueta-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/08-Azcapotzalco-maqueta-3D.png" width="190" alt="Maqueta de Azcapotzalco en perspectiva"></a>
+</p>
+
+[Tablet de 7″](docs/publicacion/0.6.2/google-play/tablet-7/) · [Tablet de 10″](docs/publicacion/0.6.2/google-play/tablet-10/) · [Novedades y pruebas](docs/publicacion/0.6.2/ANDROID.md) · [Historial de las tiendas](docs/tiendas/README.md)
 
 ## Mapas de las cinco unidades
 

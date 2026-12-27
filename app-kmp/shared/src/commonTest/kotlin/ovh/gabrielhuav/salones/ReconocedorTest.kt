@@ -16,8 +16,7 @@ class ReconocedorTest {
     }
 
     @Test
-    fun laMascotaDependeDeLaSede() {
-        assertEquals("uamito_azcapotzalco.png", mascotaDe(Unidad.AZCAPOTZALCO))
-        assertEquals("uamito_iztapalapa.png", mascotaDe(Unidad.IZTAPALAPA))
+    fun laGaleriaDeAzcapotzalcoUsaElPrefijoDelCampus() {
+        assertEquals("uam_azcapotzalco", reconocedorDe(Unidad.AZCAPOTZALCO)?.prefijo)
     }
 }
