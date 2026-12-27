@@ -7,7 +7,7 @@ Consulta del **27 de diciembre de 2026**. La versión pública se comprueba en c
 | Plataforma | Disponible en México | Próxima entrega |
 | --- | --- | --- |
 | iPhone y iPad | 0.6.1 (21) · 26 dic | [0.6.2 (22) enviada a Apple con 24 capturas](../publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) |
-| Android | 0.6.1 (12) · 17 dic | [0.6.2 (14) · paquete y capturas de producción](../publicacion/0.6.2/ANDROID.md) · envío confirmado el 27 dic, a la espera del resultado |
+| Android | 0.6.1 (12) · 17 dic | [0.6.2 (14) · paquete y capturas de producción](../publicacion/0.6.2/ANDROID.md) · en revisión desde el 27 dic |
 
 ## App Store · 0.6.1 publicada
 

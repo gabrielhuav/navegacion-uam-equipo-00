@@ -28,7 +28,7 @@
 
 ## Android 0.6.2 · rutas en las cinco unidades
 
-El 27 de diciembre de 2026 se confirmó el envío de la 0.6.2 (14) a Google Play México. La tabla de versiones publicadas conserva la referencia pública hasta comprobar la actualización.
+El 27 de diciembre de 2026 Google Play confirmó que la compilación 14 y la nueva ficha de Salones UAM para México están en revisión. La tabla de versiones publicadas conserva la referencia pública hasta comprobar la actualización.
 
 Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En Azcapotzalco, del Edificio G al CICTE hay 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
 

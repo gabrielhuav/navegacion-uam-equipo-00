@@ -1,6 +1,6 @@
 # Salones UAM para Google Play · 0.6.2 (14)
 
-**Se confirmó el envío a producción de Salones UAM 0.6.2 (14) para México el 27 de diciembre de 2026.** Play Console agrupó el lanzamiento completo y siete cambios de la ficha en «Cambios en la etapa de revisión». Al confirmar el envío comenzó la verificación automática previa. La publicación es automática tras la aprobación. La aplicación sigue siendo gratuita. El envío por sí solo no acredita la aprobación ni la disponibilidad pública.
+**Se confirmó el envío a producción de Salones UAM 0.6.2 (14) para México el 27 de diciembre de 2026.** Play Console agrupó el lanzamiento completo y siete cambios de la ficha en «Cambios en la etapa de revisión». Una vez terminadas las verificaciones rápidas, Play Console confirmó que los ocho cambios estaban en proceso de revisión. La publicación es automática tras la aprobación. La aplicación sigue siendo gratuita. El envío por sí solo no acredita la aprobación ni la disponibilidad pública.
 
 La versión pública comprobada en [Google Play México](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX) era 0.6.1 (12) el 27 de diciembre de 2026. La ficha antigua tenía dos imágenes de otra institución. [Historial de ambas tiendas](../../tiendas/README.md)
 
