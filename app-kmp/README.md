@@ -2,7 +2,7 @@
 
 Las aplicaciones de las tiendas se construyen desde `app-kmp/`. [Versiones publicadas y sus commits](../docs/publicacion/0.6.1/PUBLICACION.md) · [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) · [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845)
 
-Esta rama contiene las **rutas para las cinco unidades**. La versión de iOS es [0.6.2 (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y la candidata de Android es [0.6.2 (13)](../docs/publicacion/0.6.2/ANDROID.md). Para reproducir un binario publicado usa el commit de su entrega. La ampliación de rutas aún no se distribuye en las tiendas.
+Esta rama contiene las **rutas para las cinco unidades**. La versión de iOS es [0.6.2 (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y la versión enviada a Google Play es [0.6.2 (14)](../docs/publicacion/0.6.2/ANDROID.md). Para reproducir un binario publicado usa el commit de su entrega. La ampliación de rutas aún no se distribuye en las tiendas.
 
 ## Android
 

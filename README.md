@@ -26,6 +26,28 @@
 
 [Comparar las 500 zonas antes y después](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Descargar el CSV](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/zonas.csv) · [Método y resultados](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/AUDITORIA_RUTAS.md) · [Auditoría visual anterior](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
 
+## Android 0.6.2 · rutas en las cinco unidades
+
+El 27 de diciembre de 2026 se confirmó el envío de la 0.6.2 (14) a Google Play México. La tabla de versiones publicadas conserva la referencia pública hasta comprobar la actualización.
+
+Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En Azcapotzalco, del Edificio G al CICTE hay 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
+
+<p align="center">
+  <a href="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png" width="190" alt="Ruta del Edificio G al CICTE en Azcapotzalco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/02-Azcapotzalco-CICTE-2D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/02-Azcapotzalco-CICTE-2D.png" width="190" alt="Los 430 metros del recorrido en el plano de Azcapotzalco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/03-Cuajimalpa-Torre-III-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/03-Cuajimalpa-Torre-III-3D.png" width="190" alt="Recorrido de Vasco de Quiroga a Torre III en Cuajimalpa"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/04-Iztapalapa-Cafeteria-2D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/04-Iztapalapa-Cafeteria-2D.png" width="190" alt="Plano de Caseta 4 a la cafetería de Iztapalapa"></a>
+</p>
+
+<p align="center">
+  <a href="docs/publicacion/0.6.2/google-play/telefono/05-Iztapalapa-Cafeteria-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/05-Iztapalapa-Cafeteria-3D.png" width="190" alt="Ruta a la cafetería entre los árboles de Iztapalapa"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/06-Lerma-B2-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/06-Lerma-B2-3D.png" width="190" alt="Ruta a B2 desde Las Garzas en Lerma"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/07-Xochimilco-Cafeteria-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/07-Xochimilco-Cafeteria-3D.png" width="190" alt="De Calzada del Hueso a la cafetería de Xochimilco"></a>
+  <a href="docs/publicacion/0.6.2/google-play/telefono/08-Azcapotzalco-maqueta-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/08-Azcapotzalco-maqueta-3D.png" width="190" alt="Maqueta de Azcapotzalco en perspectiva"></a>
+</p>
+
+[Tablet de 7″](docs/publicacion/0.6.2/google-play/tablet-7/) · [Tablet de 10″](docs/publicacion/0.6.2/google-play/tablet-10/) · [Novedades y pruebas](docs/publicacion/0.6.2/ANDROID.md) · [Historial de las tiendas](docs/tiendas/README.md)
+
 ## Versiones publicadas
 
 | Descarga | Versión | Código de la entrega | Aviso |
@@ -43,18 +65,19 @@ El [registro de publicación](docs/publicacion/0.6.1/PUBLICACION.md) conserva la
 
 ## Ejecutar la revisión de rutas
 
-La rama predeterminada `main` conserva el proyecto docente anterior. La aplicación actual y las fuentes de Pages están en [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15). Para probarlas desde un clon existente sin cambiar los archivos abiertos, usa una carpeta nueva.
+La rama predeterminada `main` conserva el proyecto docente anterior. La aplicación actual y las fuentes de Pages están en [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15). Usa el clon existente con los cambios locales guardados y comprueba la rama antes de compilar.
 
 ```bash
+git status --short --branch
 git fetch origin
-git worktree add --detach ../salones-uam-rutas origin/fix/ios-campus-0.6.1-15
-cd ../salones-uam-rutas
+git switch fix/ios-campus-0.6.1-15
+git pull --ff-only origin fix/ios-campus-0.6.1-15
 node sitio-web/verificar.mjs
 node sitio-web/construir.mjs
 python3 -m http.server 8080 --directory sitio-web/_salida --bind 127.0.0.1
 ```
 
-Abre [localhost:8080/mapas/](http://localhost:8080/mapas/). Para editar en el nuevo directorio crea una rama con `git switch -c trabajo/rutas`.
+Abre [localhost:8080/mapas/](http://localhost:8080/mapas/). Para editar crea una rama con `git switch -c trabajo/rutas`.
 
 <a name="probar-salones-uam-en-android"></a>
 

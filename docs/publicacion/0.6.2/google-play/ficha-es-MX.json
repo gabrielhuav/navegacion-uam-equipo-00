@@ -1,0 +1,9 @@
+{
+  "idioma": "es-419",
+  "nombre": "Salones UAM",
+  "version": "0.6.2",
+  "versionCode": 14,
+  "descripcion_breve": "Mapas 2D, modelos 3D y rutas a pie en las cinco unidades de la UAM.",
+  "descripcion": "¿Cómo llegas del acceso a tu salón? Elige Azcapotzalco, Cuajimalpa, Iztapalapa, Lerma o Xochimilco. Busca tu destino, marca un punto de partida y consulta la distancia y el tiempo estimado a pie.\n\nSigue el recorrido en el plano 2D o cambia a la maqueta 3D para reconocer edificios, andadores y áreas verdes. Acerca, gira e inclina la vista. Los planos y modelos se incluyen en la app.\n\nPuedes elegir el origen manualmente o usar tu ubicación. En Azcapotzalco también puedes probar el reconocimiento de edificios con la cámara. Las imágenes se procesan en el dispositivo. Ambas funciones son opcionales.\n\nEl mapa en línea y el clima en tiempo real requieren conexión. Los proveedores reciben la dirección IP y la zona consultada.\n\nLas rutas son orientativas. Los recorridos de Cuajimalpa, Iztapalapa, Lerma y Xochimilco aún requieren verificación en campo. Respeta la señalización, los horarios y los accesos habilitados.\n\nSalones UAM es un proyecto independiente. No es una aplicación oficial de la Universidad Autónoma Metropolitana.",
+  "novedades": "Ahora puedes trazar rutas a pie en las cinco unidades, consultar la distancia y el tiempo estimado y cambiar entre el plano 2D y la maqueta 3D. Corregimos la alineación del plano de Iztapalapa y mejoramos la carga del visor 3D. Los recorridos son orientativos."
+}

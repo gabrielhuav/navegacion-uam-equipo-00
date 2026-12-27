@@ -7,7 +7,7 @@ Consulta del **27 de diciembre de 2026**. La versión pública se comprueba en c
 | Plataforma | Disponible en México | Próxima entrega |
 | --- | --- | --- |
 | iPhone y iPad | 0.6.1 (21) · 26 dic | [0.6.2 (22) enviada a Apple con 24 capturas](../publicacion/0.6.2/PUBLICACION.md#capturas-enviadas) |
-| Android | 0.6.1 (12) · 17 dic | [Vista previa y preparación en Windows](../publicacion/0.6.2/ANDROID.md) · pendiente de envío |
+| Android | 0.6.1 (12) · 17 dic | [0.6.2 (14) · paquete y capturas de producción](../publicacion/0.6.2/ANDROID.md) · envío confirmado el 27 dic, a la espera del resultado |
 
 ## App Store · 0.6.1 publicada
 
@@ -23,7 +23,7 @@ La ficha muestra Azcapotzalco en plano, la maqueta 3D y una ruta a D-102. Las im
 
 ## Google Play · 0.6.1 publicada
 
-**La ficha sigue mostrando ESCOM.** En la consulta mexicana, las dos capturas y la descripción aún se refieren al IPN. Las novedades ya indican la separación en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). Antes de publicar las rutas de las cinco unidades conviene sustituir ambas imágenes y revisar las descripciones breve y completa en Play Console.
+**La última consulta de la ficha pública de la 0.6.1 aún mostró ESCOM.** En la consulta mexicana, las dos capturas y la descripción aún se refieren al IPN. Las novedades ya indican la separación en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). La revisión de la 0.6.2 usa el idioma predeterminado español de Latinoamérica (`es-419`). [Texto de la ficha](../publicacion/0.6.2/google-play/ficha-es-MX.json) · [Teléfono](../publicacion/0.6.2/google-play/telefono/) · [Tablet de 7″](../publicacion/0.6.2/google-play/tablet-7/) · [Tablet de 10″](../publicacion/0.6.2/google-play/tablet-10/). Se conserva la referencia mexicana de la versión pública hasta comprobar el cambio en la tienda.
 
 [Texto publicado y novedades](../publicacion/0.6.1/google-play/ficha-es-MX.json) · [Fuentes y huellas de las dos capturas](../publicacion/0.6.1/google-play/capturas-es-MX.csv) · [Propuesta de ficha con capturas de UAM](../publicacion/0.6.2/ANDROID.md)
 

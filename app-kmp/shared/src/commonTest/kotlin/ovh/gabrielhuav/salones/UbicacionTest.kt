@@ -26,6 +26,15 @@ class UbicacionTest {
     }
 
     @Test
+    fun elMapaInicialUsaOpenStreetMapConAtribucion() {
+        // App inicia el selector de mapas en la posición 0.
+        val inicial = PROVEEDORES.first()
+        assertEquals("OpenStreetMap", inicial.nombre)
+        assertEquals("© OpenStreetMap contributors", inicial.credito)
+        assertEquals("https://tile.openstreetmap.org/17/1/2.png", urlTesela(inicial, x = 1, y = 2))
+    }
+
+    @Test
     fun laDireccionDeLaTeselaLlevaZoomXyY() {
         assertEquals(
             "https://tile.openstreetmap.org/17/1/2.png",

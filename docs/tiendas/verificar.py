@@ -43,7 +43,7 @@ def galeria(carpeta, cantidades):
         datos = ruta.read_bytes()
         comprobar(len(datos) == int(fila["Bytes"]), f"Tamaño incorrecto en {ruta}")
         comprobar(hashlib.sha256(datos).hexdigest() == fila["SHA256"], f"SHA-256 distinto en {ruta}")
-        if carpeta == ANDROID:
+        if carpeta == ANDROID or carpeta.parent == ENVIO / "google-play":
             comprobar(datos[24:26] == bytes([8, 2]), f"Play requiere PNG RGB de 24 bits en {ruta}")
         if ruta.suffix == ".png":
             medidas = (int(fila["Ancho"]), int(fila["Alto"]))
@@ -123,6 +123,27 @@ def main():
     galeria(APPLE, dict.fromkeys(DISPOSITIVOS, 3))
     galeria(ENVIO, dict.fromkeys(DISPOSITIVOS, 8))
     galeria(ANDROID, {"Android": 8})
+    candidata = ENVIO / "google-play"
+    for formato, cantidad in (("telefono", 8), ("tablet-7", 4), ("tablet-10", 4)):
+        directorio = candidata / formato
+        galeria(directorio, {"Android": cantidad})
+        for fila in inventario(directorio):
+            ancho, alto = int(fila["Ancho"]), int(fila["Alto"])
+            comprobar(9 * max(ancho, alto) == 16 * min(ancho, alto), f"Revisar proporción en {formato}")
+            comprobar(1080 <= min(ancho, alto) and max(ancho, alto) <= 3840, f"Revisar resolución en {formato}")
+            comprobar(int(fila["Bytes"]) < 8_000_000, f"PNG demasiado grande en {formato}")
+    for archivo, medidas, limite in (("icono.png", (512, 512), 1_000_000),
+                                      ("destacado.png", (1024, 500), 15_000_000)):
+        datos = (candidata / archivo).read_bytes()
+        comprobar(datos.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", datos[16:24]) == medidas
+                  and len(datos) < limite, f"Revisar recurso {archivo}")
+    ficha = json.loads((candidata / "ficha-es-MX.json").read_text(encoding="utf-8"))
+    for campo, limite in (("nombre", 30), ("descripcion_breve", 80), ("descripcion", 4000), ("novedades", 500)):
+        comprobar(0 < len(ficha[campo]) <= limite, f"Revisar longitud de {campo}")
+    comprobar(all(sede in ficha["descripcion"] for sede in
+                  ("Azcapotzalco", "Cuajimalpa", "Iztapalapa", "Lerma", "Xochimilco")),
+              "La descripción de Android debe incluir las cinco unidades")
+    print("Textos, icono y destacado de Google Play verificados")
     if args.en_linea:
         comprobar_apple()
         comprobar_play()

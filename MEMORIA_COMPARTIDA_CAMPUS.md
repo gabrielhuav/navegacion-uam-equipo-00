@@ -1013,3 +1013,11 @@ Se corrigió la transformación afín en Android y se hizo visible en Android, i
 Se reprodujo tres veces el cierre de Filament en Iztapalapa con `a3a1f3b`. En Android KMP cada `ModelViewer` crea su propio motor. Cambiar de sede libera el anterior y ocultar el visor cancela el dibujo. Se conservan los modelos, el plano, la georreferencia, los IDs y la red. El cambio se limita a Salones UAM y deja intacto el repositorio de Salones IPN.
 
 La [prueba del visor](app-kmp/PRUEBA_3D_ANDROID.md) detalla cómo reproducir el caso y comparar ambas ramas. Cada APK recorrió las cinco sedes sin cambiar de proceso. La rama de desarrollo pasó además el cambio de densidad y la reapertura por sede. Queda probar el rendimiento del paquete firmado en Android físico antes de publicar.
+
+## Android 0.6.2 (14) · Windows · 27 de diciembre de 2026
+
+El desarrollo completo continúa en `fix/ios-campus-0.6.1-15`. Se conservaron los GLB, las coordenadas, los identificadores de lugares y las cinco redes. El APK y el AAB incluyen los mismos 35 archivos de campus que la compilación 22 de iOS. El cotejo con los 25 recursos compartidos de Pages tampoco mostró diferencias. Se actualizó el aviso Android en Pages por separado.
+
+El nuevo caso de prueba de KMP comprueba los cinco recorridos de referencia con los archivos reales. Desde G a CICTE se obtienen 430 m, desde Vasco de Quiroga a Torre III 172 m, desde Caseta 4 hasta M 181 m, desde Las Garzas a B2 204 m y desde Calzada del Hueso hasta C 778 m. La comparación de distancias no resuelve los pendientes de campo. Conserva la corrección de los dos ejes del plano de Iztapalapa y el encuadre de las rutas.
+
+La [guía Android](docs/publicacion/0.6.2/ANDROID.md) registra la firma, la ficha y las restricciones de publicación. Consulta la [regresión de Filament](app-kmp/PRUEBA_3D_ANDROID.md) al tocar la superficie, el cambio de sede o la cámara. La rama del PR #24 sigue separada y no es la fuente del AAB.
