@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.filament.Engine
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.utils.Bookmark
 import com.google.android.filament.utils.Manipulator
@@ -215,7 +216,15 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                     .build(Manipulator.Mode.ORBIT)
                 val desdeArriba = camara(altura = 2.8f, alSur = 0.5f)
                 val deLado = camara(altura = 1.3f, alSur = 1.6f)
-                val modelo = ModelViewer(superficie, manipulator = desdeArriba)
+                // Hay hasta 21 mil nodos en un GLB, muchos de ellos con la misma malla y material.
+                // Agrupar las instancias evita enviar una orden por cada árbol u objeto repetido.
+                // Se reserva más espacio para los identificadores en las dos escenas grandes.
+                // El motor pertenece exclusivamente a este ModelViewer, que lo destruye al salir.
+                val motor = if (sede == Unidad.AZCAPOTZALCO || sede == Unidad.XOCHIMILCO) {
+                    Engine.Builder().config(Engine.Config().apply { driverHandleArenaSizeMB = 16L }).build()
+                } else Engine.create()
+                motor.setAutomaticInstancingEnabled(true)
+                val modelo = ModelViewer(superficie, motor, manipulator = desdeArriba)
                 modelo.loadModelGlb(recursos.first.duplicate())
                 modelo.transformToUnitCube()
                 // Luz ambiental pareja, para que las caras a la sombra no queden negras.

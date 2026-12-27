@@ -2,7 +2,7 @@
 
 Las aplicaciones de las tiendas se construyen desde `app-kmp/`. [Versiones publicadas y sus commits](../docs/publicacion/0.6.1/PUBLICACION.md) · [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) · [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845)
 
-Esta rama contiene las **rutas para las cinco unidades**. La versión de iOS es [0.6.2 (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y Android conserva la 0.6.1 (12). Para reproducir un binario publicado usa el commit de su entrega. La ampliación de rutas aún no se distribuye en las tiendas.
+Esta rama contiene las **rutas para las cinco unidades**. La versión de iOS es [0.6.2 (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y la candidata de Android es [0.6.2 (13)](../docs/publicacion/0.6.2/ANDROID.md). Para reproducir un binario publicado usa el commit de su entrega. La ampliación de rutas aún no se distribuye en las tiendas.
 
 ## Android
 
@@ -17,7 +17,7 @@ El APK **Salones UAM Prueba** usa `ovh.gabrielhuav.salones.prueba`. Se instala j
 
 [Comprobar el visor 3D en un emulador Android](PRUEBA_3D_ANDROID.md) · [Prueba automática de cambio de densidad](herramientas/probar-visor-3d.py)
 
-Para preparar Google Play en Windows, consulta la [guía de compilación y firma](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/chore/separar-salones-ipn/docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows). El APK de prueba y el AAB local sin firma sirven para verificar la app. Antes de subir una actualización, revisa el icono y confirma la versión, el código de versión y la firma de subida.
+Para preparar Google Play en Windows, consulta la [guía de compilación y firma](../docs/publicacion/0.6.2/ANDROID.md#recuperar-el-código-en-windows). El APK de prueba se distribuye por separado. Comprueba el certificado del AAB de producción frente a Play Console antes de subirlo. En esta versión, pulsa **Ubicarme** para autorizar la ubicación. Puedes consultar el aviso en **Ajustes → Política de privacidad**.
 
 ## iPhone y iPad
 

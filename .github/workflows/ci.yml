@@ -1,11 +1,11 @@
 # Integración continua de las apps, el entrenamiento y los mapas UAM.
-# Corre en cada Pull Request y en cada push a main. Si un trabajo falla, el PR no está listo.
+# Corre en cada Pull Request y al actualizar main o la rama de desarrollo móvil. Si un trabajo falla, el PR no está listo.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'fix/ios-campus-0.6.1-15']
 
 jobs:
   entrenamiento:
@@ -67,6 +67,8 @@ jobs:
           node campus-iztapalapa/verificar-perimetro.mjs
           node campus-lerma/verificar-perimetro.mjs
           node campus-xochimilco/verificar-perimetro.mjs
+      - name: Comprobar las rutas y el encuadre de Azcapotzalco
+        run: node verificar-rutas.mjs
       - name: Comprobar el alumbrado en los cinco visores y sus modelos publicados
         run: node verificar-alumbrado-uam.mjs
 
@@ -107,6 +109,7 @@ jobs:
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
       - if: github.event_name == 'pull_request'
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug -PsalonesPrueba=true
+      - run: ./gradlew :androidApp:lintRelease
       - run: python3 ../verificar-apk-uam.py kmp androidApp/build/outputs/apk/debug/androidApp-debug.apk
       - name: Preparar el APK que se instala junto a la app de Google Play
         if: github.event_name == 'pull_request'
