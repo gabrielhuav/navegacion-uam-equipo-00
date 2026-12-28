@@ -1,5 +1,7 @@
 # Salones UAM para iOS 0.6.2 (22)
 
+**La [App Store de México](https://apps.apple.com/mx/app/salones-uam/id6851437845) ya ofrece la 0.6.2.** El 28 de diciembre de 2026 se comprobaron la versión, los textos y las referencias de las galerías en el [catálogo público](../../tiendas/README.md). La compilación 22 consta en el registro de envío.
+
 El [código de la compilación 22](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/04570514d4b0d75251d5ca414948a04cd177abf7) incorpora las [rutas peatonales para las cinco unidades](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/d95ce96371bd898402ab60e2e7363173ad88fea4/docs/AUDITORIA_RUTAS.md). Respecto de `4529c5e` solo cambiaron los números de versión y compilación de iOS. Se conservan el identificador `ovh.gabrielhuav.salones` y el equipo de firma.
 
 El 27 de diciembre de 2026 se cargó la compilación 22 desde Xcode, se vinculó a la ficha 0.6.2 y se envió a App Review. App Store Connect confirmó un artículo enviado y mostró **Pendiente de revisión**. La publicación está configurada para todos los usuarios automáticamente tras la aprobación, sin despliegue progresivo y conservando las valoraciones. La última versión pública comprobada al enviar era la 0.6.1.

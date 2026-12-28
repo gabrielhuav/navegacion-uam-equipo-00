@@ -26,9 +26,15 @@
 
 [Comparar las 500 zonas antes y después](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Descargar el CSV](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/zonas.csv) · [Método y resultados](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/AUDITORIA_RUTAS.md) · [Auditoría visual anterior](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
 
+## Revisión de 2,500 zonas
+
+[Resultados por unidad](docs/revision-2500/README.md) · [Estacionamientos de Azcapotzalco](docs/revision-2500/azcapotzalco.md) · [CSV completo](docs/revision-2500/zonas.csv)
+
+Abre [el atlas local](docs/revision-2500/index.html) en un navegador desde el repositorio. Incluye 500 zonas por unidad, la red peatonal y los cambios del plano y la maqueta. Para señalar las filas que faltan junto a Puerta 5, empieza en **AZC-215** y guarda tus notas por zona. Esta revisión corresponde al desarrollo posterior a la 0.6.2.
+
 ## Android 0.6.2 · rutas en las cinco unidades
 
-El 27 de diciembre de 2026 Google Play confirmó que la compilación 14 y la nueva ficha de Salones UAM para México están en revisión. La tabla de versiones publicadas conserva la referencia pública hasta comprobar la actualización.
+El 28 de diciembre de 2026 comprobamos la versión 0.6.2 en las dos tiendas de México. Las 16 capturas de Google Play corresponden a las cinco unidades de la UAM.
 
 Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En Azcapotzalco, del Edificio G al CICTE hay 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
 
@@ -52,10 +58,10 @@ Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0
 
 | Descarga | Versión | Código de la entrega | Aviso |
 | --- | --- | --- | --- |
-| [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845) | 0.6.1 (21) | [b8be20d](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e) | [iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad-ios.html) |
-| [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) | 0.6.1 (12) | [4b9132e](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/4b9132ed480be4dd28f945376c23057830a0a109) | [Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
+| [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845) | 0.6.2 (22) | [0457051](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/04570514d4b0d75251d5ca414948a04cd177abf7) | [iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad-ios.html) |
+| [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) | 0.6.2 (14) | [d468011](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/d468011174b5447479444cf8be4e9b8b74032cce) | [Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
 
-El [registro de publicación](docs/publicacion/0.6.1/PUBLICACION.md) conserva la evidencia de ambas entregas. El 27 de diciembre se envió a revisión la [versión de iOS 0.6.2 (22)](docs/publicacion/0.6.2/PUBLICACION.md) con rutas en las cinco unidades y capturas nuevas de iPhone y iPad. Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
+Los registros de [iOS](docs/publicacion/0.6.2/PUBLICACION.md) y [Android](docs/publicacion/0.6.2/ANDROID.md) documentan las compilaciones. El [historial de tiendas](docs/tiendas/README.md) incluye la verificación pública y la evidencia de la 0.6.1. Para reportar un problema escribe a [gaha@azc.uam.mx](mailto:gaha@azc.uam.mx) con tu unidad, dispositivo y pasos para reproducirlo.
 
 ## Mapas y simulación
 

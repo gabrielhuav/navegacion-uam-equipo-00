@@ -1,8 +1,14 @@
 # Salones UAM en Android e iOS
 
-Las aplicaciones de las tiendas se construyen desde `app-kmp/`. [Versiones publicadas y sus commits](../docs/publicacion/0.6.1/PUBLICACION.md) · [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) · [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845)
+Las aplicaciones de las tiendas se construyen desde `app-kmp/`. [Versiones publicadas y sus commits](../README.md#versiones-publicadas) · [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) · [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845)
 
-Esta rama contiene las **rutas para las cinco unidades**. La versión de iOS es [0.6.2 (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y la versión enviada a Google Play es [0.6.2 (14)](../docs/publicacion/0.6.2/ANDROID.md). Para reproducir un binario publicado usa el commit de su entrega. La ampliación de rutas aún no se distribuye en las tiendas.
+Las dos tiendas de México muestran las **rutas para las cinco unidades** desde la 0.6.2. Consulta las entregas de [iOS (22)](../docs/publicacion/0.6.2/PUBLICACION.md) y [Google Play (14)](../docs/publicacion/0.6.2/ANDROID.md). Para reproducir un binario publicado usa el commit de su entrega.
+
+### Cambios para la siguiente compilación
+
+El mapa, el plano y la maqueta de las apps de tienda usan las variantes sin marca repetida, incluso al actualizar una instalación con ajustes anteriores. Se conserva un solo texto `copyright @gabrielhuav` junto a la atribución del proveedor. En pantallas estrechas puede ocupar una segunda fila. En los visores web siguen las marcas habituales. La [revisión por unidad](../docs/revision-2500/README.md) documenta los cambios del campus y las pruebas.
+
+Con la instalación de prueba abierta en el emulador, el fondo inicial OpenStreetMap y `adb` en la ruta de ejecución, usa `python herramientas/verificar-creditos.py emulator-5554`. Cambia el número si corresponde. Se comprueban las tres vistas y se restaura la inicial. En iOS, verifica la primera apertura, la actualización desde la 0.6.2 y la disposición del pie con texto grande en iPhone y iPad.
 
 ## Android
 

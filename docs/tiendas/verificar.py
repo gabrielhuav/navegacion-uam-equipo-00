@@ -6,14 +6,17 @@ import json
 import struct
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import urlopen
 
 PUBLICACION = Path(__file__).resolve().parents[1] / "publicacion"
-APPLE = PUBLICACION / "0.6.1/app-store"
-PLAY = PUBLICACION / "0.6.1/google-play"
+APPLE_061 = PUBLICACION / "0.6.1/app-store"
 ENVIO = PUBLICACION / "0.6.2"
+PLAY = ENVIO / "google-play"
+URL_PLAY = "https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones&hl=es_MX&gl=MX"
+FORMATOS_PLAY = (("telefono", 8), ("tablet-7", 4), ("tablet-10", 4))
 ANDROID = ENVIO / "android-prueba"
 DISPOSITIVOS = {"iPhone 17": "iPhone", "iPhone 17 Pro Max": "iPhone-Pro-Max", "iPad Pro 13": "iPad"}
 
@@ -62,22 +65,26 @@ def leer(url):
 
 
 def comprobar_apple():
-    ficha = json.loads((APPLE / "ficha-es-MX.json").read_text(encoding="utf-8"))
+    ficha = json.loads((APPLE_061 / "ficha-es-MX.json").read_text(encoding="utf-8"))
     resultados = json.loads(leer("https://itunes.apple.com/lookup?id=6851437845&country=mx"))["results"]
     comprobar(len(resultados) == 1, "Apple no devolvió una ficha única")
     actual = resultados[0]
-    for campo in ("trackId", "bundleId", "version", "trackName", "description"):
+    for campo in ("trackId", "bundleId", "trackName"):
         comprobar(ficha[campo] == actual[campo], f"App Store cambió el campo {campo}")
+    comprobar(actual["version"] == ENVIO.name, f"Apple muestra la versión {actual['version']}")
+    for campo, archivo in (("description", "descripcion-es-MX.txt"), ("releaseNotes", "novedades-es-MX.txt")):
+        texto = (ENVIO / archivo).read_text(encoding="utf-8").strip()
+        comprobar(actual[campo].strip() == texto, f"App Store cambió el campo {campo}")
     pagina = leer(ficha["url"])
+    filas = inventario(ENVIO)
     for dispositivo, campo in [("iPhone 17 Pro Max", "screenshotUrls"), ("iPad Pro 13", "ipadScreenshotUrls")]:
-        esperadas = [f["URL"].rsplit("/", 1)[0] for f in inventario(APPLE) if f["Dispositivo"] == dispositivo]
+        esperadas = [f["Archivo"] for f in filas if f["Dispositivo"] == dispositivo]
         # Apple ajusta la resolución y la compresión al dispositivo de consulta.
-        recibidas = [url.rsplit("/", 1)[0] for url in actual[campo]]
+        recibidas = [url.rsplit("/", 2)[-2] for url in actual[campo]]
         comprobar(esperadas == recibidas, f"Revisar capturas públicas de {dispositivo}")
-    for fila in inventario(APPLE):
-        if fila["Dispositivo"] == "iPhone 17":
-            comprobar(fila["URL"].rsplit("/", 1)[0] in pagina, "Revisar galería pública de iPhone")
-    print("App Store México", actual["version"], "coincide con la referencia")
+    posiciones = [pagina.find(f["Archivo"]) for f in filas if f["Dispositivo"] == "iPhone 17"]
+    comprobar(min(posiciones) >= 0 and posiciones == sorted(posiciones), "Revisar galería pública de iPhone")
+    print("App Store México", actual["version"], "coincide en textos y nombres de las capturas de iPhone y iPad")
 
 
 class PaginaPlay(HTMLParser):
@@ -99,33 +106,45 @@ class PaginaPlay(HTMLParser):
             self.texto.append(data)
 
 
+def comprobar_captura_play(par):
+    fila, url = par
+    comprobar(url.startswith("https://play-lh.googleusercontent.com/"), "Revisar servidor de capturas de Play")
+    # El CDN sirve el original con =s0. Se contrasta en memoria sin guardar otra copia.
+    with urlopen(url + "=s0", timeout=30) as respuesta:
+        datos = respuesta.read(int(fila["Bytes"]) + 1)
+    comprobar(hashlib.sha256(datos).hexdigest() == fila["SHA256"],
+              f"Revisar imagen, orden o recompresión en Play para {fila['Archivo']}")
+
+
 def comprobar_play():
     ficha = json.loads((PLAY / "ficha-es-MX.json").read_text(encoding="utf-8"))
-    html = leer(ficha["url"])
+    html = leer(URL_PLAY)
     pagina = PaginaPlay()
     pagina.feed(html)
     comprobar(pagina.breve == ficha["descripcion_breve"], "Revisar la descripción breve de Google Play")
     texto = " ".join(" ".join(pagina.texto).split())
-    for campo in ("nombre", "ultima_actualizacion", "descripcion", "novedades"):
+    for campo in ("nombre", "descripcion", "novedades"):
         comprobar(" ".join(ficha[campo].split()) in texto, f"Revisar {campo} en Google Play")
-    esperadas = [f["URL"].split("=")[0] for f in inventario(PLAY)]
-    comprobar(pagina.capturas == esperadas, "Revisar capturas públicas de Google Play")
+    comprobar("27 dic 2026" in texto, "Revisar fecha de actualización de Google Play")
     # La versión es un metadato de la ficha web. Si cambia el formato, solicitar revisión.
-    version = ficha["version_metadatos"]
+    version = ficha["version"]
     comprobar(f'"141":[[["{version}"]]' in html, "Comprobar la versión o el formato de Google Play")
-    print("Google Play México", version, "coincide con la referencia que aún muestra ESCOM")
+    esperadas = [f for formato, _ in FORMATOS_PLAY for f in inventario(PLAY / formato)]
+    comprobar(len(pagina.capturas) == len(esperadas), "Revisar el número de capturas públicas de Google Play")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(comprobar_captura_play, zip(esperadas, pagina.capturas)))
+    print("Google Play México", version, "coincide en textos y SHA-256 de las", len(esperadas), "capturas")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--en-linea", action="store_true", help="consultar Apple y Google en México")
     args = parser.parse_args()
-    galeria(APPLE, dict.fromkeys(DISPOSITIVOS, 3))
+    galeria(APPLE_061, dict.fromkeys(DISPOSITIVOS, 3))
     galeria(ENVIO, dict.fromkeys(DISPOSITIVOS, 8))
     galeria(ANDROID, {"Android": 8})
-    candidata = ENVIO / "google-play"
-    for formato, cantidad in (("telefono", 8), ("tablet-7", 4), ("tablet-10", 4)):
-        directorio = candidata / formato
+    for formato, cantidad in FORMATOS_PLAY:
+        directorio = PLAY / formato
         galeria(directorio, {"Android": cantidad})
         for fila in inventario(directorio):
             ancho, alto = int(fila["Ancho"]), int(fila["Alto"])
@@ -134,10 +153,12 @@ def main():
             comprobar(int(fila["Bytes"]) < 8_000_000, f"PNG demasiado grande en {formato}")
     for archivo, medidas, limite in (("icono.png", (512, 512), 1_000_000),
                                       ("destacado.png", (1024, 500), 15_000_000)):
-        datos = (candidata / archivo).read_bytes()
+        datos = (PLAY / archivo).read_bytes()
         comprobar(datos.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", datos[16:24]) == medidas
                   and len(datos) < limite, f"Revisar recurso {archivo}")
-    ficha = json.loads((candidata / "ficha-es-MX.json").read_text(encoding="utf-8"))
+    ficha = json.loads((PLAY / "ficha-es-MX.json").read_text(encoding="utf-8"))
+    comprobar(ficha["version"] == ENVIO.name and ficha["versionCode"] == 14,
+              "Revisar la versión o la compilación local de Android")
     for campo, limite in (("nombre", 30), ("descripcion_breve", 80), ("descripcion", 4000), ("novedades", 500)):
         comprobar(0 < len(ficha[campo]) <= limite, f"Revisar longitud de {campo}")
     comprobar(all(sede in ficha["descripcion"] for sede in
@@ -145,8 +166,13 @@ def main():
               "La descripción de Android debe incluir las cinco unidades")
     print("Textos, icono y destacado de Google Play verificados")
     if args.en_linea:
-        comprobar_apple()
-        comprobar_play()
+        errores = []
+        for tienda, verificar in (("App Store", comprobar_apple), ("Google Play", comprobar_play)):
+            try:
+                verificar()
+            except (OSError, ValueError, KeyError, IndexError) as error:
+                errores.append(f"{tienda} · {error}")
+        comprobar(not errores, "\n".join(errores))
 
 
 if __name__ == "__main__":
