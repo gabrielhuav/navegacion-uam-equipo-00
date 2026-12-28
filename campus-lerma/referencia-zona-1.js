@@ -1,5 +1,5 @@
 // referencia-zona-1.js · UAM Lerma · zona 1 (láminas zona_1A y zona_1B). Observado en Esri World Imagery z19 el 16 de diciembre de 2026.
-// Sólo datos derivados para la capa de vista: no entran al GLB ni al plano 2D.
+// La capa de vista también viaja en el GLB ligero. El plano no la incluye.
 export const HILERAS = [
   // [x0, z0, x1, z1, paso entre árboles (m), radio de copa (m)]
   // Sin hileras evidentes fuera de lo que ya marca el muestreo automático.
@@ -39,11 +39,13 @@ export const SUELOS = [
   {tipo: 'pavimento', puntos: [[-46, -226], [-32, -226], [-32, -200], [-46, -200]]},   // cuerpo/plataforma clara al oriente de D
   {tipo: 'pavimento', puntos: [[-32, -211], [-18, -211], [-18, -194], [-32, -194]]},   // plataforma al poniente de E
   // Construcciones visibles que el modelo no trae.
-  {tipo: 'huella', puntos: [[-352, -175], [-265, -180], [-197, -179], [-8, -178], [-8, -171], [-197, -172], [-265, -173], [-352, -168]]},   // franja blanca continua de ~7 m (andador techado o cubierta) desde el acceso hacia el oriente
+  // Techumbres de contexto. Se conserva su coronamiento estimado a 3,60 m.
+  // El espesor es simbólico. No hay datos para ubicar columnas o cerramientos.
+  {tipo: 'huella', base: 3.35, alto: .25, puntos: [[-352, -175], [-265, -180], [-197, -179], [-8, -178], [-8, -171], [-197, -172], [-265, -173], [-352, -168]]},   // franja blanca continua de ~7 m (andador techado o cubierta) desde el acceso hacia el oriente
   {tipo: 'huella', puntos: [[-387, -249], [-369, -249], [-369, -238], [-387, -238]]},   // edificio de techo rojo en la esquina norponiente
   {tipo: 'huella', puntos: [[-394, -254], [-388, -254], [-388, -249], [-394, -249]]},   // caseta blanca junto al edificio de techo rojo
-  {tipo: 'huella', puntos: [[-322, -166], [-288, -166], [-288, -158], [-322, -158]]},   // cobertizo oscuro alargado (parada/techumbre) dentro del estacionamiento del acceso
-  {tipo: 'huella', puntos: [[-388, -149], [-316, -149], [-316, -140], [-388, -140]]},   // hilera de velarias blancas al norte de A1–A5
+  {tipo: 'huella', base: 3.35, alto: .25, puntos: [[-322, -166], [-288, -166], [-288, -158], [-322, -158]]},   // cobertizo oscuro alargado (parada/techumbre) dentro del estacionamiento del acceso
+  {tipo: 'huella', base: 3.35, alto: .25, puntos: [[-388, -149], [-316, -149], [-316, -140], [-388, -140]]},   // hilera de velarias blancas al norte de A1–A5
   {tipo: 'huella', puntos: [[-338, -156], [-330, -156], [-330, -148], [-338, -148]]},   // caseta blanca al norte de las velarias
   {tipo: 'huella', puntos: [[-197, -190], [-166, -190], [-166, -181], [-197, -181]]},   // nave blanca alargada (provisional) al norte de la franja blanca
   {tipo: 'huella', puntos: [[-197, -200], [-186, -200], [-186, -192], [-197, -192]]},   // caseta blanca del patio de obra

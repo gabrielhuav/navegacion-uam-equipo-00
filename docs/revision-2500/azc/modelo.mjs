@@ -1,0 +1,94 @@
+// Lee las piezas de los GLB de Azcapotzalco y ejecuta la capa de vehículos
+// del visor con sus propias mallas, medidas, semilla y orden de recorrido.
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import * as THREE from '../../../campus/vendor/three.module.js';
+import {convexHull} from '../../../campus/site-clearance.js';
+import {estacionarEspecialesAzc} from '../../../campus/vehiculos-estacionados-azc.js';
+
+const ruta = nombre => new URL('../../../campus/' + nombre, import.meta.url);
+const fuente = readFileSync(ruta('vida-vista.js'), 'utf8')
+  .replace("from 'three'", "from '" + ruta('vendor/three.module.js').href + "'");
+const {crearVida} = await import('data:text/javascript;base64,' + Buffer.from(fuente).toString('base64'));
+
+function pieza(nombre, lado, posicion, matriz) {
+  const vertices = [];
+  let min = Infinity, max = -Infinity;
+  for (let i = 0; i < posicion.count; i++) {
+    const p = new THREE.Vector3().fromBufferAttribute(posicion, i).applyMatrix4(matriz);
+    min = Math.min(min, p.y);
+    max = Math.max(max, p.y);
+    vertices.push(p);
+  }
+  const puntos = convexHull(vertices).map(({x, z}) => [x, z]);
+  return {nombre, lado, min, max, puntos};
+}
+
+function analizar(archivo) {
+  const b = readFileSync(ruta(archivo));
+  const fin = 20 + b.readUInt32LE(12);
+  const gltf = JSON.parse(b.toString('utf8', 20, fin));
+  const datos = fin + 8;
+  function atributo(i) {
+    const a = gltf.accessors[i], v = gltf.bufferViews[a.bufferView];
+    assert(a.componentType === 5126 && a.type === 'VEC3' && (v.byteStride ?? 12) === 12);
+    const p = datos + (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
+    return new THREE.BufferAttribute(new Float32Array(b.buffer, b.byteOffset + p, 3 * a.count), 3);
+  }
+  const mundo = new THREE.Group(), piezas = [];
+  function visitar(indice, padre, lote = null, seleccionado = false) {
+    const n = gltf.nodes[indice], nombre = n.name || '';
+    const m = padre.clone();
+    assert(!n.translation && !n.rotation && !n.scale);
+    if (n.matrix) m.multiply(new THREE.Matrix4().fromArray(n.matrix));
+    const match = nombre.match(/^Estacionamiento_editable_(parking_\d+)$/);
+    if (match) lote = match[1];
+    seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' ||
+      /_Puerta_2$|^Árbol_tronco$|^Palmera_tronco$|^Troncos_observados$|^Vado_vehicular|^Jardinera_W_P_R/.test(nombre);
+    if (seleccionado && n.mesh != null) {
+      for (const prim of gltf.meshes[n.mesh].primitives) {
+        const pos = atributo(prim.attributes.POSITION);
+        // vida.exportable agrupa ocho vértices por fuste en una única malla.
+        if (nombre === 'Troncos_observados') {
+          assert.equal(pos.count % 8, 0);
+          for (let i = 0; i < pos.count; i += 8) {
+            const fuste = new THREE.BufferAttribute(pos.array.subarray(i * 3, (i + 8) * 3), 3);
+            piezas.push(pieza(nombre, null, fuste, m));
+          }
+          continue;
+        }
+        const p = pieza(nombre, lote, pos, m);
+        if (p.puntos.length) piezas.push(p);
+        if (nombre === 'Cajón' || nombre === 'Tope_cajon') {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', pos);
+          g.setAttribute('normal', atributo(prim.attributes.NORMAL));
+          const o = new THREE.Mesh(g);
+          o.name = nombre;
+          o.matrixAutoUpdate = false;
+          o.matrix.copy(m);
+          mundo.add(o);
+        }
+      }
+    }
+    for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado);
+  }
+  for (const n of gltf.scenes[gltf.scene].nodes) visitar(n, new THREE.Matrix4());
+  const vida = crearVida({scene: new THREE.Scene()});
+  vida.estacionar(mundo);
+  estacionarEspecialesAzc(vida);
+  const vehiculos = [];
+  for (const malla of vida.autos.children) {
+    for (let i = 0; i < malla.count; i++) {
+      const m = new THREE.Matrix4();
+      malla.getMatrixAt(i, m);
+      vehiculos.push(pieza(malla.name, i, malla.geometry.getAttribute('position'), m));
+    }
+  }
+  return {piezas, vehiculos, cuenta: vida.cuenta};
+}
+
+const modelo = analizar('UAM_Azcapotzalco.glb');
+assert.deepEqual(modelo, analizar('UAM_Azcapotzalco_sin_marca.glb'),
+  'La geometría revisada o la colocación de los vehículos cambia entre variantes');
+console.log(JSON.stringify(modelo));

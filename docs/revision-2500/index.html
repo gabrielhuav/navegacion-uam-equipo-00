@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de revisión · Salones UAM</title>
+<link rel="stylesheet" href="atlas.css">
+<script defer src="datos.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<header><div class="linea"><div class="marca"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m3 8 9-4 9 4 8-4v20l-8 4-9-4-9 4zM12 4v20M21 8v20"/></svg>Salones UAM</div><div class="encabezado">Revisión cartográfica <span>2,500 zonas</span></div></div></header>
+<main>
+<nav id="sedes" aria-label="Unidad universitaria"></nav>
+<div class="paneles">
+<section class="principal" aria-label="Mapa de la revisión">
+<div class="barra">
+  <div><h1 id="nombre"></h1><div id="total"></div></div>
+  <label>Mostrar <select id="filtro"><option value="todo">Todas las zonas</option><option value="cambio">Cambios 2D o 3D</option><option value="controles">Con observaciones</option><option value="visor">Autos en IZT y XOC</option><option value="parking">Estacionamiento</option><option value="firme">Ruta sobre firme</option><option value="sin">Sin referencia previa</option><option value="notas">Con notas</option></select></label>
+</div>
+<div id="escena">
+  <canvas id="mapa" aria-label="Selecciona una zona del mapa o usa el buscador y las flechas de la ficha"></canvas>
+  <div class="modo"><button id="capas" aria-pressed="true">Capas</button><button id="plano" aria-pressed="false">Plano web</button></div>
+  <button id="lupa" aria-pressed="false">Ampliar zona</button>
+  <span id="aviso" role="status"></span>
+</div>
+<ul class="leyenda"><li class="obra">Edificio</li><li class="piso">Estacionamiento</li><li class="ruta">Ruta</li><li class="dif">Cambio</li><li class="aqui">Selección</li></ul>
+<div class="guia"><b id="pendiente"></b><p id="contexto"></p><div class="saltos" id="saltos"></div></div>
+</section>
+<aside>
+<div class="fila">
+  <form id="ir"><label for="codigo">Zona</label><input type="text" id="codigo" aria-label="Código de zona o número de 1 a 500" maxlength="7" autocomplete="off"><button>Ir</button></form>
+  <div class="flechas"><button id="ant" aria-label="Zona anterior">←</button><button id="sig" aria-label="Zona siguiente">→</button></div>
+</div>
+<div id="mensaje" role="status"></div>
+<div id="detalle">
+<div id="estado"></div>
+<div class="ficha" id="ficha"></div>
+<div id="datos"></div>
+<label for="nota" id="etiqueta">Tu observación</label>
+<textarea id="nota" placeholder="Ej. Faltan motos junto a la entrada…" rows="3"></textarea>
+<div class="pie"><small id="guardado" role="status"></small><button id="exportar">Descargar notas</button></div>
+</div>
+</aside>
+</div>
+<footer><span>Revisión técnica de los archivos del proyecto · Sin verificación en campo</span><div><a id="informe" href="azcapotzalco.md">Informe de unidad</a><a href="zonas.csv" download>Descargar CSV</a><a href="README.md">Método</a></div></footer>
+</main>
+</body>
+</html>

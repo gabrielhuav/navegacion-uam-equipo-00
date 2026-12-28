@@ -43,6 +43,17 @@ async function exportarGLB(){const capa=vista.exportable();world.add(capa);try{r
 const rayoSuelo=new THREE.Raycaster();let mallasSuelo=[];
 function prepararSuelo(){mallasSuelo=[];world.traverse(o=>{if(!o.isMesh)return;for(let n=o;n&&n!==world;n=n.parent)if(n===vegetation||n.userData.arbol||n.userData.decorativo||n.name==='Marca_copyright_modelo'||n.name==='Vida_decorativa')return;mallasSuelo.push(o);});}
 function cotaTerreno(x,z){rayoSuelo.set(new THREE.Vector3(x,400,z),new THREE.Vector3(0,-1,0));const h=rayoSuelo.intersectObjects(mallasSuelo,false)[0];return h?h.point.y:0;}
+// El muestreo por color confunde el césped sintético con suelo plantable.
+// Probar la posición real de las mallas tras las ediciones de canchas y caminos.
+function reservaDelSuelo(){
+ const reserva=/^(Pasto_sintetico|Losa_concreto_cancha|Asiento_grada|Base_grada|Andador_|Muro_contencion|Descanso_superior_escalera|Camino_vehicular|Base_existente_del_camino|Atrio_exterior_Torre_III)/;
+ const piezas=mallasSuelo.filter(m=>reserva.test(m.name)).map(m=>({m,b:new THREE.Box3().setFromObject(m)}));
+ const abajo=new THREE.Vector3(0,-1,0),origen=new THREE.Vector3();
+ return (x,z)=>{
+  rayoSuelo.set(origen.set(x,400,z),abajo);
+  return !piezas.some(({m,b})=>x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z&&rayoSuelo.intersectObject(m,false).length);
+ };
+}
 const lluvia=crearLluvia({scene,unidad:UNIT.slug,getCamera:()=>camera,controls});
 const grid=new THREE.GridHelper(1000,100,'#6f8f80','#b9c9bc');grid.position.y=.3;grid.visible=false;scene.add(grid);
 const matCache=new Map();
@@ -852,7 +863,7 @@ function generate(){
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let n=0;n<120;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py)&&!nearRoad(X(px),Z(py)))tree(px,py,.6);}
  verArboles($('trees').checked);labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
- prepararSuelo();vista.vestir({world,vegetation,data,X,Z,ocultar:[editHelper,highlight,grid].filter(Boolean),altura:cotaTerreno});
+ prepararSuelo();vista.vestir({world,vegetation,data,X,Z,ocultar:[editHelper,highlight,grid].filter(Boolean),altura:cotaTerreno,aceptaArbol:reservaDelSuelo()});
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);

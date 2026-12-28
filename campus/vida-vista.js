@@ -232,7 +232,7 @@ export function crearVida({scene, vestir = null}) {
   }
 
   /** Coloca un auto por cada tope de cajón del modelo (nodos `Tope_cajon` y líneas `Cajón`), con ocupación parcial y determinista. */
-  function estacionar(mundo, ocupacion = .68, {altura = null} = {}) {
+  function estacionar(mundo, ocupacion = .68, {altura = null, admiteAuto = null} = {}) {
     vaciar(autos); cuenta.autos = 0;
     if (!mundo) return [];
     mundo.updateMatrixWorld(true);
@@ -248,7 +248,7 @@ export function crearVida({scene, vestir = null}) {
       }
     });
     // Unidades cuyos cajones sólo son rayas (sin tope): un auto entre cada par de rayas vecinas.
-    if (!topes.length && rayas.length) return autosEn(entreRayas(rayas, ocupacion), {altura});
+    if (!topes.length && rayas.length) return autosEn(entreRayas(rayas, ocupacion), {altura, admiteAuto});
     const celdas = new Map(), clave = (x, z) => Math.round(x / 5) + ',' + Math.round(z / 5);
     for (const l of lineas) { const k = clave(l.x, l.z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(l); }
     const azar = azarDe(1151055), lista = [];
@@ -311,8 +311,12 @@ export function crearVida({scene, vestir = null}) {
   }
 
   /** Dibuja autos en las posiciones dadas ({x, z, giro, a: [4 azares]}). Se suman a los que ya haya; devuelve sus obstáculos. */
-  function autosEn(lista, {altura = null} = {}) {
-    if (!lista.length) return [];
+  function autosEn(lista, {altura = null, admiteAuto = null} = {}) {
+    // Conservar las posiciones y los colores del resto de la serie aleatoria.
+    // El arbolado también debe evitar los huecos reservados para el paso.
+    const reservas = lista.map(a => [a.x, a.z, 3.2]);
+    if (admiteAuto) lista = lista.filter(({x, z, giro, a}) => admiteAuto(x, z, giro, 1.68 + a[2] * .14, 3.9 + a[1] * .8));
+    if (!lista.length) return reservas;
     const mBajo = new THREE.InstancedMesh(caja, matBajo, lista.length), mCarro = new THREE.InstancedMesh(caja, matCarro, lista.length), mCabina = new THREE.InstancedMesh(caja, matCabina, lista.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
     lista.forEach((auto, i) => {
@@ -328,7 +332,7 @@ export function crearVida({scene, vestir = null}) {
     mBajo.name = 'Autos_bajos'; mCarro.name = 'Autos_carroceria'; mCabina.name = 'Autos_cabina';
     if (mCarro.instanceColor) mCarro.instanceColor.needsUpdate = true;
     cuenta.autos = (cuenta.autos || 0) + lista.length;
-    return lista.map(a => [a.x, a.z, 3.2]);
+    return reservas;
   }
 
   /**

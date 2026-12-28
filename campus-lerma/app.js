@@ -1,7 +1,7 @@
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
-import {crearVistaUnidad} from 'vista-unidad';
+import {crearVistaUnidad,ejesPeatonales} from 'vista-unidad';
 import * as REFERENCIA from 'referencia-aerea';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
@@ -14,7 +14,7 @@ const UNIT=ORIGINAL.unit;
 const $=id=>document.getElementById(id);
 const editables=new Map();
 let editMode=false,editSelected='',undoHistory=[],redoHistory=[],savedData='',isSaving=false,drawStart=null,drawPreview=null,dragEdit=null;
-let georeference=null;
+let georeference=null,ejes=[];
 let data=structuredClone(ORIGINAL), world, vegetation, buildingGroups=new Map(), labels=[], selected='', topMode=false,focusMode=false;
 const mount=$('viewport'), labelLayer=$('labels');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -103,7 +103,23 @@ function generate(){
  for(let n=0;n<2400&&placed.length<350;n++){const px=Math.min(...xs)+rand()*(Math.max(...xs)-Math.min(...xs)),py=Math.min(...zs)+rand()*(Math.max(...zs)-Math.min(...zs));if(inside(px,py,poly)&&inside(px,py,data.site)&&!nearTrail(px,py)&&!excluded(px,py)&&!placed.some(p=>Math.hypot(p[0]-px,p[1]-py)<7)){placed.push([px,py]);tree(px,py,.65+rand()*.9);}}
  for(const road of data.roads.slice(0,1)){for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/18));for(let j=0;j<n;j++){const px=a[0]+(b[0]-a[0])*j/n,py=a[1]+(b[1]-a[1])*j/n+12;if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.55);}}}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
- vista.vestir({world,vegetation,data,X,Z,ocultar:[editHelper,highlight,grid].filter(Boolean)});
+ // La detección de copas también ve el sendero y los bordes de los caminos.
+ // Reservar el eje peatonal y la cinta de Los Capulines para que no reciban fustes.
+ const sendero=data.nature.trail.map(([x,z])=>[X(x),Z(z)]);
+ const reservas=[...ejes.map(([a,b])=>[a,b,1]),...sendero.slice(1).map((b,i)=>[sendero[i],b,1.7])];
+ // Usar también el ancho real de las losas, incluso en las curvas y bifurcaciones.
+ const andadores=[];
+ world.traverse(o=>{if(o.isMesh&&o.name.startsWith('Andador_'))andadores.push(o);});
+ const vertical=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+ function sobreAndador(x,z){
+  vertical.ray.origin.set(x,400,z);
+  return vertical.intersectObjects(andadores,false).length>0;
+ }
+ const aceptaArbol=(x,z)=>!sobreAndador(x,z)&&!reservas.some(([[ax,az],[bx,bz],r])=>{
+  const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
+  return (x-ax-t*dx)**2+(z-az-t*dz)**2<r*r;
+ });
+ vista.vestir({world,vegetation,data,X,Z,ejes,aceptaArbol,ocultar:[editHelper,highlight,grid].filter(Boolean)});
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -290,6 +306,7 @@ async function saveEditorChanges(withModel=true){
 $('saveChanges').onclick=()=>saveEditorChanges(true);
 
 async function startCampus(){
+ ejes=await ejesPeatonales();
  if(location.protocol!=='file:'){try{const geo=await fetch('./georreferencia.json',{cache:'no-store'});if(geo.ok){const candidate=await geo.json();if(campusNorth(candidate))georeference=candidate;}}catch{ /* El visor portátil mantiene su orientación de reserva. */ }}
  let notice='Listo: gira el modelo con el ratón.';
  if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){

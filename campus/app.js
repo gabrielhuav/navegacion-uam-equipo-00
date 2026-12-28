@@ -2168,6 +2168,30 @@ async function watermarkedPlan(source,withMark=true){
  const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;const ctx=canvas.getContext('2d');ctx.drawImage(source,0,0);if(withMark)drawWatermark(ctx);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('No se pudo crear el plano PNG.')),'image/png'));
 }
 const PLANO={xMin:-390,xMax:390,zMin:-150,zMax:170,pxPorMetro:2};
+// Las rayas de motos (8 cm) y autobuses (16 cm) pueden caer por completo
+// entre muestras del PNG. En el plano se dibujan con un píxel de grosor y
+// centradas en ese píxel. La longitud, la escena y el GLB se conservan.
+function conMarcasDeBahiaEnPlano(dibujar){
+ const grupo=world.getObjectByName('Vialidad_y_accesos_estacionamiento');
+ const originales=[],paso=1/PLANO.pxPorMetro;
+ try{
+  for(const pieza of grupo?.children||[]){
+   if(!['Cajon_moto','Bahia_camion_foraneo','Bahia_autobuses_UAM'].includes(pieza.name))continue;
+   const eje=pieza.scale.x<pieza.scale.z?'x':'z',origen=eje==='x'?PLANO.xMin:PLANO.zMin;
+   const centro=pieza.position[eje],grosor=pieza.scale[eje];
+   if(grosor>=paso)continue;
+   originales.push({pieza,eje,centro,grosor});
+   pieza.position[eje]=origen+(Math.floor((centro-origen)/paso)+.5)*paso;
+   pieza.scale[eje]=paso;
+  }
+  return dibujar();
+ }finally{
+  for(const {pieza,eje,centro,grosor} of originales){
+   pieza.position[eje]=centro;pieza.scale[eje]=grosor;
+   pieza.updateMatrixWorld(true);
+  }
+ }
+}
 async function planoBlob(withMark=true){
  const w=(PLANO.xMax-PLANO.xMin)*PLANO.pxPorMetro,h=(PLANO.zMax-PLANO.zMin)*PLANO.pxPorMetro;
  // El plano no depende de la vista: luz original sin cielo (modoPlano) y colores planos sin acabados ni suelo urbano.
@@ -2183,7 +2207,7 @@ async function planoBlob(withMark=true){
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{
   // Sólo durante este dibujo (síncrono) los materiales se compilan sin la inyección de la vista.
-  acabado.sinInyeccion(true);try{alumbrado.renderPlano(()=>lluvia.sinLluvia(()=>metrobus.sinMetrobus(()=>r.render(scene,cam))));}finally{acabado.sinInyeccion(false);}
+  acabado.sinInyeccion(true);try{conMarcasDeBahiaEnPlano(()=>alumbrado.renderPlano(()=>lluvia.sinLluvia(()=>metrobus.sinMetrobus(()=>r.render(scene,cam)))));}finally{acabado.sinInyeccion(false);}
   return await watermarkedPlan(r.domElement,withMark);}
  finally{for(const o of ocultos)o.node.visible=o.visible;vegetation.visible=was;scene.fog=fog;grid.visible=g;r.dispose();salirPlano();acabado.activar(true);}
 }

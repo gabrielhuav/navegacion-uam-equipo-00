@@ -31,6 +31,43 @@ const dentro = (x, z, poly) => { let v = false;
   return v; };
 const azarDe = semilla => { let s = semilla >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
 
+// El visor autónomo incorpora los segmentos sin duplicar la edición de rutas.
+export async function ejesPeatonales() {
+  const copia = document.getElementById('ejes-peatonales');
+  if (copia) return JSON.parse(copia.textContent);
+  const red = await (await fetch('./rutas.json', {cache: 'no-store'})).json();
+  const puntos = new Map(red.nodos.map(n => [n.id, [n.x, n.z]]));
+  return red.aristas.map(a => [puntos.get(a.de), puntos.get(a.a)]);
+}
+
+// Prueba en planta del rectángulo completo, incluidas las hileras oblicuas.
+// En el marco local del auto o raya, los ejes de separación son sus dos
+// lados y la normal del segmento. También se detecta un objeto interior.
+export function reservaEstacionamiento(data, X, Z, observados, ejes) {
+  const rect = ([a, b, c, d]) => [[a,b], [a,d], [c,d], [c,b]];
+  const areas = [
+    ...data.buildings.flatMap(b => (b.polygons || b.rects.map(rect)).map(p =>
+      p.map(([u,v]) => [X(u) + (b.offsetX || 0), Z(v) + (b.offsetZ || 0)]))),
+    ...observados.filter(s => s.tipo === 'huella').map(s => s.puntos),
+    ...data.paths.map(r => rect(r).map(([u,v]) => [X(u), Z(v)])),
+  ];
+  return fueraDe(areas, ejes);
+}
+
+function fueraDe(areas, ejes = []) {
+  const segmentos = [...ejes, ...areas.flatMap(p => p.map((a,i) => [a, p[(i+1) % p.length]]))];
+  return (x, z, giro, ancho, largo) => {
+    const c = Math.cos(giro), s = Math.sin(giro), w = ancho / 2, h = largo / 2;
+    if (areas.some(p => dentro(x, z, p))) return false;
+    return !segmentos.some(([[ax,az],[bx,bz]]) => {
+      const u = (ax-x)*c - (az-z)*s, v = (ax-x)*s + (az-z)*c;
+      const r = (bx-x)*c - (bz-z)*s, t = (bx-x)*s + (bz-z)*c;
+      if (Math.min(u,r) > w || Math.max(u,r) < -w || Math.min(v,t) > h || Math.max(v,t) < -h) return false;
+      return Math.abs(u*t - v*r) <= w*Math.abs(t-v) + h*Math.abs(r-u);
+    });
+  };
+}
+
 /**
  * renderer, scene, hemi, sun: los del visor. getCamera(): cámara activa. plano: {xMin, xMax, zMin, zMax}.
  * referencia: módulo referencia-aerea.js de la unidad ({AZOTEAS, ARBOLADO, HILERAS, ARBOLES, CLAROS, SETOS, SUELOS, TONOS_HUELLA}).
@@ -84,7 +121,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
       if (s.tipo === 'huella') {
         const tono = s.color || referencia.TONOS_HUELLA?.[nHuella] || SUELO.huella[0]; nHuella++;
         malla = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {depth: s.alto ?? 3.6, bevelEnabled: false}), [cubierta(tono), muro]);
-        malla.position.y = piso; malla.castShadow = true;
+        malla.position.y = piso + (s.base ?? 0); malla.castShadow = true;
         malla.userData = {aproximado: true, uso: 'Construcción observada en la imagen aérea y sin levantamiento: volumen de contexto con altura supuesta. No forma parte del modelo exportado.'};
       } else {
         malla = new THREE.Mesh(new THREE.ShapeGeometry(forma), material(s.tipo, s.color));
@@ -140,7 +177,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
    * data, X, Z: datos y conversión de la unidad; ocultar: nodos que no deben salir en el mapa de suelo (ayudas de edición…);
    * altura(x, z): cota del terreno si la unidad tiene relieve.
    */
-  function vestir({world, vegetation, data, X, Z, ocultar = [], altura = null}) {
+  function vestir({world, vegetation, data, X, Z, ocultar = [], altura = null, ejes = null, aceptaArbol = null}) {
     let cuenta = 0;
     if (opciones.acabado !== false) {
       cuenta = acabado.aplicar(world);
@@ -152,8 +189,27 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     const observados = referencia.SUELOS || [];
     ultimo = {world, vegetation, altura, observados};
     tenderSuelos(observados, altura);
-    const autos = opciones.autosDelModelo === false ? [] : vida.estacionar(world, opciones.ocupacion ?? .62, {altura});
-    autos.push(...vida.autosEn(autosObservados(observados), {altura}));
+    const admiteAuto = ejes && reservaEstacionamiento(data, X, Z, observados, ejes);
+    const autos = opciones.autosDelModelo === false ? [] : vida.estacionar(world, opciones.ocupacion ?? .62, {altura, admiteAuto});
+    // El asfalto editable ya tiene su propia hilera. No duplicar coches de
+    // la referencia aérea, incluso si el estacionamiento se mueve o gira.
+    const plazas = [];
+    if (admiteAuto && opciones.autosDelModelo !== false) world.traverse(o => {
+      if (o.name !== 'Asfalto' || !o.parent?.name.startsWith('Estacionamiento_editable_')) return;
+      const m = o.matrixWorld.elements;
+      plazas.push([[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,z]) =>
+        [m[12] + m[0]*x + m[8]*z, m[14] + m[2]*x + m[10]*z]));
+    });
+    const libre = fueraDe(plazas);
+    const admiteObservado = plazas.length ? (...p) => libre(...p) && admiteAuto(...p) : admiteAuto;
+    autos.push(...vida.autosEn(autosObservados(observados), {altura, admiteAuto: admiteObservado}));
+    // La selección de coches ya consumió la secuencia de todas las rayas.
+    // onlyVisible del exportador excluye las rayas en conflicto también del GLB.
+    if (admiteAuto) world.traverse(o => {
+      if (!o.isMesh || o.name !== 'Cajón') return;
+      const m = o.matrixWorld.elements;
+      o.visible = admiteAuto(m[12], m[14], Math.atan2(m[8], m[10]), Math.hypot(m[0],m[2]), Math.hypot(m[8],m[10]));
+    });
     // Árboles del modelo: no se enciman con los observados.
     const caja = new THREE.Box3(), centro = new THREE.Vector3(), delModelo = [];
     const arboles = new Set(vegetation?.children || []); world.traverse(o => { if (o.userData?.arbol) arboles.add(o); });   // también los de los conjuntos (userData.arbol)
@@ -161,7 +217,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     const modeloVerde = mapaDeSuelo(world, [vegetation, ...ocultar]);
     const vedados = [...observados.filter(s => !(SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos), ...(data.courts || []).map(poly => poly.map(p => [X(p[0]), Z(p[1])]))];
     const admitidos = observados.filter(s => (SUELO[s.tipo] || SUELO.pavimento)[2]).map(s => s.puntos);
-    const esVerde = (x, z) => !vedados.some(poly => dentro(x, z, poly)) && (modeloVerde(x, z) || admitidos.some(poly => dentro(x, z, poly)));
+    const esVerde = (x, z) => (!aceptaArbol || aceptaArbol(x,z)) && !vedados.some(poly => dentro(x, z, poly)) && (modeloVerde(x, z) || admitidos.some(poly => dentro(x, z, poly)));
     esVerde.cercano = (x, z, radio = 4) => { let mejor = null, d2 = radio * radio;
       for (let dz = -radio; dz <= radio; dz += .5) for (let dx = -radio; dx <= radio; dx += .5) { const d = dx * dx + dz * dz; if (d < d2 && esVerde(x + dx, z + dz)) { d2 = d; mejor = [x + dx, z + dz]; } }
       return mejor; };
@@ -244,7 +300,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
         const tono = s.color || referencia.TONOS_HUELLA?.[nHuella] || SUELO.huella[0]; nHuella++;
         const forma = new THREE.Shape(); s.puntos.forEach((p, k) => k ? forma.lineTo(p[0], -p[1]) : forma.moveTo(p[0], -p[1])); forma.closePath();
         const geo = new THREE.ExtrudeGeometry(forma, {depth: s.alto ?? 3.6, bevelEnabled: false}); geo.deleteAttribute('uv');
-        geo.rotateX(-Math.PI / 2); geo.translate(0, altura ? altura(cx, cz) || 0 : 0, 0);
+        geo.rotateX(-Math.PI / 2); geo.translate(0, (altura ? altura(cx, cz) || 0 : 0) + (s.base ?? 0), 0);
         const malla = new THREE.Mesh(geo, [material('Cubierta_observada', tono, .9), material('Muro_observado', '#c4c1b6', .95)]); malla.name = 'Construccion_observada_' + nHuella;
         malla.userData = {aproximado: true, uso: 'Construcción observada en la imagen aérea y sin levantamiento: volumen de contexto con altura supuesta.'};
         construcciones.add(malla); return;

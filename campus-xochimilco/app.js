@@ -1,7 +1,7 @@
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado,colocarFaroles} from 'alumbrado';
 import * as THREE from 'three';
-import {crearVistaUnidad} from 'vista-unidad';
+import {crearVistaUnidad,ejesPeatonales} from 'vista-unidad';
 import * as REFERENCIA from 'referencia-aerea';
 import {OrbitControls} from 'orbit';
 import {GLTFExporter} from 'exporter';
@@ -16,6 +16,7 @@ import {agregarPerimetroXoc,vistasPerimetroXoc,sueloXoc} from 'xoc-perimetro';
 const vistas={...vistasXoc,...vistasPerimetroXoc};
 
 const UNIT=ORIGINAL.unit;
+let ejes=[];
 const $=id=>document.getElementById(id);
 const editables=new Map();
 let editMode=false,editSelected='',undoHistory=[],redoHistory=[],savedData='',isSaving=false,drawStart=null,drawPreview=null,dragEdit=null;
@@ -110,7 +111,7 @@ function generate(){
  for(let n=0;n<350;n++){const px=895+p.xMin+rand()*(p.xMax-p.xMin),py=390+p.zMin+rand()*(p.zMax-p.zMin);if(inside(px,py,data.site)&&!excluded(px,py))tree(px,py,.6);}
  vegetation.visible=$('trees').checked;labelLayer.hidden=!$('names').checked;colocarFaroles(world,UNIT.slug,X,Z,box);addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();
  if(vistas[$('hito').value])view($('hito').value);
- vista.vestir({world,vegetation,data,X,Z,ocultar:[editHelper,highlight,grid].filter(Boolean)});
+ vista.vestir({world,vegetation,data,X,Z,ejes,ocultar:[editHelper,highlight,grid].filter(Boolean)});
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -325,6 +326,7 @@ async function saveEditorChanges(withModel=true){
 $('saveChanges').onclick=()=>saveEditorChanges(true);
 
 async function startCampus(){
+ ejes=await ejesPeatonales();
  if(location.protocol!=='file:'){try{const geo=await fetch('./georreferencia.json',{cache:'no-store'});if(geo.ok){const candidate=await geo.json();if(campusNorth(candidate))georeference=candidate;}}catch{ /* El visor portátil mantiene su orientación de reserva. */ }}
  let notice='Listo: gira el modelo con el ratón.';
  if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){

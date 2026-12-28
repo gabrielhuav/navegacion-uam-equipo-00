@@ -9,6 +9,11 @@ for(const [nombre,ruta] of Object.entries(VISTA))imports[nombre]=uri((await read
 // Sin servidor el navegador bloquea las texturas locales: se incrustan como data: URI (acabado-vista.js las busca en TEXTURAS_EMBEBIDAS).
 const texturas={};for(const f of await fs.readdir(new URL('../campus/texturas/',import.meta.url)))if(f.endsWith('.jpg'))texturas[f.slice(0,-4)]='data:image/jpeg;base64,'+(await fs.readFile(new URL('../campus/texturas/'+f,import.meta.url))).toString('base64');
 let html=await read('./index.html');html=html.replace(/(?:<script>window\.TEXTURAS_BASE=[^<]*<\/script>)?<script type="importmap">[\s\S]*?<\/script>/,()=>`<script>window.TEXTURAS_EMBEBIDAS=${JSON.stringify(texturas)};</script><script type="importmap">${JSON.stringify({imports})}</script>`).replace('<script type="module" src="./app.js"></script>',`<script type="module">${await read('./app.js')}</script>`);
+// Sólo las coordenadas de la red, para reservar los pasos al estacionar sin conexión.
+const red=JSON.parse(await read('./rutas.json'));
+const puntos=new Map(red.nodos.map(n=>[n.id,[n.x,n.z]]));
+const ejes=red.aristas.map(a=>[puntos.get(a.de),puntos.get(a.a)]);
+html=html.replace('</head>',`<script type="application/json" id="ejes-peatonales">${JSON.stringify(ejes)}</script></head>`);
 await fs.writeFile(new URL('./Visor_UAM_autonomo.html',import.meta.url),html);await fs.writeFile(new URL('./campus_base.json',import.meta.url),JSON.stringify(ORIGINAL,null,2));
 // La versión servida también resuelve la utilidad de exportación en la carpeta local.
 const exporter=await read('./vendor/GLTFExporter.js');await fs.writeFile(new URL('./vendor/GLTFExporter.js',import.meta.url),exporter.replace("'./../utils/TextureUtils.js'","'./TextureUtils.js'"));
