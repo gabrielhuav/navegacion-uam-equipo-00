@@ -43,15 +43,6 @@ import kotlin.math.hypot
 
 /** El visor y sus dos posiciones de cámara: desde arriba (como el mapa) e inclinada. */
 private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba: Bookmark, val inclinada: Bookmark) {
-    /** Las piezas de la marca de agua («Copyright_integrado_*», hijas de «Marca_copyright_modelo»). */
-    val marca: List<Int> = modelo.asset.let { a -> a.entities.filter { a.getName(it)?.startsWith("Copyright_integrado") == true } }
-
-    /** Se ocultan con la capa de visibilidad (no se quitan de la escena: así no se libera nada del modelo). */
-    fun mostrarMarca(si: Boolean) {
-        val rm = modelo.engine.renderableManager
-        marca.forEach { e -> rm.getInstance(e).takeIf { it != 0 }?.let { rm.setLayerMask(it, 0xff, if (si) 0xff else 0) } }
-    }
-
     /** Hasta cuándo dibujar (System.nanoTime). Sin animaciones, basta dibujar un momento después de cada cambio. */
     private var dibujarHasta = 0L
     private var cuadroPendiente = true
@@ -154,7 +145,7 @@ private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba
 }
 
 /**
- * El GLB que exporta el editor web de la unidad (Gradle lo copia como campus/<carpeta>/modelo.glb), dibujado con Filament.
+ * La maqueta de la unidad dibujada con Filament. Leer directamente la variante elegida evita un primer cuadro con marcas.
  * Un dedo gira e inclina el modelo. Dos dedos acercan o desplazan.
  * Cada textura conserva su propio motor y se libera después de la última orden de dibujo.
  */
@@ -163,10 +154,11 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     // Descomprimir el GLB y leer el entorno fuera del hilo de la interfaz. Si se cambia
     // de sede o de actividad, Compose cancela la entrega antes de crear el motor.
     val app = LocalContext.current.applicationContext
-    var datos by remember(sede) { mutableStateOf<Pair<ByteBuffer, EntornoAndroid?>?>(null) }
-    LaunchedEffect(sede) {
+    var datos by remember(sede, conMarca) { mutableStateOf<Pair<ByteBuffer, EntornoAndroid?>?>(null) }
+    LaunchedEffect(sede, conMarca) {
         datos = withContext(Dispatchers.IO) {
-            val bytes = app.assets.open("campus/${sede.carpeta}/modelo.glb").use { it.readBytes() }
+            val archivo = if (conMarca) "modelo.glb" else "modelo_sin_marca.glb"
+            val bytes = app.assets.open("campus/${sede.carpeta}/$archivo").use { it.readBytes() }
             val glb = ByteBuffer.allocateDirect(bytes.size).put(bytes).apply { rewind() }
             glb to EntornoAndroid.leer(app, sede)
         }
@@ -328,13 +320,6 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             drawCircle(color, 7.dp.toPx(), trazo.last())
         }
     }
-    }
-    // Modo desarrollador: con o sin la marca de agua.
-    LaunchedEffect(conMarca, visor) {
-        aplicar {
-            it.mostrarMarca(conMarca)
-            it.avisarCambio()
-        }
     }
     // De día o de noche: el sol y la luz ambiental bajan y se vuelven azulados.
     LaunchedEffect(noche, visor) {

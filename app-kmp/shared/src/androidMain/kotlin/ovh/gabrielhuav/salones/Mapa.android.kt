@@ -123,7 +123,7 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
     val activos = contexto.assets
     val colorRuta = MaterialTheme.colorScheme.primary
     // El plano de la unidad; sin carpeta (aún sin croquis) no hay plano y se dibuja el cuadro «En desarrollo…».
-    // Sin marca (modo desarrollador): el plano que el editor exportó sin «copyright @gabrielhuav».
+    // Elegir el plano limpio desde el primer fotograma.
     val plano = remember(sede, conMarca) {
         if (sede.carpeta == null) null else runCatching {
             PlanoCampus(
@@ -259,14 +259,7 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
             }
         }
         if (conTeselas) {
-            CreditoMapa(p, falla, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 132.dp))
-        } else {
-            Text(
-                "Plano 2D aproximado del campus",
-                modifier = Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 132.dp)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            CreditoMapa(p, falla, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp))
         }
     }
 }
@@ -298,21 +291,23 @@ private fun CreditoMapa(p: Proveedor, falla: Boolean, modifier: Modifier) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        if ("/MapServer/tile/" in p.teselas) {
-            CreditoEsri(p, enlace, fondo)
-        } else Text(
-            credito,
-            modifier = fondo.clickable(onClickLabel = "Consultar créditos de ${p.nombre}") {
-                try {
-                    navegador.openUri(enlace)
-                } catch (_: IllegalArgumentException) {
-                    Toast.makeText(contexto, enlace, Toast.LENGTH_LONG).show()
-                }
-            }.padding(horizontal = 6.dp, vertical = 2.dp),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.labelSmall,
-            textDecoration = TextDecoration.Underline,
-        )
+        CreditosCampus(Modifier) {
+            if ("/MapServer/tile/" in p.teselas) {
+                CreditoEsri(p, enlace, fondo)
+            } else Text(
+                credito,
+                modifier = fondo.clickable(onClickLabel = "Consultar créditos de ${p.nombre}") {
+                    try {
+                        navegador.openUri(enlace)
+                    } catch (_: IllegalArgumentException) {
+                        Toast.makeText(contexto, enlace, Toast.LENGTH_LONG).show()
+                    }
+                }.padding(horizontal = 6.dp, vertical = 2.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelSmall,
+                textDecoration = TextDecoration.Underline,
+            )
+        }
     }
 }
 

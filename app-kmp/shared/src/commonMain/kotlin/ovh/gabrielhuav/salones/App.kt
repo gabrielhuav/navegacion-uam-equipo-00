@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -72,11 +75,9 @@ fun App(
     // La unidad cuyo campus se ve; puede ser otra que la del color (se pregunta al cambiar de unidad).
     var sede by rememberSaveable { mutableStateOf(Unidad.desdeNombre(Preferencias.leer("sede"))) }
     var preguntar by remember { mutableStateOf<Unidad?>(null) }
-    // Configuración: el modo desarrollador permite quitar la marca de agua del plano, del 3D y de la app.
-    var desarrollador by rememberSaveable { mutableStateOf(Preferencias.leer("desarrollador")?.toBoolean() ?: false) }
-    var marcaPedida by rememberSaveable { mutableStateOf(Preferencias.leer("marca")?.toBoolean() ?: true) }
+    // La marca repetida pertenece al sitio web. Tampoco se recupera de ajustes anteriores.
+    val conMarca = false
     var configurando by remember { mutableStateOf(false) }
-    val conMarca = !desarrollador || marcaPedida
     // Prototipo 3: rutas en cada campus que ya tiene su red de caminos (campus*/rutas.json).
     val red = remember(redes, sede) { redes[sede]?.let { runCatching { leerRed(it) }.getOrNull() } }
     var eligiendoRuta by remember { mutableStateOf(false) }
@@ -156,16 +157,7 @@ fun App(
                         if (rutaTexto.isNotEmpty()) {
                             Text(rutaTexto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                         }
-                        // Mapa real con el plano encima, solo el plano, o el modelo 3D.
-                        SingleChoiceSegmentedButtonRow(Modifier.padding(top = 8.dp)) {
-                            Vista.entries.forEachIndexed { i, v ->
-                                SegmentedButton(
-                                    selected = vista == v,
-                                    onClick = { vista = v },
-                                    shape = SegmentedButtonDefaults.itemShape(i, Vista.entries.size),
-                                ) { Text(v.nombre) }
-                            }
-                        }
+                        SelectorDeVista(vista) { vista = it }
                     }
                     // Tema arriba; si un proveedor no carga, se elige otro abajo.
                     Column(horizontalAlignment = Alignment.End) {
@@ -220,13 +212,12 @@ fun App(
                 }
             }
 
-            // Marca de agua temporal: el autor del proyecto (se quita en Ajustes → modo desarrollador).
-            if (conMarca) Text(
-                "© @gabrielhuav",
-                Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(start = 8.dp, bottom = 40.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                style = MaterialTheme.typography.labelMedium,
-            )
+            if (vista != Vista.MAPA) {
+                CreditosCampus(
+                    Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp),
+                    plano = vista == Vista.PLANO,
+                )
+            }
 
             Column(
                 Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp),
@@ -308,9 +299,6 @@ fun App(
 
             if (configurando) {
                 Configuracion(
-                    desarrollador, marcaPedida,
-                    onDesarrollador = { desarrollador = it; Preferencias.guardar("desarrollador", it.toString()) },
-                    onMarca = { marcaPedida = it; Preferencias.guardar("marca", it.toString()) },
                     onCerrar = { configurando = false },
                     onPrivacidad = onPrivacidad,
                 )
@@ -352,6 +340,28 @@ private fun EnDesarrollo(sede: Unidad, modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Text("En desarrollo…", color = sede.color, style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+
+@Composable
+private fun SelectorDeVista(vista: Vista, elegir: (Vista) -> Unit) {
+    BoxWithConstraints(Modifier.padding(top = 8.dp)) {
+        // Si no caben los tres botones con icono, mantener las palabras completas.
+        val compacto = maxWidth < 226.dp * LocalDensity.current.fontScale
+        SingleChoiceSegmentedButtonRow {
+            Vista.entries.forEachIndexed { i, opcion ->
+                val activa = vista == opcion
+                SegmentedButton(
+                    selected = activa,
+                    onClick = { elegir(opcion) },
+                    shape = SegmentedButtonDefaults.itemShape(i, Vista.entries.size),
+                    contentPadding = if (compacto) PaddingValues(horizontal = 2.dp, vertical = 8.dp)
+                        else SegmentedButtonDefaults.ContentPadding,
+                    icon = { if (!compacto) SegmentedButtonDefaults.Icon(active = activa) },
+                ) { Text(opcion.nombre) }
+            }
         }
     }
 }

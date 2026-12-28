@@ -92,8 +92,6 @@ struct ContentView: View {
     @AppStorage("unidad") private var colorGuardado = "AZCAPOTZALCO"
     @AppStorage("oscuro") private var temaOscuro = ""
     @AppStorage("iluminacion") private var iluminacion = "AUTOMATICA"
-    @AppStorage("desarrollador") private var desarrollador = "false"
-    @AppStorage("marca") private var marca = "true"
     @AppStorage("metrobusActivo") private var metrobusActivo = true
     @AppStorage("metrobusIntervaloSegundos") private var metrobusIntervaloSegundos = 30
     @AppStorage("nivelTraficoAzc") private var nivelTrafico = "bajo"
@@ -136,7 +134,8 @@ struct ContentView: View {
     private var unidad: Unidad { Unidad.companion.desdeNombre(nombre: colorGuardado) }
     private var oscuro: Bool { temaOscuro.isEmpty ? temaDelSistema == .dark : temaOscuro == "true" }
     private var llueve: Bool { clima == .lluvia || (clima == .automatico && lluviaActual == true) }
-    private var conMarca: Bool { desarrollador != "true" || marca == "true" }
+    // Ignorar preferencias de marca de versiones anteriores, incluso tras una actualización.
+    private let conMarca = false
     private var red: Red? { Rutas_iosKt.cargarRedIOS(sede: sede) }
     private var centro: Ubicacion? { centrarEnCampus ? nil : gps.ubicacion }
     private var argb: Int32 { MainViewControllerKt.colorRutaIos(tema: unidad, oscuro: oscuro) }
@@ -289,10 +288,6 @@ struct ContentView: View {
                             Text("Noche").tag("NOCHE")
                         }
                         Link("Datos meteorológicos · Open-Meteo", destination: ClimaIOS.fuente)
-                    }
-                    Toggle("Modo desarrollador", isOn: preferenciaBooleana($desarrollador))
-                    if desarrollador == "true" {
-                        Toggle("Marca de agua", isOn: preferenciaBooleana($marca))
                     }
                     NavigationLink("Privacidad") {
                         AvisoPrivacidadIOS()
@@ -515,14 +510,18 @@ struct ContentView: View {
     }
 
     private var creditos: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if conMarca {
-                Text("© @gabrielhuav").foregroundStyle(.secondary)
-            }
-            Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { fuentesDelPlano }
+                .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 2) { fuentesDelPlano }
         }
         .font(.caption2)
-        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    @ViewBuilder
+    private var fuentesDelPlano: some View {
+        Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+        Text("copyright @gabrielhuav").foregroundStyle(.secondary)
     }
 
     private func verAcceso(_ acceso: String) {
@@ -606,9 +605,5 @@ struct ContentView: View {
         case "NOCHE": true
         default: CampusKt.esDeNoche(hora: Int32(Calendar.current.component(.hour, from: fecha)))
         }
-    }
-
-    private func preferenciaBooleana(_ valor: Binding<String>) -> Binding<Bool> {
-        Binding(get: { valor.wrappedValue == "true" }, set: { valor.wrappedValue = $0 ? "true" : "false" })
     }
 }

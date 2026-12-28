@@ -18,7 +18,7 @@ class PlanoCampusIOS {
         val tema: Unidad = Unidad.AZCAPOTZALCO,
         val noche: Boolean = false,
         val oscuro: Boolean = false,
-        val conMarca: Boolean = true,
+        val conMarca: Boolean = false,
         val centrar: Int = 0,
         val ruta: Ruta? = null,
         val ubicacion: Ubicacion? = null,
