@@ -1,5 +1,13 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
+
+En el visor selecciona **Estacionamiento · H** y sigue la calzada hacia D. La revisión anterior (`4346aaa`) había dejado 79 cajones en una sola fila frente a D. El cotejo desde arriba en Edge, con el tramo M008–M011 y los pasos de Street View de CyADtv, mostró que faltaban las baterías en diagonal y el arbolado entre ellas. El frente de D ahora conserva esa fila junto al andador e incorpora 148 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y las ocho luminarias redistribuidas. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas.
+
+En H se ven tres isletas cortas y 18 cajones. En HP las guarniciones amarillas recorren los lados largos de las tres isletas y los pasos pintados quedan del lado de K. En W el último grupo se retranquea medio metro para acomodar 13 cajones en total sin cerrar el ramal de R. Las cantidades describen la geometría del modelo. No certifican aforo, accesibilidad ni sentidos de circulación vigentes. Los autos aparecen en el visor y se colocan según la orientación de cada tope.
+
+El control `node campus/verificar-estacionamientos-runtime.mjs` comprueba las huellas completas en el modelo y con elementos editados. Incluye las marcas, los camellones, las flechas, las luces y los pasos. Contrasta además los autos y los dos GLB como indica el [informe de Azcapotzalco](../docs/revision-2500/azcapotzalco.md).
+
 ## Andador de HP a San Pablo · 29 de diciembre de 2026
 
 Desde el estacionamiento de HP, sigue a pie el andador que bordea los cajones hacia San Pablo. Los tramos de losa que faltaban ya enlazan el recorrido de los nodos n24, n28, n29 y n30. La calzada de doble sentido frente a W continúa por el lado de la barda. Se mantienen la guarnición amarilla de administrativos, el acceso al estacionamiento de W y la separación entre circulación de autos y peatones.

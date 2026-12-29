@@ -35,7 +35,7 @@ function assertCoverage(actual,reference,label){
 }
 const checked=/^(Cajón|Tope_cajon|Poste_luz_estacionamiento|Luminaria_estacionamiento|Camellon_estacionamiento|Area_verde_camellon|Guarnicion_estacionamiento|Carril_circulacion_interna|Carril_vial_conexion|Carril_estacionamientos_conectados|Linea_carril_vial)$/;
 const pavementNames=/^(Asfalto|Carril_vial_conexion(?:_V1)?|Carril_estacionamientos_conectados|Vado_vehicular_V2)$/;
-const paintedNames=/^(Cajón|Linea_cabecera_bateria|Tope_cajon|Linea_carril_vial|Cajon_moto|Bahia_autobuses_UAM|Bahia_camion_foraneo)$/;
+const paintedNames=/^(Cajón|Linea_cabecera_bateria|Tope_cajon|Linea_carril_vial|Cajon_moto|Bahia_autobuses_UAM|Bahia_camion_foraneo|Franja_paso_HP_K)$/;
 const parkingGroup=/^(Estacionamiento_editable_|Vialidad_y_accesos_estacionamiento$)/;
 const results=[];
 for(const transformed of [false,true]){
@@ -79,6 +79,7 @@ for(const transformed of [false,true]){
  const landscapeMasks=[['garden',masks.gardens],['walkway',masks.pavimentosPeatonales]];
  let count=0,stalls=0,landscapeChecks=0,motorcycleMarkings=0,busMarkings=0,roadsideLamps=0,vadosV2=0,checkedPaint=0;
  const pavement=[];
+ let franjasHP=0;
  // Revisar cualquier descendiente de los grupos de parking, incluidas las cebras,
  // cabeceras, casetas y demás objetos que no tienen exclusión peatonal general.
  for(const group of world.children.filter(node=>parkingGroup.test(node.name))){
@@ -119,6 +120,7 @@ for(const transformed of [false,true]){
    assert(!clearance.subtractObstacles(projectedHull(mesh),masks.paved,.002).length,
     `La marca ${mesh.name} debe quedar sobre el firme.`);
    if(mesh.name==='Cajon_moto')motorcycleMarkings++;
+   if(mesh.name==='Franja_paso_HP_K')franjasHP++;
    if(mesh.name==='Bahia_camion_foraneo')busMarkings++;
   }
   if(mesh.name==='Luminaria_estacionamiento'&&mesh.userData.approximate){
@@ -139,6 +141,7 @@ for(const transformed of [false,true]){
  assert(stalls>20,'El filtro no debe borrar todos los cajones para esconder colisiones.');
  assert(pavement.length>7,'El firme debe incluir varios paños y sus conexiones.');
  assert.equal(vadosV2,1,'El vano V2 necesita un vado continuo hasta la calle.');
+ assert.equal(franjasHP,transformed?0:30,'Los cruces de HP deben corresponder al paño original.');
  if(!transformed){
   assert.equal(motorcycleMarkings,93,'Conservar las cuatro filas de la bahía de motos en el modelo base.');
   assert.equal(busMarkings,6,'Las cuatro bahías de camiones foráneos de A requieren cinco rayas transversales y una lateral.');
@@ -150,6 +153,29 @@ for(const transformed of [false,true]){
   node.traverse(mesh=>{if(mesh.name==='Tope_cajon')stallsByLot[id]++;});
  }
  assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
+ const loteD=editables.get('parking_1').node, piezasD=new Map();
+ loteD.traverse(m=>{
+  if(!m.isMesh)return;
+  if(!piezasD.has(m.name))piezasD.set(m.name,[]);
+  piezasD.get(m.name).push(m);
+ });
+ const piezas=nombre=>piezasD.get(nombre)??[];
+ const isletas=piezas('Camellon_estacionamiento'),flechas=piezas('Flecha_pasillo_D');
+ const inclinados=piezas('Tope_cajon').filter(m=>Math.abs(Math.sin(m.rotation.y)*Math.cos(m.rotation.y))>.25);
+ assert(isletas.length>=10&&flechas.length>=10&&inclinados.length>=120,'D debe conservar las baterías diagonales, isletas y pasillos transversales.');
+ assert(isletas.every((m,i)=>!i||isletas[i-1].scale.z>m.scale.z),'La profundidad de las isletas debe seguir la calzada oblicua.');
+ assert.equal(piezas('Aleta_amarilla_isleta_D').length,2*isletas.length);
+ assert.equal(piezas('Luminaria_estacionamiento').length,8,'La sustitución del camellón conserva el alumbrado de D.');
+ const senales=piezas('Flecha_punta_D');
+ const giros=flechas.map((m,i)=>Math.sign(senales[i*2].position.z-m.position.z));
+ assert(giros.every((s,i)=>s&&(!i||giros[i-1]===-s)),'Las flechas de las calles vecinas deben alternar.');
+ const pintados=[...piezas('Cajón'),...piezas('Tope_cajon')].map(projectedHull);
+ for(const m of [...isletas,...piezas('Aleta_amarilla_isleta_D'),...flechas,...senales,...piezas('Árbol_tronco')]){
+  const huella=projectedHull(m);
+  assert(!clearance.subtractObstacles(huella,masks.paved,.002).length,m.name+' fuera del estacionamiento');
+  assert(!pintados.some(p=>intersectionArea(huella,p)>.001),m.name+' invade las marcas de un cajón en D');
+  assert(!masks.roads.some(p=>intersectionArea(huella,p)>.001),m.name+' invade un colector');
+ }
  assert(stallsByLot.parking_7>=3,'Conservar una batería de cajones frente a W.');
  if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,

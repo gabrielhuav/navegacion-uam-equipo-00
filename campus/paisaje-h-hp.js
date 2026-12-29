@@ -22,16 +22,42 @@ export const andadorHHP = [745,237.25,960,242.75];
 export const trazadosHHP = {
   parking_2: {
     limites: [901,185,1174,365],
-    filas: [[973,1,247,347],[997,-1,235,349],[1029,1,230,351],
-      [1057,-1,228,348],[1100,1,243,347],[1131,-1,245,348]],
-    carriles: [[985,224,356],[1043,222,356],[1115,222,356]],
+    // SV025–034 y M005, M122. Baterías enfrentadas entre los cordones
+    // arbolados. La boca del pasillo central se abre en diagonal hacia H.
+    filas: [[971,1,249,345],[998,-1,251,345],[1028,1,258,345],
+      [1059,-1,251,342],[1099,1,248,345],[1130,-1,248,345]],
+    carriles: [[984.5,224,356],[1043.5,222,356],[1114.5,222,356]],
+    pintura: pintarPasosHP,
   },
   parking_6: {
     limites: [740,180,901,270],
-    filas: [[765,1,183,231],[818,1,182,223],[851,-1,182,228],[875,-1,188,225]],
-    carriles: [[777,181,230],[833,181,229],[863,181,229]],
+    // En H se acortan las baterías a la altura del andador y de la
+    // caseta de Egresados. Las isletas quedan entre las dos cabeceras.
+    filas: [[770,-1,214,228],[788,1,214,228],[814,-1,214,228],
+      [832,1,214,228],[858,-1,214,228],[876,1,214,228]],
+    carriles: [[755,211,230],[801,211,230],[845,211,230]],
+    isletas: [779,823,867],
   },
 };
+
+// SV024 y SV026 miran desde HP hacia los extremos de fila frente a K.
+// M119 no confirma demarcación junto a W. Las franjas no atribuyen
+// prioridad de paso ni crean un cruce en la red.
+function pintarPasosHP({draw,site,X,Z,r,subtractObstacles}) {
+  const x0 = X((r[0]+r[2])/2), z0 = Z((r[1]+r[3])/2);
+  const z = Z(357.8)-z0, ancho = .42, largo = 2.75;
+  for (const eje of [1043.5,1114.5]) {
+    const franjas = Array.from({length:15},(_,i)=>X(eje)-x0+(i-7)*.79);
+    // Si una edición de un edificio o andador recorta el pavimento,
+    // retirar el paso completo para que no queden rayas sueltas.
+    if (franjas.some(x=>!draw.clear(x,z,ancho,largo,[...site.hard,...site.pedestrian]) ||
+        subtractObstacles(draw.footprint(x,z,ancho,largo),site.paved,.00001).length)) continue;
+    for (const x of franjas) {
+      const [pieza] = draw.draw('Franja_paso_HP_K',x,.312,z,ancho,.012,largo,'#f7da69');
+      pieza.userData = {approximate:true,historic:true,visualOnly:true,reference:'SV024, SV026, M119'};
+    }
+  }
+}
 
 // Se toma el centro visible de las copas como anclaje aproximado. Las posiciones dejan libre el andador.
 const arboles = [
@@ -152,6 +178,81 @@ function andadorSanPablo({THREE,box,slab,material,farolGlobo,X,Z,S},padre) {
   }
 }
 
+// Los bordes amarillos de SV022–034 y SV042–044 siguen el interior del
+// contorno arbolado. Dos curvas por cabecera unen los lados longitudinales.
+function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
+  const grupo = new THREE.Group();
+  grupo.name = 'Isletas_arboladas_administrativos_HP';
+  grupo.userData = {approximate:true,historic:true,visualOnly:true,reference:'CyADtv SV022–034 y SV042–044'};
+  padre.add(grupo);
+  const plano = puntos=>new THREE.Shape(puntos.map(p=>new THREE.Vector2(p.x,-p.y)));
+  function borde(puntos,nombre,isleta) {
+    const forma = new THREE.ExtrudeGeometry(plano(puntos),{depth:.13,bevelEnabled:false});
+    const pieza = new THREE.Mesh(forma,material('#ffca28'));
+    pieza.name = nombre;
+    pieza.userData = {approximate:true,isleta};
+    pieza.rotation.x = -Math.PI/2;
+    pieza.position.y = base;
+    pieza.receiveShadow = true;
+    grupo.add(pieza);
+  }
+  // Recortar ambos laterales del segundo separador en el paso n30–n31.
+  // El cruce se resuelve a nivel con el asfalto a ambos lados.
+  function cortar(puntos,z,lado) {
+    const recorte = [];
+    for (const [i,a] of puntos.entries()) {
+      const b = puntos[(i+1)%puntos.length];
+      if (lado*(a.y-z)>=0) recorte.push(a);
+      if ((a.y-z)*(b.y-z)<0) recorte.push(a.clone().lerp(b,(z-a.y)/(b.y-a.y)));
+    }
+    return recorte;
+  }
+  const inicio = Z(235.5), fin = Z(244.5);
+  for (const [i,j] of [[1,5],[2,6],[3,5]]) {
+    const vertices = parcelasVerdesHHP[i].map(([x,z])=>new THREE.Vector2(X(x),Z(z)));
+    const n = vertices.length;
+    const normales = vertices.map((a,k)=>{
+      const b = vertices[(k+1)%n];
+      return new THREE.Vector2(a.y-b.y,b.x-a.x).normalize();
+    });
+    // Desplazar cada lado paralelamente y unir las esquinas en bisectriz.
+    function perfil(retiro) {
+      const v = vertices.map((p,k)=>{
+        const a = normales[(k+n-1)%n], b = normales[k];
+        return p.clone().addScaledVector(a.clone().add(b),retiro/(1+a.dot(b)));
+      });
+      return v.map((p,k)=>{
+        if (![0,1,j,j+1].includes(k)) return [p];
+        const tangente = q=>p.clone().addScaledVector(q.clone().sub(p).normalize(),1.05-retiro);
+        return new THREE.QuadraticBezierCurve(tangente(v[(k+n-1)%n]),p,tangente(v[(k+1)%n])).getPoints(6);
+      });
+    }
+    const afuera = perfil(.035), dentro = perfil(.335);
+    const franja = puntos=>[...puntos(afuera),...puntos(dentro).reverse()];
+    for (const k of [0,j]) {
+      borde(franja(v=>[...v[k],...v[k+1]]),'Cabezal_amarillo_isleta_HP',i);
+    }
+    for (const [a,b] of [[1,j],[j+1,n]]) {
+      const lado = franja(v=>[v[a].at(-1),...v.slice(a+1,b).flat(),v[b%n][0]]);
+      const tramos = i===2?[cortar(lado,inicio,-1),cortar(lado,fin,1)]:[lado];
+      for (const tramo of tramos) borde(tramo,'Guarnicion_amarilla_isleta_HP',i);
+    }
+    if (i===2) {
+      const paso = cortar(cortar(vertices,inicio,1),fin,-1);
+      const losa = new THREE.Mesh(new THREE.ShapeGeometry(plano(paso)),material('#aaa99e'));
+      losa.name = 'Paso_enrasado_isleta_HP';
+      losa.rotation.x = -Math.PI/2;
+      losa.position.y = .306;
+      losa.receiveShadow = true;
+      grupo.add(losa);
+    }
+  }
+  // Postes discretos en tierra entre los troncos. Sin rótulos ni flechas de sentido.
+  for (const [x,z] of [[1011,347],[1013,263.8],[1076,317]]) {
+    box(grupo,'Poste_rojo_isleta_HP',X(x),base+1.08,Z(z),.105,2.16,.105,'#b32e32');
+  }
+}
+
 export function construirPaisajeHHP(ctx) {
   const {THREE,world,meshPoly,slab,box,tree,X,Z,S} = ctx;
   const group = new THREE.Group();
@@ -167,22 +268,7 @@ export function construirPaisajeHHP(ctx) {
     meshPoly(group,puntos,sueloVerde,colores[i],i===0?'Cesped_continuo_H_HP':'Cesped_camellon_H_HP_'+i);
   }
 
-  // CyADtv, junio de 2019 (SV008 y SV022–026). Sólo las cabeceras de las tres isletas.
-  // El ligero retiro hacia el interior deja libres las maniobras y el paso n30–n31.
-  for (const [i, extremos] of [[1,[0,5]],[2,[0,6]],[3,[0,5]]]) {
-    const puntos = parcelasVerdesHHP[i];
-    const centro = new THREE.Vector2();
-    for (const [x,z] of puntos) centro.add(new THREE.Vector2(X(x),Z(z)));
-    centro.divideScalar(puntos.length);
-    const interior = ([x,z]) => new THREE.Vector2(X(x),Z(z)).lerp(centro,.04);
-    for (const j of extremos) {
-      const a = interior(puntos[j]), b = interior(puntos[j+1]);
-      const remate = box(group,'Cabezal_amarillo_isleta_HP',(a.x+b.x)/2,sueloVerde+.065,(a.y+b.y)/2,
-        a.distanceTo(b)-.34,.13,.29,'#ffca28');
-      remate.rotation.y = Math.atan2(a.y-b.y,b.x-a.x);
-      remate.userData = {approximate:true,reference:'SV008',isleta:i};
-    }
-  }
+  isletasAdministrativos(ctx,group,sueloVerde);
 
   const [x0,z0,x1,z1] = andadorHHP;
   const borde = .16/S();

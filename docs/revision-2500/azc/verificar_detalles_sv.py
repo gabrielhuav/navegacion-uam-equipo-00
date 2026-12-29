@@ -1,4 +1,4 @@
-"""Comprueba el vado, I3, las isletas, el bicicletero y COSEI. Usa NumPy, Pillow y Node."""
+"""Comprueba el vado, I3, HP, el bicicletero, COSEI y la fachada de P3 hacia el campo."""
 import io
 import json
 import subprocess
@@ -8,12 +8,15 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union as unir
 
 CAMPUS = Path(__file__).resolve().parents[3] / "campus"
 sys.path.insert(0, str(CAMPUS / "validacion"))
 from auditar_estacionamientos import local_matrix, mesh_bounds, top_triangles
 
 BASE = "aa6065079bc01ce179575882987681cac7f38dd0"
+CALLE = "4346aaa1e40f200a58e39174ac36d35367cfb749"
 FRANJA = "Franja_vado_Puerta_2"
 CABECERA = "Cabezal_amarillo_isleta_HP"
 GLOBO = "Difusor_de_farol_peatonal"
@@ -30,14 +33,28 @@ TAPA_I3 = "Tapa_blanca_I3"
 PINTURA = "Pintura_turquesa_I3"
 CUENTAS = {FRANJA: 10, CABECERA: 6, GLOBO: 14, POSTE: 1, TAPA: 2, TECHO: 1, TUBO: 4,
            ARCO: 3, LOSA: 2, SETO: 39, FAROL: 13, BOTE: 3, TAPA_I3: 3, PINTURA: 2}
+BORDE = "Guarnicion_amarilla_isleta_HP"
+SENAL = "Poste_rojo_isleta_HP"
+RAYA = "Franja_paso_HP_K"
+PASO = "Paso_enrasado_isleta_HP"
+TABIQUE = "P3_tabique_campo"
+MARCO = "P3_marco_alto_campo"
+ALTA = "P3_ventana_alta_campo"
+BAJA = "P3_ventana_baja_campo"
+TORRE = "Torre_iluminacion_canchas"
+MURO_Q = "Q_muro_gris_campo"
+MARQUESINA_Q = "Q_marquesina_translucida"
+ISLETAS = {f"Cesped_camellon_H_HP_{j}" for j in (1, 2, 3)}
+NUEVAS = {BORDE: 8, SENAL: 3, RAYA: 30, PASO: 1, TABIQUE: 2, MARCO: 4, ALTA: 14, BAJA: 3,
+          "P3_bajante_campo": 1, "P3_respiradero_campo": 1, TORRE: 4, MURO_Q: 1, MARQUESINA_Q: 1}
 
 
-def anterior(nombre):
-    return subprocess.check_output(["git", "show", BASE + ":campus/" + nombre], cwd=CAMPUS.parent)
+def anterior(nombre, revision=BASE):
+    return subprocess.check_output(["git", "show", revision + ":campus/" + nombre], cwd=CAMPUS.parent)
 
 
-def detalles(archivo, red):
-    with archivo.open("rb") as f:
+def detalles(archivo, red, datos, historico=False):
+    with io.BytesIO(anterior(archivo.name, CALLE)) if historico else archivo.open("rb") as f:
         cabecera = f.read(20)
         assert cabecera[:4] == b"glTF"
         gltf = json.loads(f.read(int.from_bytes(cabecera[12:16], "little")))
@@ -47,15 +64,28 @@ def detalles(archivo, red):
     isletas = Counter()
     franjas = []
     losas = []
+    plantas = defaultdict(list)
+    laterales = []
+    cuentas = CUENTAS if historico else CUENTAS | NUEVAS
+    x_campo = (1430-895)*datos["metersPerPixel"]
 
-    def visitar(i, padre, farol=False):
+    def visitar(i, padre, farol=False, en_p3=False):
         nodo = gltf["nodes"][i]
-        nombre = nodo.get("name")
+        nombre = nodo.get("name", "")
+        en_p3 |= nombre == "P3_volumen_0"
         m = padre @ local_matrix(nodo)
         if nombre in (LOSA, "Andador_Posgrados_concreto", "Andador_losas_H_HP"):
             alto = mesh_bounds(gltf, nodo, m)[1][1]
             losas.extend(top_triangles(gltf, binario, nodo, m, alto))
-        if nombre in CUENTAS and (nombre != GLOBO or farol):
+        if not historico and en_p3 and nombre.startswith("Ventana_lateral_nivel_"):
+            laterales.append(mesh_bounds(gltf, nodo, m))
+        if not historico and (nombre in (CABECERA, BORDE, PASO, SENAL, RAYA) or nombre in ISLETAS):
+            y = mesh_bounds(gltf, nodo, m)[1][1]
+            triangulos = top_triangles(gltf, binario, nodo, m, y)
+            assert triangulos, nombre
+            clave = "cesped" if nombre.startswith("Cesped") else nombre
+            plantas[clave].extend(Polygon(t) for t in triangulos)
+        if nombre in cuentas and (nombre != GLOBO or farol):
             inferior, superior = mesh_bounds(gltf, nodo, m)
             p = gltf["meshes"][nodo["mesh"]]["primitives"][0]
             color = gltf["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorFactor"]
@@ -71,13 +101,25 @@ def detalles(archivo, red):
                 assert min(r, v, a) > .72
             if nombre == PINTURA:
                 assert min(v, a) > r * 4
+            if nombre in (BORDE, RAYA):
+                assert r > v > .40 and a < .18, (nombre, color)
+            if nombre == RAYA:
+                assert .306 <= inferior[1] < superior[1] <= .32, (nombre, inferior, superior)
+            if nombre == PASO:
+                assert abs(superior[1]-.306) < .0001
+            if nombre in (TABIQUE, SENAL):
+                assert r > 3*max(v, a), (nombre, color)
+            if nombre == TORRE:
+                assert (r > 3*max(v, a)) == (inferior[0] < x_campo+10), (nombre, inferior, color)
+            if nombre in NUEVAS and nombre.startswith("P3_"):
+                assert en_p3 and x_campo-.001 < inferior[0] < superior[0] < x_campo+.126
             piezas[nombre].append(np.array([inferior, superior]))
         for hijo in nodo.get("children", []):
-            visitar(hijo, m, nombre in ("Farol_rojo_COSEI", "Farol_rojo_I3"))
+            visitar(hijo, m, nombre in ("Farol_rojo_COSEI", "Farol_rojo_I3"), en_p3)
 
     for raiz in gltf["scenes"][gltf.get("scene", 0)]["nodes"]:
         visitar(raiz, np.eye(4))
-    assert {k: len(v) for k, v in piezas.items()} == CUENTAS, (archivo, "Reexportar GLB")
+    assert {k: len(v) for k, v in piezas.items()} == cuentas, (archivo, "Reexportar GLB")
     assert isletas == {1: 2, 2: 2, 3: 2}
     for i, (_, amarillo, blanco) in enumerate(sorted(franjas)):
         assert (amarillo, blanco) == (i % 2 == 0, i % 2 == 1), ("Color del vado", i)
@@ -88,7 +130,12 @@ def detalles(archivo, red):
         for pieza in piezas[tipo]:
             a, b = pieza[:, [0, 2]]
             assert (a > bajo).all() and (b < alto).all(), ("Fuera de la cubierta", tipo)
-    return piezas
+    if not historico:
+        comprobar_p3(datos, piezas, laterales)
+        esperado = [[(x-895)*datos["metersPerPixel"]+i*.79, (357.8-390)*datos["metersPerPixel"]]
+                    for x in (1043.5, 1114.5) for i in range(-7, 8)]
+        np.testing.assert_allclose(np.mean(piezas[RAYA], axis=1)[:, [0, 2]], esperado, atol=.001)
+    return piezas, {k: unir(v) for k, v in plantas.items()}
 
 
 def comprobar_losas(red, losas):
@@ -109,10 +156,96 @@ def comprobar_losas(red, losas):
     assert fin >= x1 - .001, ("Falta el final del andador", fin, x1)
 
 
-def comprobar_obstaculos(red, piezas):
+def comprobar_p3(datos, piezas, laterales):
+    """Comprobar los dos planos de ladrillo, la orientación y las dos bandas opuestas."""
+    escala = datos["metersPerPixel"]
+    edificio = next(b for b in datos["buildings"] if b["id"] == "P3")
+    assert edificio["rects"] == [[1390, 409, 1430, 568]]
+    x_medio = (1410-895)*escala
+    inicio, quiebre, fin = (np.array([500.5, 543, 568])-390)*escala
+    assert len(laterales) == 4
+    assert sum(a[0] > x_medio for a, _ in laterales) == 2
+    for a, b in laterales:
+        assert abs(a[2]-((409-390)*escala+.5)) < .001
+        assert abs(b[2]-(inicio if a[0] > x_medio else fin-.5)) < .001
+    sur, norte = sorted(piezas[TABIQUE], key=lambda p: p[0, 2])
+    assert sur[1, 0] < norte[1, 0]
+    for muro, origen, extremo in [(sur, inicio, quiebre), (norte, quiebre, fin)]:
+        np.testing.assert_allclose(muro[:, 2], [origen, extremo], atol=.001)
+        assert muro[0, 1] < .10 and muro[1, 1] > 5.7
+    grupos = sorted(piezas[MARCO], key=lambda p: -p[0, 2])
+    for i, (a, b) in enumerate(grupos):
+        assert a[1] > 4 and b[1] < sur[1, 1]
+        assert a[0] >= (norte if i == 0 else sur)[1, 0]-.001
+        if i:
+            assert b[2] < grupos[i-1][0, 2]
+        luces = [(c, d) for c, d in piezas[ALTA] if a[2] < c[2] < d[2] < b[2]]
+        assert len(luces) == [4, 3, 3, 4][i]
+        assert all(d[0] > b[0] and a[1] < c[1] < d[1] < b[1] for c, d in luces)
+    for a, b in piezas[BAJA]:
+        assert b[1] < 2.5 and grupos[1][0, 2] < a[2] < b[2] < grupos[1][1, 2]
+    centros = np.mean(piezas[TORRE], axis=1)[:, [0, 2]]
+    for z in (445, 575):
+        assert np.linalg.norm(centros - np.array([1450-895, z-390])*escala, axis=1).min() < .001
+    # SV100 mira en la dirección opuesta a SV102, hacia el lado -X de Q.
+    a, b = piezas[MURO_Q][0]
+    c, d = piezas[MARQUESINA_Q][0]
+    assert a[0] < (1577-895)*escala < b[0]
+    assert c[0] < a[0] < d[0] < b[0] and a[2] < c[2] < d[2] < b[2]
+
+
+def comprobar_hp(red, plantas, modelo):
+    por_nombre = defaultdict(list)
+    topes, rayas = [], []
+    for p in modelo["piezas"] + modelo["vehiculos"]:
+        poligono = Polygon(p["puntos"])
+        por_nombre[p["nombre"]].append(poligono)
+        if p["nombre"] == "Tope_cajon" and p["lado"] == "parking_2":
+            topes.append(poligono)
+        if p["nombre"] == "Cajón" and p["lado"] == "parking_2":
+            rayas.append(poligono)
+
+    def grupo(*prefijos):
+        return unir([p for n, partes in por_nombre.items() if n.startswith(prefijos) for p in partes])
+
+    nodos = {n["id"]: (n["x"], n["z"]) for n in red["nodos"]}
+    ejes = unir([LineString([nodos[t["de"]], nodos[t["a"]]]) for t in red["aristas"]])
+    paso = LineString([nodos["n30"], nodos["n31"]])
+    fijo = unir([plantas[t] for t in (CABECERA, BORDE, SENAL)])
+    assert fijo.distance(ejes) >= 1.6
+    assert fijo.difference(plantas["cesped"]).area < .0001
+    assert plantas[PASO].intersection(paso).length > 6
+    assert plantas[PASO].intersection(fijo).area < .0001
+    assert plantas[RAYA].difference(grupo("Asfalto")).area < .0001
+    assert plantas[RAYA].distance(ejes) > 1.6
+    troncos = grupo("Árbol_tronco", "Palmera_tronco", "Troncos_observados")
+    assert sum(plantas["cesped"].covers(t) for t in por_nombre["Árbol_tronco"]) == 15
+    ocupados = grupo("Autos_", "Especiales_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon")
+    protegido = unir([fijo, plantas[RAYA], plantas[PASO]])
+    assert protegido.intersection(unir([troncos, ocupados])).area < .0001
+    assert troncos.intersection(unir(topes)).area < .0001
+    filas = Counter(round(p.centroid.x, 2) for p in topes)
+    assert [filas[x] for x in sorted(filas)] == [16, 16, 15, 15, 16, 16], filas
+    print("HP, topes por hilera", list(filas.values()), "margen mínimo al eje", round(fijo.distance(ejes), 3))
+    recinto = unir(rayas).envelope
+    autos = [p for p in por_nombre["Autos_carroceria"] if recinto.covers(p.centroid)]
+    for nombre, superficies in (("rayas", rayas), ("carrocerías", autos)):
+        hileras = defaultdict(list)
+        for p in superficies:
+            x = p.centroid.x
+            cercana = min(filas, key=lambda f: abs(x-f))
+            hileras[cercana].append(p)
+        franjas = [unir(hileras[x]) for x in sorted(filas)]
+        distancias = [a.distance(b) for a, b in zip(franjas[::2], franjas[1::2])]
+        assert all(d >= 5.4 for d in distancias), (nombre, distancias)
+        print("HP, distancias mínimas en metros entre", nombre, len(superficies), np.round(distancias, 2))
+
+
+def comprobar_obstaculos(red, piezas, isletas):
     # modelo.mjs compara ambos GLB y ejecuta la colocación de autos del propio visor.
     modelo = json.loads(subprocess.check_output([
         "node", "--experimental-default-type=module", str(Path(__file__).with_name("modelo.mjs"))]))
+    comprobar_hp(red, isletas, modelo)
     nombres = {"Troncos_observados", "Árbol_tronco", "Palmera_tronco", "Cajón", "Tope_cajon"}
     objetos = [p for p in modelo["piezas"] if p["nombre"] in nombres] + modelo["vehiculos"]
     plantas = [np.array(obj["puntos"]) for obj in objetos]
@@ -138,7 +271,7 @@ def comprobar_ejes(red, piezas):
     origen = tramos[:, 0]
     avance = tramos[:, 1] - origen
     longitud2 = np.maximum((avance**2).sum(axis=1), 1e-12)
-    for tipo in (CABECERA, POSTE, TAPA, TECHO, SETO, FAROL, GLOBO, TAPA_I3):
+    for tipo in (CABECERA, POSTE, TAPA, TECHO, SETO, FAROL, GLOBO, TAPA_I3, TABIQUE):
         for limites in piezas[tipo]:
             centro = limites.mean(axis=0)[[0, 2]]
             mitad = centro - limites[0, [0, 2]]
@@ -159,27 +292,37 @@ def comprobar_bicicletero(datos, piezas):
             assert (b < bajo).any() or (a > alto).any(), ("Bicicletero", tipo, rect)
 
 
-def cambios_png(nombre, piezas):
+def cambios_png(nombre, piezas, historico=False):
     antes = np.asarray(Image.open(io.BytesIO(anterior(nombre))).convert("RGBA"))
-    ahora = np.asarray(Image.open(CAMPUS / nombre).convert("RGBA"))
+    archivo = io.BytesIO(anterior(nombre, CALLE)) if historico else CAMPUS / nombre
+    ahora = np.asarray(Image.open(archivo).convert("RGBA"))
     assert ahora.shape == antes.shape == (640, 1560, 4)
     assert np.array_equal(antes[:, :, 3], ahora[:, :, 3]), (nombre, "Alfa")
     delta = np.abs(ahora.astype(np.int16) - antes).max(axis=2)
     cambio = delta >= 12
     cubierto = np.zeros_like(cambio)
     visibles = Counter()
-    for tipo, minimo in ((FRANJA, 7), (CABECERA, 6), (GLOBO, 12), (TAPA, 2), (TECHO, 1),
-                         (LOSA, 2), (SETO, 32), (TAPA_I3, 3), (PINTURA, 2)):
+    controles = [(FRANJA, 7), (CABECERA, 6), (GLOBO, 12), (TAPA, 2), (TECHO, 1),
+                 (LOSA, 2), (SETO, 32), (TAPA_I3, 3), (PINTURA, 2)]
+    if not historico:
+        previo = np.asarray(Image.open(io.BytesIO(anterior(nombre, CALLE))).convert("RGBA"))
+        nuevo = np.abs(ahora.astype(np.int16) - previo).max(axis=2) >= 12
+        controles.extend([(BORDE, 8), (RAYA, 30 if "sin_marca" in nombre else 28)])
+    for tipo, minimo in controles:
+        contraste = nuevo if tipo in (BORDE, RAYA) else cambio
         for limites in piezas[tipo]:
             xy = 2*limites[:, [0, 2]] + [780, 300]
             x, y = np.floor(xy[0]).astype(int)
             u, v = np.ceil(xy[1]).astype(int)
             cubierto[y-1:v+1, x-1:u+1] = True
-            if cambio[y:v, x:u].any():
+            if contraste[y:v, x:u].any():
                 visibles[tipo] += 1
         # El dintel, las copas y la marca pueden ocultar parte de una pieza.
         assert visibles[tipo] >= minimo, (nombre, "Contraste insuficiente", tipo, visibles[tipo])
-    assert not delta[~cubierto].any(), (nombre, "Cambio fuera de las envolventes con margen de 1 px")
+    # La revisión de I3 se comprueba completa, incluida su máscara de
+    # píxeles. revisar.py --contrastar controla el exterior de la siguiente.
+    if historico:
+        assert not delta[~cubierto].any(), (nombre, "Cambio fuera de las envolventes con margen de 1 px")
     print(nombre, "píxeles modificados", np.count_nonzero(delta), "con contraste ≥12", cambio.sum())
     return dict(visibles)
 
@@ -192,11 +335,18 @@ def comprobar():
     focos = json.loads((CAMPUS / "entorno-movil.json").read_bytes())["lamparas"]
     referencia = None
     for sufijo in ("", "_sin_marca"):
-        piezas = detalles(CAMPUS / f"UAM_Azcapotzalco{sufijo}.glb", red)
+        glb = CAMPUS / f"UAM_Azcapotzalco{sufijo}.glb"
+        png = f"plano_2d{sufijo}.png"
+        historicas, _ = detalles(glb, red, datos, historico=True)
+        print("4346aaa", cambios_png(png, historicas, historico=True))
+        piezas, plantas = detalles(glb, red, datos)
         if referencia:
-            for tipo in CUENTAS:
+            for tipo in CUENTAS | NUEVAS:
                 np.testing.assert_allclose(piezas[tipo], referencia[tipo], rtol=0, atol=.001)
+            for tipo in plantas:
+                assert plantas[tipo].symmetric_difference(previas[tipo]).area < .0001
         referencia = piezas
+        previas = plantas
         comprobar_ejes(red, piezas)
         comprobar_bicicletero(datos, piezas)
         for limites in piezas[GLOBO]:
@@ -205,10 +355,9 @@ def comprobar():
         por_z = sorted(piezas[FRANJA], key=lambda p: p[0, 2])
         for i, (_, alto) in enumerate(por_z):
             assert (.3615 if i < 5 else .306) < alto[1] < .38, ("Franja", i, alto)
-        png = f"plano_2d{sufijo}.png"
-        print(png, "piezas con contraste local frente a aa60650", cambios_png(png, piezas))
-    comprobar_obstaculos(red, referencia)
-    print("Los GLB coinciden en los detalles. I3 tiene pavimento continuo y los 14 faroles figuran en el entorno móvil.")
+        print(png, "contraste local de I3 frente a aa60650 y de HP frente a 4346aaa", cambios_png(png, piezas))
+    comprobar_obstaculos(red, referencia, previas)
+    print("Los GLB coinciden, incluida la fachada de P3. I3 tiene pavimento continuo y los 14 faroles figuran en el entorno móvil.")
 
 
 if __name__ == "__main__":

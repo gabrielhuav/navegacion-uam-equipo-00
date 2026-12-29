@@ -126,6 +126,63 @@ export function construirGradasDeportivas({THREE, world, box, X, Z}) {
  }
 }
 
+// SV102 y SV104, mayo de 2018. El rayo de 129,78° desde el campo corta
+// el lado +X de P3 cerca de z=536 en el croquis. Los árboles tapan el
+// extremo hacia las canchas azules. Conservar allí el acabado de piedra.
+export function construirFachadaP3Campo({THREE,part,w,d,h,box,material}) {
+ const fachada=new THREE.Group();
+ fachada.name='P3_fachada_hacia_el_campo';
+ fachada.userData={approximate:true,historic:true,reference:'SV102, SV104 · mayo de 2018',
+  note:'Paños y tamaño de las ventanas estimados. Sin identificación de usos o puertas.'};
+ fachada.position.x=w/2;
+ part.add(fachada);
+ const z=p=>d*((p-409)/159-.5);
+ const inicio=500.5,quiebre=543;
+ // Las dos bandas predeterminadas quedan sólo en el tramo no observado.
+ for(const pieza of part.children){
+  if(!pieza.name.startsWith('Ventana_lateral_nivel_')||pieza.position.x<0)continue;
+  const origen=pieza.position.z-pieza.scale.z/2;
+  pieza.scale.z=z(inicio)-origen;
+  pieza.position.z=origen+pieza.scale.z/2;
+ }
+ const alto=h-.79;
+ const juntas=[];
+ for(const [a,b,x] of [[inicio,quiebre,.056],[quiebre,568,.092]]){
+  const largo=z(b)-z(a);
+  box(fachada,'P3_tabique_campo',x/2,alto/2,(z(a)+z(b))/2,x,alto,largo,'#ad4837');
+  // Hiladas sobre ambas caras, en una sola malla. El ligero retranqueo
+  // y los marcos se mantienen bajo el vuelo original de la azotea.
+  for(let y=.17;y<alto-.01;y+=.17){
+   const u=x+.004,v=y+.012;
+   juntas.push(u,y,z(a), u,v,z(a), u,v,z(b), u,y,z(a), u,v,z(b), u,y,z(b));
+  }
+ }
+ const geometria=new THREE.BufferGeometry();
+ geometria.setAttribute('position',new THREE.Float32BufferAttribute(juntas,3));
+ geometria.computeVertexNormals();
+ const hiladas=new THREE.Mesh(geometria,material('#934135'));
+ hiladas.name='P3_hiladas_campo';
+ fachada.add(hiladas);
+
+ // Cuatro luces altas en el paño del extremo, tres grupos sucesivos y
+ // tres ventanillas pequeñas bajo el primero de ellos.
+ for(const [a,b,n] of [[546,556,4],[527.5,534,3],[517.5,524.5,3],[504,514,4]]){
+  const x=a>quiebre?.092:.056,centro=(z(a)+z(b))/2,paso=(z(b)-z(a))/n;
+  const y=alto-.99;
+  box(fachada,'P3_marco_alto_campo',x+.008,y,centro,.016,1.01,paso*n,'#bfb5a4');
+  for(let i=0;i<n;i++){
+   box(fachada,'P3_ventana_alta_campo',x+.019,y,z(a)+(i+.5)*paso,.009,.86,paso-.082,'#394e52');
+  }
+ }
+ for(const centro of [529,530.75,532.5]){
+  box(fachada,'P3_marco_bajo_campo',.064,1.76,z(centro),.016,.65,.62,'#c5bbaa');
+  box(fachada,'P3_ventana_baja_campo',.075,1.76,z(centro),.009,.54,.51,'#405256');
+ }
+ box(fachada,'P3_bajante_campo',.106,alto/2,z(544),.028,alto,.103,'#dbd9d2');
+ box(fachada,'P3_respiradero_campo',.068,.88,z(541.5),.024,.53,.67,'#ede8d7');
+ for(let i=0;i<4;i++)box(fachada,'P3_lama_campo',.085,.735+.095*i,z(541.5),.01,.037,.53,'#928f87');
+}
+
 // Aleph 364, p. 13: frente de Q desde el campo el 22 de abril de 2024.
 export function construirFachadaQ({THREE,part,w,d,h,box,material}) {
  const grupo=new THREE.Group();
