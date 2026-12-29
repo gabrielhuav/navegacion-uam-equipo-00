@@ -14,6 +14,14 @@ for(const spec of ORIGINAL.integratedLinks){const node=gltf.nodes.find(n=>n.name
  for(const floor of [0,1,2]){const name=floor===0?'Losa_PB':'Losa_piso_'+floor;const slab=node.children.map(i=>gltf.nodes[i]).find(n=>n.name===name);assert.ok(slab,'Unión sin '+name);const y=slab.matrix?.[13]??slab.translation?.[1]??0;assert.ok(Math.abs(y+.15-(floor===0?.35:floor*ORIGINAL.storeyHeight))<1e-5);}
 }
 function descendants(node){return (node.children||[]).flatMap(i=>[gltf.nodes[i],...descendants(gltf.nodes[i])]);}
+const patioH=descendants(gltf.nodes.find(n=>n.name==='H_patio_central_ajardinado'));
+const piePalma=patioH.find(n=>n.name==='H_alcorque_de_la_palmera');
+const palma=patioH.find(n=>n.name==='H_estipite_de_la_palmera');
+const alcorquePrevio=patioH.find(n=>n.name==='H_borde_alcorque_circular');
+assert(piePalma && palma && alcorquePrevio,'Deben coexistir los dos alcorques del patio de H');
+assert.deepEqual(descendants(piePalma).map(n=>n.name),['H_aro_biselado_al_pie_de_la_palmera','H_tierra_al_pie_de_la_palmera']);
+for(const eje of [12,14])assert.equal(piePalma.matrix[eje],palma.matrix[eje],'Aro fuera del eje de la palmera');
+assert(Math.hypot(...[12,14].map(i=>piePalma.matrix[i]-alcorquePrevio.matrix[i]))>2.33,'Se solapan los alcorques de H');
 for(const id of ['HO','HP']){const nodes=descendants(gltf.nodes.find(n=>n.name==='Edificio_'+id));assert.equal(nodes.filter(n=>n.name?.startsWith('Antepecho_curvo_')).length,4);assert.equal(nodes.filter(n=>n.name==='Cubierta_translúcida_superior').length,2);assert.ok(nodes.some(n=>n.name==='Cercha_amarilla'));assert.ok(!nodes.some(n=>n.name==='Remate cuadrado'),'Queda cubierta genérica antigua');
  for(const roof of nodes.filter(n=>n.name==='Cubierta_translúcida_superior')){const material=gltf.materials[gltf.meshes[roof.mesh].primitives[0].material];assert.equal(material.alphaMode,'BLEND');assert.ok(material.pbrMetallicRoughness.baseColorFactor[3]<1);}
 }

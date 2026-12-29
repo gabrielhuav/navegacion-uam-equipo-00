@@ -32,6 +32,25 @@ function palmaPatioH(c) {
   poste.castShadow = true;
   grupo.add(poste);
 
+  // SV736, patio de H (noviembre de 2016). La palmera tiene su propio
+  // alcorque bajo. Se conserva el anillo independiente del otro árbol.
+  // El diámetro y el bisel son ilustrativos, con el eje del tronco original.
+  const pie = new THREE.Group();
+  pie.name = 'H_alcorque_de_la_palmera';
+  pie.position.set(x, base, z);
+  pie.userData = { approximate: true, reference: 'AZC-267 · SV733 y SV736' };
+  const perfil = [[.91, 0], [.91, .058], [.89, .078], [.765, .078],
+    [.74, .058], [.74, 0]].map(([r, h]) => new THREE.Vector2(r, h));
+  const borde = new THREE.Mesh(new THREE.LatheGeometry(perfil, 36), c.material('#a49385'));
+  borde.name = 'H_aro_biselado_al_pie_de_la_palmera';
+  borde.castShadow = true;
+  const tierra = new THREE.Mesh(new THREE.CircleGeometry(.745, 36), c.material('#765845'));
+  tierra.name = 'H_tierra_al_pie_de_la_palmera';
+  tierra.rotation.x = -Math.PI / 2;
+  tierra.position.y = .012;
+  pie.add(borde, tierra);
+  grupo.add(pie);
+
   const corona = new THREE.Mesh(new THREE.CylinderGeometry(.27, .16, .53, 10), c.material('#857758'));
   corona.name = 'H_corona_de_pencas_secas';
   corona.position.set(x, y + .14, z);

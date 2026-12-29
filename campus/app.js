@@ -2637,7 +2637,7 @@ async function planoBlob(withMark=true){
  cam.layers.enable(CAPA_PIEZAS);
  const exteriores=[];
  world.traverse(node=>{if(node.userData.fueraDelPredio)exteriores.push(node);});
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo'].map(n=>world.getObjectByName(n)),...exteriores,editHelper,highlight,routeEditor?.group,vida.grupo,lotes.grupo,fachadas?.grupo,gente?.grupo].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo','H_alcorque_de_la_palmera'].map(n=>world.getObjectByName(n)),...exteriores,editHelper,highlight,routeEditor?.group,vida.grupo,lotes.grupo,fachadas?.grupo,gente?.grupo].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{
   // Sólo durante este dibujo (síncrono) los materiales se compilan sin la inyección de la vista.
@@ -2650,7 +2650,7 @@ async function planoBlob(withMark=true){
 function mapaDeSuelo(){
  const E=2,ancho=(PLANO.xMax-PLANO.xMin)*E,fondo=(PLANO.zMax-PLANO.zMin)*E,destino=new THREE.WebGLRenderTarget(ancho,fondo),px=new Uint8Array(ancho*fondo*4);
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
+ const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),world.getObjectByName('H_alcorque_de_la_palmera'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
  const salirPlano=efectos.modoPlano(),fog=scene.fog;acabado.activar(false);
  for(const o of ocultos)o.node.visible=false;scene.fog=null;
  try{lotes.actualizar();renderer.setRenderTarget(destino);renderer.clear();metrobus.sinMetrobus(()=>renderer.render(scene,cam));renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}

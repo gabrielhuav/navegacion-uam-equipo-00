@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Patio de H · 29 de diciembre de 2026
+
+En **Sectores del campus → H · palmera en el arriate del patio** se ve el remate bajo con tierra al pie del tronco. Es independiente del alcorque de la vista 22. La [esfera de noviembre de 2016, SV736](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDq3bytkQE&heading=123.47) permite distinguir ambos. El radio exterior de 0,91 m es aproximado. Se conservan los ejes existentes y se excluye la pieza del plano y del cálculo del suelo para el arbolado. La imagen histórica no confirma la pintura actual de la torre ni las dimensiones de los escalones.
+
 ## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
 
 En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
