@@ -311,3 +311,43 @@ export function construirPaisajeHHP(ctx) {
     tree(x,z,porte,false,sueloVerde);
   }
 }
+
+// Gabriel confirma autos en los dos sentidos y una segunda línea amarilla
+// junto a la calzada. M003 y M116 sitúan el ramal entre R y W. Las medidas
+// son de la maqueta, con la orientación y la escala del croquis del editor.
+export function bateriasFrenteW({layout,draw,site,r,S,battery,box,stallW,ejeV3,subtractObstacles}) {
+  const [x0,z0,x1,z1]=r, escala=S();
+  const x=px=>(px-(x0+x1)/2)*escala, z=pz=>(pz-(z0+z1)/2)*escala;
+  function asfalto(a,b,u,v) {
+    const area=draw.footprint(x((a+u)/2),z((b+v)/2),(u-a)*escala,(v-b)*escala);
+    draw.pavement('Asfalto',area,site,site.hard);
+  }
+  // Sólo se ensanchan los dos extremos. La franja central deja libres
+  // los anexos bajos, el servicio de W y el giro peatonal n32–n47.
+  asfalto(x0,z0,x1,249);
+  asfalto(x0,249,1210,z1);
+  asfalto(1274,249,x1,z1);
+
+  // Seguir el borde oblicuo en tres grupos. Las bocas de los cajones
+  // enfrentados miran al mismo pasillo, con entrada por R–W a la derecha.
+  const inicio=x(x0)+3.2;
+  battery(z(227.8),1,inicio,inicio+4.5*stallW);
+  battery(z(230.25),1,inicio+5*stallW+.34,inicio+8.5*stallW+.34);
+  // Abrir el desfase en la esquina n32 para el giro hacia la entrada de W.
+  battery(z(232.6),1,inicio+9*stallW+1.13,inicio+12.5*stallW+1.13);
+  battery(z(250.2),-1,inicio,inicio+4.5*stallW);
+  battery(z(250.2),-1,x(1277.6),x(x1)-1.55);
+
+  // Pintura a ras de suelo. El eje peatonal n48–n49 puede atravesarla.
+  // El borde de este tramo del colector está a ocho px de su eje.
+  const a=x0+.35,b=x1-.35;
+  const za=z(ejeV3(a)+8)+.65,zb=z(ejeV3(b)+8)+.65;
+  const cx=(x(a)+x(b))/2,cz=(za+zb)/2,dx=x(b)-x(a),dz=zb-za;
+  const ancho=.44;
+  const envolvente=draw.footprint(cx,cz,dx+.05,Math.abs(dz)+ancho);
+  if(!subtractObstacles(envolvente,site.paved,.002).length) {
+    const linea=box(layout,'Linea_amarilla_W',cx,.317,cz,Math.hypot(dx,dz),.022,ancho,'#ffcb21');
+    linea.rotation.y=-Math.atan2(dz,dx);
+    linea.userData={pintura:true,peatonal:true,approximate:true};
+  }
+}

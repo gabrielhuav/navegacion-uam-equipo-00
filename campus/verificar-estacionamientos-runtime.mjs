@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
 import * as clearance from './site-clearance.js';
-import {andadorHHP,parcelasVerdesHHP,trazadosHHP} from './paisaje-h-hp.js';
+import {andadorHHP,parcelasVerdesHHP,trazadosHHP,bateriasFrenteW} from './paisaje-h-hp.js';
 import {andadorAcademico,jardinesAcademicos} from './paisaje-academico.js';
 import {camionesA,motosA} from './vehiculos-estacionados-azc.js';
 
@@ -16,7 +16,7 @@ const accessSource=fs.readFileSync(new URL('./detalles-maps-accesos.js',import.m
 const {crearDetallesMapsAccesos}=await import('data:text/javascript;base64,'+Buffer.from(accessSource).toString('base64'));
 const register=source.slice(source.indexOf('function registerEditable('),source.indexOf('// Las reservas son visuales'));
 const parking=source.slice(source.indexOf('let parkingObstaclesCache=null;'),source.indexOf('function editSnapshot()'));
-const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable,frenteW};');
+const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA','bateriasFrenteW',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable,frenteW};');
 
 function projectedHull(mesh){const p=mesh.geometry.getAttribute('position'),points=[];for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);points.push({x:v.x,z:v.z});}return clearance.convexHull(points);}
 function intersectionArea(a,b){return clearance.polygonArea(clearance.intersectConvex(a,b));}
@@ -35,7 +35,7 @@ function assertCoverage(actual,reference,label){
 }
 const checked=/^(Cajón|Tope_cajon|Poste_luz_estacionamiento|Luminaria_estacionamiento|Camellon_estacionamiento|Area_verde_camellon|Guarnicion_estacionamiento|Carril_circulacion_interna|Carril_vial_conexion|Carril_estacionamientos_conectados|Linea_carril_vial)$/;
 const pavementNames=/^(Asfalto|Carril_vial_conexion(?:_V1)?|Carril_estacionamientos_conectados|Vado_vehicular_V2)$/;
-const paintedNames=/^(Cajón|Linea_cabecera_bateria|Tope_cajon|Linea_carril_vial|Cajon_moto|Bahia_autobuses_UAM|Bahia_camion_foraneo|Franja_paso_HP_K)$/;
+const paintedNames=/^(Cajón|Linea_cabecera_bateria|Tope_cajon|Linea_carril_vial|Cajon_moto|Bahia_autobuses_UAM|Bahia_camion_foraneo|Franja_paso_HP_K|Linea_amarilla_W)$/;
 const parkingGroup=/^(Estacionamiento_editable_|Vialidad_y_accesos_estacionamiento$)/;
 const results=[];
 for(const transformed of [false,true]){
@@ -55,7 +55,7 @@ for(const transformed of [false,true]){
   const g=new THREE.Group();g.position.set(b.offsetX||0,0,b.offsetZ||0);world.add(g);buildingGroups.set(b.id,g);
   for(const r of b.rects){const factor=b.diamond?Math.SQRT1_2:1;const mesh=box(g,'fixture',X((r[0]+r[2])/2),3,Z((r[1]+r[3])/2),(r[2]-r[0])*S()*factor,6,(r[3]-r[1])*S()*factor);if(b.diamond)mesh.rotation.y=b.facadeYaw??Math.PI/4;}
  }
- const api=factory(THREE,...['rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex'].map(k=>clearance[k]),data,world,editables,buildingGroups,null,net,S,X,Z,box,material,new THREE.CylinderGeometry(1,1,1,7),parcelasVerdesHHP,trazadosHHP,andadorHHP,jardinesAcademicos,andadorAcademico,camionesA,motosA);
+ const api=factory(THREE,...['rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex'].map(k=>clearance[k]),data,world,editables,buildingGroups,null,net,S,X,Z,box,material,new THREE.CylinderGeometry(1,1,1,7),parcelasVerdesHHP,trazadosHHP,andadorHHP,jardinesAcademicos,andadorAcademico,camionesA,motosA,bateriasFrenteW);
  for(const [key,id,radius] of [['serpentina','sculpture_serpentina_H',4],['universitas','sculpture_universitas',5.6],['casaAbierta','sculpture_casa_abierta',6.8],['habitacionesLuz','sculpture_habitaciones_luz',6.5]]){
   const spec=data[key];if(!spec)continue;const g=new THREE.Group();g.position.set(X(spec.position[0]),0,Z(spec.position[1]));g.scale.setScalar(spec.scale||1);world.add(g);api.registerEditable(id,id,'sculpture',g);box(g,'fixture sculpture',0,1,0,radius*2,2,radius*2);
  }
@@ -162,7 +162,13 @@ for(const transformed of [false,true]){
  const piezas=nombre=>piezasD.get(nombre)??[];
  const isletas=piezas('Camellon_estacionamiento'),flechas=piezas('Flecha_pasillo_D');
  const inclinados=piezas('Tope_cajon').filter(m=>Math.abs(Math.sin(m.rotation.y)*Math.cos(m.rotation.y))>.25);
- const cordon=piezas('Tope_cajon').filter(m=>!inclinados.includes(m));
+ const bardaD=loteD.getObjectByName('Cordon_barda_D');
+ const externos=piezas('Tope_cajon').filter(m=>m.parent===bardaD);
+ assert.equal(externos.length,34,'Falta el cordón frente a la barda de D.');
+ assert(Math.abs(bardaD.rotation.y+Math.atan2(47,494))<1e-6,'El cordón debe seguir la pendiente del lindero.');
+ assert(externos.every((m,i)=>m.scale.z>m.scale.x&&m.position.z===0&&
+  (!i||Math.abs(m.position.x-externos[i-1].position.x-6.1)<1e-6)),'Mantener el eje y la separación de los autos de barda.');
+ const cordon=piezas('Tope_cajon').filter(m=>!inclinados.includes(m)&&m.parent!==bardaD);
  assert.equal(cordon.length,35,'D debe tener una sola fila longitudinal junto a la fachada.');
  assert(cordon.every((m,i)=>m.scale.z>m.scale.x&&m.rotation.y===0&&
   Math.abs(m.position.z-cordon[0].position.z)<1e-6&&
@@ -182,7 +188,17 @@ for(const transformed of [false,true]){
   assert(!pintados.some(p=>intersectionArea(huella,p)>.001),m.name+' invade las marcas de un cajón en D');
   assert(!masks.roads.some(p=>intersectionArea(huella,p)>.001),m.name+' invade un colector');
  }
- assert(stallsByLot.parking_7>=3,'Conservar una batería de cajones frente a W.');
+ const loteW=editables.get('parking_7').node, topesW=[], marcasW=[];
+ loteW.traverse(m=>{
+  if(m.name==='Tope_cajon')topesW.push(m);
+  if(m.name==='Linea_amarilla_W')marcasW.push(m);
+ });
+ const caraW=topesW.filter(m=>m.getWorldPosition(new THREE.Vector3()).z>Z(240));
+ assert.equal(topesW.length-caraW.length,13,'Conservar los trece cajones del lado de la calzada en W.');
+ assert.equal(caraW.length,7,'Conservar cinco plazas junto al pórtico y dos junto a R.');
+ assert(topesW.every(m=>m.scale.x>m.scale.z&&m.rotation.y===0),'Las dos filas de W mantienen la orientación.');
+ assert.equal(marcasW.length,1,'Falta la separación amarilla de W.');
+ assert(marcasW[0].scale.x>49&&marcasW[0].userData.pintura,'La línea debe seguir el frente de W a ras del firme.');
  if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
   checkedPaint,motorcycleMarkings,busMarkings,vadosV2,roadsideLamps,collisions:failures.length});
