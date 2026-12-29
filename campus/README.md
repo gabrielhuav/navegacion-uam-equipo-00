@@ -2,9 +2,9 @@
 
 ## Recorrido virtual y jardín de D · 29 de diciembre de 2026
 
-En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=ad97bff) pulsa **Recorrido virtual**. La [guía de las 18 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces a los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz.
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=5f1a1ae) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 24 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los seis interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
 
-La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 35 interiores y 148 oblicuos. La parada 5 permite localizar el mobiliario de Plaza Roja y la 12 muestra la fachada de atención de T.
+La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 35 interiores y 148 oblicuos. La parada 6 muestra el mobiliario de Plaza Roja y la 16 la fachada de atención de T.
 
 ## Patio de H · 29 de diciembre de 2026
 
@@ -82,7 +82,7 @@ El selector **Sectores del campus** ofrece diez detalles nuevos de poniente, cen
 
 ## Detalles del recorrido de 360° · 22 de noviembre de 2026
 
-**Interiores** incluye los cortes de la escalera y galería alta de C y del paso alto de G hacia H. También se detallaron Incalli, los pasillos de CyAD y W, y los exteriores de Plaza Roja, H, J, T y K. [Minutos revisados, comparativas y decisiones](RECORRIDO_360_AZC_2026-11-22.md).
+**Interiores** incluye los cortes de la escalera y galería alta de C y del puente del primer piso de E hacia H. También se detallaron Incalli, los pasillos de CyAD y W, y los exteriores de Plaza Roja, H, J, T y K. [Minutos revisados, comparativas y decisiones](RECORRIDO_360_AZC_2026-11-22.md).
 
 ## Recorrido de 50 zonas · 22 de noviembre de 2026
 
