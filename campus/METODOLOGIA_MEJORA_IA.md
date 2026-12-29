@@ -4,6 +4,13 @@
 
 La [guía para IAs de Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/README%20for%20IAS/README.md) y su [método de construcción](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/contexto-compartido/campus/METODO_CONSTRUCCION.md) orientan esta revisión. Aplicamos la segunda pasada de detalle, la distinción entre forma y tono y la trazabilidad de cada vista. Conservamos los ID, la malla, los recursos y los procesos de publicación propios de UAM.
 
+## Contraste con recorridos filmados
+
+1. Anota enlace, minuto, dirección de la mirada y una referencia fija que se pueda localizar en la maqueta. Comprueba en los fotogramas anteriores y siguientes si un objeto está en la misma planta, tras un vidrio o en otra fachada. Conserva por separado lo que confirmó Gabriel y lo que se estimó.
+2. Distingue la ubicación comprobada, el detalle visible sin posición precisa y la hipótesis. Usa los dos últimos para orientar una revisión de campo. Un video no acredita una esfera, una entrada peatonal ni una cantidad de árboles.
+3. Para cada toma del [recorrido de Azcapotzalco](RECORRIDO_VIRTUAL_AZC.md) verifica la trayectoria y lo que ve el usuario. Inspecciona el centro y los bordes en formato horizontal y vertical. Compara con y sin marca y revisa también el visor público, que puede incluir objetos de la capa de vista ausentes del GLB. Confirma que la descripción corresponde a lo que queda en pantalla.
+4. Guarda las referencias de tiempo y las decisiones junto al guion. Evita añadir copias de los videos o de sus fotogramas al repositorio.
+
 ## Cómo revisar una zona con Google Maps en Edge
 
 1. **Delimita el sector.** En el [atlas local](../docs/revision-2500/index.html#AZC-439) amplía la zona y recupera sus vecinos espaciales en [zonas.csv](../docs/revision-2500/zonas.csv). Los números consecutivos pueden quedar separados. Usa dos referencias reconocibles, como un quiebre de barda y una esquina de edificio. Incluye el tramo anterior y el siguiente al cruce. Las 500 celdas tienen igual superficie de predio, con márgenes distintos en el PNG. Las revisiones de [100 zonas](CONTRASTE_MAPS_100_ZONAS.md) y [rutas](../docs/AUDITORIA_RUTAS.md) usaron otra división.

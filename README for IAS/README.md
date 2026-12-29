@@ -2,7 +2,11 @@
 
 ## Revisar las 500 zonas de Azcapotzalco en Edge
 
-**Maqueta publicada el 29 de diciembre de 2026.** Abre [Azcapotzalco en Pages](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=8738e3d) y usa **Sectores del campus**. La versión `8738e3d` incluye el estacionamiento de `b6c6c06`. La salida de `gh-pages` es `293d698`.
+**Maqueta publicada el 29 de diciembre de 2026.** Abre [Azcapotzalco en Pages](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=ad97bff) y pulsa **Recorrido virtual**. En el [visor compartido con iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=ad97bff) selecciona **3D → Recorrido**. La fuente es `ad97bff` y la salida de `gh-pages` es `e93c11d`. Se comprobaron ambos visores en Edge. El código de las apps está listo para pruebas en dispositivos. No se ha enviado a las tiendas.
+
+**Cómo contrastar los videos.** Sigue la [tabla de tiempos y referencias](../campus/RECORRIDO_VIRTUAL_AZC.md). Registra qué se ve, el minuto, el elemento fijo que permite ubicarlo y qué parte de la geometría es aproximada. Compara la escena en pausa y en movimiento. Una cámara libre de colisiones aún puede mirar a una azotea o pasar tras un tronco. En J y T fue necesario cambiar el punto de vista. Mantén las observaciones de video separadas de las consultas satelitales y de Street View.
+
+**Jardín junto a la barda.** Gabriel confirmó un jardín angosto con pocos árboles separados. Se conservan los cajones y la calzada. Los cuatro ejemplares son ilustrativos, pendientes de conteo en campo. Usa la parada 2 para el conjunto y **Sectores del campus** para las comprobaciones siguientes.
 
 - **D · Fila junto a la barda en turquesa** permite a Gabriel identificar la propuesta del lado opuesto al andador. Solo en esta vista se resaltan 23 autos en 34 cajones en cordón. Otra cámara devuelve los colores normales. Conserva la calzada de doble sentido, los 35 cajones longitudinales junto a los edificios y los 148 oblicuos del centro. El número de autos es ilustrativo. [Comparación de D y W](../docs/revision-2500/azc/estacionamientos-comparados.png).
 - **W · Dos filas y separación amarilla** muestra 13 cajones del lado de la calzada y siete frente a ellos, junto a la fachada. Gabriel confirmó que la segunda línea amarilla va entre la calzada y los cajones de W. Conserva el acceso desde R y la guarnición de administrativos.

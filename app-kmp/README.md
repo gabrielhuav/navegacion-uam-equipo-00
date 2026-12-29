@@ -6,6 +6,10 @@ Las dos tiendas de México muestran las **rutas para las cinco unidades** desde 
 
 ### Cambios para la siguiente compilación
 
+En **Azcapotzalco → 3D → Recorrido** se reproducen 18 tomas de la maqueta en 2 min 40 s. El [guion](../campus/recorrido-azc.json) se empaqueta únicamente con esta unidad. Android mueve la cámara de Filament. En iOS el visor de WKWebView carga el mismo reproductor que la web. En ambas plataformas prueba pausa, salto entre paradas, retorno de segundo plano, rotación y salida con una ruta activa. Consulta la [guía de revisión](../campus/RECORRIDO_VIRTUAL_AZC.md).
+
+Comprobación de `ad97bff` en Windows con 48 pruebas de host Android, firma de la APK de prueba y 36 recursos cotejados en cada paquete móvil. Para iOS se probaron los recursos y JavaScript. Quedan la compilación en Xcode, las pruebas visuales en dispositivos y el envío a las tiendas.
+
 El mapa, el plano y la maqueta de las apps de tienda usan las variantes sin marca repetida, incluso al actualizar una instalación con ajustes anteriores. Se conserva un solo texto `copyright @gabrielhuav` junto a la atribución del proveedor. En pantallas estrechas puede ocupar una segunda fila. En los visores web siguen las marcas habituales. La [revisión por unidad](../docs/revision-2500/README.md) documenta los cambios del campus y las pruebas.
 
 Con la instalación de prueba abierta en el emulador, el fondo inicial OpenStreetMap y `adb` en la ruta de ejecución, usa `python herramientas/verificar-creditos.py emulator-5554`. Cambia el número si corresponde. Se comprueban las tres vistas y se restaura la inicial. En iOS, verifica la primera apertura, la actualización desde la 0.6.2 y la disposición del pie con texto grande en iPhone y iPad.

@@ -1,5 +1,11 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Recorrido virtual y jardín de D · 29 de diciembre de 2026
+
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=ad97bff) pulsa **Recorrido virtual**. La [guía de las 18 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces a los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz.
+
+La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 35 interiores y 148 oblicuos. La parada 5 permite localizar el mobiliario de Plaza Roja y la 12 muestra la fachada de atención de T.
+
 ## Patio de H · 29 de diciembre de 2026
 
 En **Sectores del campus → H · palmera en el arriate del patio** se ve el remate bajo con tierra al pie del tronco. Es independiente del alcorque de la vista 22. La [esfera de noviembre de 2016, SV736](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDq3bytkQE&heading=123.47) permite distinguir ambos. El radio exterior de 0,91 m es aproximado. Se conservan los ejes existentes y se excluye la pieza del plano y del cálculo del suelo para el arbolado. La imagen histórica no confirma la pintura actual de la torre ni las dimensiones de los escalones.
