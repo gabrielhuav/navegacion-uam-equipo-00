@@ -7,23 +7,31 @@ const notasId = "salones-uam-revision-2500-v1";
 let notas = {}, local = true;
 try { notas = JSON.parse(localStorage.getItem(notasId)) || {}; }
 catch { local = false; }
-let sede, unidad, zona, lista, escala, dx, dy, ampliar = false, plano = false;
+let sede, unidad, zona, lista, escala, ampliar = false, plano = false;
+let cotejo = false, aPlano;
+const colores = {Visible:"#299b82", Parcial:"#eca33a", Reubicar:"#b9325d"};
+for (const estado of Object.keys(colores)) {
+  const texto = estado==="Reubicar" ? "Revisar ubicación" : estado;
+  $("filtro").add(new Option("Cotejo · "+texto, estado));
+}
 const cambia = z => z.cambio_3d || z.contraste_px > 0;
 const filtros = {
+  ...Object.fromEntries(Object.keys(colores).map(s=>[s,z=>unidad.maps?.fichas[z.id].estado===s])),
   todo: () => true,
   cambio: cambia,
   visor: z => z.autos_retirados_visor,
   controles: z => z.observaciones.length,
   parking: z => z.superficies.length || z.topes || z.motos || z.lineas,
+  vialidad: z => unidad.vialidad?.m2[z.id] > 0,
   firme: z => z.ruta_sobre_firme_m > 0,
   sin: z => !z.referencias.length,
   notas: z => notas[z.id]?.trim()
 };
 const formato = n => n.toLocaleString("es-MX", {maximumFractionDigits: 1});
 const nombrePaño = id => id.replace("parking_", "Paño ").replace("observado", "Suelo observado").replace("patio_norte", "Patio norte");
-const principales = {AZC:"AZC-215",CUA:"CUA-154",IZT:"IZT-244",LER:"LER-032",XOC:"XOC-318"};
+const principales = {AZC:"AZC-439",CUA:"CUA-154",IZT:"IZT-244",LER:"LER-032",XOC:"XOC-318"};
 const info = {
-  AZC: ["Estacionamiento de Puerta 5 · Paño 4", "La ruta bordea este paño. Antes de dibujar cajones falta confirmar dónde se estacionan los autos y cómo queda libre el paso."],
+  AZC: ["De Puerta 7 a San Pablo · Puerta 2", "Sigue la calzada violeta en ambos sentidos. Revisa el paso junto a R y la continuidad frente a W, Hp y D. Los puntos marcan elementos de los cajones al ampliar."],
   CUA: ["Canchas y escaleras", "Comprueba los bordes de las canchas y los descansos de escalera. El verde sintético del piso puede confundirse con vegetación."],
   IZT: ["Acceso de la caseta 4", "Revisa el espacio de paso en el acceso de Michoacán. Los autos del visor son ilustrativos y no indican ocupación."],
   LER: ["Cubiertas y andadores", "Revisa los cruces bajo cubierta y la separación entre autos y caminos. Las cubiertas no implican acceso público."],
@@ -40,11 +48,15 @@ function saltos() {
   [$("pendiente").textContent, $("contexto").textContent] = info[sede];
   $("saltos").replaceChildren();
   if (sede === "AZC") {
-    enlace("Paño 4", "AZC-215");
-    enlace("Paso peatonal", "AZC-208");
-    enlace("Árboles", "AZC-286");
+    enlace("Puerta 7", "AZC-439");
+    enlace("R", "AZC-385");
+    enlace("Paso a R", "AZC-378");
+    enlace("W", "AZC-376");
+    enlace("Hp", "AZC-283");
+    enlace("D", "AZC-043");
+    enlace("San Pablo · Puerta 2", "AZC-006");
+    enlace("Puerta 5 · Paño 4", "AZC-215");
     enlace("Motos", "AZC-023");
-    enlace("Guarnición", "AZC-167");
   } else {
     if (sede==="CUA") { enlace("Canchas", "CUA-154"); enlace("Descanso", "CUA-167"); }
     if (sede==="IZT") { enlace("Caseta 4", "IZT-244"); enlace("Vuelta", "IZT-246"); }
@@ -76,10 +88,14 @@ function dibujar() {
   const xs = sitio.map(p=>p[0]), ys = sitio.map(p=>p[1]);
   const cerca = ampliar && zona;
   const [x,y,u,v] = cerca ? zona.foco : [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const angulo = cotejo ? unidad.maps.angulo : 0;
+  const cos = Math.abs(Math.cos(angulo)), sen = Math.abs(Math.sin(angulo));
   const factor = cerca ? 0.35 : 0.94;
-  escala = factor * Math.min(w/(u-x), (h-60)/(v-y));
-  dx = (w-(x+u)*escala)/2; dy = (h+36-(v+y)*escala)/2;
-  ctx.translate(dx,dy); ctx.scale(escala,escala);
+  escala = factor * Math.min(w/((u-x)*cos+(v-y)*sen), (h-60)/((v-y)*cos+(u-x)*sen));
+  const t = new DOMMatrix().translate(w/2,(h+36)/2).rotate(angulo*180/Math.PI)
+    .scale(escala).translate(-(x+u)/2,-(y+v)/2);
+  aPlano = t.inverse();
+  ctx.transform(t.a,t.b,t.c,t.d,t.e,t.f);
   ctx.lineJoin = "round";
   trazar(unidad.sitio, "#d3e2d6", "#6b8c7d", 1.1);
   if (plano && imagen.naturalWidth) {
@@ -87,6 +103,7 @@ function dibujar() {
   } else {
     for (const [id,polys] of Object.entries(unidad.superficies))
       trazar(polys, id === "observado" ? "#f3dca2" : "#edbe6a", "#a78034", .65);
+    if (unidad.vialidad) trazar(unidad.vialidad.contornos, "#bca4eb", "#53317e", cerca ? 1.6 : 1);
     for (const polys of Object.values(unidad.edificios))
       trazar(polys, "#475867", "#ffffffc0", .8);
     if (cerca) {
@@ -114,7 +131,11 @@ function dibujar() {
       ctx.fillStyle = "#fafbf9b8"; ctx.fillRect(a,b,c-a,d-b);
       continue;
     }
-    const rosa = cambia(z) || z.autos_retirados_visor;
+    const rosa = !cotejo && (cambia(z) || z.autos_retirados_visor);
+    if (cotejo) {
+      ctx.fillStyle=colores[unidad.maps.fichas[z.id].estado]+"aa";
+      ctx.fillRect(a,b,c-a,d-b);
+    }
     if (rosa && !plano) { ctx.fillStyle = "#b0226438"; ctx.fillRect(a,b,c-a,d-b); }
     ctx.strokeStyle = rosa ? "#9a174d" : "#133b4a46";
     ctx.lineWidth = (rosa ? 1 : .5)/escala;
@@ -122,8 +143,12 @@ function dibujar() {
     if (cerca && !plano && (d-b)*escala > 45 && (c-a)*escala > 50) {
       ctx.font = "bold "+(11/escala)+"px system-ui";
       ctx.lineWidth = 3/escala; ctx.strokeStyle = "#fff"; ctx.fillStyle = "#324149";
-      ctx.strokeText(z.id.slice(-3), a+6/escala,b+16/escala);
-      ctx.fillText(z.id.slice(-3), a+6/escala,b+16/escala);
+      const [l,q,r,s]=z.foco;
+      ctx.save();
+      ctx.translate((l+r)/2,(q+s)/2); ctx.rotate(-angulo); ctx.textAlign="center";
+      ctx.strokeText(z.id.slice(-3),0,4/escala);
+      ctx.fillText(z.id.slice(-3),0,4/escala);
+      ctx.restore();
     }
   }
   ctx.restore();
@@ -132,12 +157,15 @@ function dibujar() {
     ctx.lineWidth = 5/escala; ctx.strokeStyle="#fff"; ctx.strokeRect(a,b,c-a,d-b);
     ctx.lineWidth = 2.8/escala; ctx.strokeStyle="#004fc2"; ctx.strokeRect(a,b,c-a,d-b);
     if (!cerca) {
-      const x=(a+c)/2;
+      ctx.save();
+      ctx.translate((a+c)/2,cotejo ? d : b); ctx.rotate(-angulo);
+      const x=0, y=0;
       ctx.fillStyle="#004fc2"; ctx.beginPath();
-      ctx.moveTo(x,b);ctx.lineTo(x-6/escala,b-10/escala);ctx.lineTo(x+6/escala,b-10/escala);ctx.fill();
-      ctx.fillRect(x-35/escala,b-30/escala,70/escala,21/escala);
+      ctx.moveTo(x,y);ctx.lineTo(x-6/escala,y-10/escala);ctx.lineTo(x+6/escala,y-10/escala);ctx.fill();
+      ctx.fillRect(x-35/escala,y-30/escala,70/escala,21/escala);
       ctx.fillStyle="white"; ctx.textAlign="center"; ctx.font="bold "+(12/escala)+"px system-ui";
-      ctx.fillText(zona.id,x,b-15/escala);
+      ctx.fillText(zona.id,x,y-15/escala);
+      ctx.restore();
     }
   }
 }
@@ -145,6 +173,29 @@ function notasUI() {
   const n = Object.values(notas).filter(s => s.trim()).length;
   $("guardado").textContent = !local ? "Solo en memoria. Descarga tus notas." : n ? n+" en este navegador" : "Guardado local";
   $("exportar").disabled = !n;
+}
+function evidencia(z) {
+  const panel = $("maps"), mapa = unidad.maps;
+  panel.replaceChildren();
+  if (!mapa) return;
+  const f = mapa.fichas[z.id], vista = mapa.vistas[f.vista];
+  const titulo = document.createElement("b"), nota = document.createElement("p");
+  panel.style.borderColor = colores[f.estado];
+  titulo.textContent = "Satélite · "+(f.estado==="Reubicar" ? "Revisar ubicación" : f.estado)+" · "+f.vista;
+  nota.textContent = f.rasgo+" ("+f.posicion+"). "+(f.detalle || vista.nota);
+  panel.append(titulo,nota);
+  function fuente(url, texto) {
+    const a = document.createElement("a");
+    a.href=url; a.textContent=texto; a.target="_blank"; a.rel="noopener noreferrer";
+    panel.append(a);
+  }
+  fuente(vista.url, "Ver en Google Maps ↗");
+  for (const id of f.apoyo.split(" ").filter(Boolean)) fuente(mapa.vistas[id].url,id+" ↗");
+  if (z.id==="AZC-439") {
+    fuente("https://www.google.com/maps/@?api=1&map_action=pano&pano=dASEi2bLGKoz7cKmA96ltQ&heading=56&pitch=0","Street View ↗");
+    fuente("azc/puerta-7.png","Maqueta");
+  }
+  fuente("maps-azc.md","Informe");
 }
 function ficha() {
   const z = zona;
@@ -158,6 +209,7 @@ function ficha() {
   $("lupa").textContent = ampliar && z ? "Ver unidad" : "Ampliar zona";
   dibujar();
   if (!z) return;
+  evidencia(z);
   const cambios = [z.contraste_px ? "2D" : "", z.cambio_3d ? "3D" : ""].filter(Boolean);
   if (z.autos_retirados_visor) cambios.push("visor");
   $("estado").textContent = cambios.length ? "Cambio en "+cambios.join(" · ") : "Sin cambios relevantes de plano o modelo";
@@ -173,6 +225,11 @@ function ficha() {
     b.textContent = nombre; p.append(b,texto); $("datos").append(p);
   }
   linea("Control específico",z.observaciones.join(" · "));
+  if (unidad.vialidad) {
+    const dentro = unidad.vialidad.en_pano_m2[z.id];
+    linea("Vialidad modelada", formato(unidad.vialidad.m2[z.id])+" m²"+
+      (dentro ? " · "+formato(dentro)+" m² ya incluidos en el firme del estacionamiento" : ""));
+  }
   linea("Edificios",z.edificios.join(" · "));
   linea("Estacionamiento",z.superficies.map(nombrePaño).join(" · "));
   if (z.asfalto_m2) linea("Firme modelado",formato(z.asfalto_m2)+" m² · "+formato(z.ruta_sobre_firme_m)+" m de ruta sobre el firme");
@@ -188,14 +245,21 @@ function ficha() {
 function buscar(id, mantener=false) {
   const k = id.slice(0,3);
   if (!sedes[k] || !sedes[k].zonas.some(z => z.id===id)) {
-    $("mensaje").textContent = "Usa un código como AZC-215 o un número de 1 a 500.";
+    $("mensaje").textContent = "Usa un código como AZC-439 o un número de 1 a 500.";
     return;
   }
   if (k!==sede) {
     sede=k; unidad=sedes[k]; imagen.src=unidad.plano; $("aviso").textContent="";
+    if (!unidad.maps && cotejo) cambiarModo("capas");
+    $("cotejo").hidden=!unidad.maps;
+    if (!unidad.maps && Object.hasOwn(colores,$("filtro").value)) $("filtro").value="todo";
+    for (const o of $("filtro").options) if (Object.hasOwn(colores,o.value)) o.hidden=o.disabled=!unidad.maps;
+    if (!unidad.vialidad && $("filtro").value === "vialidad") $("filtro").value = "todo";
+    $("leyendaVial").hidden = $("filtroVial").hidden = $("filtroVial").disabled = !unidad.vialidad;
     $("nombre").textContent=unidad.nombre; $("informe").href=unidad.nombre.toLowerCase()+".md";
     for (const b of $("sedes").children) marcar(b,b.dataset.sede===k);
     saltos();
+    cambiarModo(cotejo ? "cotejo" : plano ? "plano" : "capas");
   }
   lista=unidad.zonas.filter(filtros[$("filtro").value]);
   if (!mantener && !lista.some(z => z.id===id)) {
@@ -209,7 +273,11 @@ for (const [k,datos] of Object.entries(sedes)) {
   b.onclick=()=>{ampliar=false;buscar(principales[k],true);};
   $("sedes").append(b);
 }
-$("filtro").onchange=()=>buscar(zona?.id || sede+"-001",true);
+$("filtro").onchange=()=>{
+  if (Object.hasOwn(colores,$("filtro").value)) cambiarModo("cotejo");
+  else if ($("filtro").value==="vialidad") cambiarModo("capas");
+  buscar(zona?.id || sede+"-001",true);
+};
 $("ir").onsubmit=e=>{
   e.preventDefault(); const v=$("codigo").value.trim().toUpperCase();
   buscar(/^\d{1,3}$/.test(v) ? sede+"-"+v.padStart(3,"0") : v);
@@ -218,11 +286,19 @@ function mover(n) { if (lista.length) { zona=lista[(lista.indexOf(zona)+n+lista.
 $("ant").onclick=()=>mover(-1);
 $("sig").onclick=()=>mover(1);
 $("lupa").onclick=()=>{ ampliar=!ampliar; ficha(); };
-for (const id of ["capas","plano"]) $(id).onclick=()=>{
-  plano=id==="plano"; marcar($("capas"),!plano); marcar($("plano"),plano); dibujar();
+function cambiarModo(id) {
+  plano=id==="plano"; cotejo=id==="cotejo";
+  for (const k of ["capas","plano","cotejo"]) marcar($(k),k===id);
+  $("leyenda").hidden=cotejo; $("leyendaMaps").hidden=!cotejo;
+  if (sede==="AZC") $("contexto").textContent = cotejo ?
+    "Norte arriba. Selecciona una zona para abrir su vista en Google Maps. El color indica qué se pudo distinguir en el sector." :
+    plano ? "Compara los bordes del pavimento y el arbolado. Vuelve a Capas para seguir la calzada violeta." : info.AZC[1];
+}
+for (const id of ["capas","plano","cotejo"]) $(id).onclick=()=>{
+  cambiarModo(id); dibujar();
 };
 $("mapa").onclick=e=>{
-  const x=(e.offsetX-dx)/escala, y=(e.offsetY-dy)/escala;
+  const {x,y}=aPlano.transformPoint(new DOMPoint(e.offsetX,e.offsetY));
   const z=lista.find(({rect:[a,b,c,d]})=>x>=a&&x<c&&y>=b&&y<d);
   if (z) {zona=z; ficha();}
 };
@@ -242,4 +318,4 @@ imagen.onerror=()=>{$("aviso").textContent="Plano web no disponible. Abre el atl
 window.onhashchange=()=>buscar(location.hash.slice(1).toUpperCase());
 new ResizeObserver(dibujar).observe($("escena"));
 const inicio=location.hash.slice(1).toUpperCase();
-buscar(sedes[inicio.slice(0,3)]?.zonas.some(z=>z.id===inicio) ? inicio : "AZC-215");
+buscar(sedes[inicio.slice(0,3)]?.zonas.some(z=>z.id===inicio) ? inicio : principales.AZC);

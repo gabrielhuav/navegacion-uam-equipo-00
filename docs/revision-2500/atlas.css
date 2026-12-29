@@ -28,6 +28,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .leyenda{flex-wrap:wrap;list-style:none;font-size:13px;margin:0;padding:14px 20px;gap:10px 19px}
 li:before{content:"";display:inline-block;vertical-align:middle;background:var(--color);border-radius:3px;width:12px;height:12px;margin-right:6px}
 .obra{--color:#475867}.piso{--color:#edbe6a}.ruta{--color:#007970}.ruta:before{height:4px}.dif{--color:#b02264}.aqui{--color:#004fc2}.aqui:before{background:white;border:2px solid var(--color);height:9px;width:9px}
+#leyendaVial:before{--color:#bca4eb;box-shadow:inset 0 0 0 1px #53317e}
 .guia{background:#f9f7f6;padding:14px 18px;margin:0 15px 15px;border-color:#ede6e4}
 .guia p{font-size:14px;margin:3px 0 9px}.saltos{gap:7px;flex-wrap:wrap}.saltos button,.pie button{color:var(--vino);padding:5px 9px;font-size:13px;font-weight:600}
 aside{padding:19px;align-self:start}
@@ -45,3 +46,9 @@ footer{padding:18px 2px;flex-wrap:wrap}a{color:var(--vino)}footer div{flex-wrap:
 @media(max-width:880px){.paneles{grid-template-columns:100%}#datos{max-height:none}.linea{height:57px}.encabezado{font-size:0;gap:0}.encabezado span{font-size:12px}.marca{font-size:17px;gap:6px}nav{margin:10px 0}nav button{padding:8px 13px}.barra{padding:13px 16px;gap:8px}#escena{min-height:360px}.leyenda{padding:10px 14px}.guia{margin:0 10px 10px;padding:10px 12px}aside{padding:15px}h1{font-size:22px}.paneles{gap:12px}}
 @media(max-width:400px){form label{display:none}.guia p{font-size:13px}.modo button{padding:6px 8px}}
 @media(max-width:640px){nav{flex-wrap:wrap;gap:3px 2px}nav button{padding:6px 11px;font-size:14px}#filtro{max-width:205px}.barra label{display:flex;align-items:center}.encabezado span{white-space:nowrap}}
+[hidden]{display:none!important}
+.visible{--color:#299b82}.parcial{--color:#eca33a}.borde{--color:#b9325d}
+#maps:not(:empty){font-size:13px;margin:0 0 12px;padding:10px 12px;border-left:4px solid;border-radius:6px;background:#f6f7f5}
+#maps p{margin:4px 0 6px}
+#maps a{display:inline-block;margin-right:10px;font-weight:600;text-underline-offset:3px}
+@media(max-width:480px){#lupa{top:auto;bottom:10px}.modo{font-size:12px}.modo button{padding:6px 9px}}

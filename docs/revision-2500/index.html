@@ -16,15 +16,16 @@
 <section class="principal" aria-label="Mapa de la revisión">
 <div class="barra">
   <div><h1 id="nombre"></h1><div id="total"></div></div>
-  <label>Mostrar <select id="filtro"><option value="todo">Todas las zonas</option><option value="cambio">Cambios 2D o 3D</option><option value="controles">Con observaciones</option><option value="visor">Autos en IZT y XOC</option><option value="parking">Estacionamiento</option><option value="firme">Ruta sobre firme</option><option value="sin">Sin referencia previa</option><option value="notas">Con notas</option></select></label>
+  <label>Mostrar <select id="filtro"><option value="todo">Todas las zonas</option><option value="cambio">Cambios 2D o 3D</option><option value="controles">Con observaciones</option><option value="visor">Autos en IZT y XOC</option><option value="parking">Estacionamiento</option><option id="filtroVial" value="vialidad">Vialidad</option><option value="firme">Ruta sobre firme</option><option value="sin">Sin referencia previa</option><option value="notas">Con notas</option></select></label>
 </div>
 <div id="escena">
   <canvas id="mapa" aria-label="Selecciona una zona del mapa o usa el buscador y las flechas de la ficha"></canvas>
-  <div class="modo"><button id="capas" aria-pressed="true">Capas</button><button id="plano" aria-pressed="false">Plano web</button></div>
+  <div class="modo"><button id="capas" aria-pressed="true">Capas</button><button id="plano" aria-pressed="false">Plano web</button><button id="cotejo" aria-pressed="false" title="Contraste visual por zonas con norte arriba" hidden>Cotejo ↑ N</button></div>
   <button id="lupa" aria-pressed="false">Ampliar zona</button>
   <span id="aviso" role="status"></span>
 </div>
-<ul class="leyenda"><li class="obra">Edificio</li><li class="piso">Estacionamiento</li><li class="ruta">Ruta</li><li class="dif">Cambio</li><li class="aqui">Selección</li></ul>
+<ul class="leyenda" id="leyenda"><li class="obra">Edificio</li><li class="piso">Estacionamiento</li><li id="leyendaVial">Vialidad</li><li class="ruta">Ruta</li><li class="dif">Cambio</li><li class="aqui">Selección</li></ul>
+<ul class="leyenda" id="leyendaMaps" hidden><li class="visible">Rasgo visible</li><li class="parcial">Vista parcial</li><li class="borde">Revisar ubicación</li><li class="aqui">Selección</li></ul>
 <div class="guia"><b id="pendiente"></b><p id="contexto"></p><div class="saltos" id="saltos"></div></div>
 </section>
 <aside>
@@ -36,6 +37,7 @@
 <div id="detalle">
 <div id="estado"></div>
 <div class="ficha" id="ficha"></div>
+<div id="maps"></div>
 <div id="datos"></div>
 <label for="nota" id="etiqueta">Tu observación</label>
 <textarea id="nota" placeholder="Ej. Faltan motos junto a la entrada…" rows="3"></textarea>

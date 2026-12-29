@@ -66,20 +66,26 @@ marcado = np.array(Image.open(campus / "plano_2d.png").convert("RGBA"))
 assert plano.shape == marcado.shape == (640, 1560, 4)
 assert np.any(marcado != plano)
 if "--contrastar" in sys.argv:
-    def anterior(archivo):
-        datos = subprocess.check_output(["git", "show", "49b030d:campus/" + archivo], cwd=ROOT)
+    def anterior(revision, archivo):
+        datos = subprocess.check_output(["git", "show", revision + ":campus/" + archivo], cwd=ROOT)
         return np.array(Image.open(io.BytesIO(datos)).convert("RGBA"))
 
-    limpio_antes, marca_antes = anterior("plano_2d_sin_marca.png"), anterior("plano_2d.png")
-    marca = np.any(limpio_antes != marca_antes, axis=2)
-    assert np.array_equal(marcado[marca], marca_antes[marca])
-    for antes, ahora in [(limpio_antes, plano), (marca_antes, marcado)]:
-        assert np.array_equal(antes[:, :, 3], ahora[:, :, 3])
-        cambio = np.any(antes != ahora, axis=2)
-        areas = [(54, 251, 133, 298), (54, 304, 82, 335), (136, 467, 204, 478)]
-        totales = [int(cambio[y:v, x:u].sum()) for x, y, u, v in areas]
-        assert min(totales) > 0 and sum(totales) == cambio.sum()
-        print("Píxeles cambiados en las tres reservas", totales, sum(totales))
+    def verificar_cambio(revision, etiqueta, areas, salidas):
+        originales = [anterior(revision, nombre) for nombre in ("plano_2d_sin_marca.png", "plano_2d.png")]
+        marca = np.any(originales[0] != originales[1], axis=2)
+        assert np.array_equal(salidas[1][marca], originales[1][marca])
+        for antes, ahora in zip(originales, salidas):
+            assert np.array_equal(antes[:, :, 3], ahora[:, :, 3])
+            cambio = np.any(antes != ahora, axis=2)
+            totales = [int(cambio[y:v, x:u].sum()) for x, y, u, v in areas]
+            assert min(totales) > 0 and sum(totales) == cambio.sum()
+            print("Píxeles cambiados en", etiqueta, totales, sum(totales))
+        return originales
+
+    previos = verificar_cambio("21e52d0", "Puerta 7 (vialidad y vanos)",
+                               [(1009, 139, 1293, 169), (1296, 145, 1322, 164)], (plano, marcado))
+    verificar_cambio("49b030d", "las tres reservas",
+                     [(54, 251, 133, 298), (54, 304, 82, 335), (136, 467, 204, 478)], previos)
 for nombre, cantidad in [("Cajon_moto", 93), ("Bahia_camion_foraneo", 6), ("Bahia_autobuses_UAM", 4)]:
     piezas = por_nombre[nombre]
     assert len(piezas) == cantidad

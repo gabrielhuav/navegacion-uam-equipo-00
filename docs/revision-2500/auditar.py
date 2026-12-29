@@ -1,17 +1,20 @@
 """Revisión reproducible de 500 zonas por unidad, sin alterar la cartografía."""
 import argparse
+import ast
 import csv
 import io
 import json
+import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-from shapely import STRtree
+from shapely import STRtree, set_precision
 from shapely.geometry import LineString, Polygon, box, mapping
 from shapely.ops import unary_union
 
 from malla import ROOT, SEDES, carpeta, leer, malla, marco, proyeccion
+from contraste import contraste
 from modelo import BASE, Indice, anterior, comparar_planos, huella, revisar_glb
 
 DESTINO = Path(__file__).resolve().parent
@@ -46,6 +49,46 @@ def contornos(poligono):
     geo = mapping(poligono.simplify(.05, preserve_topology=True))
     piezas = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
     return [[[[round(x, 2), round(y, 2)] for x, y in anillo] for anillo in pieza] for pieza in piezas]
+
+
+def vialidad_azc(data, calzada, firme, rects, reservas):
+    """Separa las mallas de calzada y la parte de los paños que sirve de carril."""
+    # El generador de AZC dibuja primero los paños. Si un carril cae sobre ellos
+    # no duplica el pavimento. Recorta únicamente Asfalto del GLB con los mismos
+    # polígonos de circulación de app.js, sin extrapolar a partir de las rayas.
+    fuente = (carpeta("AZC") / "app.js").read_text(encoding="utf-8")
+
+    def literal(nombre):
+        patron = rf"\bconst\s+{nombre}\s*=\s*(\[[\d.,\s\[\]]+\])\s*;"
+        dato = re.search(patron, fuente)
+        if not dato:
+            raise ValueError(f"Revisar el trazado de {nombre} en campus/app.js")
+        return ast.literal_eval(dato.group(1))
+
+    _, croquis = proyeccion(data)
+    ppm = marco(data)["pxPorMetro"]
+    franjas = [box(*croquis(r[:2]), *croquis(r[2:]))
+               for r in data["driveAisles"] + literal("parkingRoadRects")]
+    for nombre in ("llegadaVehicularV1", "llegadaVehicularV2"):
+        franjas.extend(Polygon([croquis(p) for p in tramo]) for tramo in literal(nombre))
+    secciones = literal("seccionesV3")
+    for (x, a, b), (u, c, d) in zip(secciones, secciones[1:]):
+        franjas.append(Polygon([croquis(p) for p in ((x,a),(u,c),(u,d),(x,b))]))
+    compartido = firme.intersection(unary_union(franjas)).difference(calzada)
+    # No contar como carril las bases de casetas, bordillos ni la isleta de V3.
+    compartido = compartido.difference(reservas)
+    total = calzada.difference(reservas).union(compartido)
+    assert calzada.area > 0 and compartido.area > 0 and total.is_valid
+    areas, en_pano = {}, {}
+    for codigo, limites in rects.items():
+        celda = box(*limites)
+        areas[codigo] = celda.intersection(total).area / ppm**2
+        en_pano[codigo] = round(celda.intersection(compartido).area / ppm**2, 2)
+    assert abs(sum(areas.values()) - total.area / ppm**2) < 1e-5
+    # El redondeo del dibujo une las costuras de precisión simple del GLB.
+    # Las mediciones de arriba conservan la geometría original.
+    return dict(contornos=contornos(set_precision(total, .001)),
+                m2={k: round(v, 2) for k, v in areas.items()}, en_pano_m2=en_pano)
 
 
 def agregar_controles(codigo, zonas):
@@ -192,6 +235,8 @@ def auditar(codigo, nombre):
                  edificios={k: contornos(p) for k, p in edificios.items()},
                  superficies={k: contornos(p) for k, p in superficies.items()},
                  red=segmentos, destinos=destinos, marcas=marcas, zonas=zonas)
+    if codigo == "AZC":
+        atlas["vialidad"] = vialidad_azc(data, modelo["vialidad"], firme, rects, modelo["reservas_viales"])
     return resumen, atlas
 
 
@@ -206,14 +251,17 @@ def tabla(zonas):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--escribir", action="store_true", help="actualizar los tres resultados de la revisión")
+    parser.add_argument("--escribir", action="store_true", help="actualizar los resultados de la revisión")
     args = parser.parse_args()
     resumen, atlas = {}, {}
     for k, nombre in SEDES.items():
         resumen[k], atlas[k] = auditar(k, nombre)
     zonas = [z for sede in atlas.values() for z in sede["zonas"]]
     assert len(set(z["id"] for z in zonas)) == 2500
+    atlas["AZC"]["maps"], fichas = contraste(leer(carpeta("AZC") / "georreferencia.json"),
+                                             malla("AZC")[0], atlas["AZC"]["zonas"])
     salidas = {
+        "azc/maps.csv": tabla(fichas),
         "zonas.csv": tabla(zonas),
         "datos.js": "window.REVISION=" + json.dumps(atlas, ensure_ascii=False, separators=(",", ":")) + ";\n",
         "resumen.json": json.dumps(dict(base=BASE, unidades=resumen), ensure_ascii=False, indent=2) + "\n",

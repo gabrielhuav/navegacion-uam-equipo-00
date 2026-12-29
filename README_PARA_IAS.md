@@ -17,6 +17,16 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 
 Trabaja en una rama del clon existente. Antes de modificar mapas o integración lee la [memoria de campus](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/MEMORIA_COMPARTIDA_CAMPUS.md), [campus/README.md](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus/README.md) y la guía de la unidad. La carpeta de Descargas es una réplica. Los documentos fechados describen el estado que se probó entonces.
 
+## Piloto de contraste visual · solo Azcapotzalco
+
+Sigue la [metodología de campus](campus/METODOLOGIA_MEJORA_IA.md). Las otras cuatro unidades quedan en espera para esta ronda.
+
+1. Abre [AZC-439 · Ferrocarriles y Puerta 7](docs/revision-2500/index.html#AZC-439) en el atlas local. Identifica los sectores contiguos y los elementos que cruzan sus límites. Las 500 zonas de AZC son una división del predio. La revisión automática previa no acredita 500 consultas visuales.
+2. Abre Google Maps en Edge y coteja el mapa base y la vista satelital. Busca Street View y fotos disponibles. Registra por ID qué viste, enlace, fecha de consulta, fecha de captura si consta, incertidumbres y lo que quedó oculto. Separa las indicaciones de Gabriel, los antecedentes y las mediciones en sitio.
+3. Sigue la conexión de ida y vuelta. Contrasta el plano, el 3D y la app móvil. Deja resultados y pendientes en el [registro del piloto](docs/revision-2500/maps-azc.md). No deduzcas aforos, horarios ni coordenadas precisas a partir de fotos.
+
+**Resultado del 28 de diciembre de 2026.** En Edge se revisaron 135 encuadres satelitales con el acercamiento máximo y panoramas seleccionados. En **Cotejo ↑ N** hay 310 zonas con un rasgo visible, 164 parciales y 26 para revisar la ubicación. [Fichas con enlaces](docs/revision-2500/azc/maps.csv). Gabriel confirma el doble sentido de la calzada desde Puerta 7. Los pasillos entre hileras tienen sus propias flechas. En las tomas de Hanói de 2024 y 2026 aparece un paso central señalizado entre dos portones. Se representa en la maqueta y se mantiene V3 fuera del grafo peatonal hasta comprobar su operación y enlace interior.
+
 ## Datos y componentes
 
 - Los cinco originales viven en `campus/` para Azcapotzalco y `campus-{cuajimalpa,iztapalapa,lerma,xochimilco}/`. Cada `RUTAS.md` documenta sus referencias y límites. Preserva IDs, encuadre, tamaño del PNG y georreferencia. Si cambia geometría regenera juntos el plano y el GLB con sus dos variantes. Si solo cambia la red, conserva el plano y el GLB.
@@ -47,7 +57,7 @@ En una Mac puedes ejecutar `app-kmp/herramientas/mantener-mac-activa.sh 300` dur
 
 1. Verifica los recorridos en los planteles y registra obstáculos y accesos reales. Actualiza la memoria con la evidencia y los pendientes.
 2. El 28 de diciembre de 2026 las dos [fichas públicas de México](docs/tiendas/README.md) muestran **0.6.2**. Son [iOS (22)](docs/publicacion/0.6.2/PUBLICACION.md) y [Android (14)](docs/publicacion/0.6.2/ANDROID.md) según los registros de entrega. Google Play sigue limitado a México según la última configuración comprobada. Mantén el equipo de firma, el identificador y el PR #24 abierto. TestFlight sigue pendiente de autorización.
-3. La [revisión técnica](docs/revision-2500/README.md) divide cada predio en 500 zonas. Usa el atlas local y el CSV de esta revisión. Los códigos de la auditoría anterior tienen otra geometría. En Azcapotzalco confirma con Gabriel las filas, el sentido del estacionamiento y el paso peatonal junto a Puerta 5, empezando en AZC-215. Conserva las isletas, accesos y cajones verificados. No deduzcas aforo a partir de los coches decorativos.
+3. La [revisión técnica](docs/revision-2500/README.md) divide cada predio en 500 zonas. Usa el atlas local y el CSV de esta revisión. Los códigos de la auditoría anterior tienen otra geometría. En [AZC-215, junto a Puerta 5](docs/revision-2500/index.html#AZC-215), queda por confirmar con Gabriel la disposición de las filas y el paso peatonal. Conserva las isletas, accesos y cajones verificados.
 4. Por indicación de Gabriel, las marcas repetidas se mantienen solo en la web. En las apps KMP de App Store y Google Play, tanto en instalaciones nuevas como en actualizaciones, cargar los PNG y GLB sin marca desde el primer cuadro. Mostrar una sola leyenda `copyright @gabrielhuav` junto a © OpenStreetMap contributors o al crédito del fondo elegido. Conservar el enlace y los proveedores de cada servicio. Este cambio es posterior a la versión publicada. Verifica en Xcode, iPhone y iPad antes del próximo envío. Revisa también las [licencias pendientes](docs/publicacion/0.6.2/REVISION_ANDROID.md).
 
 [Mapas públicos](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) · [Atlas de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Atlas visual histórico](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)

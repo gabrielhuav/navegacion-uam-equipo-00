@@ -26,27 +26,27 @@
       "zonas_con_firme": 163,
       "zonas_con_ruta": 205,
       "zonas_con_referencia": 67,
-      "zonas_con_cambio_2d": 15,
-      "zonas_con_cambio_2d_o_3d": 15,
+      "zonas_con_cambio_2d": 27,
+      "zonas_con_cambio_2d_o_3d": 30,
       "png": {
         "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
-        "actual": "9ab2d61b21c3cb160356ed2a4a3a2ed5fe84377ee78377c789bfdf1297efab6e",
-        "pixeles": 841,
-        "contraste": 841,
+        "actual": "2e9a22bf5e5cabac7923ae21c9efcea390c8ad9db45d596de4abd4cdf32175fe",
+        "pixeles": 2612,
+        "contraste": 2569,
         "alfa": 0
       },
       "png_web": {
         "antes": "23c9ffdb28233ad1ed772142d204ebdab6a362229a766e2df21b53dbe7edda3a",
-        "actual": "96beb04e12f2fac8d64ce159d25ca324e0d9298d5b86949da540e35e61cffe27",
-        "pixeles": 693,
-        "contraste": 693,
+        "actual": "ed1bd1a1dee949accd44aa42359f95525992dfde380364de440fe51309e342b6",
+        "pixeles": 2061,
+        "contraste": 2033,
         "alfa": 0
       },
       "glb": {
         "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "actual": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "zonas": 0,
-        "triangulos": 622557,
+        "actual": "a37e6632ac9c223542d89d069c131ee90f2a33df7a0a0b5260cb10bd0d3985d4",
+        "zonas": 14,
+        "triangulos": 622924,
         "fuera": 0
       }
     },

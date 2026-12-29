@@ -30,7 +30,7 @@
 
 [Resultados por unidad](docs/revision-2500/README.md) · [Estacionamientos de Azcapotzalco](docs/revision-2500/azcapotzalco.md) · [CSV completo](docs/revision-2500/zonas.csv)
 
-Abre [el atlas local](docs/revision-2500/index.html) en un navegador desde el repositorio. Incluye 500 zonas por unidad, la red peatonal y los cambios del plano y la maqueta. Para señalar las filas que faltan junto a Puerta 5, empieza en **AZC-215** y guarda tus notas por zona. Esta revisión corresponde al desarrollo posterior a la 0.6.2.
+Abre [el atlas local en Puerta 7](docs/revision-2500/index.html#AZC-439) y sigue la calzada violeta hasta San Pablo. En Azcapotzalco, **Cotejo ↑ N** orienta el plano como Google Maps y distingue los rasgos visibles, las vistas parciales y los bordes pendientes. Consulta [las 500 fichas y sus fuentes](docs/revision-2500/maps-azc.md). Para señalar filas junto a Puerta 5 usa **AZC-215**. Esta revisión corresponde al desarrollo posterior a la 0.6.2.
 
 ## Android 0.6.2 · rutas en las cinco unidades
 

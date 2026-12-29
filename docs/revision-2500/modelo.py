@@ -18,6 +18,14 @@ sys.path.insert(0, str(ROOT / "campus/validacion"))
 from auditar_estacionamientos import accessor_values, local_matrix
 
 BASE = "49b030d48c3054dd788e819d9f6f8b8c2d3e61ff"
+CALZADA_AZC = frozenset(("Carril_vial_conexion", "Carril_vial_conexion_V1",
+                          "Carril_estacionamientos_conectados", "Vado_vehicular_V2",
+                          "Continuidad_vehicular_Puerta_7"))
+# Las superficies quedan bajo estas piezas fijas en la maqueta. Se separan
+# para descontarlas una sola vez después de incorporar el firme compartido.
+RESERVAS_AZC = frozenset(("Isleta_central_V3", "Guarnicion_amarilla_V3", "Plinto_caseta_V3",
+                          "Plinto_caseta_Puerta_2", "Guarnicion_empalme_sur",
+                          "Retorno_guarnicion_empalme_sur"))
 
 
 def anterior(path):
@@ -85,7 +93,9 @@ def glb(raw, data, ids, recoger):
     # Se preservan las instancias por separado, aplicando toda la cadena de transformaciones.
     caras = {}
     puntos, capa = [], defaultdict(list)
-    marcas = []
+    marcas, vialidad, reservas = [], [], []
+    calzada = CALZADA_AZC if "unit" not in data else frozenset()
+    piezas_fijas = RESERVAS_AZC if "unit" not in data else frozenset()
 
     def visita(i, padre, sector):
         nodo = g["nodes"][i]
@@ -114,13 +124,19 @@ def glb(raw, data, ids, recoger):
                 suelo = nombre == "Suelo_observado_estacionamiento"
                 firme = (nombre == "Asfalto" and sector) or (
                     sector == "patio_norte" and nombre in ("Patio_norte_concreto", "Pano_norte_este", "Pano_norte_sur_auxiliar"))
-                if suelo or firme:
+                if suelo or firme or nombre in calzada or nombre in piezas_fijas:
+                    if nombre in calzada:
+                        destino = vialidad
+                    elif nombre in piezas_fijas:
+                        destino = reservas
+                    else:
+                        destino = capa["observado" if suelo else sector]
                     p = triangles @ world[:3, :3].T + world[:3, 3]
                     p = (p[:, :, [0, 2]] - [m["xMin"], m["zMin"]]) * m["pxPorMetro"]
                     for t in p:
                         poly = Polygon(t)
                         if poly.area > 1e-5:
-                            capa["observado" if suelo else sector].append(poly)
+                            destino.append(poly)
                 if nombre in ("Cajón", "Cajon_moto", "Tope_cajon"):
                     x, z = (xyz.min(axis=0) + xyz.max(axis=0))[[0, 2]] / 2
                     marcas.append([round((x-m["xMin"])*m["pxPorMetro"], 3),
@@ -140,7 +156,8 @@ def glb(raw, data, ids, recoger):
     contados = np.bincount(k[orden], minlength=500)
     huellas = [huella(parte.tobytes()) for parte in np.split(cm[orden], contados.cumsum()[:-1])]
     return dict(caras=contados, firmas=huellas, fuera=int((k < 0).sum()), marcas=marcas,
-                parking={clave: unary_union(polys) for clave, polys in capa.items()})
+                parking={clave: unary_union(polys) for clave, polys in capa.items()},
+                vialidad=unary_union(vialidad), reservas_viales=unary_union(reservas))
 
 
 def revisar_glb(path, data, ids):

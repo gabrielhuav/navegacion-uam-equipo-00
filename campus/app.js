@@ -1222,6 +1222,14 @@ function jacaranda(px,py,index){
 }
 function tree(px,py,size=1,palm=false,elevation=0){
  const id='tree_'+px+'_'+py,edit=data.elementEdits?.[id];
+ // Conservar el ID de la semilla al retirar los fustes decorativos del
+ // colector de Hanoi y del margen de n48–n49, junto a W y el gimnasio.
+ if(px>=1174&&px<1470&&py>217&&py<=242){
+  if(px<1428)py=px<1300?214:215;
+  else py=218.5;
+ }
+ // Despejar la orilla del giro hacia la cancha al entrar por V3.
+ if(px===1494&&py<230)px+=6;
  const xCroquis=px+(edit?.offsetX||0)/S(),zCroquis=py+(edit?.offsetZ||0)/S();
  if(!edit&&(bloqueaArboladoEnAccesos(detallesAccesos?.userData.reservasArbolado||[],X(xCroquis),Z(zCroquis))
    ||bloqueaArboladoEnAccesos(reservasArboladoCultural,X(xCroquis),Z(zCroquis))))return;
@@ -1450,9 +1458,10 @@ function generate(){
  for(const [i,r] of data.parking.entries())parkingArea(r,'parking_'+i,'Estacionamiento '+(i+1));
  for(const [i,p] of (data.extraParking||[]).entries())parkingArea(p.rect,p.id,'Estacionamiento nuevo '+(i+1));
  vialidadEstacionamientos();
+ completarVadoV3(detallesPonente.userData.vanos.find(v=>v.id==='V3'));
  for(const gate of data.gates){
   const vehicular=gate.type==='vehicle';
-  const puertas={V1:'Puerta 2',V2:'Puerta 5 · Vehicular',P1:'Puerta 4',P2:'Puerta 5',P3:'Puerta 6',V3:'Puerta 7 · Vehicular'};
+  const puertas={V1:'Puerta 2',V2:'Puerta 5 · Vehicular',P1:'Puerta 4',P2:'Puerta 5',P3:'Puerta 6',V3:'Puerta 7'};
   label(puertas[gate.id]||(vehicular?'Auto':'Peatón'),X(gate.x),5,Z(gate.y),gate.type);
  }
  let seed=1729;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -1763,7 +1772,76 @@ function registerEditable(id,title,kind,node,size){
 // Las reservas son visuales/conservadoras: no son un levantamiento ni certifican accesibilidad.
 let parkingObstaclesCache=null;
 // V2 es la entrada vehicular de la Puerta 5: el carril meridional sale a San Pablo por llegadaVehicularV2.
-const parkingRoadRects=[[1114,193,1134,242],[1120,224,1488,242],[1289,240,1307,338],[80,618,640,636]];
+const parkingRoadRects=[[1114,193,1134,242],[1289,231,1307,338],[80,618,640,636]];
+// Secciones aproximadas del colector de doble sentido de Puerta 7.
+// X, orilla hacia Hanoi, orilla hacia los edificios, en px del croquis.
+// Frente a R la calzada se desplaza antes del testero para que el recorte
+// del gimnasio no se lleve un carril entero. El cruce a R queda enrasado.
+const seccionesV3=[
+ [1120,224,242],[1239,224,242],[1251,223.5,240.5],[1280,221.15,234.15],
+ [1292,220.65,232.65],[1430,220.65,232.65],[1442,221.15,234.15],
+ [1462,223.5,240.5],[1474,224,242],[1488,224,242]
+];
+function calzadaV3(){
+ return seccionesV3.slice(1).map(([x1,a1,b1],i)=>{
+  const [x0,a0,b0]=seccionesV3[i];
+  return [[x0,a0],[x1,a1],[x1,b1],[x0,b0]].map(([x,z])=>({x:X(x),z:Z(z)}));
+ });
+}
+function ejeV3(x){
+ const i=seccionesV3.findIndex(([px])=>px>=x);
+ const [x0,a0,b0]=seccionesV3[i-1],[x1,a1,b1]=seccionesV3[i];
+ return (a0+b0+(a1+b1-a0-b0)*(x-x0)/(x1-x0))/2;
+}
+// Hanói, julio de 2024 y mayo de 2026. Las dos hojas abren hacia el
+// interior. El postigo central es una referencia visual, sin nodo de ruta.
+// El marco local sigue las jambas existentes, no altera la barda ni la red.
+function completarVadoV3(vano){
+ const padre=world.getObjectByName('Vialidad_y_accesos_estacionamiento');
+ if(!vano||!padre)return;
+ const [[ax,az],[bx,bz]]=vano.extremosXZ,ancho=Math.hypot(bx-ax,bz-az);
+ const cx=(ax+bx)/2,cz=(az+bz)/2,ux=(bx-ax)/ancho,uz=(bz-az)/ancho;
+ const local=(u,v)=>({x:cx+ux*u-uz*v,z:cz+uz*u+ux*v});
+ const control=new THREE.Group();control.name='Control_acceso_V3';
+ control.userData={acceso:'V3',aproximado:true,referencia:'Hanói · julio 2024 y mayo 2026',pasoPeatonalEnRed:false};
+ padre.add(control);
+ // Completar únicamente los flancos de la rampa hacia la caseta y el
+ // retorno curvo hacia Q. La base conserva su rasante y el vano completo.
+ const ala=ancho/2-.07;
+ const contorno=[local(-ala,.08),local(ala,.08),local(ala,2.9),
+  local(3.60,4.4),local(3.60,5.95),local(3.35,7.54),local(2.74,8.95),
+  local(1.77,10.10),local(.44,11.03),local(-1.10,11.50),
+  local(-2.20,11.50),local(-2.20,4.65),local(-ala,4.28)];
+ const dibujo=parkingPainter(control),sitio=parkingObstacles();
+ // El encuentro con la calle se ve en la maqueta. Al exportar el plano
+ // se conserva el alfa de la huella original, como en las demás entradas.
+ dibujo.pavement('Carril_vial_conexion',[local(-ala,-1.5),local(ala,-1.5),local(ala,.08),local(-ala,.08)],sitio,[]);
+ for(const bordeExterior of control.children)bordeExterior.userData.fueraDelPredio=true;
+ const caras=THREE.ShapeUtils.triangulateShape(contorno.map(({x,z})=>new THREE.Vector2(x,z)),[]);
+ for(const cara of caras)dibujo.pavement('Carril_vial_conexion',cara.map(i=>contorno[i]),sitio,[]);
+ const acceso=new THREE.Group();acceso.name='Tres_vanos_V3';acceso.position.set(cx,0,cz);
+ acceso.rotation.y=-Math.atan2(uz,ux);control.add(acceso);
+ const rojo='#a33838',borde='#732d2b',amarillo='#e9ba40';
+ box(acceso,'Isleta_central_V3',0,.348,1.415,1.06,.084,2.67,'#c7c3b2');
+ for(const lado of [-1,1]){
+  box(acceso,'Guarnicion_amarilla_V3',lado*.53,.39,1.415,.10,.168,2.67,amarillo);
+  box(acceso,'Poste_central_V3',lado*.53,1.445,.16,.10,2.11,.13,borde);
+  const u=lado*(ancho/2-.12);
+  box(acceso,'Hoja_abierta_V3',u,1.34,1.5,.08,1.92,2.76,rojo);
+  for(const v of [.16,1.5,2.84])box(acceso,'Montante_porton_V3',u,1.34,v,.10,1.98,.08,borde);
+  for(const y of [.43,1.23,2.26])box(acceso,'Travesano_porton_V3',u,y,1.5,.10,.075,2.73,borde);
+ }
+ box(acceso,'Dintel_postigo_V3',0,2.51,.16,1.16,.10,.15,borde);
+ const cartel=document.createElement('canvas');cartel.width=512;cartel.height=192;
+ const ctx=cartel.getContext('2d');
+ ctx.fillStyle='#fcfaf1';ctx.fillRect(0,0,512,192);
+ ctx.fillStyle=borde;ctx.textAlign='center';ctx.font='bold 78px sans-serif';
+ ctx.fillText('Entrada',256,80);ctx.fillText('peatonal',256,166);
+ const textura=new THREE.CanvasTexture(cartel);textura.colorSpace=THREE.SRGBColorSpace;
+ const aviso=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.435),new THREE.MeshStandardMaterial({map:textura}));
+ aviso.name='Aviso_entrada_peatonal_V3';aviso.rotation.y=Math.PI;aviso.position.set(0,2.66,.075);
+ aviso.userData.disposeMaterial=true;acceso.add(aviso);
+}
 const parkingAsphalt='#565c59', parkingAsphaltY=.306;
 // Entre W, P y R no hay estacionamiento: es una jardinera corrida, bordeada al norte por el camino de cemento que llega a HP.
 const jardineraWPR=[1187,338,1427,372.1];
@@ -1797,7 +1875,7 @@ function parkingObstacles(){
  const hard=[...gardens,...pavimentosPeatonales,...data.paths.map(r=>parkingWorldRect(r))],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)}))),entradaV2=llegadaVehicularV2.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
  // Nada del estacionamiento se dibuja fuera de la barda sur: parking_1 rebasaba el lindero oblicuo del predio.
  {const [a,b]=data.site,m=(b[1]-a[1])/(b[0]-a[0]),yDe=x=>a[1]+(x-a[0])*m+2;hard.push([[40,yDe(40)],[1600,yDe(1600)],[1600,40],[40,40]].map(([x,z])=>({x:X(x),z:Z(z)})));}
- const roads=[...(data.driveAisles||[]),...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(entradaV1,entradaV2,Object.values(bahiasSinCajones).map(r=>parkingWorldRect(r)));
+ const roads=[...(data.driveAisles||[]),...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(calzadaV3(),entradaV1,entradaV2,Object.values(bahiasSinCajones).map(r=>parkingWorldRect(r)));
  for(const b of data.buildings){
   const node=buildingGroups.get(b.id),own=[];if(!node)continue;
   for(const r of b.rects){const diagonal=b.diamond?Math.SQRT1_2:1;
@@ -1975,6 +2053,7 @@ function vialidadEstacionamientos(){
  const dashCol='#d8bc62',curb='#c8c5b5',lineCol='#e8e3d3',physical=[...site.hard,...site.pedestrian],laneExcluded=[...site.hard,...site.pedestrianOutsideCrossings];
  const rect=(name,r,y,h,color,blocked=physical)=>draw.draw(name,X((r[0]+r[2])/2),y,Z((r[1]+r[3])/2),(r[2]-r[0])*S(),h,(r[3]-r[1])*S(),color,blocked);
  for(const r of data.driveAisles||[])draw.pavement('Carril_estacionamientos_conectados',parkingWorldRect(r),site,site.hard);
+ for(const tramo of calzadaV3())draw.pavement('Carril_vial_conexion',tramo,site,site.hard);
  for(const r of parkingRoadRects)draw.pavement('Carril_vial_conexion',parkingWorldRect(r),site,site.hard);
  for(const tramo of site.entradaV1)draw.pavement('Carril_vial_conexion_V1',tramo,site,site.hard);
  // La cara superior de Av. San Pablo está en .07. Reparte el desnivel hasta
@@ -1999,17 +2078,26 @@ function vialidadEstacionamientos(){
  }
  // Marcar únicamente los colectores. Dejar abiertas las intersecciones;
  // los pasillos de maniobra no son carreteras con eje propio.
- for(const [x0,x1,z] of [[108,1110,201.8],[1136,1474,232.8],[97,626,626.8]])for(let x=x0;x+6<=x1;x+=18){
-  if([1289,1307].some(px=>z===232.8&&Math.abs(x+3-px)<14))continue;
+ for(const [x0,x1,z] of [[108,1110,201.8],[97,626,626.8]])for(let x=x0;x+6<=x1;x+=18){
   const key=[x,z-.10/S(),x+6,z+.10/S()];
   const poly=parkingWorldRect(key);
   if(!laneExcluded.some(mask=>polygonsOverlap(poly,mask))&&!subtractObstacles(poly,site.paved,.002).length)
    rect('Linea_carril_vial',key,.314,.012,dashCol,[]);
  }
+ // Los guiones siguen la transición. Dejar libre el ramal W–R y evitar
+ // cualquier pintura sobre las reservas de los recorridos peatonales.
+ for(let x=1136;x+6<=1474;x+=18){
+  if(x+6>=1284&&x<=1312)continue;
+  const a={x:X(x),z:Z(ejeV3(x))},b={x:X(x+6),z:Z(ejeV3(x+6))};
+  const poly=segmentPolygon(a,b,.20);
+  if(laneExcluded.some(mask=>polygonsOverlap(poly,mask))||subtractObstacles(poly,site.paved,.002).length)continue;
+  const marca=box(g,'Linea_carril_vial',(a.x+b.x)/2,.314,(a.z+b.z)/2,Math.hypot(b.x-a.x,b.z-a.z),.012,.20,dashCol);
+  marca.rotation.y=Math.atan2(a.z-b.z,b.x-a.x);
+ }
  // Las posiciones son esquemáticas. Las bases apoyan en el predio, al borde
  // del firme y fuera de reservas peatonales, bahías y carriles.
  const exclusionPostes=[...physical,...site.roads,...site.paved];
- for(const [px,pz] of [[69,610],[397,614],[432,682],[1396,219],[1464,219]]){
+ for(const [px,pz] of [[69,610],[397,614],[432,682],[1396,215],[1464,219]]){
   const x=X(px),z=Z(pz);
   if(!draw.clear(x,z,1.6,1.6,exclusionPostes))continue;
   box(g,'Base_luminaria_estacionamiento',x,.19,z,.50,.18,.50,'#a8a99d');
@@ -2226,8 +2314,19 @@ function mapaDeSuelo(){
  for(let k=0,n=0;n<verde.length;k+=4,n++){const R=tono(px[k]),G=tono(px[k+1]),B=tono(px[k+2]);
   verde[n]=(G>R*1.03&&G>B*1.06)||(R>B*1.2&&G>R*.8&&G>B*1.1&&R+G+B<2.25)?1:0;} // pasto, o tierra y pasto seco
  const celda=(x,z)=>{const i=Math.floor((x-PLANO.xMin)*E),j=Math.floor((PLANO.zMax-z)*E);return i<0||j<0||i>=ancho||j>=fondo?-1:j*ancho+i;};
- const esVerde=(x,z)=>{const n=celda(x,z);return n>=0&&verde[n]===1;};
+ const esVerde=(x,z)=>{
+  // En V3 respetar el pie de los árboles y la franja peatonal de R
+  // aunque la copa observada se proyecte sobre el borde de asfalto.
+  if(x>=X(1160)&&x<=X(1190)&&z>Z(216.5)&&z<Z(243.3))return false;
+  if(x>=X(1285)&&x<=X(1428)&&z>Z(216.5)&&z<Z(233))return false;
+  if(x>=X(1462)&&x<=X(1488)&&z>Z(236)&&z<Z(243.3))return false;
+  const n=celda(x,z);return n>=0&&verde[n]===1;
+ };
  esVerde.cercano=(x,z,radio=4)=>{let mejor=null,d2=radio*radio;
+  // A ambos lados del encuentro W–R el punto verde más cercano ya está
+  // ocupado por un árbol editable. Usar el hueco lateral del mismo margen.
+  if(x>=X(1294)&&x<=X(1302)&&z>Z(218)&&z<Z(223)&&esVerde(x,Z(216.4)))return [x,Z(216.4)];
+  if(x>=X(1368)&&x<=X(1374)&&z>Z(221)&&z<Z(226)&&esVerde(X(1369),Z(215.8)))return [X(1369),Z(215.8)];
   for(let dz=-radio;dz<=radio;dz+=.5)for(let dx=-radio;dx<=radio;dx+=.5){const d=dx*dx+dz*dz;if(d<d2&&esVerde(x+dx,z+dz)){d2=d;mejor=[x+dx,z+dz];}}
   return mejor;};
  return esVerde;

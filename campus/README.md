@@ -1,5 +1,9 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Calzada de Puerta 7 · 28 de diciembre de 2026
+
+El [contraste de las 500 zonas en Edge](../docs/revision-2500/maps-azc.md) documenta la continuidad de la calzada que pasa por R y W hacia el estacionamiento y San Pablo. La sección recta frente a R pasa de 3.85 a 5.32 m de maqueta. En [Puerta 7](../docs/revision-2500/azc/puerta-7.png) dos portones rojos flanquean un paso central señalizado. V3 sigue sin ruta peatonal. Antes de habilitarla hay que verificar el servicio y la conexión con la red interior. El [control geométrico](../docs/revision-2500/azcapotzalco.md) distingue el ancho de calzada del paso por caseta. Se conservan IDs, red y georreferencia.
+
 ## Red peatonal · 26 de diciembre de 2026
 
 Ahora hay 133 nodos, 140 tramos y 113 destinos. El plano y el modelo se conservan. La red añade cuatro referencias peatonales exteriores. [Detalle de las rutas](RUTAS.md) · [Comparación de las cinco unidades](../docs/AUDITORIA_RUTAS.md). Las cifras de entregas anteriores se conservan en sus apartados históricos.
