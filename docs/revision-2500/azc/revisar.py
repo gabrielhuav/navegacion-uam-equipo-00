@@ -73,10 +73,17 @@ if "--contrastar" in sys.argv:
         datos = subprocess.check_output(["git", "show", revision + ":campus/" + archivo], cwd=ROOT)
         return np.array(Image.open(io.BytesIO(datos)).convert("RGBA"))
 
-    def verificar_cambio(revision, etiqueta, areas, salidas):
+    def verificar_cambio(revision, etiqueta, areas, salidas, *, bajo_marca=False):
         originales = [anterior(revision, nombre) for nombre in ("plano_2d_sin_marca.png", "plano_2d.png")]
         marca = np.any(originales[0] != originales[1], axis=2)
-        assert np.array_equal(salidas[1][marca], originales[1][marca])
+        if bajo_marca:
+            # El bicicletero se proyecta entero bajo un panel semitransparente.
+            # Solo cambia el fondo. La marca ocupa los mismos píxeles que antes.
+            assert np.array_equal(np.any(salidas[0] != salidas[1], axis=2), marca)
+            intacto = np.all(salidas[0] == originales[0], axis=2)
+            assert np.array_equal(salidas[1][intacto], originales[1][intacto])
+        else:
+            assert np.array_equal(salidas[1][marca], originales[1][marca])
         for antes, ahora in zip(originales, salidas):
             assert np.array_equal(antes[:, :, 3], ahora[:, :, 3])
             cambio = np.any(antes != ahora, axis=2)
@@ -92,11 +99,15 @@ if "--contrastar" in sys.argv:
             print("Píxeles cambiados en", etiqueta, totales, sum(totales))
         return originales
 
-    # Ventanas disjuntas en el PNG, con límites superiores exclusivos. La
-    # calzada, el paño de W y la guarnición recorren el frente de la barda.
+    # Ventanas disjuntas del PNG, con límites superiores exclusivos. Cada etapa
+    # se contrasta con su propia referencia antes de pasar a la anterior.
+    calle = verificar_cambio("aa60650", "Puerta 2 / andador HP–San Pablo / isletas / bicicletero / COSEI",
+                             [(39, 141, 45, 156), (190, 157, 746, 175), (875, 152, 1005, 268),
+                              (939, 276, 952, 285), (748, 380, 755, 393)],
+                             (plano, marcado), bajo_marca=True)
     piloto = verificar_cambio("80ea8b1", "Calzada y estacionamientos / Cardio y palmas / J, L y T",
                               [(171, 35, 1324, 193), (1254, 193, 1320, 248),
-                               (714, 315, 997, 552)], (plano, marcado))
+                               (714, 315, 997, 552)], calle)
     previos = verificar_cambio("21e52d0", "Puerta 7 (vialidad y vanos)",
                                [(1009, 139, 1293, 169), (1296, 145, 1322, 164)], piloto)
     verificar_cambio("49b030d", "las tres reservas",

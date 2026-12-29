@@ -44,16 +44,144 @@ const arboles = [
   [903,226,1.2],
 ];
 
-export function construirPaisajeHHP({THREE,world,meshPoly,slab,tree,X,Z,S}) {
+// SV022, CyADtv, junio de 2019. La cubierta queda entre dos troncos,
+// fuera de parking_2 y del paso de K. La vista no permite contar las plazas.
+function cubiertaBicicletas({THREE,box,material,cylinder,X,Z}, padre) {
+  const g = new THREE.Group();
+  g.name = 'Bicicletero_junto_al_andador_K_W';
+  g.position.set(X(1081.75),.10,Z(367.8));
+  g.userData = {approximate:true,visualOnly:true,reference:'SV022',historic:true,capacityVerified:false};
+  padre.add(g);
+  const rojo = '#b92d35';
+  box(g,'Base_bicicletero_K_W',0,.03,0,4.08,.06,2.06,'#aaa89d');
+  const techo = box(g,'Cubierta_roja_bicicletero_K_W',0,2.5,0,4.2,.07,2.15,rojo);
+  techo.rotation.x = -Math.atan(.07);
+  techo.castShadow = true;
+  for (const z of [-.84,.84]) {
+    const alto = 2.32 + .07*z;
+    box(g,'Travesano_bicicletero_K_W',0,alto+.11,z,3.92,.10,.09,rojo);
+    for (const x of [-1.8,1.8]) {
+      const poste = new THREE.Mesh(cylinder,material(rojo));
+      poste.name = 'Tubo_rojo_bicicletero_K_W';
+      poste.scale.set(.052,alto,.052);
+      poste.position.set(x,.06+alto/2,z);
+      poste.castShadow = true;
+      g.add(poste);
+    }
+  }
+  const arco = new THREE.CatmullRomCurve3([[.06,-.39],[.72,-.39],[.86,-.32],
+    [.88,0],[.86,.32],[.72,.39],[.06,.39]].map(([y,z])=>new THREE.Vector3(0,y,z)));
+  const tubo = new THREE.TubeGeometry(arco,18,.03,8,false);
+  for (const x of [-1,0,1]) {
+    const soporte = new THREE.Mesh(tubo,material(rojo));
+    soporte.name = 'Soporte_bicicletero_K_W';
+    soporte.position.x = x;
+    g.add(soporte);
+  }
+}
+
+// I3, recorrido CyADtv de junio de 2019. Los extremos de las losas existentes
+// y los ejes n24–n30 fijan el trazado. Las cámaras no son puntos topográficos.
+function andadorSanPablo({THREE,box,slab,material,farolGlobo,X,Z,S},padre) {
+  const g = new THREE.Group();
+  g.name = 'Andador_HP_San_Pablo_I3';
+  g.userData = {approximate:true,visualOnly:true,historic:true,reference:'CyADtv SV045–059 · junio 2019',
+    note:'Longitud de setos, número y posición de faroles, papeleras y pintura ilustrativos.'};
+  padre.add(g);
+
+  // Unir el vado con Posgrados y Posgrados con H. En el extremo de H se
+  // estrecha la losa junto al remate de la guarnición del estacionamiento.
+  for (const [a,b,perfil] of [
+    [235,266,[[235,237.63,242.37],[266,235,242]]],
+    [542,745,[[542,235,242],[561,237.25,242.75],[735,237.25,242.75],
+      [738.8,238.14,242.75],[742,238.14,242.75],[745,237.25,242.75]]],
+  ]) {
+    const contorno = [...perfil.map(([x,z])=>[x,z]),...perfil.map(([x,,z])=>[x,z]).reverse()];
+    const forma = new THREE.Shape(contorno.map(([x,z])=>new THREE.Vector2(X(x),-Z(z))));
+    const losa = new THREE.Mesh(new THREE.ExtrudeGeometry(forma,{depth:.23,bevelEnabled:false}),material('#aaa99e'));
+    losa.name = 'Enlace_losas_I3';
+    losa.position.y = .10;
+    losa.rotation.x = -Math.PI/2;
+    losa.receiveShadow = true;
+    g.add(losa);
+    for (let x=a+8; x<b-3; x+=8) {
+      const i = perfil.findIndex(p=>p[0]>=x), u = perfil[i-1], v = perfil[i];
+      const z = j=>u[j]+(v[j]-u[j])*(x-u[0])/(v[0]-u[0]);
+      box(g,'Junta_losas_I3',X(x),.331,Z((z(1)+z(2))/2),.035,.006,(z(2)-z(1))*S()-.10,'#8b8a7e');
+    }
+  }
+
+  // Huecos en los pasos de SV048, 050 y 052, las llegadas a D y H y las
+  // bases de los árboles. Se conservan los setos existentes desde x=790.
+  const borde = new THREE.Group();
+  borde.name = 'Mobiliario_y_setos_I3';
+  g.add(borde);
+  const setos = [
+    [233.85,[[232,238],[244,252],[265,273],[278,298],[303,331],[337,362],[367,382],
+      [387,396],[409,417],[423,443],[459,466],[481,500]]],
+    [235.65,[[557,561],[584,596],[604,609],[631,634],[641,645],[650,657],
+      [673,681],[688,694],[701,705],[720,733],[757,771]]],
+    [245.6,[[278,292],[301,313],[324,337],[350,365],[391,399],[417,422],
+      [441,447],[477,486],[493,504],[562,569],[582,588],[644,649],[656,662],
+      [685,695],[719,728],[804,814]]],
+  ];
+  const cota = (x,z)=>z>240&&x>=270&&x<531 ? .245 : x>=748&&z>240 ? .27 : x>=745 ? .306 : .10;
+  for (const [z,tramos] of setos) for (const [a,b] of tramos) {
+    const alto = a<260 ? 1.22 : .52, ancho = z<235 ? .49 : .56;
+    const base = cota((a+b)/2,z);
+    box(borde,'Seto_recortado_I3',X((a+b)/2),base+alto/2,Z(z),(b-a)*S(),alto,ancho,'#496939');
+    box(borde,'Copa_seto_I3',X((a+b)/2),base+alto+.035,Z(z),(b-a)*S()-.07,.07,ancho-.06,'#698949');
+  }
+  for (const [x,z] of [[257,245.6],[319,245.6],[378,245.6],[402,233.85],[434,245.6],
+    [474,245.6],[514,233.85],[574,245.6],[609,245.6],[666,235.65],[710,245.6],
+    [789,245.6],[842,245.6]]) {
+    farolGlobo(borde,'I3',X(x),cota(x,z),Z(z),z<240?0:Math.PI,'CyADtv SV047, SV050–051 y SV054–056');
+  }
+  for (const [x,z] of [[265,245.6],[437,245.6],[510,233.85]]) {
+    const y = cota(x,z);
+    box(borde,'Papelera_roja_I3',X(x),y+.33,Z(z),.44,.66,.43,'#b82f32');
+    box(borde,'Boca_papelera_I3',X(x),y+.71,Z(z),.40,.10,.39,'#403b36');
+    box(borde,'Tapa_blanca_I3',X(x),y+.83,Z(z),.54,.14,.52,'#f0ede1');
+  }
+
+  // SV046–047. Sólo color de pavimento. Sin pictogramas, plazas asignadas ni
+  // información de accesibilidad en la red o en las fichas de los cajones.
+  for (const x of [797,851]) {
+    slab(g,[x-2.7,230.45,x+2.7,233.55],'#d7b849',.310,.008,'Contorno_pintura_I3');
+    slab(g,[x-2.4,230.73,x+2.4,233.27],'#309da3',.315,.006,'Pintura_turquesa_I3');
+  }
+}
+
+export function construirPaisajeHHP(ctx) {
+  const {THREE,world,meshPoly,slab,box,tree,X,Z,S} = ctx;
   const group = new THREE.Group();
   group.name = 'Jardines_y_andador_H_HP';
   group.userData = {approximate:true,reference:'Vista aérea Esri, mapa de CBI y panorama CyADtv en junio de 2019'};
   world.add(group);
+  cubiertaBicicletas(ctx,group);
+  andadorSanPablo(ctx,group);
 
   const sueloVerde = .27;
   const colores = ['#789851','#6c8751','#759155','#6c8950','#7b9255'];
   for (const [i, puntos] of parcelasVerdesHHP.entries()) {
     meshPoly(group,puntos,sueloVerde,colores[i],i===0?'Cesped_continuo_H_HP':'Cesped_camellon_H_HP_'+i);
+  }
+
+  // CyADtv, junio de 2019 (SV008 y SV022–026). Sólo las cabeceras de las tres isletas.
+  // El ligero retiro hacia el interior deja libres las maniobras y el paso n30–n31.
+  for (const [i, extremos] of [[1,[0,5]],[2,[0,6]],[3,[0,5]]]) {
+    const puntos = parcelasVerdesHHP[i];
+    const centro = new THREE.Vector2();
+    for (const [x,z] of puntos) centro.add(new THREE.Vector2(X(x),Z(z)));
+    centro.divideScalar(puntos.length);
+    const interior = ([x,z]) => new THREE.Vector2(X(x),Z(z)).lerp(centro,.04);
+    for (const j of extremos) {
+      const a = interior(puntos[j]), b = interior(puntos[j+1]);
+      const remate = box(group,'Cabezal_amarillo_isleta_HP',(a.x+b.x)/2,sueloVerde+.065,(a.y+b.y)/2,
+        a.distanceTo(b)-.34,.13,.29,'#ffca28');
+      remate.rotation.y = Math.atan2(a.y-b.y,b.x-a.x);
+      remate.userData = {approximate:true,reference:'SV008',isleta:i};
+    }
   }
 
   const [x0,z0,x1,z1] = andadorHHP;

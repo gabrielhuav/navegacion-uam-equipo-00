@@ -1,5 +1,13 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Andador de HP a San Pablo · 29 de diciembre de 2026
+
+Desde el estacionamiento de HP, sigue a pie el andador que bordea los cajones hacia San Pablo. Los tramos de losa que faltaban ya enlazan el recorrido de los nodos n24, n28, n29 y n30. La calzada de doble sentido frente a W continúa por el lado de la barda. Se mantienen la guarnición amarilla de administrativos, el acceso al estacionamiento de W y la separación entre circulación de autos y peatones.
+
+El [registro de campo visual](../docs/revision-2500/maps-azc.md) distingue las referencias de Street View de las decisiones de modelado. Las seis cabeceras amarillas, los setos discontinuos, la cubierta de bicicletas, los globos sobre postes rojos y las papeleras son aproximaciones. La pintura turquesa no asigna plazas accesibles. En Puerta 2 se elevó la pintura sobre las losas existentes. Se preservaron el grafo, las dimensiones del plano y su georreferencia.
+
+Para repetir las verificaciones, ejecuta `py -3.12 -B docs/revision-2500/azc/verificar_detalles_sv.py` y `py -3.12 -B docs/revision-2500/azc/revisar.py --contrastar` desde la raíz con las dependencias de la auditoría.
+
 ## Puerta 7, Cardio y conjunto T–L–J · 28 de diciembre de 2026
 
 La [última corrección](../docs/revision-2500/azcapotzalco.md) sitúa la calzada junto a la barda, deja los cajones de W entre el camino y la fachada y delimita administrativos con una guarnición amarilla transitable a pie. El octavo paño (`parking_7`) y el Gimnasio de Cardio son grupos del generador. Se conservan las siete entradas del arreglo `parking` y los 26 edificios catalogados. T tiene dos alas unidas en L sin invadir talleres. Se ajustaron las proporciones de L y J y [los andadores de los tres edificios](RUTAS.md). Las medidas y los cajones son aproximados.

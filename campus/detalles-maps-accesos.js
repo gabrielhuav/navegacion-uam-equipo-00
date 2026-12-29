@@ -146,8 +146,11 @@ function detallesPuerta2(ctx,gate) {
       .055,.47,.24,metal);
     ventanilla.rotation.y = a;
   }
+  // San Pablo, julio de 2026. Las rayas llegan al vado delante del portón.
+  // Las cinco primeras se cruzan con el andador a .351.
   for (let i=0; i<10; i++) {
-    caja(g,'Franja_vado_Puerta_2',-.36,.341,-2.77+i*.54,1.46,.012,.28,i%2?blanco:amarillo);
+    const altura = i < 5 ? .359 : .312;
+    caja(g,'Franja_vado_Puerta_2',-.68,altura,-2.77+i*.54,2.10,.012,.28,i%2?blanco:amarillo);
   }
 }
 

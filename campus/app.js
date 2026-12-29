@@ -1348,6 +1348,32 @@ function flagMaterial(){
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  mexicanFlagMaterial=new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1});return mexicanFlagMaterial;
 }
+function farolGlobo(padre,id,x,base,z,giro,reference){
+ const rojo='#bd3032',farol=new THREE.Group();farol.name='Farol_rojo_'+id;
+ farol.position.set(x,base,z);farol.rotation.y=giro;padre.add(farol);
+ farol.userData={approximate:true,reference,historic:true};
+ box(farol,'Zapata_farol_'+id,0,.065,0,.35,.13,.35,'#918e81');
+ box(farol,'Poste_rojo_'+id,0,1.53,0,.115,2.86,.115,rojo);
+ box(farol,'Collarin_farol_'+id,0,2.98,0,.24,.14,.24,rojo);
+ // El nombre del difusor enciende el farol en el visor y en el entorno móvil.
+ const globo=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),material('#f5f3e9'));
+ globo.name='Difusor_de_farol_peatonal';globo.position.y=3.32;farol.add(globo);
+ return farol;
+}
+// SV011, plaza de la biblioteca. El título de la panorámica menciona 2004.
+// El mobiliario se sitúa respecto de la jardinera, sin trasladar el punto de cámara.
+function mobiliarioCosei(plaza,jardinera,base){
+ const x=X(jardinera[0]-3),z=Z(jardinera[1]+4),rojo='#bd3032';
+ const farol=farolGlobo(plaza,'COSEI',x,base,z,-Math.PI/2,'SV011 · Plaza de la biblioteca');
+ for(const dz of [6,12]){
+  const papelera=new THREE.Group();papelera.name='Papelera_jardin_COSEI';
+  papelera.position.set(x,base,Z(jardinera[1]+dz));plaza.add(papelera);
+  papelera.userData={...farol.userData};
+  box(papelera,'Cuerpo_rojo_papelera_COSEI',0,.34,0,.48,.68,.49,rojo);
+  box(papelera,'Boca_papelera_COSEI',0,.74,0,.43,.12,.44,'#3c3935');
+  box(papelera,'Tapa_papelera_COSEI',0,.84,0,.56,.08,.57,rojo);
+ }
+}
 function coseiPlaza(spec){
  if(spec.soyUam){
   const g=new THREE.Group();g.name='Letras_SOY_UAM_COSEI';g.position.set(X(spec.soyUam[0]),spec.baseElevation+spec.rise,Z(spec.soyUam[1]));world.add(g);registerEditable('letters_SOY_UAM_COSEI','SOY UAM · COSEI','sculpture',g);
@@ -1376,6 +1402,7 @@ function coseiPlaza(spec){
   for(const edge of [[p[0],p[1],p[2],p[1]+1.7],[p[0],p[3]-1.7,p[2],p[3]]])slab(g,edge,'#d7d0ba',base+height+.06,.12,'Banca_murete_COSEI');
   tree((p[0]+p[2])/2,(p[1]+p[3])/2,.6,false,base+height);
  }
+ if(spec.planters[1])mobiliarioCosei(g,spec.planters[1],base);
  for(const p of spec.palms)tree(p[0],p[1],1,true,base);
  const flag=spec.flag,x=X(flag.position[0]),z=Z(flag.position[1]),poleBase=top+.24;
  const flagGroup=new THREE.Group();flagGroup.name='Asta_bandera_COSEI';flagGroup.userData={height:flag.height,library:'I',flag:'México, emblema esquemático',approximate:true};flagGroup.position.set(x,poleBase,z);g.add(flagGroup);registerEditable('flag_COSEI','Bandera · Plaza COSEI','flag',flagGroup);
@@ -1516,7 +1543,7 @@ function generate(){
  construirJardinJK({THREE,world,vegetation,box,meshPoly,material,tree,X,Z,S});
  construirLlegadaPuerta6({THREE,world,meshPoly,tree});
  construirGimnasioExteriorM({THREE,world,meshPoly,box,material,X,Z});
- construirPaisajeHHP({THREE,world,meshPoly,slab,tree,X,Z,S});
+ construirPaisajeHHP({THREE,world,meshPoly,slab,box,material,cylinder,farolGlobo,tree,X,Z,S});
  const egresados=crearPlazaEgresados({THREE,world,material,X,Z});
  label('Plaza de Egresados',egresados.position.x,3,egresados.position.z,'place');
  const ajedrez=crearPlazasAjedrez({THREE,world,material,box,X,Z});
@@ -2439,6 +2466,12 @@ function mapaDeSuelo(){
  for(let k=0,n=0;n<verde.length;k+=4,n++){const R=tono(px[k]),G=tono(px[k+1]),B=tono(px[k+2]);
   verde[n]=(G>R*1.03&&G>B*1.06)||(R>B*1.2&&G>R*.8&&G>B*1.1&&R+G+B<2.25)?1:0;} // pasto, o tierra y pasto seco
  const celda=(x,z)=>{const i=Math.floor((x-PLANO.xMin)*E),j=Math.floor((PLANO.zMax-z)*E);return i<0||j<0||i>=ancho||j>=fondo?-1:j*ancho+i;};
+ const reservasI3=[];
+ world.getObjectByName('Jardines_y_andador_H_HP')?.traverse(o=>{
+  // La pintura turquesa también puede activar el filtro de suelo verde.
+  if(o.parent?.name==='Mobiliario_y_setos_I3'||o.name==='Contorno_pintura_I3'||o.name==='Seto_bajo_andador_H_HP')
+   reservasI3.push(new THREE.Box3().setFromObject(o).expandByScalar(.56));
+ });
  const esVerde=(x,z)=>{
   const px=x/S()+895,pz=z/S()+390;
   if(px>902&&px<986&&pz>437&&pz<538)return false;
@@ -2450,6 +2483,11 @@ function mapaDeSuelo(){
   if(px>=222&&px<248&&pz>108&&pz<213)return false;
   if(px>1164&&px<1309&&pz>213&&pz<261)return false;
   if(px>736&&px<744&&pz>175&&pz<236)return false;
+  // I3. Evitar el andador y las dos bandas de mobiliario junto a los cruces.
+  if(px>=230&&px<=960&&pz>234.9&&pz<245)return false;
+  if(pz>229&&pz<248&&reservasI3.some(b=>x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z))return false;
+  if(px>=530&&px<=553&&pz>=240&&pz<=250)return false;
+  if(px>=737&&px<=755&&pz>=240&&pz<=250)return false;
   // En V3 respetar el pie de los árboles y la franja peatonal de R
   // aunque la copa observada se proyecte sobre el borde de asfalto.
   if(x>=X(1160)&&x<=X(1190)&&z>Z(216.5)&&z<Z(243.3))return false;
@@ -2476,6 +2514,8 @@ function vestirCampus(){
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
  const fijos=[...ARBOLES];for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
+ // La hilera estimada de Posgrados cruzaba las losas. Conservarla dentro del jardín.
+ for(const punto of fijos)if(punto[0]>=X(266)&&punto[0]<=X(531)&&punto[1]>=Z(235)&&punto[1]<Z(247))punto[1]=Z(248);
  vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
  vida.arboles.visible=$('trees').checked;vida.autos.visible=$('autos').checked;
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
