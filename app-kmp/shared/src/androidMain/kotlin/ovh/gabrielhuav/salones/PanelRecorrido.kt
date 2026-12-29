@@ -2,6 +2,7 @@ package ovh.gabrielhuav.salones
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -23,7 +26,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -57,15 +62,28 @@ internal fun PanelRecorrido(reproductor: ReproductorRecorrido, salir: () -> Unit
             shape = MaterialTheme.shapes.large, color = fondo,
         ) {
             Row(
-                Modifier.padding(start = 14.dp, end = 4.dp),
+                Modifier.padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    if (compacto) "${indice + 1}/${reproductor.paradas.size}" else numero,
-                    modifier = Modifier.semantics { contentDescription = numero },
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                Box(Modifier.weight(1f, fill = false)) {
+                    var abierto by remember(reproductor) { mutableStateOf(false) }
+                    TextButton(
+                        onClick = { reproductor.pausar(); abierto = true },
+                        modifier = Modifier.semantics { contentDescription = "Elegir parada. $numero" },
+                        contentPadding = PaddingValues(horizontal = 6.dp),
+                    ) {
+                        Text(if (compacto) "${indice + 1}/${reproductor.paradas.size} ▾" else "$numero ▾")
+                    }
+                    DropdownMenu(abierto, onDismissRequest = { abierto = false }) {
+                        reproductor.paradas.forEachIndexed { i, p ->
+                            DropdownMenuItem(
+                                text = { Text("${i + 1}. ${p.tituloVisible}") },
+                                onClick = { reproductor.elegir(i); abierto = false },
+                            )
+                        }
+                    }
+                }
                 Text(
                     "${reloj(segundos)} / ${reloj(reproductor.duracion / 1_000_000_000)}",
                     style = MaterialTheme.typography.labelMedium,
@@ -101,11 +119,13 @@ internal fun PanelRecorrido(reproductor: ReproductorRecorrido, salir: () -> Unit
 
 private fun reloj(segundos: Long) = "${segundos / 60}:${(segundos % 60).toString().padStart(2, '0')}"
 
+private val ParadaRecorrido.tituloVisible get() = if (desde.interior == null) titulo else "Interior · $titulo"
+
 @Composable
 private fun Descripcion(parada: ParadaRecorrido, modifier: Modifier, compacta: Boolean) {
     Column(modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         Text(
-            parada.titulo, style = MaterialTheme.typography.titleMedium,
+            parada.tituloVisible, style = MaterialTheme.typography.titleMedium,
             maxLines = if (compacta) 1 else 2, overflow = TextOverflow.Ellipsis,
         )
         Text(

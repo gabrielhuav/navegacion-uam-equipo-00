@@ -232,20 +232,41 @@ export function detallarCortesCuartaPasadaOriente(id, THREE, modelo) {
     grupo.add(malla);
   }
   const carcasa = '#21564c', junta = '#284b42', tirador = '#363d37';
-  const tonos = ['#5e8c57','#6c9a59','#467745','#7b9a53','#557f51'];
+  const tonos = ['#368966','#49966a','#34805b','#61a166','#3a895f'];
   const inicio = -3.20, paso = .58, total = 13 * paso;
-  // Revestimiento del frente que mira al pasillo, sobre la huella previa de los casilleros.
-  caja('L_costado_del_banco_de_casilleros',carcasa,-6.24,1.10,inicio+total/2,.683,2.19,total);
+  // RV 10:32–10:41. Reservar un módulo entre tramos para el gabinete y
+  // el dispensador azul. Su lugar exacto en la hilera es aproximado.
+  const separacion = 2;
+  for (const [primera, cantidad] of [[0, separacion], [separacion + 1, 12 - separacion]]) {
+    const medio = inicio + (primera + cantidad / 2) * paso, ancho = cantidad * paso;
+    caja('L_costado_del_banco_de_casilleros',carcasa,-6.24,1.10,medio,.683,2.19,ancho);
+    caja('L_canal_superior_del_casillero',carcasa,-6.586,2.132,medio,.046,.068,ancho);
+  }
   for (let fila = 0; fila < 4; fila++) {
     const y = .320 + fila * .503;
     for (let col = 0; col < 13; col++) {
+      if (col === separacion) continue;
       const z = inicio + (col + .5) * paso;
       caja('L_hoja_de_casillero_verde',tonos[(col*3+fila*7+Math.floor(col/3))%tonos.length],
         -6.592,y,z,.032,.472,.548);
+      caja('L_placa_de_identificacion','#bcc7ac',-6.611,y+.166,z+.172,.009,.056,.105);
+      // Imitar el área impresa sin inventar una secuencia de números.
+      for (const dz of [.142,.172,.202]) {
+        caja('L_marca_de_placa','#345448',-6.617,y+.166,z+dz,.006,.031,.015);
+      }
       colocarHerrajes(caja, y, z, junta, tirador);
     }
   }
-  caja('L_canal_superior_del_casillero',carcasa,-6.586,2.132,inicio+total/2,.046,.068,total);
+  const zAgua = inicio + (separacion + .5) * paso;
+  caja('L_gabinete_terracota_entre_casilleros','#a3523c',-6.285,.77,zAgua,.671,1.52,.56);
+  caja('L_tapa_sobre_gabinete','#c97c56',-6.28,1.553,zAgua,.70,.046,.562);
+  caja('L_base_del_dispensador','#d7e1dc',-6.45,1.675,zAgua,.381,.193,.384);
+  caja('L_hueco_del_dispensador','#517c95',-6.648,1.677,zAgua,.027,.124,.24);
+  const botella = new THREE.Mesh(new THREE.CylinderGeometry(.132,.147,.328,14),
+    new THREE.MeshStandardMaterial({color:'#3981ac',roughness:.35}));
+  botella.name = 'L_deposito_azul_sobre_gabinete';
+  botella.position.set(-6.45,1.927,zAgua);
+  grupo.add(botella);
   caja('L_zocalo_del_casillero',junta,-6.588,.058,inicio+total/2,.050,.111,total);
   const zGabinete = -.95;
   caja('L_pilastra_grafito_del_gabinete','#5a5b55',-9.42,1.39,zGabinete,.48,2.78,.21);
@@ -258,8 +279,9 @@ export function detallarCortesCuartaPasadaOriente(id, THREE, modelo) {
 }
 
 function colocarHerrajes(caja, y, z, junta, tirador) {
-  caja('L_bisagra_superior_del_casillero',junta,-6.613,y+.183,z-.237,.027,.057,.028);
-  caja('L_bisagra_inferior_del_casillero',junta,-6.613,y-.181,z-.237,.027,.057,.028);
-  caja('L_cerradura_del_casillero',tirador,-6.623,y+.056,z+.183,.045,.071,.038);
-  caja('L_tirador_del_casillero',tirador,-6.626,y+.009,z+.183,.049,.027,.096);
+  caja('L_bisagra_superior_del_casillero',junta,-6.613,y+.183,z+.237,.027,.057,.028);
+  caja('L_bisagra_inferior_del_casillero',junta,-6.613,y-.181,z+.237,.027,.057,.028);
+  caja('L_cerradura_del_casillero',tirador,-6.623,y+.056,z-.214,.045,.071,.038);
+  caja('L_tirador_del_casillero',tirador,-6.626,y+.009,z-.214,.049,.027,.096);
+  caja('L_pasador_de_acero','#a3a19a',-6.651,y+.056,z-.214,.013,.032,.014);
 }

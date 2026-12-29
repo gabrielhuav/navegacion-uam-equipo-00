@@ -12,6 +12,7 @@ import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.AssetLoader
+import com.google.android.filament.gltfio.FilamentAsset
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
 import com.google.android.filament.utils.Manipulator
@@ -32,6 +33,7 @@ internal class MotorCampus(
     datos: ByteBuffer,
     private val control: Manipulator,
     sede: Unidad,
+    datosInteriores: ByteBuffer?,
 ) {
     val engine = Engine.Builder().config(Engine.Config().apply {
         if (sede == Unidad.AZCAPOTZALCO || sede == Unidad.XOCHIMILCO) {
@@ -97,6 +99,68 @@ internal class MotorCampus(
         scene.addEntities(objetos)
     }
 
+    // Las salas conservan su escala local. Al cambiar de escena no se altera la caja de
+    // la maqueta ni se proyectan sombras del campus sobre las mesas y los pasillos.
+    private inner class Interiores(val glb: FilamentAsset, val salas: Map<String, IntArray>) {
+        val escena = engine.createScene()
+        val luz = entidades.create()
+        val ambienteSala = IndirectLight.Builder()
+            .irradiance(1, floatArrayOf(1f, 1f, 1f)).intensity(46_000f).build(engine)
+
+        init {
+            LightManager.Builder(LightManager.Type.DIRECTIONAL)
+                .color(1f, .91f, .71f).direction(-4f, -9f, -6f).intensity(68_000f).build(engine, luz)
+            escena.indirectLight = ambienteSala
+            escena.addEntity(luz)
+        }
+
+        fun cerrar() {
+            engine.destroyScene(escena)
+            modelos.destroyAsset(glb)
+            engine.destroyIndirectLight(ambienteSala)
+            engine.destroyEntity(luz)
+            entidades.destroy(luz)
+        }
+    }
+
+    private fun abrirInteriores(datos: ByteBuffer): Interiores? {
+        val glb = modelos.createAsset(datos) ?: return null
+        try {
+            recursos.loadResources(glb)
+            val tm = engine.transformManager
+            fun mallas(raiz: Int): IntArray {
+                val resultado = mutableListOf<Int>()
+                fun incluir(id: Int) {
+                    if (engine.renderableManager.getInstance(id) != 0) resultado.add(id)
+                    val nodo = tm.getInstance(id)
+                    if (nodo != 0) tm.getChildren(nodo, null).forEach(::incluir)
+                }
+                incluir(raiz)
+                return resultado.toIntArray()
+            }
+            // Los lotes de mallas también llevan el prefijo de su grupo.
+            val salas = glb.getEntitiesByPrefix("Interior_")
+                .filter { engine.renderableManager.getInstance(it) == 0 }
+                .associate { id -> glb.getName(id).removePrefix("Interior_") to mallas(id) }
+                .filterValues { it.isNotEmpty() }
+            check(salas.isNotEmpty()) { "El modelo no contiene salas" }
+            glb.releaseSourceData()
+            return Interiores(glb, salas)
+        } catch (error: RuntimeException) {
+            modelos.destroyAsset(glb)
+            throw error
+        }
+    }
+
+    private val interiores = try {
+        datosInteriores?.let(::abrirInteriores)
+    } catch (error: RuntimeException) {
+        android.util.Log.w("SalonesUAM", "Solo se reproducirán las tomas exteriores", error)
+        null
+    }
+    val salasDisponibles = interiores?.salas?.keys.orEmpty()
+    private var salaActual: String? = null
+
     fun medir(ancho: Int, alto: Int) {
         if (ancho <= 0 || alto <= 0) return
         if (view.viewport.width > 0) engine.flushAndWait()
@@ -115,17 +179,31 @@ internal class MotorCampus(
         val marco = view.viewport
         if (marco.width <= 0 || marco.height <= 0) return
         val aspecto = marco.width.toDouble() / marco.height
-        if (enRecorrido) {
+        if (enRecorrido && salaActual != null) {
+            camera.setProjection(fovRecorrido(aspecto), aspecto, .05, 36.0, Camera.Fov.VERTICAL)
+        } else if (enRecorrido) {
             // El corte de la órbita (.05 en el cubo) ocultaría casi 20 m delante del visitante.
             camera.setProjection(fovRecorrido(aspecto), aspecto, .12 * escala, 3000.0 * escala, Camera.Fov.VERTICAL)
         } else camera.setLensProjection(28.0, aspecto, .05, 1000.0)
     }
 
     fun render(tiempo: Long, toma: CamaraRecorrido?): Boolean {
+        val sala = toma?.interior
+        if (salaActual != sala) {
+            val salas = checkNotNull(interiores)
+            salaActual?.let { salas.escena.removeEntities(salas.salas.getValue(it)) }
+            sala?.let { salas.escena.addEntities(salas.salas.getValue(it)) }
+            view.scene = if (sala != null) salas.escena else scene
+            salaActual = sala
+            ajustarProyeccion()
+        }
         if (toma == null) {
             synchronized(control) { control.getLookAt(ojo, objetivo, vertical) }
             camera.lookAt(ojo[0], ojo[1], ojo[2], objetivo[0], objetivo[1], objetivo[2],
                 vertical[0], vertical[1], vertical[2])
+        } else if (sala != null) {
+            val (a, b) = toma
+            camera.lookAt(a.x, a.y, a.z, b.x, b.y, b.z, 0.0, 1.0, 0.0)
         } else {
             // Misma transformación del GLB, sin alterar el manipulador de la cámara manual.
             val (a, b) = toma
@@ -150,6 +228,8 @@ internal class MotorCampus(
         engine.destroySwapChain(cadena)
         engine.flushAndWait()
         superficie.release()
+        view.scene = null
+        interiores?.cerrar()
         scene.removeEntities(asset.entities)
         modelos.destroyAsset(asset)
         modelos.destroy()

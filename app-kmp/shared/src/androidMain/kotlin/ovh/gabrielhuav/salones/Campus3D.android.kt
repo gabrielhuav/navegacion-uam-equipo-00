@@ -151,6 +151,7 @@ private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba
 
 private class Recursos3D(
     val glb: ByteBuffer, val entorno: EntornoAndroid?, val paradas: List<ParadaRecorrido>?,
+    val interiores: ByteBuffer?,
 )
 
 /**
@@ -169,16 +170,22 @@ actual fun Campus3D(
     var datos by remember(sede, conMarca) { mutableStateOf<Recursos3D?>(null) }
     LaunchedEffect(sede, conMarca) {
         datos = withContext(Dispatchers.IO) {
-            val archivo = if (conMarca) "modelo.glb" else "modelo_sin_marca.glb"
-            val bytes = app.assets.open("campus/${sede.carpeta}/$archivo").use { it.readBytes() }
-            val glb = ByteBuffer.allocateDirect(bytes.size).put(bytes).apply { rewind() }
+            fun leerGLB(archivo: String): ByteBuffer {
+                val bytes = app.assets.open("campus/${sede.carpeta}/$archivo").use { it.readBytes() }
+                return ByteBuffer.allocateDirect(bytes.size).put(bytes).apply { rewind() }
+            }
+            val glb = leerGLB(if (conMarca) "modelo.glb" else "modelo_sin_marca.glb")
             val paradas = if (sede == Unidad.AZCAPOTZALCO) runCatching {
                 app.assets.open("campus/${sede.carpeta}/recorrido-azc.json").bufferedReader().use {
                     leerParadas(it.readText())
                 }
             }.onFailure { android.util.Log.w("SalonesUAM", "No se pudo leer el recorrido", it) }.getOrNull()
             else null
-            Recursos3D(glb, EntornoAndroid.leer(app, sede), paradas)
+            val interiores = if (paradas?.any { it.desde.interior != null } == true) runCatching {
+                leerGLB("interiores-azc.glb")
+            }.onFailure { android.util.Log.w("SalonesUAM", "No se pudieron leer los interiores", it) }.getOrNull()
+            else null
+            Recursos3D(glb, EntornoAndroid.leer(app, sede), paradas, interiores)
         }
     }
     val recursos = datos
@@ -195,14 +202,18 @@ actual fun Campus3D(
         val actual = visor ?: return
         withContext(hilo3D) { if (actual.modelo.engine.isValid) accion(actual) }
     }
-    LaunchedEffect(visible, fallo, recursos) {
-        // Permitir abrir el panel durante la preparación de la GPU, sin consumir la primera toma.
-        recorrido?.disponible = visible && recursos.paradas != null && !fallo
-        if (fallo || !visible) recorrido?.activo = false
+    val paradas = remember(recursos, visor) {
+        val salas = if (recursos.interiores == null) emptySet() else visor?.modelo?.salasDisponibles
+        if (salas == null) recursos.paradas else recursos.paradas?.conSalas(salas)?.ifEmpty { null }
     }
-    val reproductor = remember(recorrido?.activo, recursos) {
-        if (recorrido?.activo != true || recursos.paradas == null) null
-        else ReproductorRecorrido(recursos.paradas).apply {
+    LaunchedEffect(visible, fallo, paradas) {
+        // Permitir abrir el panel durante la preparación de la GPU, sin consumir la primera toma.
+        recorrido?.disponible = visible && paradas != null && !fallo
+        if (fallo || !visible || paradas == null) recorrido?.activo = false
+    }
+    val reproductor = remember(recorrido?.activo, paradas) {
+        if (recorrido?.activo != true || paradas == null) null
+        else ReproductorRecorrido(paradas).apply {
             // Con la reducción de movimiento se puede avanzar parada a parada o pulsar Reproducir.
             val animar = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled()
                 else Settings.Global.getFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
@@ -263,7 +274,7 @@ actual fun Campus3D(
                             val arriba = camara(altura = 2.8f, alSur = 0.5f)
                             val lado = camara(altura = 1.3f, alSur = 1.6f)
                             val modelo = try {
-                                MotorCampus(textura, recursos.glb.duplicate(), arriba, sede)
+                                MotorCampus(textura, recursos.glb.duplicate(), arriba, sede, recursos.interiores?.duplicate())
                             } catch (error: RuntimeException) {
                                 android.util.Log.e("SalonesUAM", "No se pudo cargar la maqueta", error)
                                 superficie.post { if (texturaActiva === textura) fallo = true }

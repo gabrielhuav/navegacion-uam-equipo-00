@@ -49,7 +49,7 @@ function silla(caja, x, z, respaldo, color, patas = '#393030') {
 }
 
 // Edificio L, fotografías comunitarias de 2024 y 2026. El corte muestra el vacío y las dos galerías visibles.
-export function crearInteriorL(THREE) {
+export function crearInteriorL(THREE, {recorrido = false} = {}) {
  const {group,caja,colocarMallas}=prepararEscena(THREE,'Interior_L_Patio_de_trabajo');
  const gris='#8c908a', techo='#d6cdbf', verde='#287464', ladrillo='#b7714e', crema='#efe8d9';
  const corredor=new THREE.Group();
@@ -73,7 +73,11 @@ export function crearInteriorL(THREE) {
  caja(techo,0,3.0,-7.8,20,6,.18);
  caja(techo,-9.9,3,0,.18,6,15.8);
  caja(gris,0,3.07,-6.61,19.8,.31,2.28);
- caja(gris,-8.5,3.07,1.19,2.72,.31,13.28);
+ // Comparar la anchura de la galería alta con la vitrina y el gabinete
+ // de la imagen 0084. El vacío de doble altura corre sobre los casilleros.
+ caja('#626561',-9.417,3.07,1.19, .886,.31,13.28);
+ caja('#60615d',-9.417,2.768,1.19,.886,.30,13.28);
+ caja('#3f4342',-8.955,2.984,1.19,.046,.072,13.28);
  caja('#857b73',0,5.8,-7.2,19.8,.21,1.17);
  caja('#857b73',-9.4,5.8,0,1.04,.21,15.75);
  for(const y of [1.58,4.65]){
@@ -98,11 +102,11 @@ export function crearInteriorL(THREE) {
   }
  }
  // Bajo la losa se ve una línea longitudinal de luminarias blancas.
- const xLuz=-8.34;
+ const xLuz=-9.19;
  for(let tramo=0;tramo<6;tramo++){
   const z=-4.37+tramo*2.15;
-  caja('#c4c5bc',xLuz,2.887,z,.13,.049,2.15);
-  caja('#f5f4e9',xLuz,2.855,z,.102,.019,2.08);
+  caja('#c4c5bc',xLuz,2.592,z,.13,.049,2.15);
+  for (const dx of [-.034,.034]) caja('#fff7d9',xLuz+dx,2.561,z,.033,.026,2.08);
  }
  // La costura de bloques de vidrio distingue el fondo alto de los ventanales bajos.
  for(let x=-3.35;x<3.6;x+=.34){
@@ -116,7 +120,24 @@ export function crearInteriorL(THREE) {
  }
  for(let i=0;i<6;i++){
   const z=-4.16+i*1.98;
-  caja(colores[(i+2)%colores.length],-7.12,3.78,z,.11,1.02,1.96);
+  caja(colores[(i+2)%colores.length],-8.96,3.78,z,.11,1.02,1.96);
+  caja(colores[i],-8.897,3.89,z+.32,.019,.38,.91);
+ }
+ // Fotogramas RV 10:32–10:41 y foto 0084. Al fondo se distinguen la
+ // llegada alta amarilla, los bloques de vidrio y las hojas azul y ocre.
+ caja('#b99f51',-8.44,3.09,-4.18,2.68,.26,1.88);
+ caja('#e5b631',-8.44,3.675,-3.23,2.68,.91,.14);
+ caja('#f3cf54',-8.44,4.14,-3.23,2.68,.036,.19);
+ for (let col=0;col<7;col++) for (let fila=0;fila<3;fila++) {
+  caja('#c6d5d1',-9.47+col*.325,4.44+fila*.31,-7.52,.295,.279,.045);
+ }
+ if (recorrido) {
+  caja('#efe1cb',0,5.99,0,19.78,.19,15.58);
+  for (const z of [-5.4,-2,.95,3.9,6.85]) {
+   caja('#d9cbb7',0,5.75,z,19.71,.30,.20);
+   caja('#e6dcc9',-7.85,5.56,z,1.85,.079,.173);
+   for (const dz of [-.044,.044]) caja('#fff7d9',-7.85,5.51,z+dz,1.76,.03,.033);
+  }
  }
  // Dos tramos en línea y un descanso. El parapeto amarillo hace legible su perfil desde el patio.
  const xInicio=7.70,zEsc=-4.18,huella=.38,fondo=1.88,peldaños=10,altura=1.61,descanso=.96;
@@ -216,6 +237,7 @@ function estanteriaBiblioteca(caja, x, z, orden, haciaCentro) {
   caja(color, x + b * haciaCentro, y, z + a, fondo, alto, ancho);
  for (const lado of [-1, 1]) {
   pieza(armazon, lado * .80, 1.03, 0, .04, 2.06, .47);
+  pieza('#7e5439', lado * .832, 1.03, 0, .021, 2.01, .43);
  }
  for (const [nivel, y] of [.16, .54, .92, 1.30, 1.68, 2.02].entries()) {
   pieza(armazon, 0, y, 0, 1.61, .04, .48);
@@ -224,21 +246,36 @@ function estanteriaBiblioteca(caja, x, z, orden, haciaCentro) {
   for (let tomo = 0; tomo < 10; tomo++) {
    const alto = .20 + .026 * ((tomo + nivel + orden) % 5);
    const color = tonos[(tomo * 3 + nivel + orden) % tonos.length];
-   const ancho = .080 + .014 * ((tomo + orden) % 5);
-   pieza(color, -.70 + tomo * .150, y + .02 + alto / 2, .045 + .011 * (tomo % 4), ancho, alto, .285);
+   const ancho = .104 + .01 * ((tomo + orden) % 5);
+   const saliente = .045 + .011 * (tomo % 4);
+   const centro = -.70 + tomo * .150;
+   pieza(color, centro, y + .02 + alto / 2, saliente, ancho, alto, .285);
+   // Franjas de tejuelo, sin texto ni números de catálogo inventados.
+   if ((tomo + orden + nivel) % 3 !== 0) {
+    pieza('#e7e1cf', centro, y + .074, saliente + .146, ancho * .74, .041, .009);
+   }
   }
  }
 }
 
 // Fotografías de la sala de lectura, 13 de enero de 2017 (corpus web 000009–000012).
 // El mural y la franja elevada se reconocen por color y posición, sin reproducir las obras.
-export function crearInteriorBiblioteca(THREE) {
+export function crearInteriorBiblioteca(THREE, {recorrido = false} = {}) {
  const {group, caja, colocarMallas} = prepararEscena(THREE, 'Interior_I_Sala_lectura');
- const blanco = '#eeeae1', pilastra = '#f2eee5', tablero = '#8e5543', asiento = '#254c8d';
+ const blanco = '#eeeae1', pilastra = '#f2eee5', tablero = '#794333', asiento = '#233b84';
  pisoBaldosas(caja, 16, 15, '#d9d1c5', '#b6aea3', .80);
  caja(blanco, 0, 3.55, -7.42, 16, 7.10, .16);
  caja(blanco, -7.92, 1.92, 0, .16, 3.84, 15);
  caja(blanco, -7.92, 6.89, 0, .16, .42, 15);
+ if (recorrido) {
+  // En las fotos 000009 y 000010 el paño lateral claro y el plafón
+  // rematan las dos alturas. Dejarlos abiertos en el corte del editor.
+  caja('#efece4', 0, 7.11, 0, 16, .18, 15);
+  caja('#e7e4dc', 7.92, 3.55, 0, .16, 7.10, 15);
+  for (const z of [-6.6, -3.30, 0, 3.30, 6.6]) {
+   caja(pilastra, 7.76, 3.51, z, .22, 7.02, .31);
+  }
+ }
 
  // La sala conserva el vacío alto entre las dos franjas bajas de acervo.
  caja('#e1dcd0', -6.03, 3.32, -.55, 3.84, .26, 13.90);
@@ -249,7 +286,12 @@ export function crearInteriorBiblioteca(THREE) {
  }
  for (const [i, z] of [-6.49, -4.15, -1.80, .55, 2.90, 5.25].entries()) {
   caja(pilastra, -4.11, 1.63, z, .35, 3.26, .38);
+  if (i % 2 === 0) {
+   caja('#27754f', -4.11, 2.06, z + .201, .227, .17, .018);
+   caja('#f0eee1', -4.11, 2.06, z + .214, .14, .027, .011);
+  }
   caja(i % 3 === 1 ? '#456f9a' : '#57a2ad', -3.94, 3.83, z, .023, .34, 2.14);
+  caja(i % 2 ? '#b97c36' : '#a75335', -3.924, 3.68, z + .17, .012, .10, 1.24);
   for (const x of [-7.03, -5.22]) {
    caja('#e7e3d9', x, 3.178, z, .30, .026, 1.01);
    caja('#fff2cc', x, 3.157, z, .245, .016, .935);
@@ -267,10 +309,19 @@ export function crearInteriorBiblioteca(THREE) {
  caja('#f6f3e9', -7.90, 6.69, 0, .20, .085, 15);
 
  caja('#5c483b', 1.55, 3.36, -7.32, 8.9, 6.70, .065);
- caja('#3969a2', 1.55, 3.42, -7.276, 8.65, 6.35, .035);
- caja('#b88e44', 1.55, 5.74, -7.249, 8.14, 1.17, .024);
- caja('#568cba', 1.55, 3.07, -7.236, 4.75, 4.04, .018);
- caja('#305683', 1.55, 1.04, -7.218, 8.14, .95, .016);
+ // Superficies abstractas en azul y ocre. Sirven de hito en la sala sin
+ // copiar el motivo figurativo de la obra que muestran las fotografías.
+ caja('#996036', 1.55, 3.42, -7.276, 8.65, 6.35, .035);
+ caja('#ce9844', 1.55, 3.42, -7.249, 8.14, 5.98, .024);
+ caja('#305683', 1.55, 2.91, -7.227, 4.88, 4.96, .016);
+ caja('#4889b9', 1.55, 3.04, -7.213, 4.27, 4.18, .012);
+ caja('#234979', 1.55, 2.73, -7.201, 2.89, 3.55, .012);
+ for (const lado of [-1, 1]) {
+  caja('#286c87', 1.55 + lado * 2.86, 3.09, -7.228, .5, 4.85, .014);
+  caja('#a74730', 1.55 + lado * 3.58, 2.31, -7.228, .32, 3.76, .014);
+ }
+ caja('#804728', 1.55, 5.87, -7.228, 6.40, .18, .014);
+ caja('#27456e', 1.55, .61, -7.195, 7.62, .37, .016);
  for (const x of [-3.18, 6.26]) caja(pilastra, x, 3.55, -7.20, .32, 7.10, .34);
  for (const x of [-6.28, 7.35]) {
   caja('#745237', x, 2.64, -7.30, 1.16, 5.28, .095);
@@ -283,13 +334,37 @@ export function crearInteriorBiblioteca(THREE) {
  for (const [i, z] of [-5.75, -4.04, -2.33, -.62, 1.09].entries()) {
   estanteriaBiblioteca(caja, 6.72, z, i + 7, -1);
  }
- const mesasX = [-3.68, 0, 3.68];
+ // La fila izquierda quedaba atravesada por las pilastras del entrepiso.
+ // Separar ambas y mantener libre el pasillo de lectura entre tableros.
+ const mesasX = [-2.85, .30, 3.45];
+ const circular = new THREE.CylinderGeometry(1, 1, 1, 32);
+ const madera = new THREE.MeshStandardMaterial({color: '#643323', roughness: .65});
+ function mesaRedonda(x, z) {
+  const cubierta = new THREE.Mesh(circular, madera);
+  cubierta.name = 'I_tablero_circular_de_madera';
+  cubierta.position.set(x, .779, z);
+  cubierta.scale.set(.72, .076, .72);
+  cubierta.receiveShadow = true;
+  group.add(cubierta);
+  for (const dx of [-.37, .37]) for (const dz of [-.37, .37]) {
+   caja('#4e342a', x + dx, .37, z + dz, .065, .74, .065);
+  }
+  for (const lado of [-1, 1]) {
+   silla(caja, x, z + lado * .87, lado, asiento);
+  }
+ }
  for (const x of mesasX) {
   for (const z of [-4.18, -1.49, 1.20, 3.89]) {
+   // LetAjZQyGjs, 8:18–8:38. Alternancia ilustrativa de los dos tipos de mesa.
+   if ((x === .30 && z === 1.20) || (x === -2.85 && z === -1.49)) {
+    mesaRedonda(x, z);
+    continue;
+   }
    caja('#603b30', x, .742, z, 1.92, .11, 1.04);
    caja(tablero, x, .793, z, 1.97, .046, 1.09);
    for (const dx of [-.86, .86]) {
     for (const dz of [-.44, .44]) caja('#523930', x + dx, .37, z + dz, .064, .74, .062);
+    caja('#54322a', x + dx, .26, z, .038, .055, .88);
    }
    for (const dx of [-.52, .52]) {
     silla(caja, x + dx, z - .75, -1, asiento);

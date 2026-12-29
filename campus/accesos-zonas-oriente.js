@@ -281,6 +281,11 @@ function ampliarCorteL(THREE, escena) {
     for (const y of [.15, .30, .45]) {
       caja('L_aparejo_visible_de_ladrillo', junta, -9.077, y, z, .008, .011, 2.06);
     }
+    for (let hilada = 0; hilada < 4; hilada++) {
+      for (let dz = -.90 + (hilada % 2) * .15; dz < 1; dz += .30) {
+        caja('L_junta_alternada_de_ladrillo', junta, -9.076, .075 + hilada * .15, z + dz, .009, .139, .009);
+      }
+    }
   }
   caja('L_puerta_azul_de_pasillo', '#344c68', -9.704, 1.19, -1.67, .063, 2.27, .96);
   caja('L_marco_superior_de_puerta', marco, -9.657, 2.36, -1.67, .06, .061, 1.07);
@@ -289,8 +294,12 @@ function ampliarCorteL(THREE, escena) {
     caja('L_jamba_de_puerta', marco, -9.657, 1.19, z, .06, 2.34, .056);
   }
   for (const z of [-4.7, -2, .70, 3.40, 6.10]) {
-    caja('L_luminaria_en_cubierta_de_pasillo', '#ece5d1', -8.42, 2.892, z, .115, .048, 1.28);
+    caja('L_luminaria_en_cubierta_de_pasillo', '#ece5d1', -9.49, 2.581, z, .115, .048, 1.28);
   }
+  caja('L_hoja_ocre_de_pasillo','#dda638',-9.55,1.18,-2.91,.085,2.32,.96);
+  caja('L_tirador_de_hoja_ocre','#74776e',-9.48,1.04,-2.57,.09,.043,.19);
+  caja('L_hoja_azul_al_fondo','#354e6b',-8.53,1.21,-7.54,1.03,2.34,.086);
+  caja('L_travesano_de_hoja_azul','#ccc8b8',-8.53,2.40,-7.49,1.11,.059,.045);
 }
 
 // En la duela hay una entrada baja con retorno ocre y doble hoja roja junto a las espalderas.

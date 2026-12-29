@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import {ORIGINAL} from './model-data.js';
 import {crearRecorrido} from './recorrido-visor.js';
+import {desplazamientoSala,tomasInteriores} from './interiores-recorrido.js';
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 // Embed Git's LF form even when a Windows editor has saved mixed line endings.
 const read=async p=>(await fs.readFile(new URL(p,import.meta.url),'utf8')).replace(/\r\n/g,'\n');
@@ -13,7 +14,23 @@ async function writeTextIfChanged(file,text){
 }
 const routes=JSON.parse(await read('./rutas.json')),geo=JSON.parse(await read('./georreferencia.json'));
 const recorrido=JSON.parse(await read('./recorrido-azc.json'));
+// Cada sala se edita en metros locales. El guion servido a las tres
+// plataformas ya incluye la posición de su grupo dentro del GLB separado.
+for(const parada of recorrido.paradas.filter(p=>p.interior)){
+ const id=parada.interior;
+ if(!Object.hasOwn(tomasInteriores,id))throw Error('Sala desconocida en '+parada.id);
+ for(const toma of ['desde','hasta']){
+  const pose=tomasInteriores[id][toma].map((x,i)=>i%3===0?Number((x+desplazamientoSala(id)).toFixed(4)):x);
+  if(process.argv.includes('--sincronizar-salas'))parada[toma]=pose;
+  else if(JSON.stringify(parada[toma])!==JSON.stringify(pose))
+   throw Error('La toma de '+id+' cambió. Ejecuta node campus/build.mjs --sincronizar-salas');
+ }
+}
 crearRecorrido(recorrido); // Validar antes de escribir el visor portátil.
+if(process.argv.includes('--sincronizar-salas')){
+ const entradas=recorrido.paradas.map(p=>JSON.stringify(p).replaceAll('":','": ').replaceAll(',"',', "'));
+ await writeTextIfChanged('./recorrido-azc.json','{\n  "version": 1,\n  "paradas": [\n    '+entradas.join(',\n    ')+'\n  ]\n}\n');
+}
 // El portátil debe conservar también las posiciones acomodadas en el editor.
 // ORIGINAL sigue siendo la base de campus_base.json, sin sobrescribir datos guardados.
 let portableData=ORIGINAL;
@@ -28,7 +45,7 @@ for(const name of ['peatones-corredor','plumas-visor','vehiculos-estacionados-az
  'detalle-zonas-san-pablo','detalle-zonas-academicas','detalle-zonas-deportivas','sector-talleres-deportes','plazas-ajedrez','recintos-deportivos',
  'caminos-de-puertas','cuarta-pasada-poniente','cuarta-pasada-centro','cuarta-pasada-oriente',
  'revision-50-poniente','revision-50-centro','revision-50-oriente','zonas-azc',
- 'refinar-poniente','refinar-centro','refinar-oriente','ampliar-revision-azc','mejoras-por-sector',
+ 'detalles-recorrido-azc','interiores-recorrido','refinar-poniente','refinar-centro','refinar-oriente','ampliar-revision-azc','mejoras-por-sector',
  'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural'])imports[name]=uri(await read('./'+name+'.js'));
 // Capa de vista (cielo, acabados, lotes, arbolado y autos): módulos propios y add-ons de three r160 con nombres planos (vendor/).
 // No entra al GLB ni al plano; el portátil la incrusta igual que el resto para abrirse sin servidor.

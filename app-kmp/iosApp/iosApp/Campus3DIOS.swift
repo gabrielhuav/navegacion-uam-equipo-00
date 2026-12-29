@@ -336,6 +336,8 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         switch partes[3] {
         case "modelo.glb", "modelo_sin_marca.glb":
             return "model/gltf-binary"
+        case "interiores-azc.glb" where partes[2] == "azcapotzalco":
+            return "model/gltf-binary"
         case "rutas.json", "recorrido-azc.json":
             guard partes[2] == "azcapotzalco" else { return nil }
             return "application/json"

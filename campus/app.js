@@ -1,6 +1,8 @@
 import {BORDE_EJE_5, bordeExteriorEje5, ENCUADRES_METROBUS_AZC} from 'metrobus-azc';
 import {crearMetrobusVisor} from 'metrobus-visor';
 import {crearRecorrido,fovRecorrido} from 'recorrido-visor';
+import {crearInterioresRecorrido} from 'interiores-recorrido';
+import {detallarRecorridoAzc} from 'detalles-recorrido-azc';
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
@@ -1644,6 +1646,7 @@ function generate(){
  refinarCentro(contextoRevision);
  refinarOriente(contextoRevision);
  ampliarRevisionAZC(contextoRevision);
+ detallarRecorridoAzc(contextoRevision);
  vegetation.visible=$('trees').checked;syncLabels();
  addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();routeEditor?.refresh();
  acabado.aplicar(world);lotes.preparar(world);vestirCampus();renderer.shadowMap.needsUpdate=true;
@@ -1705,12 +1708,33 @@ async function prepararRecorrido(){
   const incrustado=$('datosRecorrido');
   const datos=incrustado?JSON.parse(incrustado.textContent):await (await fetch('./recorrido-azc.json')).json();
   recorrido=crearRecorrido(datos);
+  const lista=$('recorridoIndice');
+  for(const [i,parada] of datos.paradas.entries()){
+   const opcion=new Option((i+1)+' · '+(parada.interior?'Interior · ':'')+parada.titulo,parada.id);
+   lista.add(opcion);
+  }
+  // Mantener la selección estable si el tiempo cruza el fin de una toma
+  // mientras se está buscando una parada en el menú del navegador.
+  lista.onpointerdown=()=>recorrido.pausar();
+  lista.onkeydown=e=>{if(e.key!=='Escape'&&e.key!=='Tab')recorrido.pausar();};
+  lista.onchange=()=>irAParada(lista.selectedIndex);
   $('recorridoResumen').textContent=recorrido.cantidad+' paradas · '+relojRecorrido(recorrido.duracion);
   boton.disabled=false;
+  // Un enlace a una toma abre la maqueta en pausa para poder inspeccionarla.
+  // Un ID desconocido deja disponibles la vista manual y el paseo normal.
+  const solicitada=new URLSearchParams(location.search).get('parada');
+  const indice=datos.paradas.findIndex(p=>p.id===solicitada);
+  if(indice>=0){iniciarRecorrido();irAParada(indice);}
  }catch(error){
   $('recorridoResumen').textContent='No se pudo cargar el recorrido';
   console.error(error);
  }
+}
+function irAParada(indice){
+ if(!recorrido?.activo)return;
+ recorrido.pausar();
+ recorrido.saltar(indice-recorrido.indice);
+ mostrarFotograma();
 }
 function iniciarRecorrido(){
  if(!recorrido||recorrido.activo||isSaving||dragEdit)return;
@@ -1746,6 +1770,15 @@ function salirRecorrido(){
 }
 function mostrarFotograma(ms){
  recorrido.actualizar(ms);
+ const interior=recorrido.parada.interior;
+ if(interior!==salaVisible){
+  if(interior)prepararSalas();
+  salaVisible=interior;
+  camera.near=interior ? .05 : .1;
+  camera.far=interior?36:3000;
+  camera.updateProjectionMatrix();
+  if(salasDeVisita)for(const [id,sala] of Object.entries(salasDeVisita))sala.visible=id===interior;
+ }
  const pose=recorrido.camara;
  camera.position.fromArray(pose);
  controls.target.fromArray(pose,3);
@@ -1759,6 +1792,8 @@ function mostrarFotograma(ms){
   vistaAnterior.parada=parada;
   vistaAnterior.terminado=terminado;
   $('recorridoNumero').textContent=terminado?'Fin del recorrido':'Parada '+(indice+1)+' de '+cantidad;
+  $('recorridoIndice').selectedIndex=indice;
+  $('recorridoInterior').hidden=!parada.interior;
   $('recorridoTitulo').textContent=parada.titulo;
   $('recorridoDetalle').textContent=parada.detalle;
   $('recorridoAnterior').disabled=indice===0;
@@ -1789,7 +1824,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&recorrido?.activo){recorrido.pausar();mostrarControlesRecorrido(true);mostrarFotograma();}
 });
 document.addEventListener('keydown',e=>{
- if(!recorrido?.activo||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!recorrido?.activo||e.ctrlKey||e.metaKey||e.altKey||e.target===$('recorridoIndice'))return;
  if(e.key==='Escape')salirRecorrido();
  else if(e.key==='ArrowLeft')recorrido.saltar(-1);
  else if(e.key==='ArrowRight')recorrido.saltar(1);
@@ -1869,11 +1904,11 @@ const interiores={
  libreria:{crear:crearVistaLibreria,titulo:'C · Librería UAM',nota:'Vista del cancel, el corredor y el área de cajas y casilleros. El mobiliario se representa de forma esquemática.'},
  galeriaDelTiempo:{crear:crearVistaGaleriaDelTiempo,titulo:'C · Galería del Tiempo',nota:'Corte de reconocimiento de la sala en planta baja. Montaje y medidas esquemáticos.'},
  biblioteca:{crear:crearInteriorBiblioteca,titulo:'I · Sala de lectura',nota:'Corte esquemático de la sala de doble altura. Ubicaciones interiores aproximadas.'},
- cafeteria:{crear:crearInteriorCafeteria,titulo:'J · Comedor',nota:'Corte esquemático basado en la planta y las fotos de la remodelación de 2009 y en fotos comunitarias de 2017.'},
+ cafeteria:{crear:crearInteriorCafeteria,titulo:'J · Comedor',nota:'Corte esquemático basado en la remodelación de 2009, las fotos comunitarias de 2017 y el video de 2026. Distribución aproximada.'},
  redes:{crear:crearInteriorG302,titulo:'G302-A · Aula de Redes',nota:'Piso 3. Corte esquemático basado en el recorrido de Electrónica y las fotografías del aula.'},
  puenteG:{crear:crearInteriorPuenteG,titulo:'G · Paso alto hacia H',nota:'Corte de reconocimiento del pasillo y de su enlace abierto según el recorrido de 360°.'},
  cyad:{crear:crearInteriorL,titulo:'L · Vestíbulo de CyAD',nota:'Corte esquemático según fotos comunitarias y el recorrido de 360°.'},
- atrioW:{crear:crearInteriorW,titulo:'W · Atrio',nota:'Corte esquemático del atrio, las galerías y el muro de vidrio con su pila, basado en fotos y el recorrido de 360°.'},
+ atrioW:{crear:crearInteriorW,titulo:'W · Atrio',nota:'Corte esquemático del atrio, las galerías y el muro de vidrio con su pila. Para ver la escalera del pórtico, elige W en Recorrido virtual.'},
  gimnasioR:{crear:crearInteriorR,titulo:'R · Gimnasio de duela',nota:'Corte esquemático de la cancha cubierta y las gradas laterales.'},
 };
 function syncLabels(){
@@ -1901,6 +1936,37 @@ function fitInterior(){
  interiorCamera.lookAt(controls.target);
  controls.update();
 }
+// Los cortes del editor mantienen su propia cámara y sus etiquetas. Las
+// salas del paseo se preparan por separado, también al exportar para móvil.
+function detallarInterior(id,model){
+ detallarVistasPoniente(id,THREE,model);
+ detallarVistasCentro(id,THREE,model);
+ detallarVistasOriente(id,THREE,model);
+ detallarCortesSanPablo(id,THREE,model);
+ detallarCortesAcademicos(id,THREE,model);
+ detallarCortesDeportivos(id,THREE,model);
+ interiorCuartaPasadaPoniente(id,THREE,model);
+ detallarCortesCuartaPasadaCentro(id,THREE,model);
+ detallarCortesCuartaPasadaOriente(id,THREE,model);
+}
+const visitaInterior=new THREE.Scene(),cortesVisita=new THREE.Group();
+visitaInterior.background=new THREE.Color('#e4e8e7');
+const luzVisita=new THREE.DirectionalLight('#fff4db',1.35);
+luzVisita.position.set(4,9,6);
+visitaInterior.add(new THREE.HemisphereLight('#fffaf4','#d2c6bb',2.32),luzVisita,cortesVisita);
+let salasDeVisita,salaVisible;
+function prepararSalas(){
+ if(salasDeVisita)return;
+ salasDeVisita=crearInterioresRecorrido(THREE,interiores,detallarInterior);
+ cortesVisita.name='Interiores_Azcapotzalco';
+ cortesVisita.add(...Object.values(salasDeVisita));
+}
+async function exportarSalas(){
+ prepararSalas();
+ // Incluir todas las salas aunque el usuario haya pausado en una de ellas.
+ const resultado=await new GLTFExporter().parseAsync(cortesVisita,{binary:true,onlyVisible:false});
+ await save(new Blob([resultado],{type:'model/gltf-binary'}),'interiores','interiores-azc.glb');
+}
 function openInterior(id){
  salirRecorrido();
  const enclosure=interiores[id];
@@ -1910,15 +1976,7 @@ function openInterior(id){
  closeInterior();
  if(!enclosure.model){
   const model=enclosure.crear(THREE);
-  detallarVistasPoniente(id,THREE,model);
-  detallarVistasCentro(id,THREE,model);
-  detallarVistasOriente(id,THREE,model);
-  detallarCortesSanPablo(id,THREE,model);
-  detallarCortesAcademicos(id,THREE,model);
-  detallarCortesDeportivos(id,THREE,model);
-  interiorCuartaPasadaPoniente(id,THREE,model);
-  detallarCortesCuartaPasadaCentro(id,THREE,model);
-  detallarCortesCuartaPasadaOriente(id,THREE,model);
+  detallarInterior(id,model);
   enclosure.model=model;
  }
  const model=enclosure.model;
@@ -2011,6 +2069,7 @@ $('personas').onchange=()=>{if(gente)gente.grupo.visible=$('personas').checked;r
 function message(text){$('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>$('status').textContent='',6500);}
 let firmaSol=NaN;
 function renderViewport(){
+ if(recorrido?.activo&&salaVisible){renderer.render(visitaInterior,camera);return;}
  if(activeInterior){renderer.shadowMap.needsUpdate=true;renderer.render(interiorScene,camera);firmaSol=NaN;return;}
  // El rótulo de esquina sigue visible en las cámaras de detalle. Los archivos del campus se exportan con su marca completa.
  const mark=focusMode||recorrido?.activo?world?.children.find(node=>node.name==='Marca_copyright_modelo'):null;
@@ -2807,7 +2866,7 @@ async function planoBlob(withMark=true){
  cam.layers.enable(CAPA_PIEZAS);
  const exteriores=[];
  world.traverse(node=>{if(node.userData.fueraDelPredio)exteriores.push(node);});
- const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo','H_alcorque_de_la_palmera'].map(n=>world.getObjectByName(n)),...exteriores,editHelper,highlight,routeEditor?.group,vida.grupo,lotes.grupo,fachadas?.grupo,gente?.grupo].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
+ const ocultos=[...['Base maqueta','Eje_5_Norte_Montevideo','Av_San_Pablo','H_alcorque_de_la_palmera','Detalles_recorrido_exteriores_AZC'].map(n=>world.getObjectByName(n)),...exteriores,editHelper,highlight,routeEditor?.group,vida.grupo,lotes.grupo,fachadas?.grupo,gente?.grupo].filter(Boolean).map(node=>({node,visible:node.visible})),was=vegetation.visible,fog=scene.fog,g=grid.visible;
  for(const o of ocultos)o.node.visible=false;vegetation.visible=true;scene.fog=null;grid.visible=false;
  try{
   // Sólo durante este dibujo (síncrono) los materiales se compilan sin la inyección de la vista.
@@ -2820,7 +2879,7 @@ async function planoBlob(withMark=true){
 function mapaDeSuelo(){
  const E=2,ancho=(PLANO.xMax-PLANO.xMin)*E,fondo=(PLANO.zMax-PLANO.zMin)*E,destino=new THREE.WebGLRenderTarget(ancho,fondo),px=new Uint8Array(ancho*fondo*4);
  const cam=new THREE.OrthographicCamera(PLANO.xMin,PLANO.xMax,-PLANO.zMin,-PLANO.zMax,1,2500);cam.position.set(0,1000,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
- const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),world.getObjectByName('H_alcorque_de_la_palmera'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
+ const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),world.getObjectByName('H_alcorque_de_la_palmera'),world.getObjectByName('Detalles_recorrido_exteriores_AZC'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
  const salirPlano=efectos.modoPlano(),fog=scene.fog;acabado.activar(false);
  for(const o of ocultos)o.node.visible=false;scene.fog=null;
  try{lotes.actualizar();renderer.setRenderTarget(destino);renderer.clear();metrobus.sinMetrobus(()=>renderer.render(scene,cam));renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}
@@ -2958,6 +3017,7 @@ async function saveEditorChanges(withModel=true){
   if(withModel){const was=vegetation.visible,mark=world.getObjectByName('Marca_copyright_modelo'),visible=mark?.visible;vegetation.visible=true;try{
    let result=await exportarGLB();await save(new Blob([result],{type:'model/gltf-binary'}),'glb','UAM_Azcapotzalco.glb');await save(await planoBlob(),'plano','plano_2d.png');
    if(!copyrightLocked()){if(mark)mark.visible=false;result=await exportarGLB();await save(new Blob([result],{type:'model/gltf-binary'}),'glb-sin-marca','UAM_Azcapotzalco_sin_marca.glb');await save(await planoBlob(false),'plano-sin-marca','plano_2d_sin_marca.png');}
+   if(!copyrightLocked())await exportarSalas();
   }finally{vegetation.visible=was;if(mark)mark.visible=visible;}}
   await save(new Blob([JSON.stringify(JSON.parse(snapshot),null,2)],{type:'application/json'}),'json','campus_editado.json');await save(new Blob([JSON.stringify(routeSnapshot,null,2)],{type:'application/json'}),'rutas','rutas.json');savedData=snapshot;routeEditor.markSaved(routeSnapshot);message(withModel?(copyrightLocked()?'Campus y rutas.json guardados.':'Campus, rutas.json y variantes con/sin marca guardados.'):'Datos editables y rutas.json guardados.');
  }catch(e){message('No se pudo completar el guardado: '+e.message);}finally{isSaving=false;for(const id of buttons)$(id).disabled=false;updateSaveState();}

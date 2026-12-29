@@ -7,7 +7,8 @@ import androidx.compose.runtime.setValue
 import org.json.JSONObject
 import kotlin.math.roundToLong
 
-internal data class CamaraRecorrido(val ojo: PuntoEntorno, val objetivo: PuntoEntorno)
+// Las coordenadas de una toma interior pertenecen al GLB de salas, sin georreferencia.
+internal data class CamaraRecorrido(val ojo: PuntoEntorno, val objetivo: PuntoEntorno, val interior: String? = null)
 
 internal data class ParadaRecorrido(
     val id: String, val titulo: String, val detalle: String,
@@ -25,6 +26,7 @@ internal fun leerParadas(json: String): List<ParadaRecorrido> {
     return List(paradas.length()) { i ->
         val p = paradas.getJSONObject(i)
         fun texto(clave: String) = p.getString(clave).also { require(it.isNotBlank()) }
+        val interior = if (p.has("interior")) texto("interior") else null
         fun camara(clave: String): CamaraRecorrido {
             val v = p.getJSONArray(clave)
             require(v.length() == 6)
@@ -32,6 +34,7 @@ internal fun leerParadas(json: String): List<ParadaRecorrido> {
             return CamaraRecorrido(
                 PuntoEntorno(valor(0), valor(1), valor(2)),
                 PuntoEntorno(valor(3), valor(4), valor(5)),
+                interior,
             )
         }
         val id = texto("id")
@@ -42,6 +45,18 @@ internal fun leerParadas(json: String): List<ParadaRecorrido> {
         fin += (segundos * 1e9).roundToLong()
         require(fin > inicio)
         ParadaRecorrido(id, texto("titulo"), texto("detalle"), inicio, fin, camara("desde"), camara("hasta"))
+    }
+}
+
+/** Si falta una sala, conservar el resto del guion sin dejar huecos en el reloj. */
+internal fun List<ParadaRecorrido>.conSalas(disponibles: Set<String>): List<ParadaRecorrido> {
+    var tiempo = 0L
+    return mapNotNull { p ->
+        val sala = p.desde.interior
+        if (sala != null && sala !in disponibles) return@mapNotNull null
+        val inicio = tiempo
+        tiempo += p.fin - p.inicio
+        p.copy(inicio = inicio, fin = tiempo)
     }
 }
 
@@ -85,6 +100,11 @@ internal class ReproductorRecorrido(val paradas: List<ParadaRecorrido>) {
         ultimoCuadro = null
     }
 
+    fun elegir(indice: Int) {
+        pausar()
+        saltar(indice - this.indice)
+    }
+
     fun camara(): CamaraRecorrido {
         val p = parada
         val t = suave((tiempo - p.inicio).toDouble() / (p.fin - p.inicio))
@@ -94,6 +114,7 @@ internal class ReproductorRecorrido(val paradas: List<ParadaRecorrido>) {
         return CamaraRecorrido(
             interpolar(p.desde.ojo, p.hasta.ojo),
             interpolar(p.desde.objetivo, p.hasta.objetivo),
+            p.desde.interior,
         )
     }
 

@@ -1,6 +1,9 @@
 package ovh.gabrielhuav.salones
 
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import org.json.JSONObject
 import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,13 +35,68 @@ class RecorridoVirtualTest {
             assertEquals(p.desde, r.camara())
             for (i in 0..9) {
                 r.actualizar(p.inicio + (p.fin - p.inicio) * i / 10)
-                val (ojo, punto) = r.camara()
+                val (ojo, punto, sala) = r.camara()
+                assertEquals(p.desde.interior, sala)
                 assertTrue(ojo.y > 0 && hypot(ojo.x - punto.x, ojo.z - punto.z) > .01, p.id)
             }
         }
         r.actualizar(r.duracion)
         assertTrue(r.terminado)
         assertEquals(paradas.lastIndex, r.indice)
+    }
+
+    @Test
+    fun elGlbYElGuionCoincidenYSePuedeVolverAlExteriorEnPausa() {
+        val paradas = leerParadas(File("../../campus/recorrido-azc.json").readText())
+        val bytes = File("../../campus/interiores-azc.glb").readBytes()
+        val cabecera = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals("glTF", String(bytes, 0, 4))
+        assertEquals(2, cabecera.getInt(4))
+        assertEquals(bytes.size, cabecera.getInt(8))
+        val glb = JSONObject(String(bytes, 20, cabecera.getInt(12), Charsets.UTF_8))
+        val nodos = glb.getJSONArray("nodes")
+        val salas = (0 until nodos.length()).map { nodos.getJSONObject(it) }
+            .filter { it.optString("name").startsWith("Interior_") && !it.has("mesh") }
+            .map { nodo ->
+                assertTrue(nodo.getJSONArray("children").length() > 0)
+                nodo.getString("name").removePrefix("Interior_")
+            }.toSet()
+        assertTrue(salas.isNotEmpty())
+        assertEquals(salas, paradas.mapNotNull { it.desde.interior }.toSet())
+        assertEquals(paradas, paradas.conSalas(salas))
+        val r = ReproductorRecorrido(paradas)
+        val ultimaSala = paradas.indexOfLast { it.desde.interior != null }
+        r.elegir(ultimaSala)
+        assertEquals(paradas[ultimaSala].desde, r.camara())
+        assertFalse(r.reproduciendo)
+        r.elegir(0)
+        for (i in 1..paradas.lastIndex) {
+            r.saltar(1)
+            assertEquals(paradas[i].desde, r.camara())
+            assertFalse(r.reproduciendo)
+        }
+        for (i in paradas.lastIndex - 1 downTo 0) {
+            r.saltar(-1)
+            assertEquals(paradas[i].desde, r.camara())
+        }
+    }
+
+    @Test
+    fun siFaltaElModeloDeSalasSoloSeReproducenLosExterioresSinTiemposMuertos() {
+        val paradas = leerParadas(File("../../campus/recorrido-azc.json").readText())
+        val exteriores = paradas.filter { it.desde.interior == null }
+        assertTrue(exteriores.isNotEmpty() && exteriores.size < paradas.size)
+        val r = ReproductorRecorrido(paradas.conSalas(emptySet()))
+        assertEquals(exteriores.map { it.id }, r.paradas.map { it.id })
+        var reloj = 0L
+        for (p in exteriores) {
+            r.actualizar(reloj)
+            assertEquals(p.desde, r.camara())
+            reloj += p.fin - p.inicio
+        }
+        r.actualizar(reloj)
+        assertTrue(r.terminado)
+        assertEquals(reloj, r.duracion)
     }
 
     @Test
@@ -99,6 +157,7 @@ class RecorridoVirtualTest {
 
     @Test
     fun rechazaDatosInvalidos() {
+        assertFails { leerParadas(ejemplo.replace("\"id\":\"a\"", "\"id\":\"a\",\"interior\":\" \"")) }
         assertFails { leerParadas("""{"version":1,"paradas":[]}""") }
         assertFails { leerParadas(ejemplo.replace("\"version\":1", "\"version\":2")) }
         assertFails { leerParadas(ejemplo.replace("\"b\"", "\"a\"")) }

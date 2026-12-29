@@ -4,7 +4,7 @@ En cada unidad pulsa **Ruta**, selecciona origen y destino y elige **Trazar**. E
 
 El [comparador de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) lee `docs/auditoria-rutas/`. Si cambia una red, regenera sus datos con `node auditar-rutas.mjs --escribir` antes de construir. [Auditoría y reproducción](../docs/AUDITORIA_RUTAS.md)
 
-La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone el plano, el GLB marcado, la georreferencia, la red peatonal y el entorno de la misma revisión. Su enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
+La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone la georreferencia, la red peatonal y el entorno de la misma revisión. Pages muestra el plano y el GLB de campus con marca. Las apps móviles usan sus variantes sin marca repetida. El enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
 
 | Unidad | Visor 2D y 3D compartido | Visor completo |
 |---|---|---|
@@ -18,6 +18,8 @@ El sitio se sirve desde la rama `gh-pages`. Su raíz contiene la página de sopo
 
 Xcode y GitHub Pages leen [el mismo manifiesto](../app-kmp/iosApp/recursos-campus.tsv) y copian los archivos canónicos byte a byte. La vista principal comparte también el renderizador 3D con iOS. Los cambios de modelo se distribuyen al reconstruir Pages y al instalar o publicar una nueva compilación de iOS.
 
+En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para detenerte en cualquier toma. El [guion](../campus/recorrido-azc.json) alterna la maqueta con [los interiores](../campus/interiores-azc.glb). Las salas son aproximaciones y se dibujan por separado. Si el GLB de interiores no carga, el selector y el reloj conservan solo los exteriores. Al salir se recuperan el encuadre manual y la ruta. El verificador abre el GLB con el lector del paquete y comprueba el campo de visión en formato vertical y horizontal.
+
 El [atlas de 500 zonas](../docs/AUDITORIA_500_ZONAS.md) conserva la evidencia de esa revisión. Cuando el plano canónico se actualiza, las comparaciones publicadas siguen usando los [PNG históricos de c7addca](../docs/auditoria-500-zonas/planos-c7addca), verificados contra los hashes del informe original.
 
 ## Aviso de copyright
@@ -26,7 +28,7 @@ En local, la casilla **Capas → Copyright en la maqueta** sigue funcionando com
 
 - `construir.mjs` quita la casilla y marca la página con `<html data-copyright="fijo">`.
 - `copyrightLocked()` en el `app.js` de cada unidad fija el aviso cuando encuentra esa marca o cuando la página se sirve desde un equipo que no es `localhost`, `127.0.0.1` o un archivo local.
-- Con el aviso fijo, `showCopyright: false` en datos guardados o abiertos no lo apaga. Los visores no leen parámetros de la URL ni el almacenamiento del navegador.
+- Con el aviso fijo, `showCopyright: false` en datos guardados o abiertos no lo apaga. Los visores completos mantienen la marca al abrir un enlace. El único parámetro que leen es `?parada=<id>` en Azcapotzalco, por ejemplo `mapas/azcapotzalco/?parada=interior-biblioteca` para la sala de lectura. Si el ID coincide con el guion se abre la toma pausada. Si se desconoce, queda disponible la vista manual.
 - No se publican los archivos `*_sin_marca`. El visor de Azcapotzalco tampoco los exporta desde la copia publicada.
 
 ## Comprobar, ver y publicar

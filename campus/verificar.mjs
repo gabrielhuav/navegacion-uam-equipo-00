@@ -58,7 +58,7 @@ const embeddedSources=['site-clearance','detalles-corpus','accesos-modelados','d
  'detalle-zonas-san-pablo','detalle-zonas-academicas','detalle-zonas-deportivas','sector-talleres-deportes','plazas-ajedrez','recintos-deportivos',
  'caminos-de-puertas','cuarta-pasada-poniente','cuarta-pasada-centro','cuarta-pasada-oriente',
  'revision-50-poniente','revision-50-centro','revision-50-oriente','zonas-azc',
- 'refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
+ 'detalles-recorrido-azc','interiores-recorrido','refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
  'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural','alumbrado','lluvia-visor','metrobus-azc','metrobus-visor',
  'accesos-simulados-azc','peatones-corredor','plumas-visor','vehiculos-estacionados-azc','recorrido-visor'];
 // Capa de vista: módulos y add-ons que sólo afectan al visor (no al GLB ni al plano); también deben ir incrustados sin cambios.

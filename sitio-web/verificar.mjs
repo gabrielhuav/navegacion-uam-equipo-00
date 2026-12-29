@@ -101,6 +101,8 @@ async function verificarAuditoria() {
 
 try {
   await construir(salida);
+  // En esta copia temporal Node 20 debe interpretar Three.js y sus módulos como ES modules.
+  await fs.writeFile(path.join(salida, 'package.json'), '{"type":"module"}', { flag: 'wx' });
   assert.deepEqual(UNIDADES.map(({ slug }) => slug),
     ['azcapotzalco', 'cuajimalpa', 'iztapalapa', 'lerma', 'xochimilco']);
   const { rutaMasCorta, puntoEnPlano } = await import(pathToFileURL(path.join(salida, 'ios', 'rutas.mjs')));
@@ -129,8 +131,19 @@ try {
     assert.ok(app.includes("if(copyrightLocked())$('copyrightToggle')?.closest('label')?.remove();else $('copyrightToggle').onchange="), donde + 'la casilla no se retira al publicar');
     const lecturas = app.match(/data\.showCopyright(?!\s*=[^=])/g) || [];
     assert.equal(lecturas.length, 1, donde + 'showCopyright sólo debe leerse dentro de copyrightEnabled');
-    // Ni la dirección de la página ni el almacenamiento del navegador participan en el visor.
-    assert.doesNotMatch(app, /location\.(search|hash|href)|URLSearchParams|searchParams|localStorage|sessionStorage|document\.cookie/, donde + 'el visor lee la URL o el almacenamiento del navegador');
+    // El único parámetro permitido selecciona por ID una toma del guion de Azcapotzalco.
+    let sinEnlace = app;
+    if (slug === 'azcapotzalco') {
+      const enlace = [
+        "const solicitada=new URLSearchParams(location.search).get('parada');",
+        "const indice=datos.paradas.findIndex(p=>p.id===solicitada);",
+        "if(indice>=0){iniciarRecorrido();irAParada(indice);}",
+      ].join('\n  ');
+      assert.ok(app.includes(enlace), 'El enlace debe comprobar el ID antes de abrir la toma');
+      sinEnlace = app.replace(enlace, '');
+      assert.doesNotMatch(sinEnlace, /\bsolicitada\b/, 'El parámetro de la parada no puede cambiar otros ajustes');
+    }
+    assert.doesNotMatch(sinEnlace, /location\.(search|hash|href)|URLSearchParams|searchParams|localStorage|sessionStorage|document\.cookie/, donde + 'el visor lee la URL o el almacenamiento del navegador');
 
     // La página publicada lleva el app.js vigente (si falla, falta reconstruir el visor autónomo).
     const abre = '<script type="module">', cierra = '</script></body></html>';
@@ -151,7 +164,8 @@ try {
     assert.ok(vistaIOS.includes('copyright @gabrielhuav'));
     const publicos = recursos.filter(r => r.publico).map(r => r.archivo);
     assert.deepEqual(publicos.sort(), ['entorno-movil.json', 'georreferencia.json', 'modelo.glb', 'plano_2d.png',
-      ...(slug === 'azcapotzalco' ? ['recorrido-azc.json'] : []), 'rutas.json'], donde + 'recursos públicos incompletos');
+      ...(slug === 'azcapotzalco' ? ['recorrido-azc.json', 'interiores-azc.glb'] : []), 'rutas.json'].sort(),
+      donde + 'recursos públicos incompletos');
     const red = JSON.parse(await leer(ios, 'rutas.json'));
     const geo = JSON.parse(await leer(ios, 'georreferencia.json'));
     assert.equal(red.unidad, slug);
@@ -185,7 +199,7 @@ try {
       assert.ok(!vistaIOS.includes('id="redExterior"'));
     }
     if (slug === 'azcapotzalco') {
-      await verificarRecorrido(path.join(salida, 'ios', 'visor'), JSON.parse(await leer(ios, 'recorrido-azc.json')));
+      await verificarRecorrido(path.join(salida, 'ios', 'visor'), ios);
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       // La galería de J, la nave de L y el ala de T delimitan el nuevo andador.
       for (const [destino, longitud, minutos] of [['T','945.44',14], ['J','837.28',12], ['L','918.78',13]]) {

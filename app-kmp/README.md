@@ -6,9 +6,13 @@ Las dos tiendas de México muestran las **rutas para las cinco unidades** desde 
 
 ### Cambios para la siguiente compilación
 
-En **Azcapotzalco → 3D → Recorrido** se reproducen 18 tomas de la maqueta en 2 min 40 s. El [guion](../campus/recorrido-azc.json) se empaqueta únicamente con esta unidad. Android mueve la cámara de Filament. En iOS el visor de WKWebView carga el mismo reproductor que la web. En ambas plataformas prueba pausa, salto entre paradas, retorno de segundo plano, rotación y salida con una ruta activa. Consulta la [guía de revisión](../campus/RECORRIDO_VIRTUAL_AZC.md).
+En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para elegir una toma. La cámara se detiene allí para que puedas observar los detalles. Las opciones **Interior** muestran la escalera de C, el paso alto de G, la biblioteca, el comedor, CyAD y el atrio de W. Las salas son aproximadas. La ruta a pie sigue llegando al acceso del edificio.
 
-Comprobación de `ad97bff` en Windows con 48 pruebas de host Android, firma de la APK de prueba y 36 recursos cotejados en cada paquete móvil. Para iOS se probaron los recursos y JavaScript. Quedan la compilación en Xcode, las pruebas visuales en dispositivos y el envío a las tiendas.
+El [guion](../campus/recorrido-azc.json) y [las salas](../campus/interiores-azc.glb) se empaquetan solo en Azcapotzalco. Android usa Filament e iOS comparte el reproductor de Pages en WKWebView. El campo `interior` de cada toma selecciona el grupo `Interior_<id>` en una escena independiente, en metros locales y sin afectar la escala del campus. Si falta una sala se omiten sus tomas y se recalcula el reloj.
+
+En ambas plataformas prueba la selección directa, la pausa, los saltos entre exteriores e interiores, el regreso desde segundo plano y la rotación. Sal desde una sala con una ruta activa y comprueba que se recuperen la cámara, las luces y el trayecto. Consulta la [guía de revisión](../campus/RECORRIDO_VIRTUAL_AZC.md).
+
+**Comprobación en Windows del 29 de diciembre de 2026.** Pasaron las 50 pruebas de host Android, incluidas ocho del recorrido. Se verificaron la firma de la APK de prueba y los 37 recursos de campus de cada paquete móvil. El guion `9fce8c3f` y las salas `d11232fd` (prefijos SHA-256) dieron 24 paradas en 3 min 40 s. En iOS se probó la copia de recursos con el script de Xcode y la cámara JavaScript en Node. Quedan la compilación en Xcode, las pruebas en dispositivos y el envío a las tiendas.
 
 El mapa, el plano y la maqueta de las apps de tienda usan las variantes sin marca repetida, incluso al actualizar una instalación con ajustes anteriores. Se conserva un solo texto `copyright @gabrielhuav` junto a la atribución del proveedor. En pantallas estrechas puede ocupar una segunda fila. En los visores web siguen las marcas habituales. La [revisión por unidad](../docs/revision-2500/README.md) documenta los cambios del campus y las pruebas.
 

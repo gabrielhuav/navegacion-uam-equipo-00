@@ -2,11 +2,29 @@
 
 **29 de diciembre de 2026.** Abre [AZC-170 en el atlas de calle](index.html?vista=calle#AZC-170). En la vista SV048 de CyADtv, de junio de 2019, se reconoce una señal peatonal junto a un seto interrumpido. Una copa cubre parte de la señal. La cámara cae cerca de AZC-169 y mira al cruce de AZC-170. El [registro de vistas](azc/streetview-vistas.csv) conserva el rumbo, las fechas y los límites de cada observación. La [ficha por zona](azc/streetview.csv) distingue las vistas útiles, las parciales y lo que queda por comprobar.
 
+## Exteriores del recorrido virtual
+
+El [guion del recorrido](../../campus/recorrido-azc.json) dura 3 min 40 s. Alterna 18 vistas del campus y seis interiores. El atlas mide el GLB exterior de cada unidad. Los cortes de C, G, I, J, L y W se cargan desde `interiores-azc.glb` y quedan fuera del conteo de las 500 zonas.
+
+Frente a `5916347`, el [detalle exterior](../../campus/detalles-recorrido-azc.js) cambia **22 zonas** en ambas variantes. El GLB sin marca pasa de 637 676 a 645 716 triángulos y el marcado de 637 742 a 645 782. El grupo `Detalles_recorrido_exteriores_AZC` añade 228 nodos y 8 040 triángulos. El dibujado del plano y el muestreo de suelo omiten este grupo. Los dos PNG son idénticos byte por byte a sus referencias. Se conservan la georreferencia, los datos editables, los 133 nodos de ruta, los 140 tramos y los 113 destinos.
+
+| Parada | Zonas de Azcapotzalco | Referencia y decisión |
+|---|---|---|
+| 6 · Plaza Roja | [201](index.html#AZC-201) | En [6:23](https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s) se ve una losa angosta sin respaldo que sobresale de dos apoyos cortos. SV014 y SV708 muestran bancas rectas al borde del jardín. Se colocaron dos por lado del paso n72–n71 entre las islas centrales, con un claro hacia Primavera. Se omite cada módulo si una edición de la red invade su reserva de 3,20 m. |
+| Bordes de Plaza Roja, hacia E y F | 189, [195](index.html#AZC-195), 197, 205, 211, 213 y 224 | [Setos y papeleras en 7:03–7:18](https://www.youtube.com/watch?v=eQDEis3RD5E&t=423s), corpus 0025 y vistas SV015, SV706 y SV707. El follaje sigue los claros de los setos existentes. Para ver la poda de cerca, gira la cámara manual hacia las galerías. |
+| 11 · COSEI | 233, 234, [316](index.html#AZC-316), 317, 318, 319, 324 y 325 | El [desnivel en 6:51](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=411s) y las fotos 0018, 0020 y 0157 orientan los cantos claros y la sombra bajo cada uno de los seis escalones del modelo. Las bandas de loseta ocre dejan libres los canales longitudinales de la terraza. |
+| 12 · Biblioteca I | 245 y [328](index.html#AZC-328) | [Frente de la plaza en 2:44](https://www.youtube.com/watch?v=eQDEis3RD5E&t=164s) y fotos 0018, 0020 y 0141. Las cortinas grises y los avisos sin texto ocupan los registros inferiores del ventanal. Se conservaron los perfiles y las dos hojas del acceso. |
+| 23 · Fútbol 7 | 493, 494, 495 y [496](index.html#AZC-496) | [Grada y malla en 11:28–11:44](https://www.youtube.com/watch?v=LetAjZQyGjs&t=688s) y fotos 0072 y 0073. La malla baja de rombos lleva postes y soleras sobre el murete blanco. Las zancas y los puntales sostienen los asientos a ambos lados de la escalera. |
+
+**Prueba en la maqueta.** En cada GLB se comprobaron 11 posiciones por toma exterior. Ninguno de los 198 rayos centrales encontró un objeto físico a menos de 5 m, excluidos los paneles gráficos de la marca. En ambas variantes, las bancas, los setos y los demás obstáculos nuevos dejaron libre una franja de 1,80 m sobre la red a alturas de 0,60, 0,80, 1, 1,80 y 2,20 m. La prueba excluye el acabado del piso y los cantos de la propia escalera.
+
+Las [fichas de calle](azc/streetview-vistas.csv) conservan sus fechas y rumbos. Las referencias de video y del corpus de la UAM complementan esas observaciones. Queda por confirmar en sitio la posición y el número de bancas, la altura de la poda, las medidas de la escalinata, la disposición actual de los avisos y el tamaño de la malla.
+
 ## Jardín de D y detalles del recorrido
 
-En **Recorrido virtual** del visor completo, la segunda toma sigue el jardín señalado por Gabriel junto a la barda de D. El [guion de las 18 tomas](../../campus/recorrido-azc.json) dura 2 min 40 s. El [verificador](../../campus/verificar-recorrido.mjs) contrasta el guion con el visor autónomo y comprueba los desplazamientos de cámara contra el GLB. Las tomas se unen mediante fundidos. No definen un itinerario peatonal.
+En **Recorrido virtual** del visor completo, la segunda toma sigue el jardín señalado por Gabriel junto a la barda de D. La primera versión, `ad97bff`, tenía 18 tomas exteriores y duraba 2 min 40 s. El [verificador](../../campus/verificar-recorrido.mjs) contrasta el guion con el visor autónomo y comprueba los desplazamientos de cámara contra el GLB. Las tomas se unen mediante fundidos. No definen un itinerario peatonal.
 
-Frente a `d92852d` cambiaron **7 zonas del plano y 19 de la maqueta**. El GLB sin marca pasó de 636 327 a 637 676 triángulos.
+Entre `d92852d` y `ad97bff` cambiaron **7 zonas del plano y 19 de la maqueta**. El GLB sin marca pasó de 636 327 a 637 676 triángulos.
 
 - **Jardín y borde de D** en [AZC-133](index.html#AZC-133), 135, 157, 158, 159 y 164. La franja de 297,30 m² incluye el remate y ocupa suelo que en parte ya era verde. Se retiraron 235,39 m² de asfalto de `parking_1`. La [prueba geométrica](azc/revisar.py) sitúa los cuatro troncos dentro del césped. Las distancias entre ejes son de 24,04, 22,70 y 25,37 m. La cantidad y las medidas son aproximaciones de la maqueta. Se conservan los 34 cajones de la barda, la calzada y la fila junto al andador.
 - **Recorte del firme de D** en AZC-040, 127, 128, 134 y 139. Al dividir las caras del asfalto y la guarnición cambian centros de triángulos contabilizados en estas cinco zonas, sin diferencias en el PNG.
@@ -86,9 +104,11 @@ Con el umbral del atlas de 12 niveles por canal quedan **1 632 píxeles sin marc
 | Alcorque de H, `8738e3d` frente a `b6c6c06` | 0 | 1 | 1 |
 | Estacionamientos, fachada de P3 y alcorque de H frente a `4346aaa` | 70 | 84 | 85 |
 | Primeras cinco revisiones del 29 de diciembre, `8738e3d` frente a `aa60650` | 81 | 95 | 96 |
-| Jardín de D y detalles del recorrido frente a `d92852d` | 7 | 19 | 19 |
-| Las seis revisiones del 29 de diciembre frente a `aa60650` | 82 | 103 | 104 |
-| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 160 | 165 | 180 |
+| Jardín de D y detalles del recorrido, `ad97bff` frente a `d92852d` | 7 | 19 | 19 |
+| Primeras seis revisiones del 29 de diciembre, `ad97bff` frente a `aa60650` | 82 | 103 | 104 |
+| Exteriores del recorrido de 24 paradas frente a `5916347` | 0 | 22 | 22 |
+| Las siete revisiones del 29 de diciembre frente a `aa60650` | 82 | 121 | 122 |
+| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 160 | 181 | 196 |
 
 El recuento usa el PNG y el GLB sin marca. [modelo.py](modelo.py) compara los centros de los triángulos por zona, redondeados al centímetro de maqueta. Una misma zona puede cambiar en varias revisiones. No sumes las filas. Los resultados de Street View y del [cotejo satelital](maps-azc.md) tienen registros propios. Las imágenes históricas orientan el diseño. Quedan por comprobar la continuidad de los cruces, los desniveles y el mobiliario actual en campo.
 
@@ -201,7 +221,7 @@ python -B docs/revision-2500/auditar.py
 python -B docs/revision-2500/azc/streetview.py
 ```
 
-Para reproducir **las seis revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código. Se obtienen 83 zonas con algún píxel distinto, 82 al umbral, 103 con cambio de geometría y 104 en la unión. Para aislar el jardín y los detalles del recorrido, cambia `modelo.BASE` a `"d92852d"` y comprueba que el resultado sea 7, 7, 19 y 19. Con los recursos de `8738e3d` y base `"b6c6c06"`, el cambio del alcorque de H da 0, 0, 1 y 1.
+Para reproducir **las siete revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código. Se obtienen 83 zonas con algún píxel distinto, 82 al umbral, 121 con cambio de geometría y 122 en la unión. Para aislar los exteriores de esta revisión, cambia `modelo.BASE` a `"5916347"` y comprueba que el resultado sea 0, 0, 22 y 22. Con los recursos de `ad97bff` y base `"d92852d"` se obtienen 7, 7, 19 y 19. Con los recursos de `8738e3d` y base `"b6c6c06"`, el cambio del alcorque de H da 0, 0, 1 y 1.
 
 ```python
 import sys

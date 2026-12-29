@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import {tomasInteriores, desplazamientoSala} from './interiores-recorrido.js';
 import {crearRecorrido, fovRecorrido} from './recorrido-visor.js';
 import {Box3, Matrix4, Ray, Vector3} from './vendor/three.module.js';
 
@@ -107,14 +108,33 @@ test('Azcapotzalco se reproduce de principio a fin sin saltarse ninguna toma', a
   assert.equal(r.fundido, 0);
 });
 
-test('Las tomas de Azcapotzalco no atraviesan los edificios, las copas ni los troncos del GLB', async () => {
+test('La cámara de cada sala coincide con su posición en el modelo de interiores', async () => {
+  const visitas = (await datos()).paradas.filter(p => p.interior);
+  assert.deepEqual(visitas.map(p => p.interior).sort(), Object.keys(tomasInteriores).sort());
+  for (const p of visitas) {
+    for (const extremo of ['desde','hasta']) {
+      const pose = tomasInteriores[p.interior][extremo];
+      const x = desplazamientoSala(p.interior);
+      assert.ok(p[extremo].every((v,i)=>Math.abs(v-pose[i]-(i%3===0?x:0))<1e-5), p.id+' '+extremo);
+    }
+  }
+});
+
+for (const [archivo, interior] of [['UAM_Azcapotzalco.glb',false], ['interiores-azc.glb',true]])
+test('Los movimientos de cámara no atraviesan la geometría de '+archivo, async () => {
   // El easing sólo cambia la velocidad. Se prueba cada segmento completo en
   // coordenadas locales de la malla, sin unir tomas consecutivas. La caja es
   // suficiente para los bloques y sólo un primer filtro para los árboles.
-  const {paradas} = await datos();
-  const raw = await readFile(new URL('UAM_Azcapotzalco.glb', import.meta.url));
+  const paradas = (await datos()).paradas.filter(p => Boolean(p.interior)===interior);
+  assert.ok(paradas.length);
+  const raw = await readFile(new URL(archivo, import.meta.url));
   const fin = 20 + raw.readUInt32LE(12);
   const glb = JSON.parse(raw.subarray(20, fin));
+  if (interior) for (const p of paradas) {
+    const sala = glb.nodes.find(n=>n.name==='Interior_'+p.interior);
+    assert.ok(sala?.children?.length, p.interior);
+    assert.equal(sala.matrix?.[12]??0,desplazamientoSala(p.interior));
+  }
   const caja = new Box3();
   const a = new Vector3(), b = new Vector3(), interseccion = new Vector3(), rayo = new Ray();
   const v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3();

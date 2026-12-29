@@ -54,7 +54,7 @@ function prepararCorte(THREE, nombre, evidencia) {
 }
 
 // Conexión CBI, p. 14, muestra la modulación del atrio y las instalaciones de las galerías.
-export function crearInteriorW(THREE) {
+export function crearInteriorW(THREE, {recorrido = false} = {}) {
   const {group, caja, barra, colocarMallas} = prepararCorte(
     THREE, 'Interior_W_Atrio', 'Conexión CBI núm. 19, pp. 13–14; Aleph UAM-A, 21 enero 2020; Recorrido en RV, 11:15–11:25',
   );
@@ -153,11 +153,15 @@ export function crearInteriorW(THREE) {
     for (let nivel = 0; nivel <= 2; nivel++) {
       const y = nivel * 3.02;
       caja(muro, lado * xExterior, y + 1.42, zMuro, .16, altoMuro, largoMuro);
-      const ceramica = new THREE.Mesh(pañoEsmaltado, materialEsmaltado);
-      ceramica.position.set(lado * (xExterior - .086), y + 1.42, zMuro);
-      ceramica.rotation.y = -lado * Math.PI / 2;
-      ceramica.receiveShadow = true;
-      group.add(ceramica);
+      // El aparejo fino de las galerías se inspecciona en el editor. En la
+      // vista desde el pórtico basta el paño de fondo, sin textura raster.
+      if (!recorrido) {
+        const ceramica = new THREE.Mesh(pañoEsmaltado, materialEsmaltado);
+        ceramica.position.set(lado * (xExterior - .086), y + 1.42, zMuro);
+        ceramica.rotation.y = -lado * Math.PI / 2;
+        ceramica.receiveShadow = true;
+        group.add(ceramica);
+      }
 
       const xInstalaciones = lado * (xExterior - .68);
       caja(tuberia, xInstalaciones - lado * .265, y + 2.76, zMuro, .058, .058, 19.8);
@@ -271,6 +275,8 @@ export function crearInteriorW(THREE) {
     }
   }
 
+  // En la axonométrica se retira la embocadura, que taparía la vista de la pila.
+  if (recorrido) porticoDeW(THREE, group, caja, barra);
   colocarMallas();
   return {
     group, target: [0, 3.6, -1.2], camera: [7, 12.8, 35.3],
@@ -281,6 +287,146 @@ export function crearInteriorW(THREE) {
       {texto: 'Cerchas curvas rojas', posicion: [0, 11.28, -5.3]},
     ],
   };
+}
+
+// Pórtico según 0102, 0103 y el recorrido RV 10:45–11:02. Las proporciones
+// se ajustan al corte del atrio, sin asignar un aula a las puertas rojas.
+function porticoDeW(THREE, group, caja, barra) {
+  const concreto = '#bebcb3', rojo = '#983338', piso = 3.02, radio = 1.63;
+  const x = 2.74, arranque = 8.73, frente = 12.26;
+  const materiales = new Map();
+  function pieza(nombre, geo, color, x, y, z) {
+    if (!materiales.has(color)) materiales.set(color, new THREE.MeshStandardMaterial({color, roughness: .75}));
+    const m = new THREE.Mesh(geo, materiales.get(color));
+    m.name = nombre;
+    m.position.set(x, y, z);
+    group.add(m);
+    return m;
+  }
+
+  caja('#d5d2c9', 0, -.091, 13, 10.06, .22, 4.36);
+  for (const z of [11.18, 12.73, 14.28]) caja('#85847e', 0, .021, z, 10, .006, .043);
+  // Acera en el exterior del corte, sobre la línea de los dos muros.
+  caja('#b8b5ab', 0, -.173, 18.21, 18, .21, 6.06);
+  for (let i = -6; i <= 6; i++) {
+    caja('#898b83', i * 1.28, -.066, 18.21, .016, .007, 6.06);
+  }
+  for (const z of [16.46, 17.74, 19.02, 20.30]) caja('#898b83', 0, -.066, z, 18, .007, .016);
+  // La copa y el tronco a la derecha en 0102–0103 acotan la entrada
+  // desde el andador. Son contexto del corte, ajeno al arbolado del GLB exterior.
+  const copa = new THREE.IcosahedronGeometry(1, 1);
+  const tronco = new THREE.CylinderGeometry(.14, .26, 7.2, 10);
+  for (const lado of [-1, 1]) {
+    const xt = lado * 5.83;
+    pieza('W_tronco_junto_al_portico', tronco, '#6c6553', xt, 3.5, 15.94);
+    for (let i = 0; i < 5; i++) {
+      const ax = xt + Math.cos(i * 2.4) * 1.18;
+      const az = 15.93 + Math.sin(i * 2.4) * .88;
+      const ay = 5.72 + i * .63;
+      barra('#655e50', [xt, ay - 2.48, 15.94], [ax, ay, az], .127);
+      pieza('W_follaje_del_acceso', copa, i % 2 ? '#718257' : '#4c714e', ax, ay, az)
+        .scale.set(1.71, 1.19, 1.49);
+    }
+    for (const z of [12.05, 13.68, 14.80]) {
+      pieza('W_borde_verde_del_acceso', copa, '#617e53', lado * 6.57, .24, z).scale.set(1.22, .93, 1.04);
+    }
+  }
+  const grises = ['#b9b9af', '#c1c1b7', '#c2c3bb', '#bbbcb3'];
+  const marca = new THREE.CircleGeometry(.019, 7);
+  for (const lado of [-1, 1]) {
+    const cara = lado * 5.06;
+    caja('#868981', cara + lado * .10, 4.53, 12.02, .20, 9.06, 6.22);
+    for (let i = 0; i < 5; i++) {
+      const z = 9.54 + i * 1.24;
+      for (let j = 0; j < 9; j++) {
+        const y = (j + .5) * piso / 3;
+        caja(grises[(i + j * 3) % 4], cara - lado * .014, y, z, .032, .995, 1.229);
+        for (const dz of [-.46, .46]) {
+          pieza('W_huella_de_cimbra', marca, '#75766e', cara - lado * .033, y + .32, z + dz)
+            .rotation.y = -lado * Math.PI / 2;
+        }
+      }
+    }
+  }
+  // Dos hojas, umbral de aluminio y jaladeras al encuentro en el muro izquierdo.
+  caja('#5c5854', -5, 1.16, 11.46, .085, 2.32, 1.92);
+  caja('#afa79b', -4.91, .046, 11.46, .28, .041, 1.92);
+  for (const lado of [-1, 1]) {
+    caja('#a3443d', -4.94, 1.15, 11.46 + lado * .455, .056, 2.20, .895);
+    caja('#c2c5bd', -4.878, 1.07, 11.46 + lado * .094, .079, .228, .032);
+  }
+
+  // Dos tramos por planta. Los bordes de las mesetas y su pasamanos
+  // siguen el mismo centro para que continúen en los tramos rectos.
+  const perfil = new THREE.Shape();
+  perfil.absarc(0, 0, radio, 0, Math.PI, false);
+  perfil.absarc(0, 0, radio - .13, Math.PI, 0, true);
+  perfil.closePath();
+  const peto = new THREE.ExtrudeGeometry(perfil, {depth: .81, bevelEnabled: false, curveSegments: 15});
+  const plataforma = new THREE.CylinderGeometry(radio, radio, .23, 32, 1, false, -Math.PI / 2, Math.PI);
+  const rail = new THREE.TorusGeometry(radio - .065, .027, 7, 32, Math.PI);
+  const finAlma = frente + radio * .67;
+  caja('#a9aaa3', x, 3.77, (arranque + finAlma) / 2, .148, 7.54, finAlma - arranque);
+  for (let nivel = 0; nivel < 3; nivel++) {
+    const altura = nivel * piso, y = altura + piso / 2;
+    caja(concreto, 0, altura + piso - .143, arranque - .75, 10.1, .286, 1.50);
+    caja('#b4b3ac', -1.98, altura + piso + .355, arranque - .081, 6.17, .71, .162);
+    caja(rojo, -1.98, altura + piso + .86, arranque - .081, 6.17, .045, .045);
+    for (const lado of [-1, 1]) {
+      const centro = x + lado * radio / 2;
+      const z0 = lado < 0 ? arranque : frente, z1 = lado < 0 ? frente : arranque;
+      const base = lado < 0 ? altura : y;
+      for (let i = 0; i < 9; i++) {
+        caja(i % 2 ? '#cecec6' : concreto, centro, base + (i + 1) * piso / 18 - .10,
+          z0 + (z1 - z0) * (i + .5) / 9, radio, .20, (frente - arranque) / 9);
+      }
+      const borde = x + lado * (radio - .065);
+      const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0),
+        -Math.atan2((lado < 0 ? 1 : -1) * piso / 2, frente - arranque));
+      const largo = Math.hypot(frente - arranque, piso / 2);
+      caja('#d3d2cb', centro, base + piso / 4 - .115, (frente + arranque) / 2, radio, .18, largo, giro);
+      // El parapeto sigue la pendiente y tiene extremos verticales.
+      const perfilRampa = new THREE.Shape();
+      perfilRampa.moveTo(z0, base - .20);
+      perfilRampa.lineTo(z1, base + piso / 2 - .20);
+      perfilRampa.lineTo(z1, base + piso / 2 + .81);
+      perfilRampa.lineTo(z0, base + .81);
+      perfilRampa.closePath();
+      pieza('W_pretil_inclinado', new THREE.ExtrudeGeometry(perfilRampa, {depth: .13, bevelEnabled: false}),
+        concreto, borde + .065, 0, 0).rotation.y = -Math.PI / 2;
+      barra(rojo, [borde, base + .965, z0], [borde, base + piso / 2 + .965, z1], .048);
+      for (const t of [.04, .5, .96]) {
+        caja(rojo, borde, base + t * piso / 2 + .89, z0 + t * (z1 - z0), .034, .164, .034);
+      }
+    }
+    pieza('W_descanso_curvo', plataforma, concreto, x, y - .115, frente);
+    pieza('W_peto_curvo', peto, concreto, x, y + .81, frente).rotation.x = Math.PI / 2;
+    pieza('W_pasamanos_curvo', rail, rojo, x, y + .965, frente).rotation.x = Math.PI / 2;
+    for (let i = 1; i < 6; i++) {
+      const a = i * Math.PI / 6;
+      caja(rojo, x + (radio - .065) * Math.cos(a), y + .89, frente + (radio - .065) * Math.sin(a), .035, .16, .035);
+    }
+  }
+  caja('#dcdad1', 0, 9.49, 12.03, 10.41, .23, 6.25);
+  for (const z of [9.02, 11.01, 13, 14.99]) {
+    for (const y of [8.96, 9.35]) caja(rojo, 0, y, z, 10.3, .085, .11);
+    for (let i = 0; i < 20; i++) {
+      const y = i % 2 ? 8.96 : 9.35;
+      barra(rojo, [-5 + i / 2, y, z], [-4.5 + i / 2, 18.31 - y, z], .048);
+    }
+  }
+  const xMaceta = 2.12, zMaceta = 14.09;
+  pieza('W_maceta_negra', new THREE.CylinderGeometry(.39, .23, .79, 18), '#303332', xMaceta, .415, zMaceta);
+  pieza('W_tierra', new THREE.CylinderGeometry(.35, .35, .02, 18), '#554939', xMaceta, .82, zMaceta);
+  const hoja = new THREE.SphereGeometry(1, 8, 5);
+  for (let i = 0; i < 12; i++) {
+    const a = i * 2.40, r = .29 + .05 * (i % 3);
+    const dx = r * Math.cos(a), dz = r * Math.sin(a), y = .96 + .10 * (i % 4);
+    barra('#566442', [xMaceta, .81, zMaceta], [xMaceta + dx, y, zMaceta + dz], .018);
+    const m = pieza('W_follaje', hoja, i % 2 ? '#557846' : '#698345', xMaceta + dx, y, zMaceta + dz);
+    m.scale.set(.102, .192, .051);
+    m.rotation.set(.68 * Math.sin(a), 0, -.68 * Math.cos(a));
+  }
 }
 
 // El mapa y la UAM identifican el gimnasio de duela en R. La cubierta se muestra en corte.

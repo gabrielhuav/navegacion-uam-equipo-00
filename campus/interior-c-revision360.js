@@ -1,6 +1,6 @@
 // Escalera (2:08) y galería alta (2:31–2:48) del edificio C, reunidas en un corte.
 // El recorrido permite reconocer sus acabados y su relación con el jardín.
-export function crearInteriorEscalerasC(THREE) {
+export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
   const group = new THREE.Group();
   group.name = 'Interior_C_Escaleras_y_galeria_360';
   group.userData = {
@@ -92,6 +92,10 @@ export function crearInteriorEscalerasC(THREE) {
     const color = lado < 0 ? '#863f45' : '#53504d';
     barra(escalera, 'C_pasamanos_tubular_de_escalera', color,
       [xBarra, .87, frente - .02], [xBarra, alto + .87, .02], .035);
+    // Cerramos el extremo del tubo contra su muro en el arranque y el descanso.
+    for (const [y, z] of [[.87, frente - .02], [alto + .87, .02]]) {
+      barra(escalera, 'C_retorno_del_pasamanos', color, [xBarra, y, z], [lado * anchoMedio, y, z], .034);
+    }
     for (const t of [.09, .29, .50, .71, .92]) {
       const y = .82 + alto * t, z = frente * (1 - t);
       barra(escalera, 'C_soporte_de_pasamanos', color, [lado * anchoMedio, y, z], [xBarra, y + .055, z], .016);
@@ -111,6 +115,40 @@ export function crearInteriorEscalerasC(THREE) {
   caja(galeria, 'C_canto_blanco_de_plafon', '#d0cec3', xJardin, yTecho + .05, medio, .15, .19, largo);
   // Sección visible del plafón, del lado del cancel, para mantener abierto el corte.
   caja(galeria, 'C_plafon_blanco_de_galeria', plafon, .92, yTecho + .07, medio, 1.75, .14, largo);
+  // El techo se completa solo a la altura de los ojos. El visor de cortes
+  // conserva la sección retirada para ver la escalera y las macetas desde arriba.
+  if (recorrido) {
+    caja(galeria, 'C_plafon_hasta_el_antepecho', plafon, -.825, yTecho + .07, medio, 1.74, .14, largo);
+    // Prolongación hasta el pie de la escalera. El lado de la jardinera
+    // queda abierto y el cancel alto continúa sobre el muro de la derecha.
+    caja(escalera, 'C_techo_del_tramo_de_escalera', plafon, 0, yTecho + .07, 2.93, 3.68, .14, 5.84);
+    caja(escalera, 'C_viga_del_lado_del_jardin', '#c8c6b9', xJardin, yTecho - .056, 2.93, .15, .205, 5.84);
+    for (const x of [xJardin, xCancel]) {
+      caja(escalera, 'C_montante_del_descanso', '#bcbcb0', x, alto + 1.37, -.061, .16, 2.74, .14);
+    }
+    const paño = new THREE.Shape();
+    paño.moveTo(0, alto + 1.4);
+    paño.lineTo(frente, 1.4);
+    paño.lineTo(frente, yTecho);
+    paño.lineTo(0, yTecho);
+    paño.closePath();
+    const vidrio = new THREE.ExtrudeGeometry(paño, {depth: .046, bevelEnabled: false});
+    pieza(escalera, 'C_vidrio_sobre_pretil_inclinado', vidrio, '#8ba298',
+      [xCancel + .023, 0, 0], [1, 1, 1], .54).rotation.y = -Math.PI / 2;
+    caja(escalera, 'C_perfil_de_vidrio_inclinado', marco, xCancel, alto / 2 + 1.412, frente / 2,
+      .083, .052, Math.hypot(alto, frente)).rotation.x = Math.atan2(alto, frente);
+    for (let i = 1; i <= 4; i++) {
+      const yBase = alto * (1 - i / 4) + 1.4;
+      caja(escalera, 'C_montante_de_vidrio_inclinado', marco, xCancel, (yBase + yTecho) / 2,
+        i * frente / 4, .089, yTecho - yBase, .062);
+    }
+    caja(escalera, 'C_perfil_en_la_union_del_plafon', marco, xCancel, yTecho - .038, frente / 2, .089, .078, frente);
+    caja(galeria, 'C_fondo_detras_del_vidrio', '#a5aeaa', 2.46, alto + 1.43, medio, .09, 2.86, largo);
+    caja(galeria, 'C_franja_detras_del_vidrio', '#71817a', 2.398, alto + 1.46, medio, .041, .085, largo);
+    for (const z of [-2.9, -5.74, -8.58, -11.42]) {
+      caja(galeria, 'C_junta_de_plafon', '#b9b9ac', 0, yTecho - .003, z, 3.38, .006, .021);
+    }
+  }
 
   const modulos = 9, paso = largo / modulos;
   for (let i = 0; i < modulos; i++) {
@@ -121,6 +159,9 @@ export function crearInteriorEscalerasC(THREE) {
     caja(galeria, 'C_montante_de_cancel', marco, xCancel, alto + 1.37, principio - i * paso, .147, 2.74, .057);
     caja(galeria, 'C_travesano_sobre_el_zocalo', marco, xCancel, alto + .92, z, .143, .057, paso);
     caja(galeria, 'C_travesano_medio_del_cancel', marco, xCancel, alto + 1.9, z, .095, .038, paso);
+    caja(galeria, 'C_perfil_inferior_del_cancel', marco, xCancel, alto + .054, z, .143, .072, paso);
+    caja(galeria, 'C_junta_de_coronacion_hacia_jardin', '#939386',
+      xJardin, alto + 1.01, z, .293, .062, .014);
     // Aparejo mate visible en 2:25 al lado de la escalera.
     if (i < 2) {
       for (const [y, desfase] of [[1.12, 0], [1.31, .14]]) {
@@ -145,6 +186,9 @@ export function crearInteriorEscalerasC(THREE) {
   // En 2:08 se distingue un paño oscuro colgante, sin texto legible.
   caja(escalera, 'C_barra_superior_del_pano_suspendido', '#57534e', 0, yTecho + .015, -.36, 2.44, .058, .058);
   caja(escalera, 'C_pano_suspendido_sin_rotulo', '#54504b', 0, yTecho - .225, -.36, 2.34, .415, .027);
+  for (const x of [-1.08, 1.08]) {
+    caja(escalera, 'C_pletina_del_pano', '#747267', x, yTecho - .027, -.33, .048, .091, .013);
+  }
 
   const verdes = ['#5e724b', '#728455', '#4f623e', '#41583a'];
   for (const [i, z] of [-3.45, -6.25, -9.09].entries()) {
@@ -152,6 +196,7 @@ export function crearInteriorEscalerasC(THREE) {
     pieza(galeria, 'C_maceta_junto_al_cancel', maceta, i === 1 ? '#a18065' : '#807060',
       [x, alto + .153, z], [.219, .30, .219]);
     pieza(galeria, 'C_tierra_de_maceta', tubo, '#514838', [x, alto + .294, z], [.195, .025, .195]);
+    pieza(galeria, 'C_labio_de_maceta', tubo, '#987762', [x, alto + .273, z], [.232, .042, .232]);
     for (let rama = 0; rama < 6; rama++) {
       const angulo = rama * Math.PI / 3 + .47 * i;
       const dx = Math.cos(angulo) * .22, dz = Math.sin(angulo) * .24;
@@ -163,11 +208,13 @@ export function crearInteriorEscalerasC(THREE) {
     }
   }
   // Copas parciales fuera del antepecho, como contexto del lado abierto de la galería.
-  for (const [x, z, radio] of [[-3.15, -3.1, .94], [-3.87, -6.5, 1.19], [-3.28, -9.91, .84]]) {
+  const arboles = [[-3.15, -3.1, .94], [-3.87, -6.5, 1.19], [-3.28, -9.91, .84]];
+  if (recorrido) arboles.push([-3.97, 2.27, 1.65], [-3.6, -.44, 1.46], [-4.86, -4.4, 1.91], [-3.37, -12.59, 1.56]);
+  for (const [x, z, radio] of arboles) {
     barra(galeria, 'C_tronco_del_jardin_en_corte', '#6f6652', [x, .2, z], [x, alto + .82, z], .115);
     for (const [dx, dz] of [[-.27, -.25], [.20, .28], [-.17, .34]]) {
-      pieza(galeria, 'C_copa_del_jardin_en_corte', hoja, '#697f54',
-        [x + dx, alto + .47, z + dz], [radio * .78, radio, radio * .78]);
+      pieza(galeria, 'C_copa_del_jardin_en_corte', hoja, dx > 0 ? '#738953' : '#60764a',
+        [x + dx, alto + (dx > 0 ? .72 : .39), z + dz], [radio * .82, radio, radio * .85]);
     }
   }
 

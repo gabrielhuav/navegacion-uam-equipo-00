@@ -4,6 +4,7 @@ const reproducirIcono = 'M6 3v18l15-9z';
 const pausar = 'M5 3h5v18H5zM14 3h5v18h-5z';
 const icono = d => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
 const reloj = segundos => Math.floor(segundos / 60) + ':' + String(Math.floor(segundos % 60)).padStart(2, '0');
+const tituloParada = p => p.interior ? 'Interior · ' + p.titulo : p.titulo;
 
 // El panel vive en el mismo lienzo de iPhone y de Pages. La página y SwiftUI
 // retiran sus controles externos mientras se reproduce, sin recrear el modelo.
@@ -35,8 +36,13 @@ const plantilla = `
   }
   #fichaParada { overflow:auto; }
   #estadoRecorrido { display:flex; align-items:center; gap:8px; justify-content:space-between;
-    width:min(25rem,100%); padding:4px 4px 4px 16px; border-radius:28px; }
-  #numeroParada { color:#ffb9c7; font-size:.88rem; font-weight:650; }
+    width:min(25rem,100%); padding:4px; border-radius:28px; }
+  #elegirParada { position:relative; display:flex; align-items:center; justify-content:center;
+    gap:6px; min-height:44px; padding-inline:12px; border-radius:24px; background:#ffffff17;
+    color:#ffb9c7; font-size:.88rem; font-weight:650; }
+  #elegirParada:focus-within { outline:3px solid #ffcd71; outline-offset:2px; }
+  #selectorParada { position:absolute; inset:0; width:100%; height:100%; box-sizing:border-box;
+    opacity:0; font:1rem system-ui,sans-serif; cursor:pointer; }
   #tituloParada { font-size:1.15rem; display:block; }
   #detalleParada { color:#edf1f6; font-size:.93rem; margin:4px 0 10px; }
   #avanceRecorrido { display:block; width:100%; height:5px; border:none; border-radius:4px; overflow:hidden;
@@ -47,6 +53,10 @@ const plantilla = `
   #relojRecorrido { color:#d9dfea; font-size:.82rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
   #mandosRecorrido { display:flex; align-items:center; justify-content:center; gap:14px; }
   #recorrido .salto { padding:0; }
+  @media (max-width:350px) {
+    #estadoRecorrido { gap:4px; }
+    #elegirParada { padding-inline:8px; }
+  }
   @media (min-width:550px) and (max-height:500px) {
     #pelicula { padding-block:6px; }
     #fichaParada { width:min(55rem,100%); display:grid; grid-template-columns:1fr auto;
@@ -62,7 +72,10 @@ const plantilla = `
 <section id="pelicula" aria-label="Recorrido virtual de Azcapotzalco" hidden>
   <div id="fundido"></div>
   <div id="estadoRecorrido">
-    <span id="numeroParada"></span>
+    <label id="elegirParada">
+      <span id="numeroParada"></span><span aria-hidden="true">▾</span>
+      <select id="selectorParada" aria-label="Elegir parada del recorrido"></select>
+    </label>
     <span id="relojRecorrido"></span>
     <button type="button" id="salirRecorrido">Salir</button>
   </div>
@@ -82,22 +95,42 @@ const plantilla = `
 
 // OrbitControls limita la inclinación y la distancia durante la exploración.
 // La cámara guiada apunta al objetivo del GLB directamente, incluso a nivel de suelo.
-export function crearCamaraRecorrido(datos, camara, controles) {
-  const recorrido = crearRecorrido(datos);
-  let anterior;
+export function crearCamaraRecorrido(datos, camara, controles, interiores) {
+  const salas = new Map();
+  interiores?.traverse(objeto => {
+    if (objeto.isMesh || !objeto.name.startsWith('Interior_')) return;
+    objeto.visible = false;
+    if (objeto.getObjectByProperty('isMesh', true)) salas.set(objeto.name.slice('Interior_'.length), objeto);
+  });
+  // El reloj se construye solo con las tomas disponibles, incluso sin el GLB opcional.
+  const paradas = datos.paradas.filter(p => p.interior == null || salas.has(p.interior));
+  const recorrido = crearRecorrido({ ...datos, paradas });
+  let anterior, sala;
   return {
     recorrido,
+    paradas,
+    get enInterior() { return Boolean(sala); },
     abrir() {
       anterior = { ojo: camara.position.clone(), objetivo: controles.target.clone(),
-        fov: camara.fov, habilitados: controles.enabled };
+        fov: camara.fov, near: camara.near, far: camara.far, habilitados: controles.enabled };
       controles.enabled = false;
       recorrido.iniciar();
+    },
+    elegir(indice) {
+      recorrido.pausar();
+      recorrido.saltar(indice - recorrido.indice);
     },
     actualizar(ms) {
       recorrido.actualizar(ms);
       const [x, y, z, tx, ty, tz] = recorrido.camara;
       const fov = fovRecorrido(camara.aspect);
-      if (camara.fov !== fov) {
+      const nuevaSala = salas.get(recorrido.parada.interior);
+      if (sala !== nuevaSala || camara.fov !== fov) {
+        if (sala) sala.visible = false;
+        sala = nuevaSala;
+        if (sala) sala.visible = true;
+        camara.near = sala ? .05 : anterior.near;
+        camara.far = sala ? 36 : anterior.far;
         camara.fov = fov;
         camara.updateProjectionMatrix();
       }
@@ -106,8 +139,12 @@ export function crearCamaraRecorrido(datos, camara, controles) {
     },
     salir() {
       recorrido.salir();
+      if (sala) sala.visible = false;
+      sala = undefined;
       camara.position.copy(anterior.ojo);
       camara.fov = anterior.fov;
+      camara.near = anterior.near;
+      camara.far = anterior.far;
       camara.updateProjectionMatrix();
       controles.target.copy(anterior.objetivo);
       controles.enabled = anterior.habilitados;
@@ -116,14 +153,18 @@ export function crearCamaraRecorrido(datos, camara, controles) {
   };
 }
 
-export function montarRecorrido(datos, camara, controles, lienzo, pedirDibujo, alCambiar) {
-  const guia = crearCamaraRecorrido(datos, camara, controles);
+export function montarRecorrido(datos, camara, controles, lienzo, pedirDibujo, alCambiar, interiores) {
+  const guia = crearCamaraRecorrido(datos, camara, controles, interiores);
   const { recorrido } = guia;
   const panel = document.createElement('div');
   panel.id = 'recorrido';
   panel.innerHTML = plantilla;
   const id = nombre => panel.querySelector('#' + nombre);
   const abrir = id('abrirRecorrido'), reproducir = id('reproducirRecorrido');
+  const selector = id('selectorParada');
+  guia.paradas.forEach((p, i) => {
+    selector.add(new Option(`${i + 1}. ${tituloParada(p)}`, p.id));
+  });
   const anterior = id('anteriorRecorrido'), siguiente = id('siguienteRecorrido');
   const avance = id('avanceRecorrido'), fundido = id('fundido');
   let indice, segundo, accion;
@@ -134,7 +175,8 @@ export function montarRecorrido(datos, camara, controles, lienzo, pedirDibujo, a
     if (indice !== recorrido.indice) {
       indice = recorrido.indice;
       id('numeroParada').textContent = `Parada ${indice + 1} de ${recorrido.cantidad}`;
-      id('tituloParada').textContent = recorrido.parada.titulo;
+      selector.selectedIndex = indice;
+      id('tituloParada').textContent = tituloParada(recorrido.parada);
       id('detalleParada').textContent = recorrido.parada.detalle;
       anterior.disabled = indice === 0;
       siguiente.disabled = indice === recorrido.cantidad - 1;
@@ -173,11 +215,16 @@ export function montarRecorrido(datos, camara, controles, lienzo, pedirDibujo, a
     alternarPanel(true);
   };
   reproducir.onclick = () => { recorrido.alternar(); pedirDibujo(); };
+  selector.onpointerdown = () => { recorrido.pausar(); pedirDibujo(); };
+  selector.onkeydown = evento => {
+    if (evento.key !== 'Tab' && evento.key !== 'Escape') { recorrido.pausar(); pedirDibujo(); }
+  };
+  selector.onchange = () => { guia.elegir(selector.selectedIndex); pedirDibujo(); };
   anterior.onclick = () => { recorrido.saltar(-1); pedirDibujo(); };
   siguiente.onclick = () => { recorrido.saltar(1); pedirDibujo(); };
   id('salirRecorrido').onclick = salir;
   function tecla(evento) {
-    if (!recorrido.activo || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    if (!recorrido.activo || evento.target === selector || evento.altKey || evento.ctrlKey || evento.metaKey) return;
     if (evento.key === 'Escape') salir();
     else if (evento.key === 'ArrowRight') siguiente.click();
     else if (evento.key === 'ArrowLeft') anterior.click();
@@ -188,6 +235,7 @@ export function montarRecorrido(datos, camara, controles, lienzo, pedirDibujo, a
   lienzo.parentElement.append(panel);
   return {
     get activo() { return recorrido.activo; },
+    get enInterior() { return guia.enInterior; },
     get reproduciendo() { return recorrido.reproduciendo; },
     actualizar,
     salir,

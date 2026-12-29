@@ -88,7 +88,7 @@ abstract class CopiarCampus : DefaultTask() {
             val carpeta = f.parentFile.name.removePrefix("campus-").let { if (it == "campus") "azcapotzalco" else it }
             val nombre = when {
                 f.name.endsWith("_sin_marca.glb") -> "modelo_sin_marca.glb"
-                f.extension == "glb" -> "modelo.glb"
+                f.name.startsWith("UAM_") && f.extension == "glb" -> "modelo.glb"
                 else -> f.name
             }
             f.copyTo(raiz.resolve("$carpeta/$nombre").also { it.parentFile.mkdirs() })
@@ -97,7 +97,7 @@ abstract class CopiarCampus : DefaultTask() {
 }
 
 val copiarCampus = tasks.register<CopiarCampus>("copiarCampus") {
-    archivos.from(rootProject.file("../campus/recorrido-azc.json"))
+    archivos.from(rootProject.file("../campus/recorrido-azc.json"), rootProject.file("../campus/interiores-azc.glb"))
     listOf(
         "campus" to "UAM_Azcapotzalco.glb",
         "campus-cuajimalpa" to "UAM_Cuajimalpa.glb",
