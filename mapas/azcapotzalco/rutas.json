@@ -706,36 +706,36 @@
     },
     {
       "id": "n77",
-      "lat": 19.50345774,
-      "lon": -99.18743869,
+      "lat": 19.50331224,
+      "lon": -99.18746404,
       "x": 16.8383,
-      "z": 28.8024,
+      "z": 13.7365,
       "nivel": 0,
       "tipo": "cruce"
     },
     {
       "id": "n78",
-      "lat": 19.50348585,
-      "lon": -99.18762029,
-      "x": 34.5629,
-      "z": 28.8024,
+      "lat": 19.50334667,
+      "lon": -99.1876865,
+      "x": 38.5509,
+      "z": 13.7365,
       "nivel": 0,
       "tipo": "cruce"
     },
     {
       "id": "n79",
-      "lat": 19.50359469,
-      "lon": -99.18741483,
+      "lat": 19.50339355,
+      "lon": -99.18744987,
       "x": 16.8383,
-      "z": 42.982,
+      "z": 22.1557,
       "nivel": 0,
       "tipo": "entrada"
     },
     {
       "id": "n80",
-      "lat": 19.50376402,
-      "lon": -99.18757183,
-      "x": 34.5629,
+      "lat": 19.50377035,
+      "lon": -99.18761269,
+      "x": 38.5509,
       "z": 57.6048,
       "nivel": 0,
       "tipo": "cruce"
@@ -751,9 +751,9 @@
     },
     {
       "id": "n82",
-      "lat": 19.50377035,
-      "lon": -99.18761269,
-      "x": 38.5509,
+      "lat": 19.50379846,
+      "lon": -99.1877943,
+      "x": 56.2754,
       "z": 57.6048,
       "nivel": 0,
       "tipo": "entrada"
@@ -1768,14 +1768,14 @@
     {
       "de": "n76",
       "a": "n77",
-      "metros": 47.26,
+      "metros": 50.02,
       "tipo": "exterior",
       "accesible": true
     },
     {
       "de": "n77",
       "a": "n78",
-      "metros": 19.29,
+      "metros": 23.63,
       "tipo": "exterior",
       "accesible": true
     },
@@ -1817,35 +1817,35 @@
     {
       "de": "n77",
       "a": "n79",
-      "metros": 15.43,
+      "metros": 9.16,
       "tipo": "exterior",
       "accesible": true
     },
     {
       "de": "n59",
       "a": "n78",
-      "metros": 21.7,
+      "metros": 6.85,
       "tipo": "exterior",
       "accesible": true
     },
     {
       "de": "n78",
       "a": "n80",
-      "metros": 31.35,
+      "metros": 47.74,
       "tipo": "exterior",
       "accesible": true
     },
     {
       "de": "n80",
       "a": "n81",
-      "metros": 45.82,
+      "metros": 45.95,
       "tipo": "exterior",
       "accesible": true
     },
     {
       "de": "n82",
       "a": "n80",
-      "metros": 4.34,
+      "metros": 19.29,
       "tipo": "exterior",
       "accesible": true
     },
