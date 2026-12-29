@@ -1,5 +1,27 @@
 # Azcapotzalco · contraste de las 500 zonas en Google Maps
 
+## Barrido de Street View del 29 de diciembre
+
+[Abrir el atlas en el andador de D](index.html?vista=calle#AZC-044) · [500 fichas de calle](azc/streetview.csv) · [Encuadres y fuentes](azc/streetview-vistas.csv) · [Comparar estacionamientos](azc/estacionamientos-comparados.png)
+
+En Edge se examinó la capa de cobertura sobre el [predio completo a zoom 18](https://www.google.com/maps/@19.503002,-99.1873,18z) y se repasó el centro a zoom 19. Para repetirlo, activa **Street View** en Maps. El encuadre de referencia medía 1707 × 906 píxeles. Se recortó cada zona por el contorno del predio en el plano de 1560 × 640 y se proyectó con las tres esquinas de [georreferencia](../../campus/georreferencia.json). Los 500 recortes cubrían el predio.
+
+El primer filtro detectó 65 zonas que cruzaban trazos de referencia y otras 41 a menos de 6 m. Esa tolerancia solo sirvió para buscar tomas. Entre las 394 restantes también se revisaron los frentes de las calles, la parte oculta por el panel, los puntos interiores y los sectores a los que miraban las cámaras. Se compararon las direcciones de observación con los edificios y los accesos y se consultaron ángulos alternativos cuando la reja, los árboles o el andén del Metrobús tapaban la vista.
+
+| Estado más informativo encontrado | Zonas | Qué se puede concluir |
+|---|---:|---|
+| Rasgo visible | 27 | Se distingue el elemento descrito en la ficha. |
+| Parcial | 114 | Se ve una parte o solo el frente. El resto queda sin confirmar. |
+| Sin vista útil | 24 | La toma consultada no permite distinguir el elemento. |
+| Sin trazo azul | 335 | En el barrido SV900 no se distinguió una línea azul. Pueden existir esferas aisladas o cobertura más reciente. |
+| Pendiente de clasificar | 0 | Las 500 fichas tienen estado. |
+
+En total se asociaron encuadres a 165 zonas, 32 con más de una consulta. Se registraron 104 encuadres de 67 panoramas de Google y 95 de 47 panoramas de terceros. Los 199 encuadres incluyen diez del 28 de diciembre. El registro 200 es el barrido SV900. Siete encuadres históricos carecen de coordenadas de cámara y no se logró reconfirmar los enlaces de SV006–010. Para futuras revisiones, abre también la búsqueda por zona y comprueba el lugar de captura real. La fecha de consulta puede ser años posterior a la imagen.
+
+**Orientación de la fila junto a D.** Las tomas del andador SV045–059 muestran el entorno, pero la dirección de esa fila la confirmó Gabriel sobre la captura de `d9db794`. En `1d595c8` corregimos solo el borde del andador. Las plazas en cordón dejan los autos paralelos a la fachada. En planta permanecen las doce isletas y las diagonales del centro. [Medidas y pruebas del visor](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7).
+
+## Contraste satelital del 28 de diciembre
+
 **Después del cotejo.** Gabriel precisó la posición de la calzada y los cajones frente a W, la barrera de administrativos, la ubicación de Cardio y las proporciones de T, L y J. La [revisión de la maqueta](azcapotzalco.md) registra esos cambios. Para J, L y T se volvió a contrastar en Edge [el entorno de M107](https://www.google.com/maps/@19.5037486,-99.1878053,61m/data=!3m1!1e3) junto con M077 y M078. Las 500 fichas conservan el resultado visual de la primera pasada.
 
 **28 de diciembre de 2026 · Microsoft Edge en Windows.** [Abrir Puerta 7 en el atlas local](index.html#AZC-439) · [500 fichas](azc/maps.csv) · [135 vistas satelitales](azc/vistas.csv) · [Pruebas de la maqueta](azcapotzalco.md)
@@ -41,6 +63,61 @@ Consulta del 28 de diciembre. Se enlazan los panoramas por identificador y rumbo
 | CyADtv · [junto al acceso de San Pablo, 275°](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDancb9PA&heading=275) y [regreso, 127°](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDancb9PA&heading=127) · junio 2019 | Cebras amarillas y blancas, andador de adoquín y setos. En sentido contrario se ven la caseta, la boca y el carril separado del andador. |
 | CyADtv · [costado de Hp, 240°](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDanbKiwwE&heading=240) y [andador, 21°](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDanbKiwwE&heading=21) · junio 2019 | Hileras con isletas amarillas y arbolado. En la otra orientación aparece un andador entre autos y jardín. |
 | CyADtv · [junto a W, 211°](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDanZz4Gw&heading=211) · junio 2019 | Salida de un andador a una franja rayada y recuadros azules. No se distingue un recorrido panorámico completo por el carril frente a R. |
+
+## Cambios en la maqueta a partir de las vistas de calle
+
+**29 de diciembre de 2026 · revisión `4346aaa`.** Las [observaciones SV](azc/streetview-vistas.csv) describen lo visible en cada panorama. Las zonas enlazadas en esta tabla indican dónde cambió la maqueta. Una cámara puede mostrar un objeto de otra zona. Las medidas, cantidades y posiciones de las piezas son aproximaciones de diseño. El recorrido I3 identifica el ramal observado entre HP y San Pablo.
+
+| Lugar y evidencia | Representación y límites | Píxeles modificados sin marca / con marca |
+|---|---|---:|
+| [Puerta 2](index.html#AZC-006) · SV005–007 | Las diez franjas amarillas y blancas del vado ya estaban en el modelo. Cinco quedaban debajo del andador. Se ajustó la altura de la pintura al piso y se prolongó 0,64 m hacia San Pablo, hasta 2,10 m de largo por 0,28 m de ancho. El dintel todavía oculta parte de las franjas desde arriba. SV037 muestra un acceso sin número confirmado. | 22 / 22 |
+| [Andador de HP](index.html#AZC-170), [Posgrados](index.html#AZC-140) y [llegada a San Pablo](index.html#AZC-036) · SV045–059 | Se completaron dos interrupciones de las losas, de unos 13,7 y 90,0 m, sobre los ejes existentes n24–n28–n29–n30. Los setos dejan claros en los cruces. Se añadieron 39 tramos de dos alturas, 13 faroles rojos de globo blanco y tres papeleras rojas con tapa blanca. Los dos paños turquesa de borde amarillo son pintura. La señal histórica de SV047 no permite asignar un número ni un uso vigente a los cajones. | 1 909 / 1 840 |
+| [Isletas entre HP y W](index.html#AZC-298) · SV008 y SV022–026 | Las tres isletas arboladas llevan un remate amarillo en cada extremo, de 0,29 m de fondo y 0,13 m de altura. La vista del lado de K no justifica dibujar un cruce en el lado de Hanói. | 38 / 38 |
+| [Bicicletero](index.html#AZC-300) junto al [andador de K](index.html#AZC-303) · SV022 | La cubierta roja de 4,20 × 2,15 m cabe entre dos troncos, fuera del estacionamiento. Los cuatro tubos rojos y los tres soportes vacíos ilustran la estructura. Quedan unos 1,74 m entre el borde y el eje n131–n132. El aforo y la posición exacta siguen por comprobar. | 45 / 45 |
+| [Jardín de COSEI](index.html#AZC-314) y [borde de la plaza](index.html#AZC-318) · SV011–012 | Un farol de poste rojo y globo blanco y dos papeleras rojas se apoyan junto a la jardinera. La esfera indica agosto de 2020 y su título menciona 2004. El mobiliario actual queda por confirmar. | 9 / 9 |
+| **Total frente a `aa60650`** | **32 zonas** con cambios de color en ambas variantes del plano. | **2 023 / 1 954** |
+
+### Comparación de planos
+
+Se dibujaron en Edge el visor de `aa60650` y el nuevo con la misma vista cenital. Se proyectaron en el plano las envolventes de las piezas distintas en ambos GLB, con un margen de un píxel. En cada PNG versionado se sustituyó el color únicamente donde los dos dibujos diferían dentro de esas envolventes. Se conservaron el canal alfa completo, los límites de 1 560 × 640 píxeles y la máscara de los avisos. Bajo el aviso semitransparente que cubre el bicicletero se usó la composición del visor con el fondo nuevo.
+
+El [control de contraste](azc/revisar.py) comprueba las cinco áreas de la tabla y las revisiones anteriores por separado. Con un umbral de 12 niveles en al menos un canal cambian 1 632 píxeles sin marca y 1 408 con marca. En ambas versiones se aprecia contraste local en las seis cabeceras, la cubierta, las cinco papeleras, ambos enlaces de losas y siete de las diez franjas. El recuento de 32 zonas corresponde a esta revisión. El [atlas acumulado](index.html#AZC-006) compara con una referencia anterior.
+
+### Comprobaciones geométricas y de escritorio
+
+El [verificador de detalles](azc/verificar_detalles_sv.py) reconstruye las posiciones en las dos variantes del GLB y corta los triángulos superiores del pavimento a lo largo de I3. El eje queda cubierto de n24 a n30. Las piezas elevadas comprobadas dejan 1,60 m a cada lado de los ejes de la red. Con [el simulador del visor](azc/modelo.mjs) se cotejaron 2 784 elementos, incluidos troncos, marcas, topes y componentes de los vehículos. La primera exportación mostró un tronco sobre el paño turquesa. Se excluyeron la pintura y los setos del muestreo automático de césped y se repitió la exportación. La segunda pasó el control. Los 14 faroles añadidos figuran en las 46 posiciones de iluminación exterior de la unidad.
+
+Se conservaron la georreferencia, los edificios y la red de 133 nodos, 140 tramos y 113 destinos conectados. Las pruebas de rutas, cruces de edificios, calzada de W, exclusión de estacionamientos, entorno, iluminación, editor, visor autónomo y construcción local del sitio pasaron, junto con las 19 pruebas de `campus/validacion`. La prueba de pasajes no detectó cortes del eje contra las 9 308 cajas de edificios comprobadas a un metro de altura. En `4346aaa` aún había [15 coincidencias entre topes y fustes](azcapotzalco.md). Estas pruebas de la maqueta no certifican accesibilidad en campo.
+
+### Revisión posterior de administrativos junto a HP
+
+Las [vistas de CyADtv](azc/streetview-vistas.csv) SV025–034 y SV042–044, de junio de 2019, muestran dos bordes amarillos continuos bajo los árboles, puntas redondeadas y postes delgados. La [vista satelital](azc/vistas.csv) M005 muestra una fila más corta y M122 una desembocadura oblicua. Se ajustó el inicio de las dos hileras centrales y se separaron los autos a ambos lados de los pasillos. Las seis hileras de `parking_2` tienen 16, 16, 15, 15, 16 y 16 topes. Son cantidades de maqueta. El aforo, los sentidos permitidos y la asignación de cajones siguen sin comprobar.
+
+Las tres isletas del [sector de HP](index.html#AZC-276) conservan sus contornos y 15 árboles editables. Una guarnición amarilla de 0,30 m de ancho y 0,13 m de alto une las seis puntas curvas. Tres postes rojos quedan en la tierra, sin rótulos. En la isleta central se interrumpe la guarnición a lo largo de 3,99 m para dejar una losa al nivel del asfalto sobre el eje n30–n31.
+
+[SV024](https://www.google.com/maps/@19.5030992,-99.1878071,3a,75y,265.45h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDanaHyYg!2e10) y SV026 miran desde la esquina de HP hacia el extremo de las filas frente a K. M119 muestra demarcación en ese lado. Los pasos se situaron en [AZC-298](index.html#AZC-298), [AZC-300](index.html#AZC-300) y [AZC-306](index.html#AZC-306), sobre los ejes de dos pasillos. Ambos se centran en z = 357,8 del croquis de edición, uno en x = 1043,5 y otro en x = 1114,5. Cada uno lleva 15 franjas de 0,42 × 2,75 m. No se trazó un paso en el lado de Hanói ni se añadió una conexión al grafo.
+
+El [verificador](azc/verificar_detalles_sv.py) recompone los triángulos superiores de las isletas en ambos GLB. Las franjas quedan sobre el asfalto, los bordes y los postes dentro del jardín y el eje peatonal más próximo a 1,99 m de estos elementos elevados. Las piezas no se cruzan con troncos, topes, pintura de cajones ni autos del visor. En este sector las 10 coincidencias previas entre topes y troncos se redujeron a cero.
+
+De HP hacia W, la distancia mínima entre las rayas enfrentadas de cada pasillo es de 7,39 m, 9,14 m y 9,14 m. Con los 66 autos que coloca el visor en esas filas, las distancias mínimas entre carrocerías opuestas son 5,91 m, 7,24 m y 7,52 m. Se mide la distancia más corta entre polígonos de la maqueta. La maniobra real queda por comprobar. Frente a `4346aaa` hay contraste de al menos 12 niveles en las 30 franjas del plano limpio y en 28 del plano con marca. Los ocho tramos longitudinales de guarnición se distinguen en ambos planos.
+
+### Costado de P3 desde el campo
+
+La esfera de mayo de 2018 se ubica en [AZC-472](index.html#AZC-472). Las porterías y los tableros detrás de la portería sur permiten contrastar la orientación en SV101 y SV103. El muro rojo de [SV102](https://www.google.com/maps/@19.5043494,-99.1898819,3a,75y,90h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIC4nfD5-QE!2e10) y [SV104](https://www.google.com/maps/@19.5043494,-99.1898819,3a,75y,129.78h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIC4nfD5-QE!2e10) queda en [AZC-471](index.html#AZC-471) y [AZC-469](index.html#AZC-469). El rumbo de 129,78° corta el costado de P3 cerca de x = 1430 y z = 536 en el croquis. En el lado opuesto del campo se ve el volumen claro de Q.
+
+Se sustituyeron las dos bandas de vidrio del tramo visible de P3 por dos paños de tabique hasta el piso. En unos 29,9 m de fachada se representan cuatro ventanas altas en el extremo, otros tres grupos altos, tres vanos bajos, una bajante clara y una rejilla. Se pintaron de rojo las dos torres de proyectores de ese lado. El arbolado oculta el remate hacia las canchas azules, donde se conserva la piedra. El control en ambos GLB comprueba los dos paños, la posición relativa de los vanos y las torres, el vuelo de la azotea y las dos bandas intactas en el costado opuesto. También verifica la orientación del muro gris y la marquesina de Q vistos en [SV100](https://www.google.com/maps/@19.5043494,-99.1898819,3a,75y,270h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIC4nfD5-QE!2e10). Las divisiones y el retranqueo son aproximados. La imagen no identifica puertas ni usos.
+
+Para repetir el control desde la raíz, con las [dependencias del atlas](requirements.txt), usa Node con módulos ES y Python 3.12. En Node 20.18 configura `NODE_OPTIONS=--experimental-default-type=module`. La [lista de comprobaciones de Azcapotzalco](azcapotzalco.md) incluye las pruebas de calzada, edificios y estacionamientos.
+
+```sh
+python -B docs/revision-2500/azc/verificar_detalles_sv.py
+python -B docs/revision-2500/azc/revisar.py --contrastar
+python -B campus/validacion/auditar_pasajes_glb.py campus --summary --strict
+python -B -m unittest discover -s campus/validacion
+node verificar-rutas.mjs
+node auditar-rutas.mjs
+node sitio-web/verificar.mjs
+```
 
 ## Cómo leer la cobertura
 

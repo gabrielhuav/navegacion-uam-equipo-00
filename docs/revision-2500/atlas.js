@@ -7,9 +7,16 @@ const notasId = "salones-uam-revision-2500-v1";
 let notas = {}, local = true;
 try { notas = JSON.parse(localStorage.getItem(notasId)) || {}; }
 catch { local = false; }
-let sede, unidad, zona, lista, escala, ampliar = false, plano = false;
-let cotejo = false, aPlano;
+let sede, unidad, zona, lista, escala, ampliar = false, aPlano;
+let modo = new URLSearchParams(location.search).get("vista") === "calle" ? "calle" : "capas";
 const colores = {Visible:"#299b82", Parcial:"#eca33a", Reubicar:"#b9325d"};
+const estadosCalle = {
+  visible: ["Rasgo visible", "#208a76"],
+  parcial: ["Parcial", "#eca33a"],
+  sin_vista: ["Sin vista útil", "#aa4268"],
+  sin_trazo: ["Sin trazo azul", "#8771b8"],
+  pendiente: ["Pendiente", "#aebcc3"]
+};
 for (const estado of Object.keys(colores)) {
   const texto = estado==="Reubicar" ? "Revisar ubicación" : estado;
   $("filtro").add(new Option("Cotejo · "+texto, estado));
@@ -27,6 +34,15 @@ const filtros = {
   sin: z => !z.referencias.length,
   notas: z => notas[z.id]?.trim()
 };
+for (const [estado, [nombre, color]] of Object.entries(estadosCalle)) {
+  const valor = "sv_"+estado;
+  filtros[valor] = z => unidad.calle?.fichas[z.id].estado === estado;
+  $("filtro").add(new Option("Street View · "+nombre, valor));
+  const item = document.createElement("li");
+  item.textContent = nombre+" · "+(sedes.AZC.calle?.totales[estado] || 0);
+  item.style.setProperty("--color", color);
+  $("leyendaCalle").append(item);
+}
 const formato = n => n.toLocaleString("es-MX", {maximumFractionDigits: 1});
 const nombrePaño = id => id.replace("parking_", "Paño ").replace("observado", "Suelo observado").replace("patio_norte", "Patio norte");
 const principales = {AZC:"AZC-439",CUA:"CUA-154",IZT:"IZT-244",LER:"LER-032",XOC:"XOC-318"};
@@ -93,7 +109,8 @@ function dibujar() {
   const xs = sitio.map(p=>p[0]), ys = sitio.map(p=>p[1]);
   const cerca = ampliar && zona;
   const [x,y,u,v] = cerca ? zona.foco : [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
-  const angulo = cotejo ? unidad.maps.angulo : 0;
+  const plano = modo === "plano", norte = modo === "cotejo" || modo === "calle";
+  const angulo = norte ? unidad.maps.angulo : 0;
   const cos = Math.abs(Math.cos(angulo)), sen = Math.abs(Math.sin(angulo));
   const factor = cerca ? 0.35 : 0.94;
   escala = factor * Math.min(w/((u-x)*cos+(v-y)*sen), (h-60)/((v-y)*cos+(u-x)*sen));
@@ -139,9 +156,11 @@ function dibujar() {
       ctx.fillStyle = "#fafbf9b8"; ctx.fillRect(a,b,c-a,d-b);
       continue;
     }
-    const rosa = !cotejo && (cambia(z) || z.autos_retirados_visor);
-    if (cotejo) {
-      ctx.fillStyle=colores[unidad.maps.fichas[z.id].estado]+"aa";
+    const rosa = !norte && (cambia(z) || z.autos_retirados_visor);
+    if (norte) {
+      const color = modo === "calle" ? estadosCalle[unidad.calle.fichas[z.id].estado][1] :
+        colores[unidad.maps.fichas[z.id].estado];
+      ctx.fillStyle=color+"aa";
       ctx.fillRect(a,b,c-a,d-b);
     }
     if (rosa && !plano) { ctx.fillStyle = "#b0226438"; ctx.fillRect(a,b,c-a,d-b); }
@@ -166,7 +185,7 @@ function dibujar() {
     ctx.lineWidth = 2.8/escala; ctx.strokeStyle="#004fc2"; ctx.strokeRect(a,b,c-a,d-b);
     if (!cerca) {
       ctx.save();
-      ctx.translate((a+c)/2,cotejo ? d : b); ctx.rotate(-angulo);
+      ctx.translate((a+c)/2,norte ? d : b); ctx.rotate(-angulo);
       const x=0, y=0;
       ctx.fillStyle="#004fc2"; ctx.beginPath();
       ctx.moveTo(x,y);ctx.lineTo(x-6/escala,y-10/escala);ctx.lineTo(x+6/escala,y-10/escala);ctx.fill();
@@ -182,9 +201,51 @@ function notasUI() {
   $("guardado").textContent = !local ? "Solo en memoria. Descarga tus notas." : n ? n+" en este navegador" : "Guardado local";
   $("exportar").disabled = !n;
 }
+function fuente(panel, url, texto) {
+  const a = document.createElement("a");
+  a.href=url; a.textContent=texto; a.target="_blank"; a.rel="noopener noreferrer";
+  panel.append(a);
+}
+function evidenciaCalle(z) {
+  const panel = $("streetview"), calle = unidad.calle;
+  panel.replaceChildren();
+  if (!calle) return;
+  const f = calle.fichas[z.id], [estado, color] = estadosCalle[f.estado];
+  panel.style.borderColor = color;
+  const titulo = document.createElement("b");
+  titulo.textContent = "Street View · "+estado;
+  panel.append(titulo);
+  const entradas = Object.entries(f.vistas);
+  if (!entradas.length) {
+    const p = document.createElement("p");
+    p.textContent = "Falta contrastar esta zona a nivel de calle.";
+    panel.append(p);
+  }
+  for (const [i, [clave, resultado]] of entradas.entries()) {
+    const v = calle.vistas[clave];
+    const datos = document.createElement("details"), resumen = document.createElement("summary");
+    const rumbo = v.rumbo;
+    resumen.textContent = clave+" · "+v.sector+(rumbo ? " · "+rumbo+"°" : "")+
+      (v.inclinacion ? " · inclinación "+v.inclinacion+"°" : "");
+    datos.open = i === 0 && modo === "calle";
+    const fechas = document.createElement("small"), nota = document.createElement("p");
+    fechas.textContent = v.fuente+(v.captura ? " · Captura "+v.captura : "")+" · Consulta "+v.consulta+
+      (v.camara ? " · Pin proyectado "+v.camara : "");
+    nota.textContent = v.rasgo+" "+v.limite;
+    datos.append(resumen, fechas, nota);
+    fuente(datos, v.enlace, "Ver en Maps ↗");
+    datos.append(" · "+estadosCalle[resultado][0]);
+    panel.append(datos);
+  }
+  fuente(panel, f.busqueda, "Buscar cerca ↗");
+  const aviso = document.createElement("small");
+  aviso.textContent = "El punto es aproximado. Maps puede abrir otra zona.";
+  panel.append(aviso);
+}
 function evidencia(z) {
   const panel = $("maps"), mapa = unidad.maps;
   panel.replaceChildren();
+  evidenciaCalle(z);
   if (!mapa) return;
   const f = mapa.fichas[z.id], vista = mapa.vistas[f.vista];
   const titulo = document.createElement("b"), nota = document.createElement("p");
@@ -192,18 +253,10 @@ function evidencia(z) {
   titulo.textContent = "Satélite · "+(f.estado==="Reubicar" ? "Revisar ubicación" : f.estado)+" · "+f.vista;
   nota.textContent = f.rasgo+" ("+f.posicion+"). "+(f.detalle || vista.nota);
   panel.append(titulo,nota);
-  function fuente(url, texto) {
-    const a = document.createElement("a");
-    a.href=url; a.textContent=texto; a.target="_blank"; a.rel="noopener noreferrer";
-    panel.append(a);
-  }
-  fuente(vista.url, "Ver en Google Maps ↗");
-  for (const id of f.apoyo.split(" ").filter(Boolean)) fuente(mapa.vistas[id].url,id+" ↗");
-  if (z.id==="AZC-439") {
-    fuente("https://www.google.com/maps/@?api=1&map_action=pano&pano=dASEi2bLGKoz7cKmA96ltQ&heading=56&pitch=0","Street View ↗");
-    fuente("azc/puerta-7.png","Maqueta");
-  }
-  fuente("maps-azc.md","Informe");
+  fuente(panel, vista.url, "Ver en Google Maps ↗");
+  for (const id of f.apoyo.split(" ").filter(Boolean)) fuente(panel, mapa.vistas[id].url,id+" ↗");
+  if (z.id==="AZC-439") fuente(panel,"azc/puerta-7.png","Maqueta");
+  fuente(panel,"maps-azc.md","Informe");
 }
 function ficha() {
   const z = zona;
@@ -258,16 +311,19 @@ function buscar(id, mantener=false) {
   }
   if (k!==sede) {
     sede=k; unidad=sedes[k]; imagen.src=unidad.plano; $("aviso").textContent="";
-    if (!unidad.maps && cotejo) cambiarModo("capas");
     $("cotejo").hidden=!unidad.maps;
-    if (!unidad.maps && Object.hasOwn(colores,$("filtro").value)) $("filtro").value="todo";
-    for (const o of $("filtro").options) if (Object.hasOwn(colores,o.value)) o.hidden=o.disabled=!unidad.maps;
+    $("calle").hidden=$("csvCalle").hidden=$("csvVistas").hidden=!unidad.calle;
+    for (const o of $("filtro").options) {
+      if (Object.hasOwn(colores,o.value)) o.hidden=o.disabled=!unidad.maps;
+      if (o.value.startsWith("sv_")) o.hidden=o.disabled=!unidad.calle;
+      if (o.disabled && o.value === $("filtro").value) $("filtro").value="todo";
+    }
     if (!unidad.vialidad && $("filtro").value === "vialidad") $("filtro").value = "todo";
     $("leyendaVial").hidden = $("filtroVial").hidden = $("filtroVial").disabled = !unidad.vialidad;
     $("nombre").textContent=unidad.nombre; $("informe").href=unidad.nombre.toLowerCase()+".md";
     for (const b of $("sedes").children) marcar(b,b.dataset.sede===k);
     saltos();
-    cambiarModo(cotejo ? "cotejo" : plano ? "plano" : "capas");
+    cambiarModo($(modo).hidden ? "capas" : modo);
   }
   lista=unidad.zonas.filter(filtros[$("filtro").value]);
   if (!mantener && !lista.some(z => z.id===id)) {
@@ -283,6 +339,7 @@ for (const [k,datos] of Object.entries(sedes)) {
 }
 $("filtro").onchange=()=>{
   if (Object.hasOwn(colores,$("filtro").value)) cambiarModo("cotejo");
+  else if ($("filtro").value.startsWith("sv_")) cambiarModo("calle");
   else if ($("filtro").value==="vialidad") cambiarModo("capas");
   buscar(zona?.id || sede+"-001",true);
 };
@@ -295,15 +352,25 @@ $("ant").onclick=()=>mover(-1);
 $("sig").onclick=()=>mover(1);
 $("lupa").onclick=()=>{ ampliar=!ampliar; ficha(); };
 function cambiarModo(id) {
-  plano=id==="plano"; cotejo=id==="cotejo";
-  for (const k of ["capas","plano","cotejo"]) marcar($(k),k===id);
-  $("leyenda").hidden=cotejo; $("leyendaMaps").hidden=!cotejo;
-  if (sede==="AZC") $("contexto").textContent = cotejo ?
-    "Norte arriba. Selecciona una zona para abrir su vista en Google Maps. El color indica qué se pudo distinguir en el sector." :
-    plano ? "Compara los bordes del pavimento y el arbolado. Vuelve a Capas para seguir la calzada violeta." : info.AZC[1];
+  modo=id;
+  for (const k of modos) marcar($(k),k===id);
+  $("leyenda").hidden=id==="cotejo" || id==="calle";
+  $("leyendaMaps").hidden=id!=="cotejo";
+  $("leyendaCalle").hidden=id!=="calle";
+  $("evidencias").prepend(id==="calle" ? $("streetview") : $("maps"));
+  if (sede==="AZC") {
+    $("pendiente").textContent = id==="calle" ? "Street View · norte arriba" : info.AZC[0];
+    $("contexto").textContent = {
+      capas: info.AZC[1],
+      plano: "Compara los bordes del pavimento y el arbolado. Vuelve a Capas para seguir la calzada violeta.",
+      cotejo: "Norte arriba. Selecciona una zona para abrir su vista en Google Maps. El color indica qué se pudo distinguir en el sector.",
+      calle: "Los totales corresponden a toda la unidad. Abre una ficha para ver las fuentes y los límites de cada toma. La falta de trazo azul en una consulta no descarta otras vistas."
+    }[id];
+  }
 }
-for (const id of ["capas","plano","cotejo"]) $(id).onclick=()=>{
-  cambiarModo(id); dibujar();
+const modos = ["capas","plano","cotejo","calle"];
+for (const id of modos) $(id).onclick=()=>{
+  cambiarModo(id); ficha();
 };
 $("mapa").onclick=e=>{
   const {x,y}=aPlano.transformPoint(new DOMPoint(e.offsetX,e.offsetY));

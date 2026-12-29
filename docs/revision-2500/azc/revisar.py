@@ -63,6 +63,84 @@ print("Vehículos del visor", {k: v for k, v in modelo["cuenta"].items() if k !=
 print("Distancia mínima al eje peatonal", round(ocupados.distance(unir(ejes)), 2))
 print("Tramos con más de 1 cm sobre firme", sum(e.intersection(firme).length > .01 for e in ejes))
 
+
+def comprobar_cordon_d(piezas, isletas):
+    """La fila del andador sigue el eje X. Las otras baterías son oblicuas."""
+    limite = max(p.bounds[3] for p in isletas)
+    lote = unir([p for n, p in piezas if n == "Asfalto"])
+    topes = [p for n, p in piezas if n == "Tope_cajon"]
+    fila = sorted((p for p in topes if p.centroid.y > limite), key=lambda p: p.centroid.x)
+    coches = [p for p in autos if p.centroid.y > limite and lote.covers(p.centroid)]
+    assert len(fila) == 35 and coches, "Falta la fila de cordón frente a D o sus autos"
+    assert len(topes) - len(fila) == 148, "Cambió el número de topes de las baterías oblicuas"
+    # El vuelo del coche puede variar en X. Los centros deben compartir
+    # una misma alineación en Z y el lado largo de cada auto ser paralelo a X.
+    eje = fila[0].centroid.y
+    for p in fila + coches:
+        assert abs(p.centroid.y - eje) < .001, ("Fuera de la alineación en D", zona(p))
+        assert p.envelope.area - p.area < .001, ("Giro inesperado en D", zona(p))
+    # Dos cajones contiguos comparten una marca de extremo. Las medidas
+    # de 6,10 × 2,55 m se toman de eje a eje de los trazos exportados.
+    extremos = sorted((p.centroid.x for n, p in piezas if n == "Linea_cabecera_bateria"
+                       and p.centroid.y > limite))
+    rayas = sorted((p for n, p in piezas if n == "Cajón" and p.centroid.y > limite),
+                   key=lambda p: p.centroid.x)
+    assert len(rayas) == len(fila) == len(extremos) - 1
+    assert np.allclose(np.diff(extremos), 6.1, atol=.001)
+    for i, p in enumerate(fila):
+        x, z, u, v = p.bounds
+        assert abs(u-x-.23) < .001 and abs(v-z-1.4) < .001
+        raya = rayas[i].centroid
+        assert abs(raya.x - (extremos[i] + extremos[i+1]) / 2) < .001
+        assert abs(2 * (raya.y - eje) - 2.55) < .001
+        assert extremos[i] < x < u < extremos[i+1]
+    usados = set()
+    for p in coches:
+        x, z, u, v = p.bounds
+        assert u - x > v - z, ("Auto perpendicular al andador de D", zona(p))
+        i = np.searchsorted(extremos, x) - 1
+        assert 0 <= i < len(fila) and i not in usados and u < extremos[i+1]
+        usados.add(i)
+    print("Cordón en D", len(fila), "topes y", len(coches), "autos paralelos al andador")
+
+
+def comprobar_pasillos_d():
+    """Busca una misma franja recta en toda la longitud común de cada par de isletas."""
+    piezas = por_lote["parking_1"]
+    isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"),
+                     key=lambda p: p.centroid.x)
+    assert len(isletas) >= 2
+    comprobar_cordon_d(piezas, isletas)
+    rayas = unir([p for n, p in piezas if n == "Cajón"])
+    aletas = grupo("Aleta_amarilla_isleta_D")
+    assert ocupados.disjoint(unir([rayas, aletas, grupo("Flecha_pasillo_D", "Flecha_punta_D")]))
+    limites_pasillo = unir([rayas, aletas, ocupados, obstaculos, borde, troncos, grupo("Tope_cajon")])
+    pavimento = firme.buffer(.001)
+    anchos = []
+    for izq, der in zip(isletas, isletas[1:]):
+        x0, x1 = izq.centroid.x, der.centroid.x
+        z0, z1 = max(izq.bounds[1], der.bounds[1]), min(izq.bounds[3], der.bounds[3])
+        assert x0 < x1 and z0 < z1
+        tramo = box(x0, z0, x1, z1)
+        centro = (x0 + x1) / 2
+
+        def franja(obstaculos):
+            # Proyectar cada lado al eje transversal. Los dos salientes
+            # limitantes pueden estar en secciones distintas del pasillo.
+            partes = obstaculos.intersection(tramo)
+            assert partes.disjoint(LineString([(centro, z0), (centro, z1)]))
+            a = partes.intersection(box(x0, z0, centro, z1)).bounds[2]
+            b = partes.intersection(box(centro, z0, x1, z1)).bounds[0]
+            assert a < b and pavimento.covers(box(a, z0, b, z1))
+            return b - a
+
+        anchos.append((franja(rayas), franja(limites_pasillo)))
+    print("Pasillos interiores de D", len(anchos), "mínimos entre rayas y con autos en metros",
+          np.min(anchos, axis=0).round(2).tolist())
+
+
+comprobar_pasillos_d()
+
 # La marca puede ocultar trazos en su variante. La prueba geométrica usa el plano limpio.
 plano = np.array(Image.open(campus / "plano_2d_sin_marca.png").convert("RGBA"))
 marcado = np.array(Image.open(campus / "plano_2d.png").convert("RGBA"))
@@ -101,10 +179,16 @@ if "--contrastar" in sys.argv:
 
     # Ventanas disjuntas del PNG, con límites superiores exclusivos. Cada etapa
     # se contrasta con su propia referencia antes de pasar a la anterior.
+    cordon = verificar_cambio("d9db794", "Fila en cordón junto a D",
+                              [(208, 150, 638, 160)], (plano, marcado), bajo_marca=True)
+    estacionamientos = verificar_cambio("4346aaa", "D / H / HP / W",
+                                       [(113, 74, 643, 150), (660, 141, 768, 161),
+                                        (842, 153, 1005, 275), (1085, 154, 1103, 165)],
+                                       cordon, bajo_marca=True)
     calle = verificar_cambio("aa60650", "Puerta 2 / andador HP–San Pablo / isletas / bicicletero / COSEI",
                              [(39, 141, 45, 156), (190, 157, 746, 175), (875, 152, 1005, 268),
                               (939, 276, 952, 285), (748, 380, 755, 393)],
-                             (plano, marcado), bajo_marca=True)
+                             estacionamientos, bajo_marca=True)
     piloto = verificar_cambio("80ea8b1", "Calzada y estacionamientos / Cardio y palmas / J, L y T",
                               [(171, 35, 1324, 193), (1254, 193, 1320, 248),
                                (714, 315, 997, 552)], calle)
@@ -126,6 +210,7 @@ topes = por_nombre["Tope_cajon"]
 cruces = [p for p in topes if p.intersection(troncos).area > .001]
 cubiertas = [p for p in por_nombre["Cajón"] if p.difference(borde).area < .001]
 print("Topes bajo fustes", Counter(map(zona, cruces)))
+assert not cruces, "Un fuste vuelve a solaparse con un tope de auto"
 print("Rayas bajo guarnición", Counter(map(zona, cubiertas)))
 asfaltos = {}
 for lote, objetos in sorted(por_lote.items()):
@@ -133,6 +218,11 @@ for lote, objetos in sorted(por_lote.items()):
     print(lote, round(a.area, 1), sum(n == "Tope_cajon" for n, p in objetos),
           sum(a.contains(p.centroid) for p in autos))
 assert asfaltos["parking_7"].area > 0, "Falta el estacionamiento de W"
+w = asfaltos["parking_7"]
+frente = max(p.bounds[3] for p in autos if w.covers(p.centroid))
+paso_w = w.bounds[3] - frente
+assert paso_w > 0 and w.buffer(.001).covers(box(w.bounds[0], frente, w.bounds[2], w.bounds[3]))
+print("Paso frente a W en metros con los autos del visor", round(paso_w, 2))
 
 campos = ["zona", "firme_m2", "panos", "topes", "autos", "marcas_moto", "marcas_bus",
           "eje_sobre_firme_m", "topes_con_fuste", "rayas_cubiertas"]

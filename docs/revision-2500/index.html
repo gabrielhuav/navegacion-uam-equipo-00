@@ -6,6 +6,7 @@
 <title>Atlas de revisión · Salones UAM</title>
 <link rel="stylesheet" href="atlas.css">
 <script defer src="datos.js"></script>
+<script defer src="azc/streetview.js"></script>
 <script defer src="atlas.js"></script>
 </head>
 <body>
@@ -20,12 +21,18 @@
 </div>
 <div id="escena">
   <canvas id="mapa" aria-label="Selecciona una zona del mapa o usa el buscador y las flechas de la ficha"></canvas>
-  <div class="modo"><button id="capas" aria-pressed="true">Capas</button><button id="plano" aria-pressed="false">Plano web</button><button id="cotejo" aria-pressed="false" title="Contraste visual por zonas con norte arriba" hidden>Cotejo ↑ N</button></div>
+  <div class="modo">
+    <button id="capas" aria-pressed="true">Capas</button>
+    <button id="plano" aria-pressed="false">Plano web</button>
+    <button id="cotejo" aria-pressed="false" title="Contraste satelital con el norte arriba" hidden>Cotejo ↑ N</button>
+    <button id="calle" aria-pressed="false" title="Contraste a nivel de calle con el norte arriba" hidden>Street View</button>
+  </div>
   <button id="lupa" aria-pressed="false">Ampliar zona</button>
   <span id="aviso" role="status"></span>
 </div>
 <ul class="leyenda" id="leyenda"><li class="obra">Edificio</li><li class="piso">Estacionamiento</li><li id="leyendaVial">Vialidad</li><li class="ruta">Ruta</li><li class="dif">Cambio</li><li class="aqui">Selección</li></ul>
 <ul class="leyenda" id="leyendaMaps" hidden><li class="visible">Rasgo visible</li><li class="parcial">Vista parcial</li><li class="borde">Revisar ubicación</li><li class="aqui">Selección</li></ul>
+<ul class="leyenda" id="leyendaCalle" hidden></ul>
 <div class="guia"><b id="pendiente"></b><p id="contexto"></p><div class="saltos" id="saltos"></div></div>
 </section>
 <aside>
@@ -37,7 +44,10 @@
 <div id="detalle">
 <div id="estado"></div>
 <div class="ficha" id="ficha"></div>
-<div id="maps"></div>
+<div id="evidencias">
+  <div id="maps"></div>
+  <div id="streetview"></div>
+</div>
 <div id="datos"></div>
 <label for="nota" id="etiqueta">Tu observación</label>
 <textarea id="nota" placeholder="Ej. Faltan motos junto a la entrada…" rows="3"></textarea>
@@ -45,7 +55,7 @@
 </div>
 </aside>
 </div>
-<footer><span>Revisión técnica de los archivos del proyecto · Sin verificación en campo</span><div><a id="informe" href="azcapotzalco.md">Informe de unidad</a><a href="zonas.csv" download>Descargar CSV</a><a href="README.md">Método</a></div></footer>
+<footer><span>Revisión técnica de los archivos del proyecto · Sin verificación en campo</span><div><a id="informe" href="azcapotzalco.md">Informe de unidad</a><a href="zonas.csv" download>Descargar CSV</a><a id="csvCalle" href="azc/streetview.csv" download hidden>Street View por zona</a><a id="csvVistas" href="azc/streetview-vistas.csv" download hidden>Registro de vistas</a><a href="README.md">Método</a></div></footer>
 </main>
 </body>
 </html>

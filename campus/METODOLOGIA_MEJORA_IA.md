@@ -1,22 +1,55 @@
 # Azcapotzalco · cómo contrastar y mejorar el plano y la maqueta
 
-Esta es la guía canónica del piloto en **UAM Azcapotzalco**. Cuajimalpa, Iztapalapa, Lerma y Xochimilco quedan en espera. Empieza en [AZC-439 · Ferrocarriles y Puerta 7](../docs/revision-2500/index.html#AZC-439). Consulta el [registro de la revisión visual](../docs/revision-2500/maps-azc.md) antes de repetir una visita.
+**29 de diciembre de 2026 · solo UAM Azcapotzalco.** Revisa las 500 zonas del predio. Cuajimalpa, Iztapalapa, Lerma y Xochimilco quedan en espera. Consulta el [cotejo del 28 de diciembre](../docs/revision-2500/maps-azc.md) antes de repetir una visita. Los 135 encuadres satelitales de esa fecha permiten volver a localizar cada zona. La cobertura de calle se comprueba aparte.
+
+La [guía para IAs de Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/README%20for%20IAS/README.md) y su [método de construcción](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/contexto-compartido/campus/METODO_CONSTRUCCION.md) orientan esta revisión. Aplicamos la segunda pasada de detalle, la distinción entre forma y tono y la trazabilidad de cada vista. Conservamos los ID, la malla, los recursos y los procesos de publicación propios de UAM.
 
 ## Cómo revisar una zona con Google Maps en Edge
 
 1. **Delimita el sector.** En el [atlas local](../docs/revision-2500/index.html#AZC-439) amplía la zona y recupera sus vecinos espaciales en [zonas.csv](../docs/revision-2500/zonas.csv). Los números consecutivos pueden quedar separados. Usa dos referencias reconocibles, como un quiebre de barda y una esquina de edificio. Incluye el tramo anterior y el siguiente al cruce. Las 500 celdas tienen igual superficie de predio, con márgenes distintos en el PNG. Las revisiones de [100 zonas](CONTRASTE_MAPS_100_ZONAS.md) y [rutas](../docs/AUDITORIA_RUTAS.md) usaron otra división.
 2. **Abre la zona en Microsoft Edge.** En [Google Maps](https://www.google.com/maps/) sitúa la unidad y confirma las referencias con el norte visible. En el **mapa base** lee calles, rótulos y relaciones entre lugares. En **Satélite** examina el contorno, giros, cubiertas, isletas, filas, andadores y extremos del tramo. Ajusta el acercamiento hasta distinguir el objeto. Anota cuando las sombras o las copas impidan hacerlo. Un enlace, un resultado de búsqueda o la vista general de la unidad solo sirven para localizar.
-3. **Comprueba la altura de la calle.** Busca la cobertura de **Street View** y, donde exista, recorre ambos lados del encuentro. Orienta la vista hacia el suelo, el vano y el desembarco. Revisa las **fotos** disponibles de la ficha pertinente. Distingue panorama vial, esfera de visitante, foto exterior e interior. Anota desde dónde mira la cámara, qué objeto se reconoce y qué queda fuera de cuadro. La posición del fotógrafo o de la ficha no ubica el objeto.
-4. **Registra cada vista por separado.** Indica ID, capa, enlace público reproducible, orientación, fecha de consulta y fecha de captura mostrada, con la precisión disponible. En una foto conserva por separado la fecha de publicación. Si no aparece la de captura, escribe «sin fecha de captura». Marca cada vista como observada, parcial, sin cobertura o pendiente. Identifica la causa de cualquier duda y los IDs realmente visibles. Cuenta una zona como cotejada solo al registrar una observación concreta sobre ella. No extiendas la comprobación de una puerta al resto del perímetro.
+3. **Comprueba la cobertura en cada zona.** Activa **Street View** en Maps. Examina las líneas y los puntos dentro del polígono y junto a sus bordes. Abre los panoramas disponibles y las esferas interiores. Avanza hasta los cambios de dirección y gira hacia ambos lados, el suelo, el vano y el desembarco. Si la cámara salta a otra calle, verifica de nuevo las dos referencias. Una línea azul solo indica dónde buscar. Una esfera aislada tampoco permite seguir un trayecto continuo.
+4. **Haz una segunda pasada de detalle.** Acércate a puertas, cruces, andadores cubiertos, plazas, biblioteca, cafetería y fachadas. Registra por separado el volumen, el acceso y la unión con el siguiente sector sin subdividir los ID del atlas. Busca fotos autorizadas, institucionales y de la ficha del lugar para aclarar dudas. Distingue interior, fachada, panorama vial y esfera de visitante. Compara desde el mismo lado en la maqueta. Si una imagen antigua contradice otra reciente, conserva ambas fechas y especifica qué cambió o sigue incierto.
+
    Si Gabriel marca una perspectiva, identifica primero el sentido de la cámara, la barda y dos edificios. Lleva el croquis al suelo del modelo y verifica desde arriba y a la altura del acceso. Documenta qué colores identifican funciones y cuáles deben aparecer en la maqueta. En W los cajones quedan hacia Hanói y la jardinera W–P–R al otro lado. Distingue el borde que permite caminar del pavimento por el que puede pasar un auto. Para T, L y J compara sus cubiertas a la misma escala, mide intersecciones y patios libres y recorre la llegada de cada ruta. Guarda por separado las medidas de maqueta y las de campo.
 5. **Comprueba continuidad en los dos sentidos.** Identifica A y B con sus IDs y sigue A → B y B → A a través de la misma junta entre sectores. En cada sentido describe el suelo antes del límite, la transición y la llegada. Busca cambios de lado o nivel, bordillos, escalones, rejas, bolardos, jardineras, columnas, autos y huecos. Distingue siempre carril, banqueta y paso peatonal. Si una vista termina antes del encuentro, marca ese sentido como pendiente. Que el grafo permita invertir el recorrido no demuestra que se pueda invertir físicamente.
-6. **Decide y verifica.** Anota qué conservar, qué corregir con respaldo y qué falta comprobar. Si dos fuentes discrepan, conserva ambas fechas y señala qué detalle resolvería la duda. Cambia únicamente lo sustentado. Una visita de contraste puede concluir sin editar el modelo.
+6. **Decide y verifica.** Anota qué conservar, qué corregir y qué falta comprobar. Basa las posiciones y dimensiones en el croquis de UAM, planos institucionales, cartografía con atribución y mediciones autorizadas. Usa Maps para contraste visual. Si solo hay una foto sin referencias suficientes, registra la duda antes de mover un edificio, un acceso o una ruta.
 
-### Control de cobertura del piloto
+### Cómo detectar una fila girada
+
+En una captura oblicua, «vertical» depende de la cámara. Anota los dos extremos de la calle y el lado de la banqueta. Compara el eje largo de cada vehículo con la fachada y con el pasillo en una planta a escala. Revisa por separado filas en cordón, perpendiculares y oblicuas. Si cambia la orientación, recalcula el espacio por cajón y ajusta las rayas y el tope juntos. El visor orienta la carrocería según el eje corto del tope.
+
+En el [caso de D](../docs/revision-2500/azc/estacionamientos-comparados.png), Gabriel señaló la única hilera contigua al andador mirando desde Puerta 2 hacia Puerta 7. La corrección se comprueba con los coches alineados a la fachada y las diagonales intactas al otro lado del pasillo. Ejecuta `node campus/verificar-estacionamientos-runtime.mjs` para el trazado y la [prueba de ambos GLB](../docs/revision-2500/azc/revisar.py) para las carrocerías del visor. Confirma en la versión publicada el mismo sentido de observación.
+
+### Satélite · Cotejo ↑ N
 
 Activa **Cotejo ↑ N** para alinear el norte del modelo con el mapa. En satélite alcanza el máximo zoom disponible, verifica que «Acercar» esté desactivado y anota la regla visible. Si al ampliar se pierde contexto, vuelve a la vista de conjunto para orientarte. Recorre franjas solapadas. Repite los puntos tapados por menús. No confíes solo en que los centros entren en el encuadre.
 
-Registra las notas y el rasgo que reconoces por zona en [vistas.csv](../docs/revision-2500/azc/vistas.csv). La etiqueta del sector y lo observado cerca del punto proyectado son datos distintos. Antes de usar otra ventana o escala, recalibra los márgenes de [contraste.py](../docs/revision-2500/contraste.py). El verificador exige una ficha por ID y que la unión de las vistas cubra el polígono recortado. Si el centro cae sobre la calle exterior, busca otras anclas y registra la discrepancia sin desplazar el plano. Conserva el estado parcial bajo copas o sombras aunque no haya huecos geométricos.
+Consulta los encuadres en [vistas.csv](../docs/revision-2500/azc/vistas.csv) y el rasgo por ID en [maps.csv](../docs/revision-2500/azc/maps.csv). Son del 28 de diciembre. [contraste.py](../docs/revision-2500/contraste.py) fija esa fecha y los márgenes válidos para aquella ventana. Para otra pasada, identifica la fecha nueva y recalibra los márgenes si cambian la ventana o la escala. El verificador exige una ficha por ID y que la unión de las vistas cubra el polígono recortado. Si el centro cae sobre la calle exterior, busca otras anclas y registra la discrepancia sin desplazar el plano. Conserva el estado parcial bajo copas o sombras aunque no haya huecos geométricos.
+
+### Street View · cómo registrar y retomar una consulta
+
+En el atlas abre **Street View** y recorre las zonas pendientes por franjas. En Maps puedes buscar una vista cercana con `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=LAT,LON&heading=GRADOS`. Usa una posición aproximada del atlas y dirige la cámara al objeto. Comprueba dónde abrió realmente. Si aparece una verificación de seguridad o falla la carga, deja pendiente la consulta y continúa con otras fuentes.
+
+Para buscar otros ángulos, los informes de noviembre enlazan tomas de [San Pablo y las puertas](AUDITORIA_MAPS_20_ZONAS_AZC_2026-11-21.md), [Plaza Roja y COSEI](RECORRIDO_VIRTUAL_Y_STREET_VIEW_AZC.md), [jardines de H y HP](JARDINES_H_HP.md) y [K hacia L](SEPTIMA_REVISION_VISUAL_AZC_2026-11-22.md). Vuelve a identificar cada objeto en la malla actual. Conserva la fecha original de los antecedentes.
+
+Para ubicar una cámara conocida prueba `py -3.12 -X utf8 -B docs/revision-2500/azc/streetview.py --camara 19.5035663 -99.1869276 336.41` desde la raíz en Windows. Los argumentos son latitud, longitud y rumbo. La posición cae cerca de [AZC-316](../docs/revision-2500/index.html#AZC-316). La proyección devuelve zonas candidatas a lo largo del eje. Ignora obstáculos y conserva la incertidumbre de unos 6 m de la [georreferencia](georreferencia.json).
+
+Añade una fila `SVnnn` en [streetview-vistas.csv](../docs/revision-2500/azc/streetview-vistas.csv) por encuadre o consulta de cobertura. Conserva la fecha de consulta (`AAAA-MM-DD`), la fuente, el sector, el rasgo y el límite.
+
+- **Panorama.** Guarda el enlace con `pano` y `heading`, vuelve a abrirlo y comprueba la referencia. En `captura` usa `AAAA-MM` o `s/f` si no consta. Si hay fecha de publicación, anótala aparte. Las coordenadas opcionales corresponden a la cámara. Dos rumbos de una esfera son dos encuadres de una toma.
+- **Franja de cobertura.** Registra la URL de la franja y deja vacía `captura`. Describe el alcance real de la inspección. Un enlace de `busqueda_aproximada` solo sirve para orientar otra consulta.
+- **Zonas.** Separa los ID con espacios, por ejemplo `AZC-001 AZC-002`. Usa las columnas `visible`, `parcial`, `sin_vista` y `sin_trazo`. Si hay varias tomas, la ficha conserva sus referencias y resume el estado en ese orden de prioridad. Los ID sin registro quedan pendientes.
+
+| Estado de calle en [streetview.csv](../docs/revision-2500/azc/streetview.csv) | Evidencia para asignarlo |
+|---|---|
+| Rasgo visible | El elemento se identifica en un encuadre abierto y localizado. Especifica cuál. |
+| Parcial | Se reconoce una parte. Describe qué tapa el resto y el ángulo que falta. |
+| Sin vista útil | Buscaste en la zona y sus bordes. Anota el alcance de la búsqueda y por qué las vistas disponibles no permiten identificar el objeto. Puede aparecer otra toma en el futuro. |
+| Sin trazo azul | Inspeccionaste la capa de cobertura en la franja y no apareció el trazo. Puede haber esferas aisladas o vistas desde otro sector. |
+| Pendiente | Falta buscar, abrir la vista, ubicar el objeto o resolver una duda. Anota el siguiente paso. |
+
+**Ejemplo histórico de AZC-439.** La [toma desde Ferrocarriles](https://www.google.com/maps/@?api=1&map_action=pano&pano=0eiNFgh3XI50qkMf8PCw8Q&heading=334) muestra la malla de la cancha. [Desde la esquina con Hanói](https://www.google.com/maps/@?api=1&map_action=pano&pano=dASEi2bLGKoz7cKmA96ltQ&heading=56) se distingue el paso central entre dos portones. Ambas son de mayo de 2026 y se consultaron el 28 de diciembre. Queda por verificar el desembarco interior. Conserva la consulta original si no has vuelto a abrir la toma.
 
 ### Registro mínimo por ID
 
@@ -36,17 +69,31 @@ Para cada hallazgo deja un registro breve que pueda retomar otra persona.
 | AZC-___ · ID del modelo | AZC-___ · A → B | Una vista o documento | Detalle comprobado y límite | Alta, media o baja, con razón | Conservar, corregir o verificar |
 | Mismo encuentro | AZC-___ · B → A | Fuente del regreso | Desembarco y obstáculos | Justificación independiente | Resultado del regreso |
 
-**Caso inicial.** En AZC-439 revisa la relación entre Ferrocarriles y Puerta 7. La condición vehicular procede de los acuerdos del proyecto. Ver un hueco o una persona no autoriza a habilitar un acceso peatonal. En [AZC-215](../docs/revision-2500/index.html#AZC-215), un paño sin filas en la maqueta tampoco demuestra que esté libre en sitio. Registra inicio, final, orientación, isletas y paso si se ven. No deduzcas aforo, plazas reservadas, horarios, sentidos permitidos ni coordenadas precisas de un recuento de coches o una fotografía.
+**Dos límites prácticos.** En AZC-439 conserva el uso vehicular de V3 hasta confirmar la autorización peatonal y el camino interior. En [AZC-215](../docs/revision-2500/index.html#AZC-215), un paño sin filas en la maqueta tampoco demuestra que esté libre en sitio. Registra inicio, final, orientación, isletas y paso si se ven. No deduzcas aforo, plazas reservadas, horarios, sentidos permitidos ni coordenadas precisas de un recuento de coches o una fotografía.
 
 Para el acceso vehicular sigue la calle, el vano V3, el carril interior y el primer giro. Repite desde el interior hacia la calle. Comprueba el ancho disponible en las curvas de la maqueta, el encuentro con los ramales de W y R, los cruces peatonales y la separación de árboles, caseta, plumas y fachadas. Registra por separado cada borde del carril. Un eje continuo puede esconder una invasión lateral.
 
-Conserva enlaces y notas propias. No incorpores imágenes de Maps al repositorio, a las texturas o al entrenamiento. Mantén en privado fotos sin autorización y datos personales. El registro público puede enlazar el plano del proyecto y usar comparativas propias del visor.
+Conserva enlaces y notas propias. Usa **Descargar notas** antes de cerrar el atlas. Revisa esas notas antes de trasladarlas al registro. No incorpores imágenes de Maps al repositorio, a las texturas o al entrenamiento. Mantén en privado fotos sin autorización y datos personales. El registro público puede enlazar el plano del proyecto y usar comparativas propias del visor.
 
-### Cierre de la zona
+### Cierre de la revisión
 
-- **2D y 3D.** Compara antes y después con la misma cámara, escala y orientación. Examina el PNG a tamaño nativo, las dos variantes del GLB y el visor con y sin coches y árboles. Sigue la junta desde arriba y a nivel peatonal en ambos sentidos. Verifica la llegada al siguiente sector y revisa los cambios fuera del área prevista.
-- **Móvil.** En la compilación que incluya los recursos nuevos, prueba el mismo encuentro en Mapa, 2D y 3D. Si hay ruta peatonal admitida, invierte origen y destino. Comprueba los puntos de llegada, el encuadre y los créditos. En KMP posterior a la 0.6.2 se usan las variantes sin marca repetida y una leyenda junto a las atribuciones. Pages conserva la marca fija. Registra por separado app, versión, plataforma, emulador o dispositivo físico y resultado. Una prueba local del visor no sustituye la móvil.
-- **Balance.** En el informe separa IDs con contraste visual, parciales, sin cobertura y pendientes. Cuenta cada ID una vez por estado global e indica las capas consultadas. Informa aparte los controles automáticos, las pruebas móviles y las visitas de campo. Deja las decisiones, la evidencia y los pendientes en la memoria compartida.
+Desde la raíz, con Python 3.12 y los [requisitos del atlas](../docs/revision-2500/README.md#reproducir), comprueba los registros sin red. Para actualizar las fichas de calle edita `streetview-vistas.csv` y ejecuta `python -B docs/revision-2500/azc/streetview.py --escribir`. El programa genera `streetview.csv` y `streetview.js`. Repite la comprobación sin esa opción.
+
+```sh
+python -B docs/revision-2500/azc/streetview.py
+python -B docs/revision-2500/auditar.py
+```
+
+El control automático verifica los registros. La visibilidad se decide al abrir la toma. Suma 500 ID únicos **por capa** y cuenta por separado panoramas, encuadres y zonas. Informa cuántas zonas cambiaron de forma y cuántas cambiaron solo de tono. Aclara qué diferencias se limitan al visor. Registra en la [memoria de campus](../MEMORIA_COMPARTIDA_CAMPUS.md) la fecha, la base de Git, los IDs afectados, las pruebas realizadas y el siguiente punto pendiente.
+
+Si modificas el diseño, sigue la [exportación y pruebas](#6-exportación-y-pruebas) y compara los mismos puntos antes y después.
+
+| Recurso | Prueba que hay que repetir |
+|---|---|
+| Plano 2D | Abre ambos PNG a 1560 × 640. Revisa transparencia, encuadre y marcas. Busca diferencias fuera de la zona. Superpón la ruta en el visor para comprobar la llegada al acceso. |
+| GLB y visor | Comprueba el detalle en ambos GLB. Repite en el visor con la misma cámara y luz, con y sin vegetación y vehículos. Mira desde arriba y a nivel peatonal en ambos sentidos. Comprueba el apoyo de las piezas y el paso bajo cubiertas. |
+| [Android e iOS](../app-kmp/README.md) | Comprueba los recursos empacados y prueba Mapa, 2D y 3D en la compilación nueva. Invierte una ruta permitida. Revisa el encuadre y el crédito único al pie, sin marcas repetidas en KMP posterior a la 0.6.2. Distingue compilación, emulador, simulador y equipo físico. |
+| [GitHub Pages](../sitio-web/README.md) | Ejecuta `node sitio-web/verificar.mjs`, `node sitio-web/construir.mjs` y `node sitio-web/servir.mjs`. En la [vista previa](http://127.0.0.1:8790/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/) recarga el enlace directo, traza la ruta en 2D y 3D y abre **Visor completo**. Comprueba la marca fija y los controles táctiles. Distingue esta prueba local de una verificación del sitio publicado. |
 
 ---
 
@@ -161,7 +208,7 @@ Usa el [manifiesto de imágenes](../entrenamiento/corpus/uam/solo_caras/corpus/m
 - Conserva los siete grupos editables `parking_0` a `parking_6`. En `parkingArea` y `vialidadEstacionamientos` revisa la huella completa de cada pieza después de trasladar, girar o redimensionar el grupo. Comprueba las reservas de `parkingObstacles()`, los edificios, las plazas de esculturas, las jardineras, las isletas, los carriles y la continuidad peatonal. Distingue las juntas del asfalto de los límites pintados de un cajón.
 - Respeta las bahías frente a A y junto a Puerta 5, la caseta de Egresados y la jardinera entre W, P y R. La [memoria de correcciones del 16 de diciembre](../MEMORIA_COMPARTIDA_CAMPUS.md) explica qué confirmó Gabriel y qué dimensiones son supuestos. No restaures el antiguo estacionamiento W–R ni cruces genéricos sin desembarco.
 - El paso de 2,70 unidades y el grosor de 0,28 de las divisiones de auto son decisiones gráficas. A dos píxeles por unidad, un trazo muy fino puede quedar entre muestras repetidamente. Para motos, camiones y autobuses, `conMarcasDeBahiaEnPlano` centra las líneas delgadas en un píxel y aumenta su grosor solo mientras se exporta el PNG. Revisa el contraste de las líneas, la altura respecto al firme, las guarniciones que las pueden ocultar y que el GLB conserve sus dimensiones.
-- En el [control de referencia de los siete paños](../docs/revision-2500/azcapotzalco.md) se contaron 321 topes de auto y 220 autos decorativos del visor. Son cantidades distintas. Una fila sin coches, un hueco entre copas o una zona sin trazos requieren otra fuente antes de dibujar cajones.
+- En el [control del 28 de diciembre](../docs/revision-2500/azcapotzalco.md) se contaron 277 topes de auto y 188 autos decorativos del visor en ocho paños. El generador añade `parking_7` frente a W a los siete paños editables. Una fila sin coches, un hueco entre copas o una zona sin trazos requieren otra fuente antes de dibujar cajones.
 
 ## 5. Elementos de control del GLB
 

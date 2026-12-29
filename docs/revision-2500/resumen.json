@@ -3,7 +3,7 @@
   "unidades": {
     "AZC": {
       "unidad": "Azcapotzalco",
-      "zonas_con_observaciones": 28,
+      "zonas_con_observaciones": 18,
       "zonas_autos_visor": 0,
       "zonas": 500,
       "ancho": 1560,
@@ -27,27 +27,27 @@
       "zonas_con_firme": 169,
       "zonas_con_ruta": 205,
       "zonas_con_referencia": 67,
-      "zonas_con_cambio_2d": 143,
-      "zonas_con_cambio_2d_o_3d": 162,
+      "zonas_con_cambio_2d": 159,
+      "zonas_con_cambio_2d_o_3d": 173,
       "png": {
         "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
-        "actual": "4aa1b775f9b586b02f6b0aecb15f219062b3bfb24cb5142d9b0ac36cf849cfe7",
-        "pixeles": 49134,
-        "contraste": 37562,
+        "actual": "973162ef527182985e0c9312bb6ec11a10f2a1396b79684b52c7e41e2eeca07e",
+        "pixeles": 61992,
+        "contraste": 50379,
         "alfa": 0
       },
       "png_web": {
         "antes": "23c9ffdb28233ad1ed772142d204ebdab6a362229a766e2df21b53dbe7edda3a",
-        "actual": "bb6e97ec137a39c9dcdee2c8827807b1e06156efdbdc019fe9808c9c01b7e5c4",
-        "pixeles": 35486,
-        "contraste": 28232,
+        "actual": "b2eda56b98634915f97814ef30777ea328aad10fc182e85598e38173b6e4985f",
+        "pixeles": 48167,
+        "contraste": 39777,
         "alfa": 0
       },
       "glb": {
         "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "actual": "a36fec67a84c0adf2e53dded797d18b07f1c8d7ba89d70873c230d5c1cddccfa",
-        "zonas": 146,
-        "triangulos": 630279,
+        "actual": "6da9602f158d2ae9577309be05ad35355530628a684239c89734e3a4a4c1327b",
+        "zonas": 158,
+        "triangulos": 634669,
         "fuera": 0
       }
     },
