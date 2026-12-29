@@ -6,7 +6,7 @@ canon="${SRCROOT:?}/../../campus/vendor"
 destino="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/visor3d"
 
 mkdir -p "$destino/vendor/loaders" "$destino/vendor/utils"
-cp "$fuente/index.html" "$fuente/visor.mjs" "$fuente/alumbrado.mjs" "$destino/"
+cp "$fuente/index.html" "$fuente/visor.mjs" "$fuente/alumbrado.mjs" "$fuente/panel-recorrido.mjs" "$destino/"
 cp "$canon/three.module.js" "$canon/LICENSE_three.txt" "$destino/vendor/"
 
 campus="$SRCROOT/../../campus"
@@ -14,7 +14,7 @@ sed -e "s|from 'three';|from './vendor/three.module.js';|" \
     -e "s|from 'peatones-corredor';|from './peatones-corredor.mjs';|" \
     -e "s|from 'accesos-simulados-azc';|from './accesos-simulados-azc.mjs';|" \
     "$campus/metrobus-azc.js" > "$destino/metrobus.mjs"
-for modulo in peatones-corredor plumas-visor vida-vista vehiculos-estacionados-azc accesos-simulados-azc; do
+for modulo in peatones-corredor plumas-visor vida-vista vehiculos-estacionados-azc accesos-simulados-azc recorrido-visor; do
     sed "s|from 'three';|from './vendor/three.module.js';|" "$campus/$modulo.js" > "$destino/$modulo.mjs"
 done
 

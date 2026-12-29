@@ -6,7 +6,9 @@
 
 ## Qué cambió el 29 de diciembre
 
-**Patio de H · `8738e3d`.** En [AZC-267](index.html#AZC-267) se añadió el alcorque de la palmera, separado del anillo que ya había en el patio. Los dos GLB incorporan el borde y la tierra. Los PNG se conservan. Las cinco revisiones de Azcapotzalco del día suman **96 zonas distintas** frente a `aa60650`.
+**Recorrido virtual y jardín de D.** En el visor completo de Azcapotzalco, **Recorrido virtual** abre 18 tomas que duran 2 min 40 s. La segunda muestra el jardín de cuatro árboles junto al cordón de la barda. El [contraste frente a `d92852d`](azcapotzalco.md#jardín-de-d-y-detalles-del-recorrido) registra siete zonas con diferencias en el plano y 19 en la maqueta. Incluye también las papeleras y los faroles de Plaza Roja y las ventanillas de T. Las seis revisiones del día abarcan 104 zonas distintas frente a `aa60650`.
+
+**Patio de H · `8738e3d`.** En [AZC-267](index.html#AZC-267) se añadió el alcorque de la palmera, separado del anillo que ya había en el patio. Los dos GLB incorporan el borde y la tierra. Los PNG se conservaron en esa revisión. Las primeras cinco revisiones de Azcapotzalco del día sumaron **96 zonas distintas** frente a `aa60650`.
 
 **Estacionamientos · `b6c6c06` frente a `1d595c8`.** En la [comparación de los estacionamientos](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7) el turquesa identifica los 23 autos simulados en los 34 cajones nuevos entre la barda de D y la calzada. Frente a W, otra línea amarilla separa el estacionamiento de la vía de doble sentido. Quedan 13 cajones del lado de la calzada y siete en sentido contrario junto al edificio. El acceso desde el ramal de R conserva una franja libre de 3,69 m en el modelo.
 
@@ -37,18 +39,18 @@ Para repetir la búsqueda de esferas, abre [el patio de H](index.html?vista=call
 
 | Informe | Zonas | Destinos | Tramos | Zonas con ruta | Cambio 2D¹ | Cambio 3D² | Zonas con observaciones³ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 159 | 159 | 18 |
+| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 160 | 165 | 18 |
 | [Cuajimalpa](cuajimalpa.md) | 500 | 10 | 54 | 107 | 0 | 69 | 29 |
 | [Iztapalapa](iztapalapa.md) | 500 | 25 | 124 | 85 | 0 | 0 | 2 |
 | [Lerma](lerma.md) | 500 | 22 | 101 | 70 | 3 | 85 | 31 |
 | [Xochimilco](xochimilco.md) | 500 | 37 | 169 | 112 | 10 | 29 | 37 |
-| **Total** | **2500** | **207** | **588** | **579** | **172** | **342** | **117** |
+| **Total** | **2500** | **207** | **588** | **579** | **173** | **348** | **117** |
 
 1. Al menos un píxel del plano sin marca con diferencia de 12 o más en algún canal de 8 bits. El CSV incluye también las diferencias menores. Los dos PNG de cada unidad conservan su tamaño y alfa.
 2. Cambio del conjunto de centros de triángulos del GLB sin marca, en coordenadas de la escena redondeadas a centímetros. El orden de exportación, las texturas y el color quedan fuera de esta comparación. Los cambios de 2D y 3D pueden coincidir en una zona.
 3. Zonas con un control específico documentado en los informes, incluidas correcciones y comprobaciones pendientes. Los autos simulados de Iztapalapa y Xochimilco pertenecen al visor. Sus cambios se contabilizan por separado en el CSV. Un cero en las columnas de imagen o geometría no descarta cambios en el visor.
 
-En conjunto, **368 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
+En conjunto, **374 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
 
 ### Cambios y prioridades
 
@@ -70,7 +72,7 @@ En conjunto, **368 zonas distintas** muestran cambios en los planos al umbral in
 
 ## Reproducir
 
-Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3, `d9db794` para el cordón del andador de D, `1d595c8` para la fila de la barda y el frente de W y `b6c6c06` para el alcorque de H.
+Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3, `d9db794` para el cordón del andador de D, `1d595c8` para la fila de la barda y el frente de W, `b6c6c06` para el alcorque de H y `d92852d` para el jardín y los detalles del recorrido.
 
 ```sh
 python -m pip install -r docs/revision-2500/requirements.txt
@@ -81,6 +83,7 @@ python -B docs/revision-2500/azc/comprobar-calzada.py
 python -B docs/revision-2500/azc/verificar_detalles_sv.py
 python -B docs/revision-2500/auditar.py
 python -B docs/revision-2500/azc/streetview.py
+node campus/verificar-recorrido.mjs
 node auditar-rutas.mjs
 node verificar-rutas.mjs
 node verificar-alumbrado-uam.mjs

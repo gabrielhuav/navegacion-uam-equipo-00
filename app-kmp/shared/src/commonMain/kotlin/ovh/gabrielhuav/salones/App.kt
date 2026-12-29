@@ -125,16 +125,19 @@ fun App(
         var demoMetrobus by remember { mutableStateOf(0) }
         // Mantener la cámara al alternar 2D/3D en esta sede, sin acumular motores al visitar otras.
         var conservar3D by remember(sede) { mutableStateOf(false) }
+        val recorrido = remember(sede) { if (sede == Unidad.AZCAPOTZALCO) ControlRecorrido() else null }
         Box(Modifier.fillMaxSize()) {
             if (sede.carpeta != null && (vista == Vista.TRES_D || conservar3D)) {
                 key(sede) {
                     SideEffect { conservar3D = true }
                     Campus3D(
                         sede, visible = vista == Vista.TRES_D, inclinada, noche, conMarca,
-                        ruta, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus,
+                        ruta, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus, recorrido,
                     )
                 }
             }
+            // El reproductor incluye controles y créditos propios. Conservamos la ruta y la vista manual.
+            if (recorrido?.activo == true) return@Box
             if (vista == Vista.TRES_D && sede.carpeta == null) EnDesarrollo(sede, Modifier.fillMaxSize())
             if (vista != Vista.TRES_D) {
                 val centro = if (enLaUam || ubicacion == null) sede.centro else ubicacion
@@ -224,6 +227,15 @@ fun App(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.End,
             ) {
+                if (vista == Vista.TRES_D && recorrido?.disponible == true) {
+                    ExtendedFloatingActionButton(
+                        onClick = { recorrido.activo = true },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Text("Recorrido")
+                    }
+                }
                 // La red activa corresponde a la sede seleccionada.
                 if (red != null && (vista != Vista.TRES_D || sede.carpeta != null)) {
                     ExtendedFloatingActionButton(onClick = {

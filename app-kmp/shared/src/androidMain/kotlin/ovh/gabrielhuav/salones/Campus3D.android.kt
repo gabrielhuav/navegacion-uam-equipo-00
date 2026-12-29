@@ -1,5 +1,8 @@
 package ovh.gabrielhuav.salones
 
+import android.animation.ValueAnimator
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +25,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.view.TextureView
 import android.view.View
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -49,9 +54,9 @@ private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba
 
     fun necesitaDibujo() = cuadroPendiente || System.nanoTime() < dibujarHasta
 
-    fun dibujar(tiempo: Long): Boolean {
+    fun dibujar(tiempo: Long, toma: CamaraRecorrido? = null): Boolean {
         // Filament puede omitir cuadros mientras se prepara la superficie o la GPU está ocupada.
-        if (!modelo.render(tiempo)) return false
+        if (!modelo.render(tiempo, toma)) return false
         if (cuadroPendiente) {
             cuadroPendiente = false
             dibujarHasta = System.nanoTime() + 1_500_000_000L
@@ -144,23 +149,36 @@ private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba
     private fun multiplicar(m: DoubleArray, v: DoubleArray) = DoubleArray(4) { f -> (0..3).sumOf { k -> m[k * 4 + f] * v[k] } }
 }
 
+private class Recursos3D(
+    val glb: ByteBuffer, val entorno: EntornoAndroid?, val paradas: List<ParadaRecorrido>?,
+)
+
 /**
  * La maqueta de la unidad dibujada con Filament. Leer directamente la variante elegida evita un primer cuadro con marcas.
  * Un dedo gira e inclina el modelo. Dos dedos acercan o desplazan.
  * Cada textura conserva su propio motor y se libera después de la última orden de dibujo.
  */
 @Composable
-actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, metrobus: Int, demoMetrobus: Int) {
+actual fun Campus3D(
+    sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean,
+    ruta: Ruta?, modifier: Modifier, metrobus: Int, demoMetrobus: Int, recorrido: ControlRecorrido?,
+) {
     // Descomprimir el GLB y leer el entorno fuera del hilo de la interfaz. Si se cambia
     // de sede o de actividad, Compose cancela la entrega antes de crear el motor.
     val app = LocalContext.current.applicationContext
-    var datos by remember(sede, conMarca) { mutableStateOf<Pair<ByteBuffer, EntornoAndroid?>?>(null) }
+    var datos by remember(sede, conMarca) { mutableStateOf<Recursos3D?>(null) }
     LaunchedEffect(sede, conMarca) {
         datos = withContext(Dispatchers.IO) {
             val archivo = if (conMarca) "modelo.glb" else "modelo_sin_marca.glb"
             val bytes = app.assets.open("campus/${sede.carpeta}/$archivo").use { it.readBytes() }
             val glb = ByteBuffer.allocateDirect(bytes.size).put(bytes).apply { rewind() }
-            glb to EntornoAndroid.leer(app, sede)
+            val paradas = if (sede == Unidad.AZCAPOTZALCO) runCatching {
+                app.assets.open("campus/${sede.carpeta}/recorrido-azc.json").bufferedReader().use {
+                    leerParadas(it.readText())
+                }
+            }.onFailure { android.util.Log.w("SalonesUAM", "No se pudo leer el recorrido", it) }.getOrNull()
+            else null
+            Recursos3D(glb, EntornoAndroid.leer(app, sede), paradas)
         }
     }
     val recursos = datos
@@ -177,7 +195,30 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
         val actual = visor ?: return
         withContext(hilo3D) { if (actual.modelo.engine.isValid) accion(actual) }
     }
-    val entorno = recursos.second
+    LaunchedEffect(visible, fallo, recursos) {
+        // Permitir abrir el panel durante la preparación de la GPU, sin consumir la primera toma.
+        recorrido?.disponible = visible && recursos.paradas != null && !fallo
+        if (fallo || !visible) recorrido?.activo = false
+    }
+    val reproductor = remember(recorrido?.activo, recursos) {
+        if (recorrido?.activo != true || recursos.paradas == null) null
+        else ReproductorRecorrido(recursos.paradas).apply {
+            // Con la reducción de movimiento se puede avanzar parada a parada o pulsar Reproducir.
+            val animar = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled()
+                else Settings.Global.getFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+            if (!animar) pausar()
+        }
+    }
+    val enRecorrido = rememberUpdatedState(reproductor != null)
+    var primerPlano by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(reproductor) {
+        primerPlano = true
+        onPauseOrDispose {
+            primerPlano = false
+            reproductor?.pausar()
+        }
+    }
+    val entorno = recursos.entorno
     val frecuencia = rememberUpdatedState(metrobus)
     val demo = rememberUpdatedState(demoMetrobus)
     val vistaNocturna = rememberUpdatedState(noche)
@@ -190,7 +231,9 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     val inclinacionActual = rememberUpdatedState(inclinada)
     val enModelo = ruta?.enModelo.orEmpty()
     val enModeloActual = rememberUpdatedState(enModelo) // el ciclo de dibujo es de antes y debe ver la ruta nueva
-    LaunchedEffect(ruta, inclinada, tamano, visor) { aplicar { it.pedirEncuadre() } }
+    LaunchedEffect(ruta, inclinada, tamano, visor) {
+        if (reproductor == null) aplicar { it.pedirEncuadre() }
+    }
     val color = MaterialTheme.colorScheme.primary
     Box(modifier) {
     AndroidView(
@@ -220,7 +263,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                             val arriba = camara(altura = 2.8f, alSur = 0.5f)
                             val lado = camara(altura = 1.3f, alSur = 1.6f)
                             val modelo = try {
-                                MotorCampus(textura, recursos.first.duplicate(), arriba, sede)
+                                MotorCampus(textura, recursos.glb.duplicate(), arriba, sede)
                             } catch (error: RuntimeException) {
                                 android.util.Log.e("SalonesUAM", "No se pudo cargar la maqueta", error)
                                 superficie.post { if (texturaActiva === textura) fallo = true }
@@ -236,6 +279,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                                     // El detector lee la altura de la vista. La interfaz solo
                                     // comparte el controlador de cámara, nunca espera a la GPU.
                                     superficie.setOnTouchListener { _, evento ->
+                                        if (enRecorrido.value) return@setOnTouchListener true
                                         synchronized(arriba) { gestos.onTouchEvent(evento) }
                                         cola3D.post { if (actual === nuevo) nuevo.avisarCambio() }
                                         true
@@ -248,7 +292,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
                     override fun onSurfaceTextureSizeChanged(textura: SurfaceTexture, ancho: Int, alto: Int) {
                         cola3D.post {
                             actual?.modelo?.medir(ancho, alto)
-                            actual?.pedirEncuadre()
+                            if (enRecorrido.value) actual?.avisarCambio() else actual?.pedirEncuadre()
                         }
                     }
 
@@ -275,7 +319,10 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             }
         },
         onRelease = { it.setOnTouchListener(null) },
-        update = { it.visibility = if (visible) View.VISIBLE else View.INVISIBLE },
+        update = {
+            it.visibility = if (visible) View.VISIBLE else View.INVISIBLE
+            it.keepScreenOn = visible && primerPlano && reproductor?.reproduciendo == true
+        },
         modifier = Modifier.fillMaxSize().onSizeChanged { tamano = it },
     )
     if (visible && fallo) {
@@ -283,7 +330,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
     } else if (visible && esperandoCuadro) {
         CircularProgressIndicator(Modifier.align(Alignment.Center))
     }
-    if (visible && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
+    if (visible && reproductor == null && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
         Canvas(Modifier.fillMaxSize()) {
             if (noche) focos.forEach { (posicion, radio) ->
                 if (radio > 0f) {
@@ -309,7 +356,7 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             }
         }
     }
-    if (visible && enModelo.size >= 2 && trazo.size >= 2) {
+    if (visible && reproductor == null && enModelo.size >= 2 && trazo.size >= 2) {
         Canvas(Modifier.fillMaxSize()) {
             val camino = Path().apply { moveTo(trazo[0].x, trazo[0].y); trazo.drop(1).forEach { lineTo(it.x, it.y) } }
             drawPath(camino, Color.White, style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -319,6 +366,11 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
             drawCircle(Color.White, 9.dp.toPx(), trazo.last())
             drawCircle(color, 7.dp.toPx(), trazo.last())
         }
+    }
+    if (visible && reproductor != null) {
+        val salir = { recorrido?.activo = false }
+        BackHandler(onBack = salir)
+        PanelRecorrido(reproductor, salir)
     }
     }
     // De día o de noche: el sol y la luz ambiental bajan y se vuelven azulados.
@@ -346,16 +398,33 @@ actual fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: B
         }
     }
     // Compose cancela la espera del siguiente cuadro al salir, cambiar de visor u ocultar el 3D.
-    LaunchedEffect(visible, visor, densidad) {
-        if (!visible) return@LaunchedEffect
+    LaunchedEffect(visible, visor, densidad, reproductor, primerPlano) {
+        if (!visible || !primerPlano) return@LaunchedEffect
         val v = visor ?: return@LaunchedEffect
-        aplicar { it.avisarCambio() }
+        aplicar {
+            it.modelo.usarRecorrido(reproductor != null)
+            it.avisarCambio()
+        }
+        var ultimoDibujado = -1L
         var demoVisto = demo.value
         var inicioDemo: Long? = null
         var ultimaConsulta = 0L
         var vehiculos: List<MetrobusAndroid.Autobus> = emptyList()
         while (isActive) {
             val tiempo = withFrameNanos { it }
+            if (reproductor != null) {
+                // La interfaz lleva el reloj. Solo se envía una toma a la vez al hilo de Filament.
+                if (!esperandoCuadro) reproductor.actualizar(tiempo)
+                val instante = reproductor.tiempo
+                val toma = reproductor.camara()
+                withContext(hilo3D) {
+                    if (!v.modelo.engine.isValid) return@withContext
+                    if (instante != ultimoDibujado || v.necesitaDibujo()) {
+                        if (v.dibujar(tiempo, toma)) ultimoDibujado = instante
+                    }
+                }
+                continue
+            }
             val cambioDemo = demoVisto != demo.value
             if (cambioDemo) {
                 demoVisto = demo.value

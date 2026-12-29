@@ -43,6 +43,7 @@ kotlin {
         }
         // Solo Android: el modelo 3D (Campus3D.android.kt).
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.filament.android)
             implementation(libs.filament.gltfio)
             implementation(libs.filament.utils)
@@ -51,11 +52,17 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // La JVM de pruebas no proporciona la implementación de org.json de Android.
+        getByName("androidHostTest").dependencies {
+            implementation("org.json:json:20250517")
+        }
     }
 }
 
 // El test de integración lee las fuentes del campus incluso sin empaquetar el APK.
 tasks.withType<Test>().configureEach {
-    inputs.files(rootProject.fileTree("..") { include("campus*/rutas.json", "campus*/georreferencia.json") })
+    inputs.files(rootProject.fileTree("..") {
+        include("campus*/rutas.json", "campus*/georreferencia.json", "campus/recorrido-azc.json")
+    })
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -93,7 +93,8 @@ def comprobar():
     assert hueco.is_empty, ("Falta asfalto", croquis(hueco), hueco.area)
     obstaculos = ("Guarnicion_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon", "Camellon_", "Plinto_caseta_",
                   "Poste_luz_", "Base_luminaria_", "Base_pluma_", "Pluma_vehicular_",
-                  "Árbol_tronco", "Palmera_tronco", "Troncos_observados", "Autos_", "Especiales_")
+                  "Árbol_tronco", "Palmera_tronco", "Troncos_observados", "Autos_", "Especiales_",
+                  "Cesped_barda_D", "Borde_jardin_barda_D")
     interior = recorrido.buffer(-.001)
     for m, p in piezas:
         if m["nombre"].startswith(obstaculos):

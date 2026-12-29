@@ -2,6 +2,24 @@
 
 **29 de diciembre de 2026.** Abre [AZC-170 en el atlas de calle](index.html?vista=calle#AZC-170). En la vista SV048 de CyADtv, de junio de 2019, se reconoce una señal peatonal junto a un seto interrumpido. Una copa cubre parte de la señal. La cámara cae cerca de AZC-169 y mira al cruce de AZC-170. El [registro de vistas](azc/streetview-vistas.csv) conserva el rumbo, las fechas y los límites de cada observación. La [ficha por zona](azc/streetview.csv) distingue las vistas útiles, las parciales y lo que queda por comprobar.
 
+## Jardín de D y detalles del recorrido
+
+En **Recorrido virtual** del visor completo, la segunda toma sigue el jardín señalado por Gabriel junto a la barda de D. El [guion de las 18 tomas](../../campus/recorrido-azc.json) dura 2 min 40 s. El [verificador](../../campus/verificar-recorrido.mjs) contrasta el guion con el visor autónomo y comprueba los desplazamientos de cámara contra el GLB. Las tomas se unen mediante fundidos. No definen un itinerario peatonal.
+
+Frente a `d92852d` cambiaron **7 zonas del plano y 19 de la maqueta**. El GLB sin marca pasó de 636 327 a 637 676 triángulos.
+
+- **Jardín y borde de D** en [AZC-133](index.html#AZC-133), 135, 157, 158, 159 y 164. La franja de 297,30 m² incluye el remate y ocupa suelo que en parte ya era verde. Se retiraron 235,39 m² de asfalto de `parking_1`. La [prueba geométrica](azc/revisar.py) sitúa los cuatro troncos dentro del césped. Las distancias entre ejes son de 24,04, 22,70 y 25,37 m. La cantidad y las medidas son aproximaciones de la maqueta. Se conservan los 34 cajones de la barda, la calzada y la fila junto al andador.
+- **Recorte del firme de D** en AZC-040, 127, 128, 134 y 139. Al dividir las caras del asfalto y la guarnición cambian centros de triángulos contabilizados en estas cinco zonas, sin diferencias en el PNG.
+- **Plaza Roja** en AZC-189, 194, 195, 197, 200 y [202](index.html#AZC-202). Se detallaron los [collarines y remates de los faroles](https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s) y las [tapas y bocas de las papeleras](https://www.youtube.com/watch?v=eQDEis3RD5E&t=423s). Solo cambió un píxel del plano en esta plaza, en la columna 505 y la fila 437 de AZC-202, contando desde cero.
+- **Sistemas Escolares** en [AZC-339](index.html#AZC-339) y 361. Las [ventanillas de T](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=501s) llevan un canto claro. En AZC-339 también se añadieron avisos sin texto en el cristal. Su posición y número son ilustrativos.
+
+| Comparación con `d92852d` | Píxeles del jardín | Plaza Roja | Total distinto | Con diferencia ≥12 |
+|---|---:|---:|---:|---:|
+| Plano sin marca | 1 421 | 1 | 1 422 | 1 364 |
+| Plano con marca | 1 413 | 1 | 1 414 | 1 349 |
+
+Ambos planos conservan los 1560 × 640 píxeles y cada valor del canal alfa. La máscara de la marca, la georreferencia y la red se mantienen.
+
 ## Estacionamientos de Puerta 2 a Puerta 7
 
 [Ampliar la comparación](azc/estacionamientos-comparados.png) · [Ocho paños y sus recuentos](#los-ocho-paños-de-estacionamiento) · [Prueba de geometría y píxeles](azc/revisar.py)
@@ -20,7 +38,7 @@ Las plantas usan la orientación del PNG y del croquis, girada media vuelta resp
 
 **Corrección de D y W, `b6c6c06` frente a `1d595c8`.** El cordón junto a la barda cambió 1 408 píxeles del plano limpio y 1 407 del marcado. El frente de W cambió 891 en cada variante. De los 2 299 y 2 298 píxeles distintos, 2 297 y 2 296 respectivamente alcanzan el umbral de 12 niveles por canal. En los dos PNG se detecta amarillo con ese contraste en las 100 columnas completas de la línea de W. La prueba proyecta su eje desde el GLB y admite un píxel vecino por el grosor del trazo.
 
-La tabla compara el resultado acumulado con `4346aaa`, que ya incorpora los cambios del andador. Las distintas versiones se exportaron en Edge. La [prueba](azc/revisar.py) contrasta cada revisión con su referencia, comprueba el canal alfa y la máscara de marca y descarta cambios fuera de los sectores afectados. La [fachada de P3](index.html?vista=calle#AZC-469) y las torres de iluminación se aprecian en 3D.
+La tabla compara `b6c6c06` con `4346aaa`, que ya incorpora los cambios del andador. Las distintas versiones se exportaron en Edge. La [prueba](azc/revisar.py) contrasta cada revisión con su referencia, comprueba el canal alfa y la máscara de marca y descarta cambios fuera de los sectores afectados. La [fachada de P3](index.html?vista=calle#AZC-469) y las torres de iluminación se aprecian en 3D.
 
 | Sector | Píxeles distintos sin marca | Con marca |
 |---|---:|---:|
@@ -67,8 +85,10 @@ Con el umbral del atlas de 12 niveles por canal quedan **1 632 píxeles sin marc
 | Cordón de la barda de D y filas de W, `b6c6c06` frente a `1d595c8` | 20 | 19 | 20 |
 | Alcorque de H, `8738e3d` frente a `b6c6c06` | 0 | 1 | 1 |
 | Estacionamientos, fachada de P3 y alcorque de H frente a `4346aaa` | 70 | 84 | 85 |
-| Las cinco revisiones del 29 de diciembre frente a `aa60650` | 81 | 95 | 96 |
-| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 159 | 159 | 174 |
+| Primeras cinco revisiones del 29 de diciembre, `8738e3d` frente a `aa60650` | 81 | 95 | 96 |
+| Jardín de D y detalles del recorrido frente a `d92852d` | 7 | 19 | 19 |
+| Las seis revisiones del 29 de diciembre frente a `aa60650` | 82 | 103 | 104 |
+| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 160 | 165 | 180 |
 
 El recuento usa el PNG y el GLB sin marca. [modelo.py](modelo.py) compara los centros de los triángulos por zona, redondeados al centímetro de maqueta. Una misma zona puede cambiar en varias revisiones. No sumes las filas. Los resultados de Street View y del [cotejo satelital](maps-azc.md) tienen registros propios. Las imágenes históricas orientan el diseño. Quedan por comprobar la continuidad de los cruces, los desniveles y el mobiliario actual en campo.
 
@@ -141,14 +161,14 @@ Hay 169 celdas con más de 0,01 m² de firme de los paños, 179 al incluir las c
 | ID | Referencia en el modelo | Asfalto del paño, m² | Topes de auto | Autos del visor |
 |---|---|---:|---:|---:|
 | `parking_0` | Puerta 2 y frente de A | 7 424,2 | 43 | 31 |
-| `parking_1` | Frente de D hasta Egresados | 10 106,2 | 217 | 145 |
+| `parking_1` | Frente de D hasta Egresados | 9 870,8 | 217 | 145 |
 | `parking_2` | H, HP y K | 7 626,5 | 94 | 65 |
 | `parking_3` | Puerta 5 y autobuses UAM | 5 949,4 | 33 | 21 |
 | `parking_4` | Continuación de la vialidad de Puerta 5 | 3 345,8 | 0 | 0 |
 | `parking_5` | Unión entre los paños 0 y 1 | 228,9 | 0 | 0 |
 | `parking_6` | Caseta de Egresados y jardines de H | 1 774,4 | 18 | 9 |
 | `parking_7` | Frente de W, incluido el firme compartido | 818,4 | 20 | 13 |
-| **Total** | | **37 273,8** | **425** | **284** |
+| **Total** | | **37 038,4** | **425** | **284** |
 
 El visor añade 51 motos y cinco autobuses o camiones. Las posiciones proceden de [la simulación](../../campus/vehiculos-estacionados-azc.js). La ocupación y la capacidad real siguen sin medirse. La simulación recorre los cajones en orden. Al añadir la fila de la barda de D, cambió también la distribución de autos en otros paños. Las 284 carrocerías de auto quedan separadas entre sí. Las huellas de los vehículos estacionados quedan sobre firme y libres de troncos, guarniciones de estacionamiento, camellones, casetas de vigilancia y postes de iluminación revisados. El mínimo hasta un eje peatonal es 1,09 m del modelo. En 24 tramos hay más de un centímetro de eje proyectado sobre el firme. Estos datos describen la maqueta y no certifican una ruta accesible.
 
@@ -165,12 +185,13 @@ El [registro de correcciones de campo del 16 de diciembre](../../MEMORIA_COMPART
 
 ## Reproducir la comprobación
 
-Desde la raíz, con Node 20, Python 3.12 y las [dependencias del atlas](requirements.txt), ejecuta las órdenes siguientes. Se necesitan los commits `49b030d`, `21e52d0`, `80ea8b1`, `aa60650`, `4346aaa`, `d9db794`, `1d595c8` y `b6c6c06`. [modelo.mjs](azc/modelo.mjs) compara huellas y alturas de las piezas seleccionadas en ambas variantes del GLB y ejecuta el módulo de vehículos del visor. [revisar.py](azc/revisar.py) contrasta siete revisiones de los PNG y comprueba los dos cordones de D, los dos sentidos de las filas de W, los pasillos y los 103 trazos de las bahías. [verificar-vialidad.py](azc/verificar-vialidad.py) comprueba la continuidad y los obstáculos de Puerta 7. [verificar_detalles_sv.py](azc/verificar_detalles_sv.py) revisa la geometría nueva, el contraste del plano y las luces. Para regenerar el CSV de los paños y los dos SVG, agrega `--csv --svg` al primer script de Python y `--svg` al segundo.
+Desde la raíz, con Node 20, Python 3.12 y las [dependencias del atlas](requirements.txt), ejecuta las órdenes siguientes. Se necesitan los commits `49b030d`, `21e52d0`, `80ea8b1`, `aa60650`, `4346aaa`, `d9db794`, `1d595c8`, `b6c6c06` y `d92852d`. [modelo.mjs](azc/modelo.mjs) compara huellas y alturas de las piezas seleccionadas en ambas variantes del GLB y ejecuta el módulo de vehículos del visor. [revisar.py](azc/revisar.py) contrasta ocho revisiones de los PNG y comprueba el jardín y los dos cordones de D, los dos sentidos de las filas de W, los pasillos y los 103 trazos de las bahías. [verificar-vialidad.py](azc/verificar-vialidad.py) comprueba la continuidad y los obstáculos de Puerta 7. [verificar_detalles_sv.py](azc/verificar_detalles_sv.py) revisa la geometría nueva, el contraste del plano y las luces. Para regenerar el CSV de los paños y los dos SVG, agrega `--csv --svg` al primer script de Python y `--svg` al segundo.
 
 ```sh
 node campus/validacion/verificar_contrato_actual.mjs campus
 node campus/verificar-estacionamientos-runtime.mjs
 node campus/verificar-exclusion-estacionamientos.mjs
+node campus/verificar-recorrido.mjs
 python -B docs/revision-2500/azc/revisar.py --contrastar
 python -B docs/revision-2500/azc/verificar-vialidad.py
 python -B docs/revision-2500/azc/comprobar-calzada.py
@@ -180,7 +201,7 @@ python -B docs/revision-2500/auditar.py
 python -B docs/revision-2500/azc/streetview.py
 ```
 
-Para reproducir **las cinco revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código sobre los recursos de `8738e3d`. Se obtienen 82 zonas con algún píxel distinto, 81 al umbral, 95 con cambio de geometría y 96 en la unión. Para aislar el alcorque de H, cambia `modelo.BASE` a `"b6c6c06"` y comprueba que el resultado sea 0, 0, 1 y 1. Con `"1d595c8"` se incluyen también los últimos cambios de D y W y se obtienen 20, 20, 20 y 21.
+Para reproducir **las seis revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código. Se obtienen 83 zonas con algún píxel distinto, 82 al umbral, 103 con cambio de geometría y 104 en la unión. Para aislar el jardín y los detalles del recorrido, cambia `modelo.BASE` a `"d92852d"` y comprueba que el resultado sea 7, 7, 19 y 19. Con los recursos de `8738e3d` y base `"b6c6c06"`, el cambio del alcorque de H da 0, 0, 1 y 1.
 
 ```python
 import sys

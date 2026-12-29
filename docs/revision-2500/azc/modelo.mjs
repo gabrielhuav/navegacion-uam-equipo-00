@@ -44,7 +44,7 @@ function analizar(archivo) {
     const match = nombre.match(/^Estacionamiento_editable_(parking_\d+)$/);
     if (match) lote = match[1];
     bardaD ||= nombre === 'Cordon_barda_D';
-    seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' ||
+    seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' || nombre === 'Jardin_barda_D' ||
       /^W_(volumen_bajo_escalonado|rampa_servicio_norte|muro_ala_portico|cuerpo_concreto_gris)$/.test(nombre) ||
       /_Puerta_2$|^Árbol_tronco$|^Palmera_tronco$|^Troncos_observados$|^Vado_vehicular|^Jardinera_W_P_R/.test(nombre);
     if (seleccionado && n.mesh != null) {

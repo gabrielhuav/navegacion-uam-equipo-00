@@ -182,6 +182,17 @@ for(const transformed of [false,true]){
  const giros=flechas.map((m,i)=>Math.sign(senales[i*2].position.z-m.position.z));
  assert(giros.every((s,i)=>s&&(!i||giros[i-1]===-s)),'Las flechas de las calles vecinas deben alternar.');
  const pintados=[...piezas('Cajón'),...piezas('Tope_cajon')].map(projectedHull);
+ const jardin=world.getObjectByName('Jardin_barda_D');
+ const [inicioBarda,finBarda]=data.site;
+ const anguloBarda=Math.atan2(finBarda[1]-inicioBarda[1],finBarda[0]-inicioBarda[0]);
+ assert(jardin&&Math.abs(jardin.rotation.y+anguloBarda)<1e-6,'El jardín debe seguir la barda de D.');
+ for(const nombre of ['Cesped_barda_D','Borde_jardin_barda_D']){
+  const m=jardin.getObjectByName(nombre);
+  assert(m?.scale.x>99&&m.scale.x<101&&m.scale.z>=(nombre==='Cesped_barda_D'?2.75:.15),nombre+' incompleto');
+  const huella=projectedHull(m);
+  assert(![...masks.paved,...masks.roads,...pintados].some(p=>intersectionArea(huella,p)>.001),
+   nombre+' se solapa con el asfalto o los cajones');
+ }
  for(const m of [...isletas,...piezas('Aleta_amarilla_isleta_D'),...flechas,...senales,...piezas('Árbol_tronco')]){
   const huella=projectedHull(m);
   assert(!clearance.subtractObstacles(huella,masks.paved,.002).length,m.name+' fuera del estacionamiento');

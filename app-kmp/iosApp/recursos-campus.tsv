@@ -6,6 +6,7 @@ azcapotzalco	campus/UAM_Azcapotzalco.glb	modelo.glb	ambos
 azcapotzalco	campus/plano_2d_sin_marca.png	plano_2d_sin_marca.png	ios
 azcapotzalco	campus/UAM_Azcapotzalco_sin_marca.glb	modelo_sin_marca.glb	ios
 azcapotzalco	campus/rutas.json	rutas.json	ambos
+azcapotzalco	campus/recorrido-azc.json	recorrido-azc.json	ambos
 cuajimalpa	campus-cuajimalpa/georreferencia.json	georreferencia.json	ambos
 cuajimalpa	campus-cuajimalpa/entorno-movil.json	entorno-movil.json	ambos
 cuajimalpa	campus-cuajimalpa/plano_2d.png	plano_2d.png	ambos

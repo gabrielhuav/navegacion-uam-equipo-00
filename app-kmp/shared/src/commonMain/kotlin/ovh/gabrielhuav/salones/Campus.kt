@@ -1,6 +1,9 @@
 package ovh.gabrielhuav.salones
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlin.math.PI
 import kotlin.math.cos
@@ -70,6 +73,12 @@ fun norteEnModelo(geo: Georreferencia): Pair<Double, Double> {
     return Pair(x / largo, z / largo)
 }
 
+/** El visor habilita el botón solo cuando tiene listos tanto la maqueta como el recorrido. */
+class ControlRecorrido {
+    internal var disponible by mutableStateOf(false)
+    internal var activo by mutableStateOf(false)
+}
+
 /**
  * El modelo 3D del campus de `sede` (que debe tener `carpeta`). Empieza visto desde arriba con el norte hacia arriba, como el mapa;
  * con `inclinada` la cámara baja para verlo de lado. En Android se dibuja con Filament; en iOS, todavía no.
@@ -77,4 +86,8 @@ fun norteEnModelo(geo: Georreferencia): Pair<Double, Double> {
  * El móvil usa la variante sin marca repetida y conserva los créditos en el pie.
  */
 @Composable
-expect fun Campus3D(sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean, ruta: Ruta? = null, modifier: Modifier = Modifier, metrobus: Int = 0, demoMetrobus: Int = 0)
+expect fun Campus3D(
+    sede: Unidad, visible: Boolean, inclinada: Boolean, noche: Boolean, conMarca: Boolean,
+    ruta: Ruta? = null, modifier: Modifier = Modifier, metrobus: Int = 0, demoMetrobus: Int = 0,
+    recorrido: ControlRecorrido? = null,
+)

@@ -1,5 +1,6 @@
 import {BORDE_EJE_5, bordeExteriorEje5, ENCUADRES_METROBUS_AZC} from 'metrobus-azc';
 import {crearMetrobusVisor} from 'metrobus-visor';
+import {crearRecorrido,fovRecorrido} from 'recorrido-visor';
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
 import * as THREE from 'three';
@@ -86,6 +87,8 @@ const hemi=new THREE.HemisphereLight('#fff6e6','#4b6750',2.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff3de',3);sun.position.set(-280,550,320);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-440,right:440,top:440,bottom:-440,near:1,far:1200});sun.shadow.bias=-.0003;sun.shadow.normalBias=.35;scene.add(sun);
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.OrthographicCamera(-460,460,270,-270,1,2500);let camera=perspective;
+const camaraRecorrido=new THREE.PerspectiveCamera(54,1,.1,3000);
+let recorrido=null,vistaAnterior=null;
 const interiorScene=new THREE.Scene();
 interiorScene.background=new THREE.Color('#f0eee8');
 const hemiInterior=new THREE.HemisphereLight('#fff8ed','#666c72',2.2);
@@ -535,6 +538,10 @@ function azcBuildingT(part,b,w,d,h){
   for(const y of [1.07,1.55,2.64])box(ventanilla,'T_travesano_ventanilla_CSE',.02,y,-.202,2.19,.07,.07,marco);
   for(const x of [-1.08,.23,1.12])box(ventanilla,'T_montante_ventanilla_CSE',x,1.85,-.202,.06,1.59,.07,marco);
   box(ventanilla,'T_repisa_ventanilla_CSE',.02,1.08,-.26,2.22,.075,.43,'#947258');
+  const canto=box(ventanilla,'T_canto_claro_CSE',.02,1.08,-.48,2.22,.07,.014,'#e5dfcf');
+  canto.userData={approximate:true,reference:'https://www.youtube.com/watch?v=rU-4eFuBX2g&t=501s'};
+  // Hojas sin texto. Su número y ubicación son ilustrativos.
+  if(i!==2&&i!==5)box(ventanilla,'T_aviso_en_cristal_CSE',i%2?.66:-.79,1.89+i%3*.06,-.19,.22,.30,.012,'#efecda');
  }
  const letreroCSE=box(details,'T_letrero_colgante_CSE',1.2,rise-.59,front-.2,2.46,.48,.08,'#ad3735');
  for(const x of [.34,2.06])box(details,'T_tirante_letrero_CSE',x,rise-.322,front-.2,.022,.058,.022,'#5e5751');
@@ -1467,6 +1474,12 @@ function generate(){
    // Luminarias y botes dobles en Plaza Roja (imagen_0025, 0040).
    for(const [lx,ly] of [[505,432],[585,432],[505,545],[585,545]]){
     box(world,'Luminaria_Plaza_Roja',X(lx),1.8,Z(ly),.11,3.2,.11,'#b8292f');
+    for(const [nombre,y,arriba,abajo,alto] of [['Collarin',3.28,.146,.081,.14],['Remate',3.83,.045,.105,.048]]){
+     const pieza=new THREE.Mesh(new THREE.CylinderGeometry(arriba,abajo,alto,12),material('#ad2c32'));
+     pieza.name=nombre+'_farol_Plaza_Roja';pieza.position.set(X(lx),y,Z(ly));
+     pieza.userData={approximate:true,reference:'https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s'};
+     world.add(pieza);
+    }
     const globo=new THREE.Mesh(new THREE.SphereGeometry(.27,12,8),material('#e8e6d9'));
     globo.name='Difusor_blanco_Plaza_Roja';globo.position.set(X(lx),3.56,Z(ly));
     globo.userData={approximate:true,reference:'https://www.youtube.com/watch?v=rU-4eFuBX2g&t=232s'};
@@ -1599,6 +1612,12 @@ function generate(){
   for(let i=0,px=j[0]+13;px<j[2]-8;px+=11,i++)tree(px,i%2?362:347,.86+((i*7)%5)*.08,false,.12);
  }
  for(let x=90;x<1560;x+=39){let y=80+(x-60)*144/1515+11;if(!excluded(x,y))tree(x,y,.9);}
+ // Borde que Gabriel señaló frente a D. Cuatro copas estimadas en el
+ // claro de unos cien metros, sin cambiar la siembra aleatoria del campus.
+ if(world.getObjectByName('Jardin_barda_D')){
+  for(const [px,tamano] of [[548,.85],[602,1.01],[653,.81],[710,.91]])
+   tree(px,bordeSurD(px)+4,tamano,false,.32);
+ }
  for(let x=80;x<1650;x+=34)if(!excluirArboladoAmbientalPuerta6(x,688)&&!data.gates.some(g=>Math.hypot(g.x-x,g.y-689)<25))tree(x,688,.8);
  tree(803,354,1,true);tree(845,354,1,true);tree(1312,248,1,true);tree(1335,248,1,true);for(const p of [[805,331],[847,331]])tree(p[0],p[1],.6);
  for(const [i,p] of (data.jacarandas||[]).entries())jacaranda(p[0],p[1],i);
@@ -1650,8 +1669,133 @@ function selectBuilding(id){selected=id||'';$('building').value=selected;if(high
 for(const b of data.buildings){const option=document.createElement('option');option.value=b.id;option.textContent=b.name||'Edificio '+b.id;$('building').append(option);}
 $('building').onchange=e=>selectBuilding(e.target.value);
 $('apply').onclick=()=>{const b=data.buildings.find(b=>b.id===selected);if(!b)return;const n=Number($('floors').value),ox=Number($('offsetX').value),oz=Number($('offsetZ').value);if(!Number.isInteger(n)||n<1||n>8||![ox,oz].every(Number.isFinite)){message('Introduce niveles entre 1 y 8 y desplazamientos válidos.');return;}rememberEdit();b.floors=n;delete b.height;b.offsetX=ox;b.offsetZ=oz;generate();updateSaveState();message('Edificio actualizado. Guarda datos y GLB para conservar el cambio.');};
-function resize(){const w=mount.clientWidth,h=mount.clientHeight;renderer.setSize(w,h);efectos.resize(w,h,renderer.getPixelRatio());perspective.aspect=w/h;perspective.updateProjectionMatrix();if(activeInterior){interiorCamera.aspect=w/h;interiorCamera.updateProjectionMatrix();fitInterior();return;}const span=480;ortho.left=-span;ortho.right=span;ortho.top=span*h/w;ortho.bottom=-span*h/w;ortho.updateProjectionMatrix();const corpusCamera=[['p4patio','P4_patio_cubierto_estudio'],['p4acero','P4_conexiones_acero_corpus'],['p2invernadero','P2_invernadero_lateral']].find(([id])=>$(id)?.classList.contains('active'));if(!topMode&&focusMode&&corpusCamera){const node=world.getObjectByName(corpusCamera[1]);if(node){world.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(node).getSize(new THREE.Vector3()),angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect)),distance=corpusCamera[0]!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}else if(!topMode&&focusMode&&$('serpentina').classList.contains('active')){const distance=Math.max(34,7/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&focusMode&&$('tdetail').classList.contains('active')){const distance=Math.max(48,20/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&!focusMode){const distance=Math.max(850,420/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}
+function dimensionarVisor(){
+ const w=mount.clientWidth,h=mount.clientHeight;
+ renderer.setSize(w,h);
+ efectos.resize(w,h,renderer.getPixelRatio());
+ if(recorrido?.activo){
+  camaraRecorrido.aspect=w/h;
+  camaraRecorrido.fov=fovRecorrido(w/h);
+  camaraRecorrido.updateProjectionMatrix();
+  return;
+ }
+ perspective.aspect=w/h;
+ perspective.updateProjectionMatrix();
+ interiorCamera.aspect=w/h;
+ interiorCamera.updateProjectionMatrix();
+ const span=480;
+ ortho.left=-span;ortho.right=span;ortho.top=span*h/w;ortho.bottom=-span*h/w;
+ ortho.updateProjectionMatrix();
+}
+function resize(){
+ dimensionarVisor();
+ if(recorrido?.activo)return;
+ if(activeInterior){fitInterior();return;}
+ const corpusCamera=[['p4patio','P4_patio_cubierto_estudio'],['p4acero','P4_conexiones_acero_corpus'],['p2invernadero','P2_invernadero_lateral']].find(([id])=>$(id)?.classList.contains('active'));if(!topMode&&focusMode&&corpusCamera){const node=world.getObjectByName(corpusCamera[1]);if(node){world.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(node).getSize(new THREE.Vector3()),angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect)),distance=corpusCamera[0]!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}else if(!topMode&&focusMode&&$('serpentina').classList.contains('active')){const distance=Math.max(34,7/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&focusMode&&$('tdetail').classList.contains('active')){const distance=Math.max(48,20/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&!focusMode){const distance=Math.max(850,420/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}
 window.addEventListener('resize',resize);
+
+// Las tomas nunca se aplican a la cámara de órbita: al volver se conservan
+// posición, zoom, orientación del plano e incluso el interior que estaba abierto.
+function relojRecorrido(segundos){
+ return Math.floor(segundos/60)+':'+String(Math.floor(segundos%60)).padStart(2,'0');
+}
+async function prepararRecorrido(){
+ const boton=$('iniciarRecorrido');
+ try{
+  const incrustado=$('datosRecorrido');
+  const datos=incrustado?JSON.parse(incrustado.textContent):await (await fetch('./recorrido-azc.json')).json();
+  recorrido=crearRecorrido(datos);
+  $('recorridoResumen').textContent=recorrido.cantidad+' paradas · '+relojRecorrido(recorrido.duracion);
+  boton.disabled=false;
+ }catch(error){
+  $('recorridoResumen').textContent='No se pudo cargar el recorrido';
+  console.error(error);
+ }
+}
+function iniciarRecorrido(){
+ if(!recorrido||recorrido.activo||isSaving||dragEdit)return;
+ const ocultos=[grid,highlight,editHelper,drawPreview,routeEditor.group].filter(n=>n?.visible);
+ vistaAnterior={camera,activeInterior,objetivo:controls.target.clone(),habilitado:controls.enabled,ocultos,cordon:coloresCordonD.size>0};
+ for(const n of ocultos)n.visible=false;
+ if(vistaAnterior.cordon)restaurarCordonD();
+ controls.enabled=false;
+ activeInterior=null;
+ camera=camaraRecorrido;
+ recorrido.iniciar();
+ document.body.classList.add('en-recorrido');
+ $('recorrido').hidden=false;
+ mostrarControlesRecorrido(true);
+ dimensionarVisor();
+ mostrarFotograma();
+ $('recorridoPausa').focus({preventScroll:true});
+}
+function salirRecorrido(){
+ if(!recorrido?.activo)return;
+ recorrido.salir();
+ camera=vistaAnterior.camera;
+ activeInterior=vistaAnterior.activeInterior;
+ controls.target.copy(vistaAnterior.objetivo);
+ controls.enabled=vistaAnterior.habilitado;
+ for(const n of vistaAnterior.ocultos)n.visible=true;
+ if(vistaAnterior.cordon)destacarCordonD();
+ vistaAnterior=null;
+ $('recorrido').hidden=true;
+ document.body.classList.remove('en-recorrido');
+ dimensionarVisor();
+ $('iniciarRecorrido').focus({preventScroll:true});
+}
+function mostrarFotograma(ms){
+ recorrido.actualizar(ms);
+ const pose=recorrido.camara;
+ camera.position.fromArray(pose);
+ controls.target.fromArray(pose,3);
+ camera.lookAt(controls.target);
+ $('recorridoFundido').style.opacity=recorrido.fundido;
+ $('recorridoProgreso').value=recorrido.progreso;
+ const {indice,cantidad,parada,reproduciendo,terminado}=recorrido;
+ const reloj=relojRecorrido(recorrido.tiempo)+' / '+relojRecorrido(recorrido.duracion);
+ if($('recorridoTiempo').textContent!==reloj)$('recorridoTiempo').textContent=reloj;
+ if(vistaAnterior.parada!==parada||vistaAnterior.terminado!==terminado){
+  vistaAnterior.parada=parada;
+  vistaAnterior.terminado=terminado;
+  $('recorridoNumero').textContent=terminado?'Fin del recorrido':'Parada '+(indice+1)+' de '+cantidad;
+  $('recorridoTitulo').textContent=parada.titulo;
+  $('recorridoDetalle').textContent=parada.detalle;
+  $('recorridoAnterior').disabled=indice===0;
+  $('recorridoSiguiente').disabled=indice===cantidad-1;
+  if(terminado)mostrarControlesRecorrido(true);
+ }
+ const accion=terminado?'Repetir':reproduciendo?'Pausar':'Continuar';
+ if(vistaAnterior.accion!==accion){
+  vistaAnterior.accion=accion;
+  $('recorridoAccion').textContent=accion;
+  $('recorridoIcono').setAttribute('d',reproduciendo?'M2 1h4v14H2zM10 1h4v14h-4z':'M3 1l11 7-11 7z');
+ }
+}
+function mostrarControlesRecorrido(visible){
+ const boton=$('recorridoVista');
+ $('recorridoPie').hidden=!visible;
+ boton.title=visible?'Ocultar controles':'Mostrar controles';
+ boton.setAttribute('aria-expanded',String(visible));
+ boton.setAttribute('aria-label',boton.title);
+}
+$('recorridoVista').onclick=()=>mostrarControlesRecorrido($('recorridoPie').hidden);
+$('iniciarRecorrido').onclick=iniciarRecorrido;
+$('recorridoSalir').onclick=salirRecorrido;
+$('recorridoPausa').onclick=()=>recorrido.alternar();
+$('recorridoAnterior').onclick=()=>recorrido.saltar(-1);
+$('recorridoSiguiente').onclick=()=>recorrido.saltar(1);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&recorrido?.activo){recorrido.pausar();mostrarControlesRecorrido(true);mostrarFotograma();}
+});
+document.addEventListener('keydown',e=>{
+ if(!recorrido?.activo||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape')salirRecorrido();
+ else if(e.key==='ArrowLeft')recorrido.saltar(-1);
+ else if(e.key==='ArrowRight')recorrido.saltar(1);
+ else return;
+ e.preventDefault();
+});
 $('expand').onclick=()=>{const panel=document.querySelector('aside');panel.hidden=!panel.hidden;mount.style.left=panel.hidden?'0px':'';$('expand').textContent=panel.hidden?'Mostrar controles':'Ampliar vista';resize();};
 // Misma transformación de norte que Campus.kt; no escala la geometría ni aplica dos veces la calibración.
 function campusNorth(geo){
@@ -1758,6 +1902,7 @@ function fitInterior(){
  controls.update();
 }
 function openInterior(id){
+ salirRecorrido();
  const enclosure=interiores[id];
  if(!enclosure){view('approved');return;}
  if(editMode)setEditing(false);
@@ -1794,6 +1939,7 @@ function openInterior(id){
  resize();
 }
 function view(mode){
+ salirRecorrido();
  restaurarCordonD();
  if(mode==='cordonD')destacarCordonD();
  const zona=zonaViews.get(mode);
@@ -1867,7 +2013,7 @@ let firmaSol=NaN;
 function renderViewport(){
  if(activeInterior){renderer.shadowMap.needsUpdate=true;renderer.render(interiorScene,camera);firmaSol=NaN;return;}
  // El rótulo de esquina sigue visible en las cámaras de detalle. Los archivos del campus se exportan con su marca completa.
- const mark=focusMode?world?.children.find(node=>node.name==='Marca_copyright_modelo'):null;
+ const mark=focusMode||recorrido?.activo?world?.children.find(node=>node.name==='Marca_copyright_modelo'):null;
  const visible=mark?.visible;
  if(mark)mark.visible=false;
  // Las sombras sólo se recalculan si cambió el campus (piezas, capas, cortes) o la posición del sol.
@@ -2176,6 +2322,29 @@ function bateriasFrenteD(layout,draw,w,d,site,reserved){
   }
  }
 }
+function bordeSurD(x){
+ const [a,b]=data.site;
+ return a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]);
+}
+function jardinBardaD(site){
+ // El rectángulo de parking_1 se extendía bajo el claro entre los
+ // últimos árboles. Recortar sólo ese sobrante antes de pintar el firme.
+ const a=515,b=740,inicio=.65,fin=7.4;
+ const extremo=(x,d)=>({x:X(x),z:Z(bordeSurD(x)+d)});
+ site.hard.push([extremo(a,inicio),extremo(b,inicio),extremo(b,fin),extremo(a,fin)]);
+ const dx=X(b)-X(a),dz=Z(bordeSurD(b))-Z(bordeSurD(a)),largo=Math.hypot(dx,dz);
+ const fondo=(fin-inicio)*S()*dx/largo,medio=(a+b)/2;
+ const jardin=new THREE.Group();
+ jardin.name='Jardin_barda_D';
+ jardin.userData={approximate:true,reference:'Gabriel · jardín angosto con pocos árboles separados frente a D'};
+ jardin.position.set(X(medio),0,Z(bordeSurD(medio)+(inicio+fin)/2));
+ jardin.rotation.y=-Math.atan2(dz,dx);
+ world.add(jardin);
+ // Retraer las testas para que sus esquinas queden dentro del recorte.
+ const extension=largo-fondo*dz/dx-.02;
+ box(jardin,'Cesped_barda_D',0,.21,-.085,extension,.23,fondo-.17,'#75935c');
+ box(jardin,'Borde_jardin_barda_D',0,.25,(fondo-.17)/2,extension,.31,.17,'#bfb9a5');
+}
 // D, fila del lado de la barda indicada por Gabriel. Las dimensiones y el
 // número de cajones son de maqueta. Las bocas de los pasillos quedan del
 // otro lado de la calzada de dos sentidos. No se alteran las isletas.
@@ -2268,6 +2437,7 @@ function parkingArea(r,id,title){
   site.hard.push(...subtractObstacles(recintoObservado[0],[...superficies,...laneBlocks],.002));
  }
  const base=parkingPainter(group);
+ if(id==='parking_1'&&!data.elementEdits?.parking_1)jardinBardaD(site);
  if(!frenteOriginalW)base.pavement('Asfalto',base.footprint(0,0,baseW,baseD),site,site.hard);
  const physical=[...site.hard,...site.pedestrian],reserved=[...physical,...site.roads,...laneBlocks];
  const bardaD=id==='parking_1'?cordonBardaD(layout,site,reserved):null;
@@ -2568,7 +2738,7 @@ function endEditDrag(e,cancel=false){if(!dragEdit)return;consumePointer(e);const
 }
 renderer.domElement.addEventListener('pointerup',e=>endEditDrag(e),true);
 renderer.domElement.addEventListener('pointercancel',e=>endEditDrag(e,true),true);
-document.addEventListener('keydown',e=>{if(!editMode||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){resetDraw();message('Dibujo cancelado.');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'editRedo':'editUndo').click();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('editRedo').click();}});
+document.addEventListener('keydown',e=>{if(recorrido?.activo||!editMode||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){resetDraw();message('Dibujo cancelado.');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'editRedo':'editUndo').click();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('editRedo').click();}});
 window.addEventListener('beforeunload',e=>{if(savedData&&(JSON.stringify(data)!==savedData||routeEditor?.isDirty())){e.preventDefault();e.returnValue='';}});
 function validateCampus(d){
  if(d?.vidrioCosei&&(!Array.isArray(d.vidrioCosei.position)||d.vidrioCosei.position.length!==2||!d.vidrioCosei.position.every(Number.isFinite)||(d.vidrioCosei.scale!==undefined&&(!Number.isFinite(d.vidrioCosei.scale)||d.vidrioCosei.scale<.2||d.vidrioCosei.scale>4))))throw Error('Escultura de vidrio COSEI inválida');
@@ -2691,6 +2861,8 @@ function mapaDeSuelo(){
   if(px>=222&&px<1468&&pz>ejeV3(Math.max(224,px))-10&&pz<ejeV3(Math.max(224,px))+13)return false;
   if(px>=222&&px<248&&pz>108&&pz<213)return false;
   // Los árboles de las isletas de D se plantan sobre los separadores.
+  // Dejar los huecos entre los cuatro árboles del jardín de la barda.
+  if(!data.elementEdits?.parking_1&&px>=515&&px<740&&pz<=bordeSurD(px)+7.5)return false;
   if(px>=246&&px<=740&&pz<=233&&pz>=(data.elementEdits?.parking_1?127:Math.min(127,ejeV3(px)-16)))return false;
   if(px>1164&&px<1309&&pz>213&&pz<261)return false;
   if(px>736&&px<744&&pz>175&&pz<236)return false;
@@ -2822,12 +2994,24 @@ async function startCampus(){
  $('sectorDetalle').add(new Option('D · Fila junto a la barda en turquesa','cordonD'));
  $('sectorDetalle').add(new Option('W · Dos filas y separación amarilla','filasW'));
  view('approved');resize();
+ prepararRecorrido();
 updateSaveState();$('interior').disabled=false;$('sectorDetalle').disabled=false;$('zonaAzc').disabled=false;message(notice);
 }
 startCampus();
 const v=new THREE.Vector3(),scaleA=new THREE.Vector3(),scaleB=new THREE.Vector3(),scaleRight=new THREE.Vector3();
 const scaleBar=mount.querySelector('.scale');
-function animate(tiempo=performance.now()){requestAnimationFrame(animate);controls.update();alumbrado.enfocar(controls.target);lluvia.actualizarVista(tiempo,!activeInterior);metrobus.actualizar(tiempo,!activeInterior);renderViewport();const w=mount.clientWidth,h=mount.clientHeight;routeEditor?.paint(camera,w,h,!activeInterior);for(const l of (activeInterior?interiorLabels:labels)){v.copy(l.p).project(camera);l.el.style.display=(!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent))&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+function animate(tiempo=performance.now()){
+ requestAnimationFrame(animate);
+ if(recorrido?.activo)mostrarFotograma(tiempo);
+ else controls.update();
+ alumbrado.enfocar(controls.target);
+ lluvia.actualizarVista(tiempo,!activeInterior);
+ metrobus.actualizar(tiempo,!activeInterior);
+ renderViewport();
+ const w=mount.clientWidth,h=mount.clientHeight;
+ routeEditor?.paint(camera,w,h,!activeInterior&&!recorrido?.activo);
+ if(recorrido?.activo)return;
+ for(const l of (activeInterior?interiorLabels:labels)){v.copy(l.p).project(camera);l.el.style.display=(!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent))&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
  if(activeInterior)return;
  // Medida horizontal en el suelo bajo el punto al que apunta la cámara.
  scaleA.set(controls.target.x,0,controls.target.z);

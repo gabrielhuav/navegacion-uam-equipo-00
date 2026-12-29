@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { UNIDADES, construir } from './construir.mjs';
 import { ALTO_PIE, leerPlano } from './auditoria-png.mjs';
+import { verificarRecorrido } from '../app-kmp/iosApp/visor3d/verificar-recorrido.mjs';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lf = texto => texto.replace(/\r\n/g, '\n');
@@ -150,7 +151,7 @@ try {
     assert.ok(vistaIOS.includes('copyright @gabrielhuav'));
     const publicos = recursos.filter(r => r.publico).map(r => r.archivo);
     assert.deepEqual(publicos.sort(), ['entorno-movil.json', 'georreferencia.json', 'modelo.glb', 'plano_2d.png',
-      'rutas.json'], donde + 'recursos públicos incompletos');
+      ...(slug === 'azcapotzalco' ? ['recorrido-azc.json'] : []), 'rutas.json'], donde + 'recursos públicos incompletos');
     const red = JSON.parse(await leer(ios, 'rutas.json'));
     const geo = JSON.parse(await leer(ios, 'georreferencia.json'));
     assert.equal(red.unidad, slug);
@@ -184,6 +185,7 @@ try {
       assert.ok(!vistaIOS.includes('id="redExterior"'));
     }
     if (slug === 'azcapotzalco') {
+      await verificarRecorrido(path.join(salida, 'ios', 'visor'), JSON.parse(await leer(ios, 'recorrido-azc.json')));
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       // La galería de J, la nave de L y el ala de T delimitan el nuevo andador.
       for (const [destino, longitud, minutos] of [['T','945.44',14], ['J','837.28',12], ['L','918.78',13]]) {
@@ -211,7 +213,7 @@ try {
     }
   }
   if (puedeEmpaquetar) {
-    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'metrobus.mjs', 'peatones-corredor.mjs', 'plumas-visor.mjs', 'vida-vista.mjs', 'vehiculos-estacionados-azc.mjs', 'accesos-simulados-azc.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
+    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'panel-recorrido.mjs', 'recorrido-visor.mjs', 'metrobus.mjs', 'peatones-corredor.mjs', 'plumas-visor.mjs', 'vida-vista.mjs', 'vehiculos-estacionados-azc.mjs', 'accesos-simulados-azc.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
       'vendor/loaders/GLTFLoader.js', 'vendor/utils/BufferGeometryUtils.js']) {
       assert.equal(await leer(salida, 'ios', 'visor', archivo), await leer(salida, 'paquete-ios', 'visor3d', archivo),
         archivo + ' difiere del visor iOS');

@@ -27,8 +27,10 @@ struct Campus3DView: UIViewRepresentable {
     var enfoqueAcceso = ""
     var revisionAcceso = 0
     var alTocarMetrobus: () -> Void = {}
+    var alCambiarRecorrido: (Bool) -> Void = { _ in }
     var visible: Bool = true
     @Environment(\.colorScheme) private var tema
+    @Environment(\.scenePhase) private var fase
 
     func makeCoordinator() -> CoordinadorCampus3D {
         CoordinadorCampus3D()
@@ -39,6 +41,7 @@ struct Campus3DView: UIViewRepresentable {
         configuracion.websiteDataStore = .nonPersistent()
         configuracion.setURLSchemeHandler(RecursosCampus3D(), forURLScheme: RecursosCampus3D.esquema)
         configuracion.userContentController.add(context.coordinator, name: "metrobusTocado")
+        configuracion.userContentController.add(context.coordinator, name: "recorridoActivo")
         let visor = WKWebView(frame: .zero, configuration: configuracion)
         visor.isOpaque = false
         visor.backgroundColor = .clear
@@ -54,6 +57,7 @@ struct Campus3DView: UIViewRepresentable {
     func updateUIView(_ visor: WKWebView, context: Context) {
         visor.accessibilityElementsHidden = !visible
         context.coordinator.alTocarMetrobus = alTocarMetrobus
+        context.coordinator.alCambiarRecorrido = alCambiarRecorrido
         let color = colorRuta ?? UInt32(bitPattern: MainViewControllerKt.colorUnidadIos(sede: sede))
         context.coordinator.mostrar(
             en: visor,
@@ -65,6 +69,7 @@ struct Campus3DView: UIViewRepresentable {
                 inclinada: inclinada,
                 reinicio: reinicio,
                 visible: visible,
+                suspendida: fase != .active,
                 intervaloMetrobus: intervaloMetrobus, demoMetrobus: demoMetrobus,
                 estacionMetrobus: estacionMetrobus,
                 nivelTrafico: nivelTrafico, motosTrafico: motosTrafico,
@@ -85,6 +90,7 @@ struct Campus3DView: UIViewRepresentable {
 
     static func dismantleUIView(_ visor: WKWebView, coordinator: CoordinadorCampus3D) {
         visor.configuration.userContentController.removeScriptMessageHandler(forName: "metrobusTocado")
+        visor.configuration.userContentController.removeScriptMessageHandler(forName: "recorridoActivo")
         visor.navigationDelegate = nil
         visor.stopLoading()
     }
@@ -97,6 +103,7 @@ struct AjustesCampus3D: Equatable {
     let inclinada: Bool
     let reinicio: Int32
     let visible: Bool
+    let suspendida: Bool
     let intervaloMetrobus: Int
     let demoMetrobus: Int
     let estacionMetrobus: String
@@ -118,6 +125,7 @@ struct AjustesCampus3D: Equatable {
 
 final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     var alTocarMetrobus: () -> Void = {}
+    var alCambiarRecorrido: (Bool) -> Void = { _ in }
     private var paginaLista = false
     private var reintento = false
     private var secuencia = 0
@@ -128,10 +136,14 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
     private var ajustes: AjustesCampus3D?
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "metrobusTocado", message.frameInfo.isMainFrame,
+        guard message.frameInfo.isMainFrame,
               message.frameInfo.request.url == RecursosCampus3D.inicio,
               ajustes?.visible == true, carpeta == "azcapotzalco" else { return }
-        alTocarMetrobus()
+        if message.name == "metrobusTocado" {
+            alTocarMetrobus()
+        } else if message.name == "recorridoActivo", let activo = message.body as? Bool {
+            alCambiarRecorrido(activo)
+        }
     }
 
     func mostrar(en visor: WKWebView, sede: Unidad, ajustes: AjustesCampus3D) {
@@ -163,6 +175,7 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
             "inclinada": ajustes.inclinada,
             "reinicio": ajustes.reinicio,
             "visible": ajustes.visible,
+            "suspendida": ajustes.suspendida,
             "colorRuta": ajustes.colorRuta,
             "intervaloMetrobus": ajustes.intervaloMetrobus,
             "demoMetrobus": ajustes.demoMetrobus,
@@ -248,6 +261,7 @@ final class CoordinadorCampus3D: NSObject, WKNavigationDelegate, WKScriptMessage
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         paginaLista = false
+        alCambiarRecorrido(false)
         if !reintento {
             reintento = true
             webView.reload()
@@ -270,6 +284,8 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         "/visor3d/index.html": "text/html",
         "/visor3d/visor.mjs": "text/javascript",
         "/visor3d/alumbrado.mjs": "text/javascript",
+        "/visor3d/panel-recorrido.mjs": "text/javascript",
+        "/visor3d/recorrido-visor.mjs": "text/javascript",
         "/visor3d/metrobus.mjs": "text/javascript",
         "/visor3d/peatones-corredor.mjs": "text/javascript",
         "/visor3d/plumas-visor.mjs": "text/javascript",
@@ -320,7 +336,8 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         switch partes[3] {
         case "modelo.glb", "modelo_sin_marca.glb":
             return "model/gltf-binary"
-        case "rutas.json" where partes[2] == "azcapotzalco":
+        case "rutas.json", "recorrido-azc.json":
+            guard partes[2] == "azcapotzalco" else { return nil }
             return "application/json"
         default:
             return nil

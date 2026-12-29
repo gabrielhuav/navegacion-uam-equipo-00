@@ -4,6 +4,7 @@ import android.graphics.SurfaceTexture
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Surface
+import com.google.android.filament.Camera
 import com.google.android.filament.Colors
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
@@ -60,6 +61,9 @@ internal class MotorCampus(
     private val modelos = AssetLoader(engine, materiales, entidades)
     private val recursos = ResourceLoader(engine, true)
     val asset = checkNotNull(modelos.createAsset(datos))
+    private val centro = asset.boundingBox.center
+    private val escala = 1f / asset.boundingBox.halfExtent.max()
+    private var enRecorrido = false
     private val ojo = DoubleArray(3)
     private val objetivo = DoubleArray(3)
     private val vertical = DoubleArray(3)
@@ -74,8 +78,7 @@ internal class MotorCampus(
         scene.addEntity(light)
         // Misma transformación que transformToUnitCube. La proyección de la ruta usa
         // exactamente el mismo centro, escala y desplazamiento de cuatro unidades.
-        val centro = asset.boundingBox.center
-        val s = 1f / asset.boundingBox.halfExtent.max()
+        val s = escala
         val transformaciones = engine.transformManager
         transformaciones.setTransform(transformaciones.getInstance(asset.root), floatArrayOf(
             s, 0f, 0f, 0f, 0f, s, 0f, 0f, 0f, 0f, s, 0f,
@@ -99,13 +102,39 @@ internal class MotorCampus(
         if (view.viewport.width > 0) engine.flushAndWait()
         view.viewport = Viewport(0, 0, ancho, alto)
         synchronized(control) { control.setViewport(ancho, alto) }
-        camera.setLensProjection(28.0, ancho.toDouble() / alto, .05, 1000.0)
+        ajustarProyeccion()
     }
 
-    fun render(tiempo: Long): Boolean {
-        synchronized(control) { control.getLookAt(ojo, objetivo, vertical) }
-        camera.lookAt(ojo[0], ojo[1], ojo[2], objetivo[0], objetivo[1], objetivo[2],
-            vertical[0], vertical[1], vertical[2])
+    fun usarRecorrido(activo: Boolean) {
+        if (enRecorrido == activo) return
+        enRecorrido = activo
+        ajustarProyeccion()
+    }
+
+    private fun ajustarProyeccion() {
+        val marco = view.viewport
+        if (marco.width <= 0 || marco.height <= 0) return
+        val aspecto = marco.width.toDouble() / marco.height
+        if (enRecorrido) {
+            // El corte de la órbita (.05 en el cubo) ocultaría casi 20 m delante del visitante.
+            camera.setProjection(fovRecorrido(aspecto), aspecto, .12 * escala, 3000.0 * escala, Camera.Fov.VERTICAL)
+        } else camera.setLensProjection(28.0, aspecto, .05, 1000.0)
+    }
+
+    fun render(tiempo: Long, toma: CamaraRecorrido?): Boolean {
+        if (toma == null) {
+            synchronized(control) { control.getLookAt(ojo, objetivo, vertical) }
+            camera.lookAt(ojo[0], ojo[1], ojo[2], objetivo[0], objetivo[1], objetivo[2],
+                vertical[0], vertical[1], vertical[2])
+        } else {
+            // Misma transformación del GLB, sin alterar el manipulador de la cámara manual.
+            val (a, b) = toma
+            camera.lookAt(
+                (a.x - centro[0]) * escala, (a.y - centro[1]) * escala, (a.z - centro[2]) * escala - 4,
+                (b.x - centro[0]) * escala, (b.y - centro[1]) * escala, (b.z - centro[2]) * escala - 4,
+                0.0, 1.0, 0.0,
+            )
+        }
         val animador = asset.instance.animator
         if (animador.animationCount > 0) {
             animador.applyAnimation(0, ((tiempo - inicio).coerceAtLeast(0L) / 1e9).toFloat())

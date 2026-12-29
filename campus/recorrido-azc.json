@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "paradas": [
+    {"id": "san-pablo", "titulo": "Puerta 2 · San Pablo", "detalle": "Desde el acceso se distinguen el estacionamiento y el edificio A.", "segundos": 8, "desde": [-385.07,15,-66.02,-353.16,2.3,-74], "hasta": [-377.09,7,-71.78,-352.72,2.3,-76.22]},
+    {"id": "barda-d", "titulo": "Estacionamiento de D", "detalle": "La franja de jardín acompaña la fila en cordón junto a la barda.", "segundos": 10, "desde": [-167.05,13,-115.65,-115.65,1,-103.69], "hasta": [-142.68,9,-112.11,-95.27,1.5,-101.03]},
+    {"id": "jardin-bd", "titulo": "Jardín entre B y D", "detalle": "El andador entre los árboles lleva hacia las galerías de C.", "segundos": 9, "desde": [-300.43,28,27.03,-233.08,2,-0.89], "hasta": [-272.51,19,23.93,-210.92,2.1,-1.33]},
+    {"id": "edificio-c", "titulo": "Edificio C", "detalle": "Las galerías de C dan a Plaza Roja. Aquí se encuentra el auditorio Incalli.", "segundos": 9, "desde": [-128.95,23,32.79,-192.31,5,52.29], "hasta": [-145.34,17,40.32,-191.87,4,46.08]},
+    {"id": "plaza-roja", "titulo": "Plaza Roja", "detalle": "Postes rojos con globos blancos enmarcan la explanada de loseta.", "segundos": 10, "desde": [-161.29,3.2,50.96,-123.19,2.3,38.11], "hasta": [-152.43,2.1,51.4,-113.88,2.6,42.98]},
+    {"id": "refuerzos-g", "titulo": "Edificio G", "detalle": "Las grandes diagonales rojas distinguen la fachada frente a la plaza.", "segundos": 8, "desde": [-120,3.7,46,-109.3,5,42], "hasta": [-121.3,4.1,46.6,-109.3,6,49]},
+    {"id": "galerias-h", "titulo": "Galerías de H", "detalle": "El paso cubierto enlaza E, H y K. Desde arriba se reconoce el patio central.", "segundos": 9, "desde": [-62.48,32,46.53,-37.22,5,1.33], "hasta": [-43.43,24,30.57,-26.59,6,-10.63]},
+    {"id": "patio-h", "titulo": "Patio de H", "detalle": "La palmera tiene un aro de tierra propio junto al paso del patio.", "segundos": 8, "desde": [-44.75,8,-23.93,-35.01,2.4,-13.29], "hasta": [-39.88,5.5,-18.61,-35.01,2,-13.29]},
+    {"id": "cosei", "titulo": "Plaza COSEI", "detalle": "Las franjas claras del pavimento cruzan la plaza frente a la biblioteca.", "segundos": 10, "desde": [-59.58,13,24.37,-31.9,3,79.32], "hasta": [-48.95,5,37.22,-28.8,2,84.63]},
+    {"id": "biblioteca", "titulo": "Biblioteca · Edificio I", "detalle": "Los ventanales de la biblioteca se abren hacia la explanada de COSEI.", "segundos": 8, "desde": [-44.75,3.1,61.15,-31.02,3.3,86.41], "hasta": [-36.34,2.2,68.68,-27.03,3.8,86.41]},
+    {"id": "cafeteria", "titulo": "Cafetería · Edificio J", "detalle": "Una franja naranja recorre los canceles del comedor frente al jardín de K.", "segundos": 9, "desde": [5,3.6,12,16.8,1.35,22.4], "hasta": [10,2.1,13.5,17,1.3,22.4]},
+    {"id": "escolares", "titulo": "Sistemas Escolares · T", "detalle": "Las ventanillas escalonadas dan al patio interior del edificio en L.", "segundos": 9, "desde": [32,2.6,91,41,1.75,102.9], "hasta": [34.5,2.1,94,40.4,1.7,102.9]},
+    {"id": "jardin-jk", "titulo": "Jardín entre J y K", "detalle": "Entre la cafetería y la galería de K se abre un pequeño jardín.", "segundos": 8, "desde": [-0.44,17,34.12,25.26,2,16.4], "hasta": [8.86,11,28.8,26.59,2,14.62]},
+    {"id": "talleres-l", "titulo": "Talleres de CyAD · L", "detalle": "La cubierta larga del taller permite orientarse entre K y T.", "segundos": 8, "desde": [41.65,39,119.64,75.77,4,56.72], "hasta": [38.55,30,92.61,74.44,5,44.31]},
+    {"id": "laboratorios-w", "titulo": "Laboratorios · W", "detalle": "Dos filas de cajones miran en sentidos opuestos. La raya amarilla separa la calzada.", "segundos": 9, "desde": [120.08,16,-95.71,148.89,2,-63.37], "hasta": [140.47,13,-87.74,158.19,1.7,-62.48]},
+    {"id": "gimnasios", "titulo": "Gimnasios y canchas", "detalle": "El gimnasio de cardio está entre el edificio R y las multicanchas.", "segundos": 9, "desde": [196.74,39,6.65,242.38,3,-37.22], "hasta": [226.43,26,13.74,252.57,2.5,-26.59]},
+    {"id": "futbol", "titulo": "Fútbol 7", "detalle": "La malla separa las gradas del campo de juego.", "segundos": 8, "desde": [282.71,17,93.5,321.7,2,118.75], "hasta": [295.56,11,103.69,324.36,2,120.08]},
+    {"id": "panoramica", "titulo": "Azcapotzalco desde arriba", "detalle": "Desde las canchas se reconoce el eje de edificios que cruza la Unidad.", "segundos": 11, "desde": [374.87,94,132.93,105.9,4,23.49], "hasta": [303.98,158,197.19,-17.28,4,11.52]}
+  ]
+}

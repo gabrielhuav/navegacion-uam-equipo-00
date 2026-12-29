@@ -97,6 +97,7 @@ abstract class CopiarCampus : DefaultTask() {
 }
 
 val copiarCampus = tasks.register<CopiarCampus>("copiarCampus") {
+    archivos.from(rootProject.file("../campus/recorrido-azc.json"))
     listOf(
         "campus" to "UAM_Azcapotzalco.glb",
         "campus-cuajimalpa" to "UAM_Cuajimalpa.glb",

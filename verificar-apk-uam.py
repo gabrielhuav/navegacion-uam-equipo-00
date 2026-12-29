@@ -39,6 +39,8 @@ def comprobar(apk_file, plataforma):
         }
         if plataforma == "kmp":
             nombres["entorno-movil.json"] = "entorno-movil.json"
+            if sede == "azcapotzalco":
+                nombres["recorrido-azc.json"] = "recorrido-azc.json"
         esperados.update({
             f"{prefijo}{sede}/{asset}": ROOT / carpeta / origen
             for asset, origen in nombres.items()

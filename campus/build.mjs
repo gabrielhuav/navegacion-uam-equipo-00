@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import {ORIGINAL} from './model-data.js';
+import {crearRecorrido} from './recorrido-visor.js';
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 // Embed Git's LF form even when a Windows editor has saved mixed line endings.
 const read=async p=>(await fs.readFile(new URL(p,import.meta.url),'utf8')).replace(/\r\n/g,'\n');
@@ -11,6 +12,8 @@ async function writeTextIfChanged(file,text){
  await fs.writeFile(new URL(file,import.meta.url),text);
 }
 const routes=JSON.parse(await read('./rutas.json')),geo=JSON.parse(await read('./georreferencia.json'));
+const recorrido=JSON.parse(await read('./recorrido-azc.json'));
+crearRecorrido(recorrido); // Validar antes de escribir el visor portátil.
 // El portátil debe conservar también las posiciones acomodadas en el editor.
 // ORIGINAL sigue siendo la base de campus_base.json, sin sobrescribir datos guardados.
 let portableData=ORIGINAL;
@@ -31,9 +34,12 @@ for(const name of ['peatones-corredor','plumas-visor','vehiculos-estacionados-az
 // No entra al GLB ni al plano; el portátil la incrusta igual que el resto para abrirse sin servidor.
 const VISTA={"efectos":"./efectos.js","efectos-solar":"./efectos-solar.js","lotes-vista":"./lotes-vista.js","acabado-vista":"./acabado-vista.js","vida-vista":"./vida-vista.js","fachadas-vista":"./fachadas-vista.js","gente-vista":"./gente-vista.js","referencia-aerea":"./referencia-aerea.js","referencia-zona-1":"./referencia-zona-1.js","referencia-zona-2":"./referencia-zona-2.js","referencia-zona-3":"./referencia-zona-3.js","sky":"./vendor/Sky.js","post-composer":"./vendor/EffectComposer.js","post-pass":"./vendor/Pass.js","post-shader":"./vendor/ShaderPass.js","post-mask":"./vendor/MaskPass.js","post-render":"./vendor/RenderPass.js","post-gtao":"./vendor/GTAOPass.js","post-bloom":"./vendor/UnrealBloomPass.js","post-output":"./vendor/OutputPass.js","post-smaa":"./vendor/SMAAPass.js","shader-copy":"./vendor/CopyShader.js","shader-gtao":"./vendor/GTAOShader.js","shader-poisson":"./vendor/PoissonDenoiseShader.js","shader-luminosity":"./vendor/LuminosityHighPassShader.js","shader-output":"./vendor/OutputShader.js","shader-smaa":"./vendor/SMAAShader.js","simplex-noise":"./vendor/SimplexNoise.js"};
 for(const [name,file] of Object.entries(VISTA))imports[name]=uri(await read(file));
+imports['recorrido-visor']=uri(await read('./recorrido-visor.js'));
 // Sin servidor el navegador bloquea las texturas locales: se incrustan como data: URI (acabado-vista.js las busca en TEXTURAS_EMBEBIDAS).
 const texturas={};for(const f of await fs.readdir(new URL('./texturas/',import.meta.url)))if(f.endsWith('.jpg'))texturas[f.slice(0,-4)]='data:image/jpeg;base64,'+(await fs.readFile(new URL('./texturas/'+f,import.meta.url))).toString('base64');
 let html=await read('./index.html');html=html.replace(/<script type="importmap">[\s\S]*?<\/script>/,`<script>window.TEXTURAS_EMBEBIDAS=${JSON.stringify(texturas)};</script><script type="importmap">${JSON.stringify({imports})}</script>`).replace('<script type="module" src="./app.js"></script>',`<script type="module">${await read('./app.js')}</script>`);
+// El recorrido se abre también desde file: sin solicitar un JSON externo.
+html=html.replace('<script type="importmap">',()=>'<script type="application/json" id="datosRecorrido">'+JSON.stringify(recorrido).replace(/</g,'\\u003c')+'</script><script type="importmap">');
 await fs.writeFile(new URL('./Visor_UAM_autonomo.html',import.meta.url),html);await fs.writeFile(new URL('./campus_base.json',import.meta.url),JSON.stringify(ORIGINAL,null,2));
 // La versión servida también resuelve la utilidad de exportación en la carpeta local.
 const exporter=await read('./vendor/GLTFExporter.js');await fs.writeFile(new URL('./vendor/GLTFExporter.js',import.meta.url),exporter.replace("'./../utils/TextureUtils.js'","'./TextureUtils.js'"));

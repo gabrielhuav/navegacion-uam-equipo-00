@@ -114,6 +114,7 @@ struct ContentView: View {
     @State private var inclinada = false
     @State private var conPlano = false
     @State private var conVisor3D = false
+    @State private var enRecorrido = false
     @State private var siguienteSede: Unidad?
     @State private var confirmarSede = false
     @State private var mostrarAjustes = false
@@ -151,7 +152,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            cabecera
+            if !enRecorrido { cabecera }
 
             TimelineView(.periodic(from: .now, by: 60)) { contexto in
                 let noche = esDeNoche(en: contexto.date)
@@ -170,6 +171,7 @@ struct ContentView: View {
                             vigilancia: vigilanciaAzc,
                             enfoqueAcceso: enfoqueAcceso, revisionAcceso: revisionAcceso,
                             alTocarMetrobus: { mostrarMetrobus = true },
+                            alCambiarRecorrido: { enRecorrido = $0 },
                             visible: vista == .tresD
                         )
                         .opacity(vista == .tresD ? 1 : 0)
@@ -189,12 +191,16 @@ struct ContentView: View {
                         .allowsHitTesting(vista == .plano)
                         .accessibilityHidden(vista != .plano)
                     }
-                    if llueve { LluviaIOS() }
+                    if llueve && !enRecorrido { LluviaIOS() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            controles
+            if enRecorrido {
+                creditos.padding(8)
+            } else {
+                controles
+            }
         }
         .background(.background)
         .tint(color)
@@ -213,9 +219,11 @@ struct ContentView: View {
         }
         .onChange(of: vista) { nueva in
             if nueva == .tresD { conVisor3D = true }
+            else { enRecorrido = false }
             if nueva == .plano { conPlano = true }
             else { buscarDesdePlano = false }
         }
+        .onChange(of: sedeGuardada) { _ in enRecorrido = false }
         .onChange(of: gps.ubicacion, perform: mostrarUbicacionFueraDelPlano)
         .alert(
             "¿Ir a \(siguienteSede?.titulo ?? "esta unidad")?",

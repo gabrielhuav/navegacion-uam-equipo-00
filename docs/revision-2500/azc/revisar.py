@@ -168,6 +168,38 @@ def comprobar_pasillos_d():
 
 comprobar_pasillos_d()
 
+
+def comprobar_jardin_d():
+    """Comprobar la reserva original frente a D con las mallas de ambos GLB."""
+    cesped, remate = grupo("Cesped_barda_D"), grupo("Borde_jardin_barda_D")
+    assert cesped.geom_type == remate.geom_type == "Polygon" and cesped.distance(remate) < .001
+    jardin = cesped.union(remate)
+    escala = configuracion["metersPerPixel"]
+    (x0, z0), (x1, z1) = configuracion["site"][:2]
+
+    def punto(x, retiro):
+        z = z0 + (x-x0)*(z1-z0)/(x1-x0) + retiro
+        return (x-895)*escala, (z-390)*escala
+
+    reserva = Polygon([punto(x, d) for x, d in [(515, .65), (740, .65), (740, 7.4), (515, 7.4)]])
+    assert reserva.buffer(.001).covers(jardin) and jardin.area > reserva.area * .99
+    assert jardin.intersection(firme).area < .001, "Asfalto bajo el jardín de la barda"
+    assert jardin.disjoint(unir([ocupados, grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria")]))
+    # Un árbol observado, con eje en x=514,7 del croquis, precede al jardín.
+    # Asignar por eje y comprobar después la huella completa de los cuatro.
+    fustes = [p for n, piezas in por_nombre.items() if n in ("Árbol_tronco", "Troncos_observados", "Palmera_tronco")
+              for p in piezas if reserva.covers(p.centroid)]
+    assert len(fustes) == 4 and all(cesped.covers(p) for p in fustes)
+    ejes = sorted((p.centroid for p in fustes), key=lambda p: p.x)
+    distancias = [a.distance(b) for a, b in zip(ejes, ejes[1:])]
+    # Radio horizontal máximo del árbol de escala 1,01 en tree().
+    assert min(distancias) > 2 * 2.9 * 1.01, "Las copas del jardín deben quedar separadas"
+    print("Jardín de D con borde (m²)", round(jardin.area, 2), "· Distancia entre ejes (m)",
+          [round(d, 2) for d in distancias])
+
+
+comprobar_jardin_d()
+
 # La marca puede ocultar trazos en su variante. La prueba geométrica usa el plano limpio.
 plano = np.array(Image.open(campus / "plano_2d_sin_marca.png").convert("RGBA"))
 marcado = np.array(Image.open(campus / "plano_2d.png").convert("RGBA"))
@@ -206,8 +238,10 @@ if "--contrastar" in sys.argv:
 
     # Ventanas disjuntas del PNG, con límites superiores exclusivos. Cada etapa
     # se contrasta con su propia referencia antes de pasar a la anterior.
+    antes_jardin = verificar_cambio("d92852d", "Jardín junto a la barda de D / papelera de Plaza Roja",
+                                   [(441, 61, 645, 92), (505, 437, 506, 438)], (plano, marcado), bajo_marca=True)
     filas = verificar_cambio("1d595c8", "Cordón de la barda de D / filas enfrentadas de W",
-                             [(203, 45, 645, 99), (1026, 145, 1130, 182)], (plano, marcado), bajo_marca=True)
+                             [(203, 45, 645, 99), (1026, 145, 1130, 182)], antes_jardin, bajo_marca=True)
     # La pintura de W mide menos de un píxel de ancho. Proyectar el eje
     # largo desde el GLB y comprobar el color en cada columna completa.
     vertices = sorted(px(x, z) for x, z in grupo("Linea_amarilla_W").exterior.coords[:-1])
@@ -331,14 +365,15 @@ def diagrama():
     paneles = [
         ("01   Motos y camiones frente a A", (47, 242, 150, 345)),
         ("02   Puerta 2 y los dos paños", (32, 40, 217, 228)),
-        ("03   Caseta de Egresados", (542, 90, 790, 211)),
+        ("03   Jardín de D y caseta de Egresados", (430, 46, 790, 230)),
         ("04   Puerta 5 y autobuses UAM", (29, 439, 329, 561)),
         ("05   parking_4 sin cajones", (315, 451, 568, 569)),
         ("06   Franjas frente a K", (814, 109, 1008, 270)),
     ]
     estilos = [
         (firme, "#405463"), (borde, "#97a9b0"), (administrativos, "#ffdc35"),
-        (grupo("Camellon_estacionamiento"), "#97b487"),
+        (grupo("Camellon_estacionamiento", "Cesped_barda_D"), "#97b487"),
+        (grupo("Borde_jardin_barda_D"), "#bfb9a5"),
         (grupo("Cajón", "Linea_cabecera_bateria", "Cajon_moto"), "#ffffff"),
         (grupo("Bahia_"), "#ffd15b"), (grupo("Caseta_vigilancia", "Pluma_vehicular"), "#eb8754"),
         (grupo("Autos_carroceria"), "#93b6ce"), (grupo("Especiales_carroceria"), "#ffcc5d"),
