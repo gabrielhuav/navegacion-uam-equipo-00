@@ -2,7 +2,9 @@
 
 ## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
 
-En el visor selecciona **Estacionamiento · H** y sigue la calzada hacia D. La revisión anterior (`4346aaa`) había dejado 79 cajones en una sola fila frente a D. El cotejo desde arriba en Edge, con el tramo M008–M011 y los pasos de Street View de CyADtv, mostró que faltaban las baterías en diagonal y el arbolado entre ellas. El frente de D ahora conserva esa fila junto al andador e incorpora 148 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y las ocho luminarias redistribuidas. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas.
+En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
+
+En el centro se mantienen los 148 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y ocho luminarias redistribuidas. Las isletas faltaban en `4346aaa`. Se contrastaron en Edge con M008–M011 y las vistas de calle de CyADtv. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas. Al cambiar el número de topes puede variar la distribución simulada de los coches en otros cajones.
 
 En H se ven tres isletas cortas y 18 cajones. En HP las guarniciones amarillas recorren los lados largos de las tres isletas y los pasos pintados quedan del lado de K. En W el último grupo se retranquea medio metro para acomodar 13 cajones en total sin cerrar el ramal de R. Las cantidades describen la geometría del modelo. No certifican aforo, accesibilidad ni sentidos de circulación vigentes. Los autos aparecen en el visor y se colocan según la orientación de cada tope.
 

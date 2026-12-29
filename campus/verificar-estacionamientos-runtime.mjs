@@ -162,6 +162,12 @@ for(const transformed of [false,true]){
  const piezas=nombre=>piezasD.get(nombre)??[];
  const isletas=piezas('Camellon_estacionamiento'),flechas=piezas('Flecha_pasillo_D');
  const inclinados=piezas('Tope_cajon').filter(m=>Math.abs(Math.sin(m.rotation.y)*Math.cos(m.rotation.y))>.25);
+ const cordon=piezas('Tope_cajon').filter(m=>!inclinados.includes(m));
+ assert.equal(cordon.length,35,'D debe tener una sola fila longitudinal junto a la fachada.');
+ assert(cordon.every((m,i)=>m.scale.z>m.scale.x&&m.rotation.y===0&&
+  Math.abs(m.position.z-cordon[0].position.z)<1e-6&&
+  (!i||Math.abs(m.position.x-cordon[i-1].position.x-6.1)<1e-6)),
+  'Los topes de la fila de D deben orientar los autos en paralelo al andador.');
  assert(isletas.length>=10&&flechas.length>=10&&inclinados.length>=120,'D debe conservar las baterías diagonales, isletas y pasillos transversales.');
  assert(isletas.every((m,i)=>!i||isletas[i-1].scale.z>m.scale.z),'La profundidad de las isletas debe seguir la calzada oblicua.');
  assert.equal(piezas('Aleta_amarilla_isleta_D').length,2*isletas.length);

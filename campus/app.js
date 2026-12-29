@@ -2192,7 +2192,7 @@ function parkingArea(r,id,title){
   // la fachada y el ramal entre W y R sin topes ni guarnición transversal.
   rows.push([((231.3-r[1])/(r[3]-r[1])-.5)*d,1]);
  }else if(id==='parking_1'){
-  rows.push([d/2-3,-1]);
+  // La fila en cordón y las isletas de D se trazan por separado más abajo.
  }else if(trazado){
   const [x0,z0,x1,z1]=trazado.limites;
   const localX=x=>((x-x0)/(x1-x0)-.5)*w,localZ=z=>((z-z0)/(z1-z0)-.5)*d;
@@ -2289,7 +2289,26 @@ function parkingArea(r,id,title){
  }
  else if(id==='parking_5'){/* La garganta entre paños pertenece al carril, no a otra batería. */}
  else if(id==='parking_1'){
-  battery(rows[0][0],-1,-w/2+3.2,w/2-3.2);
+  // Frente de D: Gabriel señaló la fila única paralela al andador.
+  // La raya larga queda contra la banqueta. Las rayas de extremo se
+  // comparten y el lado abierto da al pasillo. El eje corto del tope
+  // orienta el auto a lo largo de la fachada también en vida-vista.
+  const largo=6.1,ancho=2.55,z=d/2-.8-ancho/2;
+  const plazas=Math.floor((w-4)/largo);
+  let unido=false;
+  for(let i=0;i<plazas;i++){
+   const x=(i-(plazas-1)/2)*largo;
+   if(!draw.clear(x,z,largo+.22,ancho+.22,stallsExcluded)||
+      !draw.clear(x,z-ancho/2-1.5,largo,3,accessExcluded)||
+      subtractObstacles(draw.footprint(x,z,largo+.22,ancho+.22),site.paved,.002).length){
+    unido=false;continue;
+   }
+   box(layout,'Cajón',x,.325,z+ancho/2,largo-.2,.04,.2,lineCol);
+   for(const lado of unido?[1]:[-1,1])
+    box(layout,'Linea_cabecera_bateria',x+lado*largo/2,.318,z,.2,.016,ancho+.2,lineCol);
+   box(layout,'Tope_cajon',x-largo/2+.68,.356,z,.23,.1,1.4,stopper);
+   unido=true;
+  }
   bateriasFrenteD(layout,draw,w,d,site,reserved);
  }
  else if(id==='parking_7'&&!data.elementEdits?.[id]){
@@ -2310,7 +2329,10 @@ function parkingArea(r,id,title){
  }else battery(d/2-2.8,-1,-w/2+1.8,w/2-1.8,true,4.2);
  if(trazado?.pintura&&!data.elementEdits?.[id])trazado.pintura({draw,site,X,Z,r,subtractObstacles});
  group.userData.parkingLayout={completeFootprintChecks:true,followsEditedTransforms:true,stallPitchMeters:2.7,lineWidthMeters:.28,illustrative:true,accessibleStallLocationsVerified:false};
- if(id==='parking_1')group.userData.parkingLayout.oblique={angleDegrees:22,stallWidthMeters:2.62,lineWidthMeters:.17};
+ if(id==='parking_1'){
+  group.userData.parkingLayout.parallel={stallLengthMeters:6.1,stallWidthMeters:2.55,lineWidthMeters:.2};
+  group.userData.parkingLayout.oblique={angleDegrees:22,stallWidthMeters:2.62,lineWidthMeters:.17};
+ }
  // No se asignan automáticamente cajones azules: el corpus no confirma esas ubicaciones.
 }
 function vialidadEstacionamientos(){
