@@ -138,60 +138,121 @@ export function crearInteriorL(THREE, {recorrido = false} = {}) {
    caja('#e6dcc9',-7.85,5.56,z,1.85,.079,.173);
    for (const dz of [-.044,.044]) caja('#fff7d9',-7.85,5.51,z+dz,1.76,.03,.033);
   }
+  // El giro de la cámara deja ver el costado opuesto del patio. Se abre
+  // en la axonométrica para mantener visibles los bancos de trabajo.
+  caja('#d9d6cd',9.89,2.95,0,.18,5.90,15.74);
+  caja('#626459',9.03,3.04,.3,1.66,.36,14.88);
+  caja('#636261',8.35,2.78,.3,.30,.18,14.88);
+  for(let i=0;i<7;i++){
+   const z=-6.1+i*2.07;
+   caja(colores[(i+3)%6],8.23,3.78,z,.12,1.05,2.04);
+   caja(colores[i%6],8.16,3.86,z-.26,.03,.49,.97);
+   for(const y of [1.4,4.55]){
+    caja(i===4?verde:'#88a19a',9.72,y,z,.10,2.45,1.97);
+    caja('#f0e9db',9.61,y,z-.99,.108,2.49,.062);
+    if(i!==4) for(let j=0;j<6;j++)caja('#c5d0ca',9.65,y-.61+j*.128,z,.046,.053,1.96);
+   }
+  }
  }
- // Dos tramos en línea y un descanso. El parapeto amarillo hace legible su perfil desde el patio.
- const xInicio=7.70,zEsc=-4.18,huella=.38,fondo=1.88,peldaños=10,altura=1.61,descanso=.96;
+ // LetAjZQyGjs 9:40.87 y 9:58.53. Tres tramos de loseta rosa, dos
+ // descansos y pretiles amarillos. El número de peldaños es ilustrativo.
+ const xInicio=7.70,zEsc=-4.18,huella=.32,fondo=1.88,peldaños=7,altura=3.22/3,descanso=.92;
+ const parapeto=new THREE.MeshStandardMaterial({color:'#e2b943',roughness:.73});
+ const tubo=new THREE.CylinderGeometry(.027,.027,1,8);
+ const amarillo=new THREE.MeshStandardMaterial({color:'#f0bd39',roughness:.65});
  function tramo(x,y){
   for(let i=0;i<peldaños;i++){
    const alzado=(i+1)*altura/peldaños;
-   caja(i%2===0?'#c7a345':'#d3ad4b',x-(i+.5)*huella,y+alzado/2,zEsc,huella+.003,alzado,fondo);
+   caja(i%2===0?'#b78270':'#bd8977',x-(i+.5)*huella,(y+alzado)/2,zEsc,huella,y+alzado,fondo);
+   caja('#925d4f',x-i*huella,y+alzado-.021,zEsc,.031,.037,fondo);
   }
   const xFin=x-peldaños*huella;
   const perfil=new THREE.Shape();
   perfil.moveTo(x,y-.08);perfil.lineTo(xFin,y+altura-.08);
   perfil.lineTo(xFin,y+altura+.9);perfil.lineTo(x,y+.9);perfil.closePath();
-  const malla=new THREE.Mesh(new THREE.ExtrudeGeometry(perfil,{depth:.115,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:'#e2b943',roughness:.73}));
-  malla.name='L_Parapeto_amarillo';malla.position.z=zEsc+fondo/2;
-  group.add(malla);
+  const perfil3d=new THREE.ExtrudeGeometry(perfil,{depth:.115,bevelEnabled:false});
+  for(const lado of [-1,1]){
+   const malla=new THREE.Mesh(perfil3d,parapeto);
+   malla.name='L_Parapeto_amarillo';malla.position.z=zEsc+lado*(fondo+.115)/2-.0575;
+   const barra=new THREE.Mesh(tubo,amarillo);
+   barra.name='L_pasamanos_amarillo';
+   barra.position.set((x+xFin)/2,y+altura/2+.769,zEsc+lado*(fondo/2-.082));
+   barra.scale.y=Math.hypot(x-xFin,altura);
+   barra.rotation.z=Math.atan2(x-xFin,altura);
+   group.add(malla,barra);
+   for(const t of [.13,.87])caja('#c69229',x+(xFin-x)*t,y+altura*t+.756,zEsc+lado*(fondo/2-.031),.03,.036,.116);
+  }
   return xFin;
  }
- const xMedio=tramo(xInicio,0);
- caja('#d5ad42',xMedio-descanso/2,altura/2,zEsc,descanso,altura,fondo);
- caja('#e2b943',xMedio-descanso/2,altura+.46,zEsc+fondo/2,descanso,.92,.12);
- const xAlto=tramo(xMedio-descanso,altura);
- caja('#b49755',(xAlto-7.1)/2,3.09,zEsc,xAlto+7.1,.26,fondo);
+ let xAlto=xInicio;
+ for(let i=0;i<3;i++){
+  xAlto=tramo(xAlto,i*altura);
+  if(i===2)break;
+  const y=(i+1)*altura;
+  caja('#c08c77',xAlto-descanso/2,y/2,zEsc,descanso,y,fondo);
+  for(const lado of [-1,1])caja('#e2b943',xAlto-descanso/2,y+.41,zEsc+lado*(fondo+.115)/2,descanso,.98,.115);
+  xAlto-=descanso;
+ }
+ caja('#c08c77',(xAlto-7.1)/2,3.09,zEsc,xAlto+7.1,.26,fondo);
 
- function mureteHorizontal(x,z,w){
-  caja(ladrillo,x,.60,z,w,1.20,.28);
-  caja(crema,x,1.22,z,w,.09,.37);
-  for(let y=.19;y<1.14;y+=.16)caja('#995632',x,y,z+.143,w,.012,.011);
-  caja('#f1eeea',x,.77,z+.52,w,.075,.62);
-  for(let dx=-w/2+.4;dx<w/2;dx+=.82){
-   caja('#53534c',x+dx,.35,z+.63,.042,.7,.045);
-   caja('#584b43',x+dx,.44,z+1.03,.35,.065,.34);
+ const asiento=new THREE.CylinderGeometry(.171,.171,.047,12);
+ const anillo=new THREE.TorusGeometry(.148,.009,5,12);
+ const madera=new THREE.MeshStandardMaterial({color:'#8a583c'});
+ const aluminio=new THREE.MeshStandardMaterial({color:'#afb3af'});
+ function bancoAlto(x,z){
+  const tapa=new THREE.Mesh(asiento,madera), aro=new THREE.Mesh(anillo,aluminio);
+  tapa.position.set(x,.61,z);
+  aro.position.set(x,.25,z);aro.rotation.x=Math.PI/2;
+  group.add(tapa,aro);
+  for(const dx of [-.11,.11])for(const dz of [-.11,.11]){
+   caja('#afb3af',x+dx,.312,z+dz,.022,.565,.022);
   }
  }
- mureteHorizontal(-3.17,-3.29,4.8);mureteHorizontal(3.34,-3.29,4.56);
+
+ function mureteHorizontal(x,z,w){
+  caja(ladrillo,x,.72,z,w,1.44,.28);
+  caja(crema,x,1.49,z,w,.21,.37);
+  caja('#fffbdd',x,1.478,z+.202,w-.14,.069,.038);
+  for(let y=.19;y<1.39;y+=.16)caja('#995632',x,y,z+.143,w,.012,.011);
+  caja('#f1eeea',x,.96,z+.52,w,.075,.62);
+  for(let dx=-w/2+.4;dx<w/2;dx+=.82){
+   caja('#53534c',x+dx,.48,z+.63,.042,.90,.045);
+   bancoAlto(x+dx,z+1.03);
+  }
+ }
+ mureteHorizontal(0,-3.03,11.57);
+ // RV 10:42–10:48. Los casilleros dejan paso entre dos muretes al área
+ // de trabajo. Compartir los límites del hueco con su acabado exterior.
+ const inicio=-3.20, paso=.58, modulos=13, apertura=3, cierre=6;
+ group.userData.pasoCasilleros={inicio,paso,modulos,apertura,cierre};
+ const tramos=[[0,apertura],[cierre,modulos]];
  for(const sign of [-1,1]){
   const x=sign*5.92;
-  caja(ladrillo,x,.60,.52,.3,1.20,7.5);
-  caja(crema,x,1.22,.52,.39,.09,7.56);
-  caja('#f1eeea',x-sign*.51,.77,.5,.65,.075,7.18);
-  for(let k=0;k<8;k++){
-   const z=-2.70+k*.85;
-   caja('#51534a',x-sign*.72,.37,z,.039,.74,.045);
-   caja('#584b43',x-sign*1.03,.44,z,.35,.065,.35);
-  }
-  // Filas verdes de casilleros en la cara exterior, al nivel del andador.
   const xExterior=x+sign*.34;
-  caja(verde,xExterior,.75,.52,.55,1.5,7.48);
-  for(let k=0;k<13;k++)for(let l=0;l<3;l++){
-   const z=-2.91+k*.58,y=.26+l*.493;
+  for (const [a,b] of tramos){
+   const z=inicio+(a+b)*paso/2, largo=(b-a)*paso;
+   caja(ladrillo,x,.72,z,.3,1.44,largo);
+   caja(crema,x,1.49,z,.39,.21,largo);
+   caja('#fffbdd',x-sign*.214,1.478,z,.04,.069,largo-.14);
+   caja('#f1eeea',x-sign*.51,.96,z,.65,.075,largo);
+   if (sign>0) caja(verde,xExterior,.75,z,.55,1.5,largo);
+  }
+  for(let k=0;k<8;k++){
+   const z=-2.27+k*.85;
+   if(z>inicio+apertura*paso-.2 && z<inicio+cierre*paso+.2)continue;
+   caja('#51534a',x-sign*.72,.48,z,.039,.90,.045);
+   bancoAlto(x-sign*1.03,z);
+  }
+  // El frente del pasillo principal recibe las hojas de cuarta-pasada-oriente.
+  if (sign<0) continue;
+  for(let k=0;k<modulos;k++)for(let l=0;l<3;l++){
+   if (k>=apertura && k<cierre)continue;
+   const z=inicio+(k+.5)*paso,y=.26+l*.493;
    caja((k+l)%4===0?'#3f876e':'#327c67',xExterior+sign*.286,y,z,.034,.47,.545);
    caja('#1f4b42',xExterior+sign*.309,y+.11,z+.186,.027,.066,.029);
   }
  }
- for(const [x,z] of [[-.55,-1.14],[-.14,.32],[.27,1.84]]){
+ for(const [x,z] of [[-.55,.91],[-.14,1.94],[.27,2.97]]){
   caja('#a86b43',x,.48,z,2.75,.16,.76);
   for(const dx of [-1.20,1.20])caja('#955637',x+dx,.23,z,.15,.46,.68);
   for(const dz of [-.16,.13])caja('#c58d63',x,.562,z+dz,2.75,.006,.014);
@@ -272,9 +333,27 @@ export function crearInteriorBiblioteca(THREE, {recorrido = false} = {}) {
   // rematan las dos alturas. Dejarlos abiertos en el corte del editor.
   caja('#efece4', 0, 7.11, 0, 16, .18, 15);
   caja('#e7e4dc', 7.92, 3.55, 0, .16, 7.10, 15);
+  // Testero opuesto a la toma. El arco sitúa los colores de 0:33 del
+  // vídeo LetAjZQyGjs sin reproducir la obra. Abrirlo en el editor.
+  caja('#eeeae1',0,3.55,7.42,16,7.10,.16);
+  caja('#277f86',1.55,3.52,7.312,8.76,6.59,.045);
+  const arco = new THREE.Mesh(new THREE.RingGeometry(2.28,2.91,32,1,0,Math.PI),
+    new THREE.MeshStandardMaterial({color:'#c97135',side:THREE.DoubleSide}));
+  arco.name='I_arco_abstracto_del_testero_opuesto';
+  arco.position.set(1.55,3.29,7.274);
+  group.add(arco);
+  for(const lado of [-1,1])caja('#c97135',1.55+lado*2.595,1.75,7.274,.63,3.08,.027);
   for (const z of [-6.6, -3.30, 0, 3.30, 6.6]) {
    caja(pilastra, 7.76, 3.51, z, .22, 7.02, .31);
   }
+ }
+ // 0:30. El medallón desciende por debajo de la franja sobre una pilastra.
+ for (const [radio, color, x] of [[.59,'#864431',-3.913],[.50,'#bb8541',-3.89],[.39,'#407589',-3.866]]) {
+  const disco=new THREE.Mesh(new THREE.CircleGeometry(radio,28),new THREE.MeshStandardMaterial({color}));
+  disco.name='I_medallon_esquematico_del_friso';
+  disco.position.set(x,3.67,-1.8);
+  disco.rotation.y=Math.PI/2;
+  group.add(disco);
  }
 
  // La sala conserva el vacío alto entre las dos franjas bajas de acervo.
@@ -300,6 +379,13 @@ export function crearInteriorBiblioteca(THREE, {recorrido = false} = {}) {
  // Corte del borde opuesto: la parte frontal del plafón se omite para abrir la vista.
  caja('#dfdbd2', 6.51, 3.32, -4.90, 2.98, .26, 4.95);
  for (const z of [-6.6, -3.30]) caja(pilastra, 5.12, 1.62, z, .37, 3.24, .43);
+ // 8:36. Gabinete rojo y placas de color junto a la pilastra derecha.
+ caja('#a73232',5.12,1.24,-2.972,.326,.69,.22);
+ caja('#743d37',5.12,1.26,-2.852,.235,.506,.032);
+ for (const [y,tono] of [[1.91,'#ae3636'],[2.24,'#287950']]) {
+  caja(tono,5.12,y,-3.075,.289,.179,.024);
+  caja('#f3eddb',5.12,y,-3.058,.169,.029,.012);
+ }
  for (let z = -6.5; z < 7.4; z += 2.06) {
   caja('#e0edec', -7.92, 5.47, z, .042, 2.35, 1.98);
   caja('#f7f2e8', -7.86, 5.47, z + 1.01, .12, 2.44, .07);
@@ -333,6 +419,11 @@ export function crearInteriorBiblioteca(THREE, {recorrido = false} = {}) {
  }
  for (const [i, z] of [-5.75, -4.04, -2.33, -.62, 1.09].entries()) {
   estanteriaBiblioteca(caja, 6.72, z, i + 7, -1);
+ }
+ for (const [x,z] of [[-6.85,5.62],[6.72,2.21]]) {
+  caja('#303434',x,.255,z,.343,.51,.322);
+  caja('#484d4a',x,.524,z,.384,.048,.36);
+  caja('#191f1e',x,.55,z,.32,.012,.30);
  }
  // La fila izquierda quedaba atravesada por las pilastras del entrepiso.
  // Separar ambas y mantener libre el pasillo de lectura entre tableros.

@@ -6,7 +6,9 @@
 
 ## Qué cambió el 29 de diciembre
 
-**Recorrido virtual.** En el visor de Azcapotzalco hay [24 paradas en 3 min 40 s](../../campus/RECORRIDO_VIRTUAL_AZC.md). Los [exteriores frente a `5916347`](azcapotzalco.md#exteriores-del-recorrido-virtual) cambian en 22 zonas del GLB. Busca las bancas de [Plaza Roja](index.html#AZC-201), los cantos de la escalinata de COSEI, los avisos en el [ventanal de I](index.html#AZC-328) y la malla de [Fútbol 7](index.html#AZC-496). Los planos permanecen idénticos. Los seis interiores se guardan aparte. Las siete revisiones del día abarcan 122 zonas distintas frente a `aa60650`.
+**Recorrido virtual.** Las [24 paradas en 3 min 40 s](../../campus/RECORRIDO_VIRTUAL_AZC.md) incluyen seis interiores. En la [última revisión de exteriores](azcapotzalco.md#exteriores-del-recorrido-virtual) cambiaron diez zonas de la maqueta frente a `e1031cf`. Busca las letras rojas de [C](index.html#AZC-194) y [G](index.html#AZC-177), los faroles entre las bancas de [Plaza Roja](index.html#AZC-201) y la cartelera frente a [J](index.html#AZC-279). En el gimnasio de [M](index.html#AZC-422) cambió el color de los aparatos. El atlas cuenta las diferencias de geometría y deja aparte los materiales y los interiores.
+
+Las dos revisiones del recorrido abarcan 29 zonas distintas frente a `5916347`. Los dos PNG se conservaron. El acumulado de las ocho revisiones del día alcanza 128 zonas distintas frente a `aa60650`.
 
 **Jardín de D.** La segunda parada muestra el jardín de cuatro árboles junto al cordón de la barda. El [contraste de `ad97bff` frente a `d92852d`](azcapotzalco.md#jardín-de-d-y-detalles-del-recorrido) registra siete zonas con diferencias en el plano y 19 en la maqueta. Incluye también las papeleras y los faroles de Plaza Roja y las ventanillas de T. Las primeras seis revisiones del día abarcaron 104 zonas distintas frente a `aa60650`.
 
@@ -41,18 +43,18 @@ Para repetir la búsqueda de esferas, abre [el patio de H](index.html?vista=call
 
 | Informe | Zonas | Destinos | Tramos | Zonas con ruta | Cambio 2D¹ | Cambio 3D² | Zonas con observaciones³ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 160 | 181 | 18 |
+| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 160 | 185 | 18 |
 | [Cuajimalpa](cuajimalpa.md) | 500 | 10 | 54 | 107 | 0 | 69 | 29 |
 | [Iztapalapa](iztapalapa.md) | 500 | 25 | 124 | 85 | 0 | 0 | 2 |
 | [Lerma](lerma.md) | 500 | 22 | 101 | 70 | 3 | 85 | 31 |
 | [Xochimilco](xochimilco.md) | 500 | 37 | 169 | 112 | 10 | 29 | 37 |
-| **Total** | **2500** | **207** | **588** | **579** | **173** | **364** | **117** |
+| **Total** | **2500** | **207** | **588** | **579** | **173** | **368** | **117** |
 
 1. Al menos un píxel del plano sin marca con diferencia de 12 o más en algún canal de 8 bits. El CSV incluye también las diferencias menores. Los dos PNG de cada unidad conservan su tamaño y alfa.
 2. Cambio del conjunto de centros de triángulos del GLB sin marca, en coordenadas de la escena redondeadas a centímetros. El orden de exportación, las texturas y el color quedan fuera de esta comparación. Los cambios de 2D y 3D pueden coincidir en una zona.
 3. Zonas con un control específico documentado en los informes, incluidas correcciones y comprobaciones pendientes. Los autos simulados de Iztapalapa y Xochimilco pertenecen al visor. Sus cambios se contabilizan por separado en el CSV. Un cero en las columnas de imagen o geometría no descarta cambios en el visor.
 
-En conjunto, **390 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
+En conjunto, **394 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
 
 ### Cambios y prioridades
 
@@ -74,7 +76,7 @@ En conjunto, **390 zonas distintas** muestran cambios en los planos al umbral in
 
 ## Reproducir
 
-Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3, `d9db794` para el cordón del andador de D, `1d595c8` para la fila de la barda y el frente de W, `b6c6c06` para el alcorque de H, `d92852d` para el jardín de D y `5916347` para los exteriores del recorrido.
+Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3, `d9db794` para el cordón del andador de D, `1d595c8` para la fila de la barda y el frente de W, `b6c6c06` para el alcorque de H, `d92852d` para el jardín de D, `5916347` para ambas revisiones del recorrido y `e1031cf` para aislar la última.
 
 ```sh
 python -m pip install -r docs/revision-2500/requirements.txt

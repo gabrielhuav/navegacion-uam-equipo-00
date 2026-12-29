@@ -1,18 +1,19 @@
-// Corte de reconocimiento de la galería alta del edificio G hacia H.
-// Recorrido en RV, 5:01–5:23. Proporciones y niveles ilustrativos.
+// Paso del primer piso de E hacia H. Se conserva el nombre histórico de la
+// función y de sus mallas. RV 5:11.6, puerta E-112. A 5:14.4 se ve la señal
+// E hacia H, K, L y J. A 5:24 se lee «Edificio H» y «1er piso».
 export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
   const group = new THREE.Group();
   group.name = 'Interior_G_pasillo_y_puente_hacia_H';
   group.userData = {
     approximate: true,
     visualOnly: true,
-    reference: 'https://www.youtube.com/watch?v=rU-4eFuBX2g&t=301s',
-    tramo: '5:01–5:23',
+    reference: 'https://www.youtube.com/watch?v=rU-4eFuBX2g&t=311s',
+    tramo: '5:01–5:24', origen: 'E', destino: 'H', piso: 1,
   };
   const materiales = new Map();
   const bloque = new THREE.BoxGeometry(1, 1, 1);
   const tubo = new THREE.CylinderGeometry(1, 1, 1, 10);
-  const gris = '#9da39e';
+  const gris = '#918d83';
   const soffit = '#efeee5';
 
   function material(color) {
@@ -63,6 +64,7 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
   const tonos = ['#dbdcd2', '#d5d6cd', '#e1e1d8'];
   // 5:01. Ventilas altas y puerta roja a la izquierda. El costado hacia
   // los árboles se abre por arriba del pretil antes de pisar el puente.
+  const zPuerta = 1.33;
   {
     const lado = -1;
     const muro = lado * 1.76;
@@ -88,10 +90,11 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
       caja('G_montante_de_ventila', '#b8bfb4', [muro - lado * .09, 2.78, z], [.051, .47, .048]);
     }
 
-    const zPuerta = 1.33;
     caja('G_marco_de_hoja_roja', '#b2b6ad', [-1.587, 1.14, zPuerta], [.077, 2.28, 1.16]);
-    caja('G_hoja_roja_del_pasillo', '#9e343d', [-1.546, 1.11, zPuerta], [.041, 2.21, 1.046]);
+    caja('G_hoja_roja_del_pasillo', '#a5263f', [-1.546, 1.11, zPuerta], [.041, 2.21, 1.046]);
     caja('G_tirador_de_hoja_roja', '#aea894', [-1.484, 1.04, zPuerta + .411], [.10, .052, .103]);
+    const placaE112 = caja('E_placa_junto_a_112', '#89304d', [-1.59, 1.74, zPuerta + .835], [.042, .228, .441]);
+    placaE112.userData.rotulo = 'Maestría en Economía E-112';
   }
   for (const lado of [-1, 1]) {
     const muro = lado * 1.76;
@@ -110,29 +113,14 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
     caja('G_trabe_hacia_el_jardin', '#bfc1b6', [1.76, 2.94, centro], [.24, .36, largo]);
   }
 
-  // Cañerías expuestas con desvío a la entrada del tramo abierto.
-  for (let i = 0; i < 3; i++) {
-    const x = .51 + i * .125;
-    const y = 2.96 - i * .018;
-    const puntos = [[x, y, 9.94], [x, y, .15], [x - .26, y, -.42], [x - .26, y, -8.74]];
-    for (let j = 1; j < puntos.length; j++) {
-      tuberia('G_conducto_electrico_del_plafon', '#828f86', puntos[j - 1], puntos[j], .021);
-    }
-    for (const z of [8.65, 5.84, 3.46, 1.28, -2.23, -5.77, -8.30]) {
-      const ancla = z < 0 ? x - .26 : x;
-      caja('G_abrazadera_del_conducto', '#6f7972', [ancla, y + .028, z], [.081, .055, .028]);
-    }
-  }
-  for (const z of [8.94, 6.42, 3.6, 1.23, -3.2, -5.82, -8.22]) {
-    const largo = z > 0 ? .86 : .27;
-    caja('G_carcasa_fluorescente_suspendida', '#a1aba3', [0, 2.847, z], [.94, .09, largo]);
-    for (const x of [-.30, 0, .30]) {
-      caja('G_difusor_fluorescente', '#fffbeb', [x, 2.795, z], [.199, .017, largo - .045]);
-      tuberia('G_tirante_de_luminaria', '#75827a', [x, 2.9, z], [x, 3.085, z], .012);
-    }
+  // 5:09–5:24. En este tramo las luminarias son paneles transversales
+  // enrasados al plafón blanco. La de la llegada tiene luz más cálida.
+  for (const z of [8.94, 6.42, 3.6, 1.23, -2.08, -4.4, -6.72, -9.04]) {
+    caja('E_marco_empotrado', '#b2aea6', [0, 3.052, z], [1.20, .036, .51]);
+    caja('E_difusor_de_plafon', z < -9 ? '#fff1bf' : '#e3e1d8', [0, 3.03, z], [1.14, .015, .46]);
   }
 
-  // La escalera de 4:49 queda en el tramo hacia E. H continúa al mismo
+  // La escalera de 4:49 queda antes de E. H continúa al mismo
   // nivel, con el cancel oscuro y zócalo rojo a la izquierda (5:23).
   caja('H_losa_de_la_galeria', '#d2d2c6', [0, -.11, -14.05 - prolongacion / 2], [3.70, .22, 5.79 + prolongacion]);
   caja('H_plafon_de_la_galeria', soffit, [0, 3.17, -13.43 - prolongacion / 2], [3.75, .20, 7.02 + prolongacion]);
@@ -162,16 +150,29 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
   const arboles = [5.12, .4, -4.55, -9.10, -13.55, -17.61];
   if (recorrido) arboles.push(-21.35, -25.83, -30.21);
   for (const [i, z] of arboles.entries()) {
+    const xTronco = 4.86 + (i % 3) * .49;
+    tuberia('E_tronco_junto_al_puente', '#605746', [xTronco, -3.32, z], [xTronco - .33, 3.78, z + .35], .13);
     for (const [k, dx] of [-.61, .55, .17].entries()) {
       const rama = new THREE.Mesh(copa, material(verdes[(i + k) % verdes.length]));
-      rama.position.set(4.62 + dx, .64 + (i + k) % 3 * .42, z + k * .78);
-      rama.scale.set(1.7, 1.76, 1.89);
+      rama.position.set(xTronco + dx, 2.62 + (i + k) % 3 * .72, z + k * .78);
+      rama.scale.set(1.7, 1.41, 1.89);
+      tuberia('E_rama_hacia_copa', '#655c4d', [xTronco - .16, .64 + k * .42, z + .17], rama.position, .061);
       rama.name = 'G_copa_vista_sobre_el_pretil';
       group.add(rama);
     }
   }
 
   if (recorrido) {
+    caja('E_jardin_bajo_el_paso', '#718455', [9, -3.36, -9.24], [14, .18, 39.4]);
+    caja('E_andador_entre_arboles', '#c6ba9e', [7.6, -3.25, -9.24], [1.84, .08, 39.4]);
+    // Segunda línea de follaje y claros entre troncos visibles en 5:14–5:21.
+    for (let i = 0; i < 11; i++) {
+      const masa = new THREE.Mesh(copa, material(verdes[(i + 1) % verdes.length]));
+      masa.position.set(10.8 + i % 2, 1.46 + (i % 3) * .61, 6.42 - i * 3.36);
+      masa.scale.set(2.43, 2.14, 2.94);
+      masa.name = 'E_arbolado_del_fondo';
+      group.add(masa);
+    }
     // Fachada clara y vanos horizontales vistos a la izquierda del paso
     // alto. Lado, ritmo y altura se interpretan desde el propio puente.
     caja('G_cuerpo_claro_tras_el_puente', '#dad9ce', [-6.35, 1.64, -7.49], [.32, 9.48, 22.16]);
@@ -221,7 +222,15 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
     for (const x of [-1.05, 1.02]) {
       tuberia('G_sujecion_de_la_senal', '#788279', [x, 2.84, z], [x, 3.08, z], .012);
     }
-    texto(cartel, 'EDIFICIO ' + letra, -.60, .0875, .025);
+    if (letra === 'E') {
+      texto(cartel, 'E', -1.32, .128, .036);
+      texto(cartel, 'EDIFICIOS H, K, L ↑', -.93, .132, .017);
+      texto(cartel, 'EDIFICIO J ↑', -.93, -.021, .017);
+    } else {
+      texto(cartel, 'EDIFICIO H', -1.31, .093, .026);
+      texto(cartel, '1ER PISO', .16, .031, .014);
+      texto(cartel, 'H', .99, .107, .03);
+    }
   }
 
   // Texto en malla plana, disponible también al exportar sin un navegador.
@@ -234,6 +243,17 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
     C: ['01111','10000','10000','10000','10000','10000','01111'],
     O: ['01110','10001','10001','10001','10001','10001','01110'],
     H: ['10001','10001','10001','11111','10001','10001','10001'],
+    J: ['00111','00010','00010','00010','00010','10010','01100'],
+    K: ['10001','10010','10100','11000','10100','10010','10001'],
+    L: ['10000','10000','10000','10000','10000','10000','11111'],
+    P: ['11110','10001','10001','11110','10000','10000','10000'],
+    R: ['11110','10001','10001','11110','10100','10010','10001'],
+    S: ['01111','10000','10000','01110','00001','00001','11110'],
+    '1': ['010','110','010','010','010','010','111'],
+    '2': ['01110','10001','00001','00010','00100','01000','11111'],
+    '-': ['000','000','000','111','000','000','000'],
+    ',': ['00','00','00','00','00','01','10'],
+    '↑': ['00100','01110','10101','00100','00100','00100','00100'],
   };
   function texto(cartel, frase, x, y, paso) {
     const vertices = [];
@@ -258,7 +278,12 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
     rotulo.position.z = .003;
     cartel.add(rotulo);
   }
-  senal('G', -1.4);
+  const rotuloE112 = new THREE.Group();
+  rotuloE112.position.set(-1.56, 1.74, zPuerta + .835);
+  rotuloE112.rotation.y = Math.PI / 2;
+  group.add(rotuloE112);
+  texto(rotuloE112, 'E-112', -.155, .045, .013);
+  senal('E', -1.4);
   senal('H', -9.46);
 
   return {

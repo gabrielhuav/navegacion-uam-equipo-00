@@ -6,7 +6,7 @@ Las dos tiendas de México muestran las **rutas para las cinco unidades** desde 
 
 ### Cambios para la siguiente compilación
 
-En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para elegir una toma. La cámara se detiene allí para que puedas observar los detalles. Las opciones **Interior** muestran la escalera de C, el paso alto de G, la biblioteca, el comedor, CyAD y el atrio de W. Las salas son aproximadas. La ruta a pie sigue llegando al acceso del edificio.
+En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para elegir una toma. La cámara se detiene allí para que puedas observar los detalles. Las opciones **Interior** muestran la escalera de C, el puente entre E y H, la biblioteca, el comedor, CyAD y el atrio de W. Las salas son aproximadas. La ruta a pie sigue llegando al acceso del edificio.
 
 El [guion](../campus/recorrido-azc.json) y [las salas](../campus/interiores-azc.glb) se empaquetan solo en Azcapotzalco. Android usa Filament e iOS comparte el reproductor de Pages en WKWebView. El campo `interior` de cada toma selecciona el grupo `Interior_<id>` en una escena independiente, en metros locales y sin afectar la escala del campus. Si falta una sala se omiten sus tomas y se recalcula el reloj.
 

@@ -305,7 +305,17 @@ function porticoDeW(THREE, group, caja, barra) {
   }
 
   caja('#d5d2c9', 0, -.091, 13, 10.06, .22, 4.36);
-  for (const z of [11.18, 12.73, 14.28]) caja('#85847e', 0, .021, z, 10, .006, .043);
+  // RV 11:00–11:03. Bandas oscuras sobre el pavimento claro y junta
+  // fina entre piezas. Las dos papeleras quedan al pie de la escalera.
+  for (const z of [11.18, 12.73, 14.28]) caja('#66635b', 0, .021, z, 10, .006, .14);
+  for (let x=-4.8;x<5;x+=.60) caja('#bdb9ae',x,.020,13,.007,.004,4.36);
+  for (const [x, color] of [[.58,'#aa3446'],[.98,'#ebe9de']]) {
+    caja(color,x,.396,11.79,.364,.748,.356);
+    caja(color,x,.796,11.79,.398,.086,.39);
+    caja(color,x,.91,11.79,.375,.158,.37);
+    caja('#483b38',x,.919,11.98,.291,.085,.024);
+    caja('#bdb8aa',x,.522,11.97,.161,.19,.014);
+  }
   // Acera en el exterior del corte, sobre la línea de los dos muros.
   caja('#b8b5ab', 0, -.173, 18.21, 18, .21, 6.06);
   for (let i = -6; i <= 6; i++) {
@@ -316,6 +326,24 @@ function porticoDeW(THREE, group, caja, barra) {
   // desde el andador. Son contexto del corte, ajeno al arbolado del GLB exterior.
   const copa = new THREE.IcosahedronGeometry(1, 1);
   const tronco = new THREE.CylinderGeometry(.14, .26, 7.2, 10);
+  // RV 10:55–11:01. Al costado del pórtico se ve césped, arbolado
+  // y una fachada clara de dos ventanas corridas. Solo fondo del corte.
+  caja('#79945a', 11.52, -.183, 5.08, 12.54, .19, 20.2);
+  caja('#bcb7aa', 17.5, 3.48, 4.9, .44, 7.16, 29.8);
+  for (const y of [1.92, 5.08]) {
+    caja('#485750', 17.254, y, 4.9, .081, .98, 29.8);
+    for (let z = -9.95; z < 19.8; z += 1.9) caja('#89887e', 17.2, y, z, .042, .98, .074);
+  }
+  for (const [xt, zt] of [[11.48, 1.76], [13.55, 6.32], [10.66, 10.46], [13.98, 14.4]]) {
+    pieza('W_tronco_del_fondo', tronco, '#726651', xt, 3.5, zt);
+    for (let j = 0; j < 4; j++) {
+      const dx = 1.54 * Math.cos(j * 2.4), dz = 1.84 * Math.sin(j * 2.4);
+      const y = 6.18 + .85 * j;
+      barra('#736851', [xt, y - 2.32, zt], [xt + dx, y, zt + dz], .17);
+      pieza('W_copa_del_fondo', copa, j % 2 ? '#728854' : '#57774b', xt + dx, y, zt + dz)
+        .scale.set(2.1, 1.75, 2.25);
+    }
+  }
   for (const lado of [-1, 1]) {
     const xt = lado * 5.83;
     pieza('W_tronco_junto_al_portico', tronco, '#6c6553', xt, 3.5, 15.94);
@@ -355,6 +383,7 @@ function porticoDeW(THREE, group, caja, barra) {
     caja('#a3443d', -4.94, 1.15, 11.46 + lado * .455, .056, 2.20, .895);
     caja('#c2c5bd', -4.878, 1.07, 11.46 + lado * .094, .079, .228, .032);
   }
+  caja('#e0dcd1',-4.901,1.86,11.12,.022,.158,.265);
 
   // Dos tramos por planta. Los bordes de las mesetas y su pasamanos
   // siguen el mismo centro para que continúen en los tramos rectos.

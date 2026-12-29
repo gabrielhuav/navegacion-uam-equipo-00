@@ -39,6 +39,95 @@ function superficie({THREE}, grupo, nombre, dibujar) {
   grupo.add(malla);
 }
 
+// Vista desde el andador hacia poniente. La letra está en el paño bajo la
+// última ranura del lado de F. La modulación y la distancia a la esquina son
+// estimaciones a partir de la altura de entrepiso, no medidas de fachada.
+function frenteC(c, raiz) {
+  const {THREE,world,data,box,material,S} = c;
+  const volumen = world.getObjectByName('C_volumen_0');
+  const cuerpo = volumen?.getObjectByName('Cuerpo de concreto');
+  const rect = id => data.buildings.find(b=>b.id===id)?.rects[0];
+  const r=rect('C'), e=rect('E'), f=rect('F');
+  if (!cuerpo || !r || !e || !f || !volumen.getObjectByName('Sombra_galeria_nivel_3')) return;
+  const grupo = sector(c,raiz,volumen,'C_galerias_hacia_Plaza_Roja',
+    'Casa Abierta al Tiempo 6:41.60–6:42.80 · https://www.youtube.com/watch?v=eQDEis3RD5E&t=401s');
+  const h = data.storeyHeight;
+  const z0 = (r[1]+r[3])/2;
+  const inicio = (Math.max(r[1],e[3])-z0)*S()+.07;
+  const fin = (Math.min(r[3],f[1])-z0)*S()-.07;
+  if (fin-inicio < 5*h) return;
+  const x = cuerpo.scale.x/2+.29, z = (inicio+fin)/2;
+  const n = Math.round((fin-inicio)/(2.4*h)), paso=(fin-inicio)/n;
+  // Los paños salvan el canto de cada losa. El hueco oscuro, la planta
+  // baja y el testero hacia D siguen siendo los del edificio original.
+  for (let nivel=0; nivel<4; nivel++) {
+    const abajo=nivel*h+2.50, arriba=nivel===3 ? cuerpo.scale.y+.76 : (nivel+1)*h+1.63;
+    if (arriba<=abajo) continue;
+    box(grupo,'C_intrados_en_sombra',x-.021,abajo-.031,z,.215,.062,fin-inicio,'#454644');
+    for (let i=0; i<n; i++) {
+      box(grupo,'C_pano_claro_sobre_galeria',x,(arriba+abajo)/2,inicio+(i+.5)*paso,
+        .17,arriba-abajo,paso-.021,['#d1d1ca','#caccc7','#cdcec9'][(nivel+i)%3]);
+    }
+  }
+  const letra = new THREE.Shape();
+  letra.absellipse(0,0,.515,.628,.38,2*Math.PI-.38,false);
+  letra.absellipse(0,0,.262,.35,-.38,.38,true);
+  letra.closePath();
+  const rotulo=letraRoja(THREE,material,letra,'C_rotulo_rojo_hacia_la_plaza',1);
+  rotulo.position.set(x+.094,2*h+(2.50+h+1.63)/2,fin-4.05*h);
+  grupo.add(rotulo);
+}
+
+function letraRoja(THREE,material,letra,nombre,lado) {
+  const relieve=new THREE.ExtrudeGeometry(letra,{depth:.158,curveSegments:18,
+    bevelEnabled:true,bevelSize:.013,bevelThickness:.013,bevelSegments:1});
+  const rotulo=new THREE.Mesh(relieve,material('#b62b43'));
+  rotulo.name=nombre;
+  rotulo.rotation.y=lado*Math.PI/2;
+  rotulo.castShadow=rotulo.receiveShadow=true;
+  return rotulo;
+}
+
+function extremoG(c,raiz) {
+  const {THREE,world,box,material}=c;
+  const frente=world.getObjectByName('Fachada_reforzada_Plaza_Roja');
+  const machon=frente?.children.filter(n=>n.name==='G_machon_grafito_G')
+    .sort((a,b)=>a.position.z-b.position.z)[0];
+  if (!machon) return;
+  const grupo=sector(c,raiz,frente,'G_rotulo_y_bajante_en_esquina_con_E',
+    'Recorrido 2026 4:47–4:56 · https://www.youtube.com/watch?v=TfcZUu2xgD8&t=294s · Proporciones aproximadas.');
+  // En el giro desde la plaza se ve una sola g y, a su derecha, el tubo
+  // claro. El paño gris termina antes de la primera diagonal roja.
+  const x=machon.position.x-machon.scale.x/2-.05, z=machon.position.z;
+  const alto=machon.position.y+machon.scale.y/2, base=.35;
+  for (let i=0;i<4;i++) {
+    const h=(alto-base)/4;
+    box(grupo,'G_pano_gris_del_rotulo',x,base+(i+.5)*h,z+.237,.075,h-.017,1.88,'#a5a8a3');
+  }
+  const tubo=new THREE.Mesh(new THREE.CylinderGeometry(.081,.081,alto-base,12),material('#e1dfd1'));
+  tubo.name='G_bajante_clara_junto_al_rotulo';
+  tubo.position.set(x-.143,(base+alto)/2,z+.82);
+  grupo.add(tubo);
+  for (let i=0;i<4;i++) {
+    box(grupo,'G_abrazadera_de_bajante',x-.128,base+.67+i*(alto-base)/4,z+.82,.22,.067,.19,'#b4b3a7');
+  }
+  const g=new THREE.Shape();
+  g.moveTo(.435,.59);
+  g.lineTo(.23,.59); g.lineTo(.23,.534);
+  g.bezierCurveTo(-.18,.82,-.66,.36,-.36,-.09);
+  g.bezierCurveTo(-.22,-.28,.045,-.30,.23,-.17);
+  g.bezierCurveTo(.24,-.50,-.13,-.49,-.33,-.33);
+  g.lineTo(-.41,-.526);
+  g.bezierCurveTo(-.06,-.76,.435,-.66,.435,-.235);
+  g.closePath();
+  const ojo=new THREE.Path();
+  ojo.absellipse(.006,.17,.226,.229,0,Math.PI*2);
+  g.holes.push(ojo);
+  const rotulo=letraRoja(THREE,material,g,'G_letra_minuscula_en_relieve',-1);
+  rotulo.position.set(x-.048,alto-1.51,z+.048);
+  grupo.add(rotulo);
+}
+
 function bancasPlazaRoja(c, raiz) {
   const {THREE,world,net,X,Z,box} = c;
   const plaza = world.getObjectByName('Plaza_Roja_restaurada');
@@ -66,23 +155,127 @@ function bancasPlazaRoja(c, raiz) {
       if (limite.min.y < base+.50 && limite.max.y > base+.04) obstaculos.push(limite);
     }
   });
-  for (const px of [583,593]) for (const pz of [485.1,501.5]) {
-    const x = X(px), z = Z(pz), ancho = 3.18, fondo = .54;
+  function libre(x,z,ancho,fondo,alto) {
     const planta = rectanglePolygon(x,z,ancho+.10,fondo+.10);
-    if (reservas.some(r=>polygonsOverlap(r,planta))) continue;
+    if (reservas.some(r=>polygonsOverlap(r,planta))) return false;
     const volumen = new THREE.Box3().setFromCenterAndSize(
-      new THREE.Vector3(x,base+.25,z),new THREE.Vector3(ancho+.10,.50,fondo+.10));
-    if (obstaculos.some(b=>volumen.intersectsBox(b))) continue;
-    if (!planta.every(p => {
+      new THREE.Vector3(x,base+alto/2,z),new THREE.Vector3(ancho+.10,alto,fondo+.10));
+    if (obstaculos.some(b=>volumen.intersectsBox(b))) return false;
+    return planta.every(p => {
       sonda.ray.origin.set(p.x,1,p.z);
       return sonda.intersectObject(piso,false).length > 0;
-    })) continue;
+    });
+  }
+  for (const px of [583,593]) for (const pz of [485.1,501.5]) {
+    const x = X(px), z = Z(pz), ancho = X(593)-X(583)-.025, fondo = .54;
+    if (!libre(x,z,ancho,fondo,.50)) continue;
     for (const lado of [-1,1]) {
-      box(grupo,'Apoyo_banca_Plaza_Roja',x+lado*1.34,base+.177,z,.30,.354,.48,'#8d8b83');
+      box(grupo,'Apoyo_banca_Plaza_Roja',x+lado*(ancho/2-.25),base+.177,z,.30,.354,.48,'#8d8b83');
     }
     box(grupo,'Canto_inferior_banca_Plaza_Roja',x,base+.366,z,ancho-.06,.024,fondo-.05,'#76756f');
     box(grupo,'Asiento_banca_Plaza_Roja',x,base+.433,z,ancho,.11,fondo,'#ada59a');
   }
+  mobiliarioEntreIslas(c,raiz,plaza,base,libre);
+}
+
+function mobiliarioEntreIslas(c,raiz,plaza,base,libre) {
+  const {THREE,X,Z,box,material} = c;
+  const grupo=sector(c,raiz,plaza,'Orillas_del_andador_entre_islas',
+    'Casa Abierta al Tiempo 6:05.80–6:12.46 · https://www.youtube.com/watch?v=eQDEis3RD5E&t=366s · Posiciones aproximadas.');
+  const gris='#484544', rojo='#ab2a3b';
+  // Una luminaria a cada lado del paso. El collar oscuro sujeta el globo
+  // opal y el fuste arranca de una placa atornillada en el arriate.
+  for (const lado of [-1,1]) {
+    const x=X(576.5), z=lado<0 ? Z(483.9) : Z(501.9);
+    if (libre(x,z,.52,.52,3.66)) {
+      box(grupo,'Dado_de_farol_entre_islas',x,base+.052,z,.38,.104,.38,'#756e65');
+      box(grupo,'Placa_de_farol_entre_islas',x,base+.117,z,.248,.032,.248,rojo);
+      const cilindro=(nombre,y,a,b,h,color)=>{
+        const pieza=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,12),material(color));
+        pieza.position.set(x,base+y,z);
+        pieza.name=nombre;
+        grupo.add(pieza);
+      };
+      cilindro('Fuste_rojo_entre_islas',1.525,.046,.069,2.80,rojo);
+      cilindro('Cuello_del_globo_entre_islas',3.042,.134,.071,.26,gris);
+      cilindro('Aro_del_globo_entre_islas',3.40,.267,.267,.026,'#726d64');
+      const globo=new THREE.Mesh(new THREE.SphereGeometry(.264,16,10),material('#f1efe3'));
+      globo.name='Globo_opal_entre_islas';
+      globo.position.set(x,base+3.40,z);
+      grupo.add(globo);
+    }
+    // Franja de tierra bajo las dos losas de la banca. Se recorta también
+    // al editar la red para no invadir el corredor reservado a los peatones.
+    const centro=X(587), ancho=X(598)-X(576), fondo=1.18;
+    const borde = lado<0 ? Z(484.55) : Z(501.45);
+    if (!libre(centro,borde,ancho,fondo,.05)) continue;
+    box(grupo,'Tierra_bajo_las_bancas',centro,base+.007,borde,ancho,.014,fondo,'#866d54');
+    box(grupo,'Guarnicion_del_andador',centro,base+.018,borde-lado*(fondo-.12)/2,
+      ancho,.036,.12,'#bdb39f');
+    superficie(c,grupo,'Hojarasca_entre_las_bancas',cuadro=>{
+      const tonos=['#b69b6b','#a98b60','#6b543d','#887b4b','#705b44'];
+      for (let i=0;i<275;i++) {
+        const px=centro+(ancho-.18)*(.5-Math.abs(Math.sin(i*43.8+lado)*325.41)%1);
+        const pz=borde+.06*lado+(fondo-.26)*(.5-Math.abs(Math.sin(i*23.7)*239.15)%1);
+        const a=.015+.052*(i%7)/6, u=a*Math.sin(i), v=a*Math.cos(i), y=base+.019+i%7*.0005;
+        cuadro([px-u,y,pz-v],[px-.4*v,y+.003,pz+.4*u],[px+.4*v,y,pz-.4*u],
+          [px+u,y+.005,pz+v],tonos[i%tonos.length]);
+      }
+    });
+  }
+  // Al terminar la hilera norte mirando hacia C se ve el dorso del par
+  // blanco y rojo. Se reutiliza el modelo ya presente en los otros bordes.
+  const par=plaza.getObjectByName('Refinar_poniente_papeleras_Plaza_Roja');
+  const x=X(573.2), z=Z(484.65);
+  if (!par || par.children.length<2 || !libre(x,z,.49,1.02,.85)) return;
+  for (let i=0;i<2;i++) {
+    const bote=par.children[i].clone();
+    bote.name=i===0?'Papelera_roja_del_andador':'Papelera_clara_del_andador';
+    bote.position.set(x,base,z+(i-.5)*.50);
+    bote.rotation.y=-Math.PI/2;
+    grupo.add(bote);
+  }
+}
+
+function carteleraK(c,raiz) {
+  const volumen=c.world.getObjectByName('K_volumen_0');
+  const muro=volumen?.getObjectByName('Cuerpo integrado al pasillo');
+  const pilares=volumen?.children.filter(n=>n.name==='Pilar integrado');
+  if (!muro || pilares.length<7) return;
+  const grupo=sector(c,raiz,volumen,'K_cartelera_de_la_galeria_hacia_J',
+    'Casa Abierta al Tiempo 1:33.70 y 1:48.30 · https://www.youtube.com/watch?v=eQDEis3RD5E&t=93s · Avisos ilustrativos sin texto.');
+  const z=muro.position.z+muro.scale.z/2;
+  const a=pilares[2].position.x, b=pilares[6].position.x;
+  // El muro bajo los conductos se ve de ida y de regreso frente a las yucas.
+  // Los bloques tienen juntas finas alternadas y quedan detrás de los avisos.
+  superficie(c,grupo,'K_tabique_blanco_en_galeria',cuadro=>{
+    const tonos=['#dad9d1','#ddddd6','#d6d6cf','#e1e0da'];
+    for (let j=0; j<13; j++) {
+      const y=.354+.203*j;
+      for (let x=a-(j%2)*.205; x<b; x+=.41) {
+        const izq=Math.max(x,a), der=Math.min(x+.403,b);
+        if (der-izq<.01) continue;
+        const tono=tonos[Math.abs(Math.round(x*11+j*31))%4];
+        cuadro([izq,y,z+.012],[der,y,z+.012],[izq,y+.197,z+.012],[der,y+.197,z+.012],tono);
+      }
+    }
+  });
+  const x0=(pilares[3].position.x+pilares[4].position.x)/2;
+  c.box(grupo,'K_tablero_oscuro_de_anuncios',x0,1.88,z+.047,2.75,1.16,.055,'#35433f');
+  superficie(c,grupo,'K_avisos_sin_texto',cuadro=>{
+    const papel=['#e9e8df','#dde5e6','#e3e3d6','#d2d7dc','#f0ece1'];
+    const color=['#a83341','#364367','#3c5d5c','#a74473','#c05d34'];
+    for (let i=-10; i<=16; i++) {
+      if (i===-7 || i===6 || i===11) continue;
+      const enTablero=Math.abs(i)<=2;
+      const x=x0+i*.49+(enTablero ? 0 : Math.sign(i)*.24);
+      const f=z+(enTablero ? .081 : .026), w=.153+.023*((i+10)%4);
+      const y=1.77+.095*Math.sin(8*i), h=.44+.082*((i+10)%4);
+      const panel=(u,v,d,t)=>cuadro([x-w,u,d],[x+w,u,d],[x-w,v,d],[x+w,v,d],t);
+      panel(y-h/2,y+h/2,f,papel[(i+10)%5]);
+      panel(y+h/2-.12,y+h/2-.03,f+.006,color[(i+11)%5]);
+    }
+  });
 }
 
 function escalinata(c, raiz) {
@@ -257,8 +450,11 @@ export function detallarRecorridoAzc(contexto) {
   raiz.name = 'Detalles_recorrido_exteriores_AZC';
   world.add(raiz);
   raiz.updateWorldMatrix(true,false);
+  frenteC(contexto,raiz);
+  extremoG(contexto,raiz);
   bancasPlazaRoja(contexto,raiz);
   setosPlazaRoja(contexto,raiz);
+  carteleraK(contexto,raiz);
   escalinata(contexto,raiz);
   porticoBiblioteca(contexto,raiz);
   futbol7(contexto,raiz);

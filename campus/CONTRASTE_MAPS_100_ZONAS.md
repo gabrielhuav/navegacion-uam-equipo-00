@@ -67,7 +67,7 @@ Se volvieron a solicitar las fichas y panoramas públicos de Google Maps. La con
 | 59 | Aula de Microelectrónica F302 | `microelectronicaF` | [Edificio F][m12] | La galería exterior no muestra el rótulo. Fuente del aula en Electrónica. |
 | 60 | Jardín de Primavera junto a E | `primaveraE` | [Panorama de Plaza Roja][m11] | Panorama del sector. Identificación de la obra según el registro del proyecto. |
 | 61 | Aula de Redes G302-A | `redes` | [Edificio G][m13] | Foto 3 de un laboratorio sin rótulo legible. Asignación según recorrido de Electrónica. |
-| 62 | Paso elevado de G hacia H | `puenteG` | [Edificio G][m13] | Fotos 1 y 4, corredor con instalaciones expuestas. Enlace a H según recorrido 360°. |
+| 62 | Puente de E hacia H | `puenteG` | [Puerta E-112](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=311s) | El identificador se conserva. El corredor de [G][m13] con instalaciones expuestas corresponde a un tramo anterior al puente. |
 | 63 | Plazoleta de Serpentina II | `Serpentina_II_frente_H_estacionamiento` | [Serpentina II][m17] | Septiembre 2024, pieza, grava y luces al ras. |
 | 64 | Vestíbulo de HO | `hoVestibulo` | [Edificio HO][m14] | La única foto nocturna no muestra el acceso. |
 | 65 | Galerías altas de H | `hGalerias` | [División CSH][m18] | Pin sin fotos de estas galerías. Niveles aproximados en el modelo. |

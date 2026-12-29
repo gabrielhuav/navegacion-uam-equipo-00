@@ -60,7 +60,7 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
   const gradas = 15, alzado = .18, huella = .285, alto = gradas * alzado;
   const frente = gradas * huella, ancho = 3.16, anchoMedio = ancho / 2;
   const borde = anchoMedio + .105;
-  const tonos = ['#b77f71', '#bf8877', '#b88377', '#c28b7e'];
+  const tonos = ['#c87970', '#cf8275', '#c37b71', '#cd8179'];
   caja(escalera, 'C_piso_inferior_escalera', '#bb9a87', 0, -.125, frente + .79, 3.7, .25, 1.59);
   for (let i = 0; i < gradas; i++) {
     const nivel = (i + 1) * alzado;
@@ -72,7 +72,10 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
       caja(escalera, 'C_huella_de_loseta_rosa', tonos[(loseta * 3 + i * 5) % tonos.length],
         x, nivel - .017, z, modulo - .008, .034, huella - .006);
     }
-    caja(escalera, 'C_canto_de_peldano', junta, 0, nivel - .049, z + huella / 2 - .008, ancho, .028, .018);
+    // RV 2:08–2:10. En el contraperalte se distingue el acabado rojo
+    // oscuro bajo el canto claro de la huella, también en el tramo superior.
+    caja(escalera, 'C_frente_de_contrahuella', '#994844', 0, nivel - .105, z + huella / 2, ancho, .14, .012);
+    caja(escalera, 'C_canto_de_peldano', junta, 0, nivel - .042, z + huella / 2 + .006, ancho, .018, .013);
   }
 
   for (const lado of [-1, 1]) {
@@ -89,7 +92,7 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
       [x + .105, 0, 0], [1, 1, 1]);
     muro.rotation.y = -Math.PI / 2;
     const xBarra = lado * (anchoMedio - .14);
-    const color = lado < 0 ? '#863f45' : '#53504d';
+    const color = '#9a2441';
     barra(escalera, 'C_pasamanos_tubular_de_escalera', color,
       [xBarra, .87, frente - .02], [xBarra, alto + .87, .02], .035);
     // Cerramos el extremo del tubo contra su muro en el arranque y el descanso.
@@ -103,7 +106,11 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
     }
   }
 
-  const principio = .01, fondo = -11.8, largo = principio - fondo, medio = (principio + fondo) / 2;
+  // RV 2:47. En primera persona se ve la continuidad de la galería,
+  // su viga exterior y la larga línea de luminarias hasta perderse de vista.
+  // Se mantiene la longitud del corte abierto para la vista axonométrica.
+  const modulos = recorrido ? 18 : 9, paso = 11.81 / 9;
+  const principio = .01, largo = modulos * paso, fondo = principio - largo, medio = principio - largo / 2;
   const yTecho = alto + 2.76, xCancel = 1.72, xJardin = -1.77;
   caja(galeria, 'C_losa_de_descanso_y_galeria', '#bbb9ad', 0, alto - .113, medio, 3.7, .226, largo);
   caja(galeria, 'C_piso_claro_de_galeria', '#c4c2b6', 0, alto + .008, medio, 3.33, .016, largo - .015);
@@ -119,6 +126,12 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
   // conserva la sección retirada para ver la escalera y las macetas desde arriba.
   if (recorrido) {
     caja(galeria, 'C_plafon_hasta_el_antepecho', plafon, -.825, yTecho + .07, medio, 1.74, .14, largo);
+    caja(galeria, 'C_viga_sobre_antepecho', '#aba79a', xJardin, yTecho - .153, medio, .235, .31, largo);
+    // Remate a distancia en semisombra. No se atribuyen puertas o
+    // dependencias concretas al fondo del corredor.
+    caja(galeria, 'C_fondo_bajo_el_plafon', '#9eaba0', 0, alto + 1.38, fondo - .05, 3.7, 2.76, .10);
+    caja(galeria, 'C_sombra_bajo_la_losa', '#797f76', 0, yTecho - .20, fondo + .012, 3.6, .4, .03);
+    caja(galeria, 'C_zocalo_en_perspectiva', '#7a7d71', 0, alto + .12, fondo + .012, 3.6, .24, .03);
     // Prolongación hasta el pie de la escalera. El lado de la jardinera
     // queda abierto y el cancel alto continúa sobre el muro de la derecha.
     caja(escalera, 'C_techo_del_tramo_de_escalera', plafon, 0, yTecho + .07, 2.93, 3.68, .14, 5.84);
@@ -145,12 +158,11 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
     caja(escalera, 'C_perfil_en_la_union_del_plafon', marco, xCancel, yTecho - .038, frente / 2, .089, .078, frente);
     caja(galeria, 'C_fondo_detras_del_vidrio', '#a5aeaa', 2.46, alto + 1.43, medio, .09, 2.86, largo);
     caja(galeria, 'C_franja_detras_del_vidrio', '#71817a', 2.398, alto + 1.46, medio, .041, .085, largo);
-    for (const z of [-2.9, -5.74, -8.58, -11.42]) {
+    for (let z = -2.9; z > fondo; z -= 2.84) {
       caja(galeria, 'C_junta_de_plafon', '#b9b9ac', 0, yTecho - .003, z, 3.38, .006, .021);
     }
   }
 
-  const modulos = 9, paso = largo / modulos;
   for (let i = 0; i < modulos; i++) {
     const z = principio - (i + .5) * paso;
     caja(galeria, 'C_zocalo_rojo_de_cancel', i % 3 ? panelRojo : '#a1534a',
@@ -176,16 +188,26 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
   caja(galeria, 'C_marco_continuo_superior_de_cancel', marco, xCancel, yTecho - .065, medio, .19, .107, largo);
   caja(galeria, 'C_superficie_interior_detras_del_cancel', '#c4c0b4', 2.09, alto - .07, medio, .77, .14, largo);
   caja(galeria, 'C_soporte_de_fluorescentes_en_sofito', plafon, .07, yTecho + .045, medio, .16, .09, largo);
-  for (const z of [-1.48, -4.32, -7.16, -10.0]) {
+  for (let z = -1.48; z > fondo + .68; z -= 2.84) {
     caja(galeria, 'C_perfil_de_luminaria_de_plafon', '#c4c7bb', .07, yTecho - .032, z, .13, .065, 1.36);
     for (const x of [.035, .105]) {
       caja(galeria, 'C_tubo_fluorescente_blanco', '#f3efdf', x, yTecho - .066, z, .026, .027, 1.28);
     }
   }
 
-  // En 2:08 se distingue un paño oscuro colgante, sin texto legible.
+  // RV 2:30.20. Letra de edificio y tres líneas en el panel suspendido.
+  // Las bandas reproducen la distribución sin inventar flechas de ruta.
   caja(escalera, 'C_barra_superior_del_pano_suspendido', '#57534e', 0, yTecho + .015, -.36, 2.44, .058, .058);
-  caja(escalera, 'C_pano_suspendido_sin_rotulo', '#54504b', 0, yTecho - .225, -.36, 2.34, .415, .027);
+  caja(escalera, 'C_pano_suspendido_sin_rotulo', '#762641', 0, yTecho - .225, -.36, 2.34, .415, .027);
+  const tinta = '#f4e8db';
+  const arco = new THREE.TorusGeometry(.097, .020, 5, 20, Math.PI * 1.55);
+  const letraC = pieza(escalera, 'C_letra_del_directorio', arco, tinta, [-.945, yTecho - .238, -.342], [1, 1.12, .32]);
+  letraC.rotation.z = .225 * Math.PI;
+  for (let linea = 0; linea < 3; linea++) {
+    const y = yTecho - .144 - linea * .089;
+    const largo = [1.1, 1.71, 1.52][linea];
+    caja(escalera, 'C_directorio_frente', tinta, .96 - largo / 2, y, -.342, largo, .018, .006);
+  }
   for (const x of [-1.08, 1.08]) {
     caja(escalera, 'C_pletina_del_pano', '#747267', x, yTecho - .027, -.33, .048, .091, .013);
   }
@@ -193,23 +215,43 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
   const verdes = ['#5e724b', '#728455', '#4f623e', '#41583a'];
   for (const [i, z] of [-3.45, -6.25, -9.09].entries()) {
     const x = xCancel - .31;
-    pieza(galeria, 'C_maceta_junto_al_cancel', maceta, i === 1 ? '#a18065' : '#807060',
-      [x, alto + .153, z], [.219, .30, .219]);
-    pieza(galeria, 'C_tierra_de_maceta', tubo, '#514838', [x, alto + .294, z], [.195, .025, .195]);
-    pieza(galeria, 'C_labio_de_maceta', tubo, '#987762', [x, alto + .273, z], [.232, .042, .232]);
-    for (let rama = 0; rama < 6; rama++) {
-      const angulo = rama * Math.PI / 3 + .47 * i;
+    // RV 2:44–2:48. Macetas oscuras con plantas altas junto al cancel.
+    pieza(galeria, 'C_maceta_junto_al_cancel', maceta, i === 1 ? '#594b42' : '#443d38',
+      [x, alto + .23, z], [.219, .43, .219]);
+    pieza(galeria, 'C_tierra_de_maceta', tubo, '#514838', [x, alto + .442, z], [.195, .025, .195]);
+    pieza(galeria, 'C_labio_de_maceta', tubo, '#53483e', [x, alto + .424, z], [.232, .042, .232]);
+    const alturaPlanta = [1.62, 1.23, 1.85][i];
+    for (let rama = 0; rama < 10; rama++) {
+      const angulo = rama * Math.PI / 5 + .47 * i;
       const dx = Math.cos(angulo) * .22, dz = Math.sin(angulo) * .24;
-      const y = alto + .94 + (rama % 3) * .16;
-      barra(galeria, 'C_tallo_de_planta', '#6e7650', [x, alto + .30, z], [x + dx, y, z + dz], .012);
+      const y = alto + alturaPlanta + (rama % 3) * .22;
+      barra(galeria, 'C_tallo_de_planta', '#6e7650', [x, alto + .44, z], [x + dx, y, z + dz], .012);
       const punta = pieza(galeria, 'C_hoja_de_planta', hoja, verdes[(rama + i) % verdes.length],
-        [x + dx, y, z + dz], [.083, .172, .043]);
+        [x + dx, y, z + dz], [.115, .254, .092]);
       punta.rotation.set(.36 * Math.sin(angulo), angulo, .5 * Math.cos(angulo));
     }
   }
   // Copas parciales fuera del antepecho, como contexto del lado abierto de la galería.
   const arboles = [[-3.15, -3.1, .94], [-3.87, -6.5, 1.19], [-3.28, -9.91, .84]];
-  if (recorrido) arboles.push([-3.97, 2.27, 1.65], [-3.6, -.44, 1.46], [-4.86, -4.4, 1.91], [-3.37, -12.59, 1.56]);
+  if (recorrido) {
+    arboles.push([-3.97, 2.27, 1.65], [-3.6, -.44, 1.46], [-4.86, -4.4, 1.91], [-3.37, -12.59, 1.56],
+      [-4.16, -16.13, 2.21], [-3.35, -19.31, 1.47], [-4.47, -22.57, 2.31]);
+    // Las copas altas se interponen entre el antepecho y la planta
+    // clara que asoma tras las ramas a 2:47.
+    caja(galeria, 'C_planta_tras_el_arbolado', '#d6d7cd', -10.16, 4.1, -10.22, .25, 8.2, 30.44);
+    caja(galeria, 'C_hueco_tras_el_arbolado', '#83938c', -10.02, 4.79, -10.22, .09, 1.1, 30.44);
+    caja(galeria, 'C_cielo_entre_ramas', '#d1e4ec', -6.1, 15, -25.5, 11.9, 30, .08);
+    caja(galeria, 'C_cielo_sobre_la_planta', '#d1e4ec', -10.16, 19.1, -10.22, .25, 21.8, 30.44);
+    for (let i = 0; i < 8; i++) {
+      const z = 1.65 - i * 3.57, y = 5.15 + (i % 3) * .37;
+      const x = -6.56 + .44 * Math.cos(i * 2.3);
+      barra(galeria, 'C_tronco_del_fondo', '#6e644e', [x, 0, z], [x, y, z], .16);
+      for (let j = 0; j < 3; j++) {
+        pieza(galeria, 'C_follaje_alto_del_patio', hoja, verdes[(i + j) % verdes.length],
+          [x + Math.cos(2 * j + i), y + Math.sin(j * 2 + i), z + j - 1], [1.61, 1.68, 1.77]);
+      }
+    }
+  }
   for (const [x, z, radio] of arboles) {
     barra(galeria, 'C_tronco_del_jardin_en_corte', '#6f6652', [x, .2, z], [x, alto + .82, z], .115);
     for (const [dx, dz] of [[-.27, -.25], [.20, .28], [-.17, .34]]) {

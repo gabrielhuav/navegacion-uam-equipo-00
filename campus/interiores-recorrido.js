@@ -5,6 +5,8 @@ export const tomasInteriores = {
     desde: [-.48, 1.64, 4.54, .25, 3.34, -.7],
     hasta: [-.30, 4.28, -.10, .69, 4.03, -5.56],
   },
+  // ID histórico de la parada. La puerta E-112 y la señal del primer
+  // piso en RV 5:11–5:24 sitúan este paso en E hacia H.
   puenteG: {
     desde: [.28, 1.64, 4.15, -.16, 1.88, -1.40],
     hasta: [-.21, 1.64, -4.81, .05, 2.21, -9.46],
@@ -14,12 +16,12 @@ export const tomasInteriores = {
     hasta: [-1.32, 1.61, 1.78, 1.35, 2.67, -7.23],
   },
   cafeteria: {
-    desde: [-2.34, 1.62, 5.68, 1.23, 1.59, -4.45],
-    hasta: [-2.24, 1.62, 1.23, -.13, 1.78, -4.45],
+    desde: [-2.18, 1.57, 6.49, -.62, 1.16, -4.45],
+    hasta: [-2.22, 1.58, 2.29, 6.40, 1.82, -.03],
   },
   cyad: {
     desde: [-8.04, 1.57, 5.49, -7.72, 1.64, -2.93],
-    hasta: [-8.36, 1.57, 1.27, -7.24, 1.43, -2.37],
+    hasta: [-8.20, 1.57, -.09, -3.54, 1.44, -1.47],
   },
   atrioW: {
     desde: [-1.15, 1.63, 20.90, .81, 3.44, 11.84],
@@ -38,6 +40,9 @@ function agruparSala(THREE, id, original) {
   const sala = new THREE.Group();
   sala.name = 'Interior_' + id;
   sala.userData = {aproximado: true, uso: 'Corte de reconocimiento sin georreferencia interior'};
+  if (id === 'puenteG') Object.assign(sala.userData, {
+    origen: 'E', destino: 'H', piso: 1, referencia: original.userData.reference,
+  });
   const lotes = new Map();
   original.updateMatrixWorld(true);
   original.traverseVisible(obj => {

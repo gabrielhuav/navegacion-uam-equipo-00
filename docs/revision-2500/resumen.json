@@ -28,7 +28,7 @@
       "zonas_con_ruta": 205,
       "zonas_con_referencia": 67,
       "zonas_con_cambio_2d": 160,
-      "zonas_con_cambio_2d_o_3d": 196,
+      "zonas_con_cambio_2d_o_3d": 200,
       "png": {
         "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
         "actual": "b2c8aad5a1602202072d21224e46ef9e6787f66c94b54154530320367f8a9059",
@@ -45,9 +45,9 @@
       },
       "glb": {
         "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "actual": "5380781a577a16fc372f8202ea379aea08a7b2e0952b1e19343d04531126cf34",
-        "zonas": 181,
-        "triangulos": 645716,
+        "actual": "1eba1a2efb9101a890b40ab555c41669ea659d723c2b8ff2785d0ed2d16529e1",
+        "zonas": 185,
+        "triangulos": 651484,
         "fuera": 0
       }
     },

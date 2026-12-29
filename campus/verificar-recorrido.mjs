@@ -108,6 +108,18 @@ test('Azcapotzalco se reproduce de principio a fin sin saltarse ninguna toma', a
   assert.equal(r.fundido, 0);
 });
 
+test('El enlace histórico del puente abre E hacia H y conserva el piso en el GLB', async () => {
+  const puente = (await datos()).paradas.find(p => p.id === 'interior-refuerzos-g');
+  assert.equal(puente.interior, 'puenteG');
+  assert.match(puente.titulo, /^E\b.*\bH\b/);
+  const raw = await readFile(new URL('interiores-azc.glb', import.meta.url));
+  const glb = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+  const {origen, destino, piso} = glb.nodes.find(n => n.name === 'Interior_puenteG').extras;
+  assert.deepEqual([origen, destino, piso], ['E', 'H', 1]);
+  const editor = await leer('index.html');
+  assert.ok(editor.includes(`<option value="${puente.interior}">${puente.titulo}</option>`));
+});
+
 test('La cámara de cada sala coincide con su posición en el modelo de interiores', async () => {
   const visitas = (await datos()).paradas.filter(p => p.interior);
   assert.deepEqual(visitas.map(p => p.interior).sort(), Object.keys(tomasInteriores).sort());

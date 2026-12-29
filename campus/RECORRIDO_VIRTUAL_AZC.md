@@ -8,7 +8,7 @@ Elige **Recorrido virtual** en el visor completo. En el visor compartido y en la
 | --- | --- | --- |
 | 0:00–0:27 | 1–3. San Pablo, estacionamiento de D y jardín B–D | Acceso de Puerta 2, fila en cordón, jardín estrecho y arbolado entre los edificios. |
 | 0:27–0:56 | 4–6. C y Plaza Roja | Fachada de C, [escalera y galería](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-edificio-c), bancas y setos de la explanada. |
-| 0:56–1:31 | 7–10. G y H | Diagonales rojas, [puente cubierto](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-refuerzos-g), galerías y palmera de H. |
+| 0:56–1:31 | 7–10. G, E y H | Diagonales rojas de G, [puente cubierto desde E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-refuerzos-g), galerías y palmera de H. |
 | 1:31–1:59 | 11–13. COSEI y biblioteca | Escalinata, cortinas del ventanal y [sala de lectura](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-biblioteca). |
 | 1:59–2:35 | 14–17. J, T y jardín J–K | Acceso de J, [comedor](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-cafeteria), ventanillas y jardín. |
 | 2:35–3:12 | 18–21. L y W | Cubierta de talleres, [pasillo de CyAD](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-talleres-l), estacionamiento de W y [escalera del atrio](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?parada=interior-laboratorios-w). |
@@ -31,7 +31,7 @@ El jardín de D responde al señalamiento directo de Gabriel sobre la captura de
 
 ## Segunda revisión con avance de fotogramas en Edge
 
-Los enlaces llevan a los videos completos. Se pausó la reproducción y se usó el avance por fotograma en secuencias seleccionadas, con vistas adicionales a velocidad normal. No se dispuso de los archivos originales para contar, decodificar y cotejar todos los cuadros. Las siguientes marcas indican los tramos consultados. No equivalen a cobertura continua entre marcas.
+En esta segunda revisión se pausó la reproducción y se usó el avance por fotograma en secuencias seleccionadas, con vistas adicionales a velocidad normal. Las marcas indican los tramos consultados en el reproductor. La tercera revisión, más abajo, cubre también los intervalos intermedios mediante decodificación.
 
 | Referencia | Observación y decisión |
 | --- | --- |
@@ -41,6 +41,31 @@ Los enlaces llevan a los videos completos. Se pausó la reproducción y se usó 
 | [Segundo video 11:28](https://www.youtube.com/watch?v=LetAjZQyGjs&t=688s), [11:44](https://www.youtube.com/watch?v=LetAjZQyGjs&t=704s), [14:35](https://www.youtube.com/watch?v=LetAjZQyGjs&t=875s), [14:44](https://www.youtube.com/watch?v=LetAjZQyGjs&t=884s) | Malla fina, marco claro y travesaño junto a las gradas. El montaje pasa de un auditorio a la puerta W-001. El corte impide establecer la relación exacta de ambas salas. |
 | [Tercer video 9:53](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=593s), [10:00](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=600s), [10:09](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=609s) | Piso por colores, ventilación con codos y salidas circulares, columnas, mobiliario y dos franjas naranjas sobre el vidrio de la zona de servicio en J. Se conserva la banda de la entrada exterior. |
 | [Cuarto video 6:23](https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s), [6:42](https://www.youtube.com/watch?v=eQDEis3RD5E&t=402s), [7:18](https://www.youtube.com/watch?v=eQDEis3RD5E&t=438s) | Bancas sin respaldo, losa con luz entre los apoyos, faroles y setos podados. Cruce con el corpus y los panoramas registrados en el [atlas](../docs/revision-2500/azcapotzalco.md). |
+
+## Tercera revisión con las cuatro pistas de imagen
+
+El 29 de diciembre de 2026 se analizaron archivos temporales de 1920 × 1080 sin audio. La [metodología](METODOLOGIA_MEJORA_IA.md) distingue la lectura automática de cada cuadro de la inspección visual de los representantes y de otras secuencias ampliadas. Los números de cuadro empiezan en cero. Las referencias de tiempo son del video fuente, no del reloj de la maqueta.
+
+| Video | Duración | Cuadros/s | Leídos / previstos | Cambios candidatos | Muestras vistas | SHA-256 de la pista |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [RV](https://www.youtube.com/watch?v=rU-4eFuBX2g) | 11:45.405 | 60000/1001 | 42 282 / 42 282 | 0 | 118 | `e1c4b54dd258acf2365a18816d03fd474196ae41b3f052f1fa1826a774ec57a4` |
+| [Así es la UAM Azcapotzalco](https://www.youtube.com/watch?v=LetAjZQyGjs) | 16:23.167 | 30 | 29 495 / 29 495 | 155 | 251 | `94a35b3df509c8d8a6c191ba70781892293c86cca527606a9501f3e7acd94cf5` |
+| [Tercer video](https://www.youtube.com/watch?v=TfcZUu2xgD8) | 12:23.783 | 60 | 44 627 / 44 627 | 135 | 206 | `87f63dfa393a2125ec62d77e1e3a7254e000a8bfba61b229903bdc178f070b73` |
+| [Casa Abierta al Tiempo](https://www.youtube.com/watch?v=eQDEis3RD5E) | 9:08.300 | 30 | 16 449 / 16 449 | 100 | 171 | `4f6b235b27c275b26768023ffbd1e41245592529b8c3d2c0b2989d79fb89e3b5` |
+
+Se procesaron los 132 853 cuadros de 49 min 40,65 s. Las marcas de presentación coincidieron con la frecuencia declarada con menos de 0,001 ms de desfase en los registros. Se inspeccionaron visualmente las 746 muestras de 26 láminas y se ampliaron secuencias puntuales. El umbral de cambio es una ayuda para seleccionar cuadros. En RV no se superó y se recorrió todo el video en intervalos de seis segundos. Se excluyeron las escenas fuera de la Unidad. Los archivos, las láminas y los registros temporales se retiraron de Descargas. Este repositorio conserva el [verificador local](validacion/revisar_fotogramas.py) y las decisiones.
+
+### Cómo se identificaron los cambios
+
+| Lugar | Evidencia y decisión |
+| --- | --- |
+| C | [RV 2:30](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=150s) y [2:47](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=167s). Se añadieron pasamanos granate, contrahuellas de loseta, macetas, directorio esquemático y continuidad de la galería. [Casa Abierta al Tiempo 6:42](https://www.youtube.com/watch?v=eQDEis3RD5E&t=402s) sitúa la letra roja sobre la fachada hacia la plaza. |
+| G y E | [4:53 del tercer video](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=293s) muestra la g roja junto a una bajante. En RV la galería de G con instalaciones vistas a [4:39](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=279s) es anterior a la [puerta E-112](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=311s). La [señal de E](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=314s) y la de [H en el primer piso](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=324s) corrigen el origen del puente. La parada 8 usa el plafón liso del puente y conserva los identificadores históricos `interior-refuerzos-g` y `puenteG` para mantener enlaces y compatibilidad. |
+| I | [0:30](https://www.youtube.com/watch?v=LetAjZQyGjs&t=30s) y [8:36](https://www.youtube.com/watch?v=LetAjZQyGjs&t=516s) muestran testeros opuestos, medallón, libreros y mobiliario. El color y la composición son interpretaciones geométricas originales. El péndulo del vestíbulo se ve en otra zona. |
+| J | [9:50](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=590s) y [9:59](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=599s) muestran mesas con pies en cruz y sillas invertidas de asiento naranja y respaldo doble. El recorrido conserva esa escena de la visita. En el corte del editor, las sillas quedan en el piso. La cámara gira desde el pasillo rojo hacia la [barra fría de 10:31–10:45](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=631s), con paneles ocres, monitores y lámparas. La relación con la fila de servicio es aproximada. |
+| L | [9:40](https://www.youtube.com/watch?v=LetAjZQyGjs&t=580s) y [9:58](https://www.youtube.com/watch?v=LetAjZQyGjs&t=598s) muestran los tramos de escalera, la baranda y la barra con bancos. [RV 10:42](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=642s) aclara el paso entre casilleros. La cámara lo atraviesa visualmente y gira al patio. |
+| W | [RV 11:03](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=663s) y [13:58 del segundo video](https://www.youtube.com/watch?v=LetAjZQyGjs&t=838s) permiten reconocer el atrio por la escalera, la puerta de dos hojas, la maceta y las papeleras. Los fondos de C, E–H, J y W completan la perspectiva de la cámara. Sus dimensiones no sirven para medir el predio. |
+| K, M y Plaza Roja | [1:33](https://www.youtube.com/watch?v=eQDEis3RD5E&t=93s) y [1:48](https://www.youtube.com/watch?v=eQDEis3RD5E&t=108s) muestran la cartelera de K. [6:05](https://www.youtube.com/watch?v=eQDEis3RD5E&t=365s) muestra bancas, faroles y papeleras junto al andador. El [gimnasio exterior de M a 10:43](https://www.youtube.com/watch?v=LetAjZQyGjs&t=643s) tiene tubos rojos y asientos oscuros. |
 
 ## Cómo editar y comprobar el recorrido
 
@@ -56,4 +81,4 @@ Para ajustar una toma interior edita `tomasInteriores` y ejecuta `node campus/bu
 
 ## Pendientes para una revisión más detallada
 
-Quedan pendientes el cotejo exhaustivo de los cuatro archivos de video, las dimensiones reales de los cortes y la posición del bebedero que aparece en el [pasillo a 11:08](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=668s). No se asigna a un edificio sin una referencia fija. En visitas de campo, registrar puerta, planta, dirección y distancia. No usar estas cámaras para deducir itinerarios interiores accesibles.
+Quedan pendientes la inspección visual individual de los cuadros no seleccionados, las dimensiones reales de los cortes y la posición del bebedero que aparece en el [pasillo a 11:08](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=668s). Los cortes entre el comedor, el bebedero y un centro comercial impiden localizarlo con certeza. En visitas de campo, registrar puerta, planta, dirección y distancia. No usar estas cámaras para deducir itinerarios interiores accesibles.

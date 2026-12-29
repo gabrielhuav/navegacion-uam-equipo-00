@@ -1906,7 +1906,7 @@ const interiores={
  biblioteca:{crear:crearInteriorBiblioteca,titulo:'I · Sala de lectura',nota:'Corte esquemático de la sala de doble altura. Ubicaciones interiores aproximadas.'},
  cafeteria:{crear:crearInteriorCafeteria,titulo:'J · Comedor',nota:'Corte esquemático basado en la remodelación de 2009, las fotos comunitarias de 2017 y el video de 2026. Distribución aproximada.'},
  redes:{crear:crearInteriorG302,titulo:'G302-A · Aula de Redes',nota:'Piso 3. Corte esquemático basado en el recorrido de Electrónica y las fotografías del aula.'},
- puenteG:{crear:crearInteriorPuenteG,titulo:'G · Paso alto hacia H',nota:'Corte de reconocimiento del pasillo y de su enlace abierto según el recorrido de 360°.'},
+ puenteG:{crear:crearInteriorPuenteG,titulo:'E · Puente hacia H',nota:'Paso del primer piso desde E hacia H, identificado por la puerta E-112 y los letreros de ambos extremos.'},
  cyad:{crear:crearInteriorL,titulo:'L · Vestíbulo de CyAD',nota:'Corte esquemático según fotos comunitarias y el recorrido de 360°.'},
  atrioW:{crear:crearInteriorW,titulo:'W · Atrio',nota:'Corte esquemático del atrio, las galerías y el muro de vidrio con su pila. Para ver la escalera del pórtico, elige W en Recorrido virtual.'},
  gimnasioR:{crear:crearInteriorR,titulo:'R · Gimnasio de duela',nota:'Corte esquemático de la cancha cubierta y las gradas laterales.'},

@@ -4,16 +4,21 @@
 
 ## Exteriores del recorrido virtual
 
-El [guion del recorrido](../../campus/recorrido-azc.json) dura 3 min 40 s. Alterna 18 vistas del campus y seis interiores. El atlas mide el GLB exterior de cada unidad. Los cortes de C, G, I, J, L y W se cargan desde `interiores-azc.glb` y quedan fuera del conteo de las 500 zonas.
+El [guion del recorrido](../../campus/recorrido-azc.json) dura 3 min 40 s. Alterna 18 vistas del campus y seis interiores. El atlas mide el GLB exterior de cada unidad. El archivo `interiores-azc.glb` contiene el puente de E hacia H y los cortes de C, I, J, L y W. Estas escenas quedan fuera del conteo de las 500 zonas.
 
-Frente a `5916347`, el [detalle exterior](../../campus/detalles-recorrido-azc.js) cambia **22 zonas** en ambas variantes. El GLB sin marca pasa de 637 676 a 645 716 triángulos y el marcado de 637 742 a 645 782. El grupo `Detalles_recorrido_exteriores_AZC` añade 228 nodos y 8 040 triángulos. El dibujado del plano y el muestreo de suelo omiten este grupo. Los dos PNG son idénticos byte por byte a sus referencias. Se conservan la georreferencia, los datos editables, los 133 nodos de ruta, los 140 tramos y los 113 destinos.
+La segunda revisión de exteriores cambia **10 zonas** frente a `e1031cf`. Los paños y el rótulo de C ocupan seis zonas. La letra y la bajante de G se ubican en otra, el mobiliario de la plaza en una más y la cartelera de K en dos. Se añadieron 90 nodos y 5 768 triángulos en cada GLB. Los [aparatos de M](index.html#AZC-422) mantienen su geometría. En [10:43–10:48](https://www.youtube.com/watch?v=LetAjZQyGjs&t=643s) se aprecian tubos rojos y asientos oscuros. Se ajustaron los materiales de 27 tubos y aros y seis asientos y pedales en [el gimnasio exterior](../../campus/recintos-deportivos.js).
+
+Desde `5916347`, las dos revisiones del [detalle exterior](../../campus/detalles-recorrido-azc.js) abarcan **29 zonas distintas**. El GLB sin marca pasa de 637 676 a 651 484 triángulos y el marcado de 637 742 a 651 550. El grupo `Detalles_recorrido_exteriores_AZC` reúne 318 nodos y 13 808 triángulos. El dibujo del plano y el muestreo de suelo omiten este grupo. Se conservaron ambos PNG canónicos byte por byte, la georreferencia, los datos editables, los 133 nodos de ruta, los 140 tramos y los 113 destinos.
 
 | Parada | Zonas de Azcapotzalco | Referencia y decisión |
 |---|---|---|
-| 6 · Plaza Roja | [201](index.html#AZC-201) | En [6:23](https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s) se ve una losa angosta sin respaldo que sobresale de dos apoyos cortos. SV014 y SV708 muestran bancas rectas al borde del jardín. Se colocaron dos por lado del paso n72–n71 entre las islas centrales, con un claro hacia Primavera. Se omite cada módulo si una edición de la red invade su reserva de 3,20 m. |
+| 4 · Edificio C | 148, 189, 190, 193, [194](index.html#AZC-194) y 205 | En [6:41–6:43](https://www.youtube.com/watch?v=eQDEis3RD5E&t=401s) la letra roja sobresale del paño claro bajo la última abertura horizontal hacia F. Se estimó la modulación a partir de la altura entre pisos. |
+| 6 · Plaza Roja | [201](index.html#AZC-201) | En [6:05–6:13](https://www.youtube.com/watch?v=eQDEis3RD5E&t=365s) y [6:23](https://www.youtube.com/watch?v=eQDEis3RD5E&t=383s) se distinguen losas largas sobre tierra, el borde de concreto, faroles de globo y papeleras. Las vistas SV014 y SV708 ayudan a ubicar las bancas. Dos módulos contiguos por lado siguen el paso n72–n71. Se omite cada elemento si la red invade su reserva de 3,20 m. |
 | Bordes de Plaza Roja, hacia E y F | 189, [195](index.html#AZC-195), 197, 205, 211, 213 y 224 | [Setos y papeleras en 7:03–7:18](https://www.youtube.com/watch?v=eQDEis3RD5E&t=423s), corpus 0025 y vistas SV015, SV706 y SV707. El follaje sigue los claros de los setos existentes. Para ver la poda de cerca, gira la cámara manual hacia las galerías. |
+| 7 · Edificio G | [177](index.html#AZC-177) | En [4:47–4:56](https://www.youtube.com/watch?v=TfcZUu2xgD8&t=287s) se ve la g minúscula con una bajante clara a su derecha. Para verla en la maqueta, gira hacia el extremo de la fachada que se une con E, del lado de Plaza Roja. |
 | 11 · COSEI | 233, 234, [316](index.html#AZC-316), 317, 318, 319, 324 y 325 | El [desnivel en 6:51](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=411s) y las fotos 0018, 0020 y 0157 orientan los cantos claros y la sombra bajo cada uno de los seis escalones del modelo. Las bandas de loseta ocre dejan libres los canales longitudinales de la terraza. |
 | 12 · Biblioteca I | 245 y [328](index.html#AZC-328) | [Frente de la plaza en 2:44](https://www.youtube.com/watch?v=eQDEis3RD5E&t=164s) y fotos 0018, 0020 y 0141. Las cortinas grises y los avisos sin texto ocupan los registros inferiores del ventanal. Se conservaron los perfiles y las dos hojas del acceso. |
+| 17 · Jardín entre J y K | [279](index.html#AZC-279) y 281 | En [1:33](https://www.youtube.com/watch?v=eQDEis3RD5E&t=93s) y [1:48](https://www.youtube.com/watch?v=eQDEis3RD5E&t=108s) se observa por ambos lados la galería de K frente a las yucas. A nivel peatonal se aprecia el despiece del muro blanco con la cartelera y los avisos sin texto. |
 | 23 · Fútbol 7 | 493, 494, 495 y [496](index.html#AZC-496) | [Grada y malla en 11:28–11:44](https://www.youtube.com/watch?v=LetAjZQyGjs&t=688s) y fotos 0072 y 0073. La malla baja de rombos lleva postes y soleras sobre el murete blanco. Las zancas y los puntales sostienen los asientos a ambos lados de la escalera. |
 
 **Prueba en la maqueta.** En cada GLB se comprobaron 11 posiciones por toma exterior. Ninguno de los 198 rayos centrales encontró un objeto físico a menos de 5 m, excluidos los paneles gráficos de la marca. En ambas variantes, las bancas, los setos y los demás obstáculos nuevos dejaron libre una franja de 1,80 m sobre la red a alturas de 0,60, 0,80, 1, 1,80 y 2,20 m. La prueba excluye el acabado del piso y los cantos de la propia escalera.
@@ -106,9 +111,12 @@ Con el umbral del atlas de 12 niveles por canal quedan **1 632 píxeles sin marc
 | Primeras cinco revisiones del 29 de diciembre, `8738e3d` frente a `aa60650` | 81 | 95 | 96 |
 | Jardín de D y detalles del recorrido, `ad97bff` frente a `d92852d` | 7 | 19 | 19 |
 | Primeras seis revisiones del 29 de diciembre, `ad97bff` frente a `aa60650` | 82 | 103 | 104 |
-| Exteriores del recorrido de 24 paradas frente a `5916347` | 0 | 22 | 22 |
-| Las siete revisiones del 29 de diciembre frente a `aa60650` | 82 | 121 | 122 |
-| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 160 | 181 | 196 |
+| Primera revisión del recorrido, `e1031cf` frente a `5916347` | 0 | 22 | 22 |
+| Segunda revisión del recorrido frente a `e1031cf` | 0 | 10 | 10 |
+| Ambas revisiones del recorrido frente a `5916347` | 0 | 29 | 29 |
+| Primeras siete revisiones del 29 de diciembre, `e1031cf` frente a `aa60650` | 82 | 121 | 122 |
+| Las ocho revisiones del 29 de diciembre frente a `aa60650` | 82 | 127 | 128 |
+| Acumulado del [atlas de las cinco unidades](README.md#resultados) para AZC frente a `49b030d` | 160 | 185 | 200 |
 
 El recuento usa el PNG y el GLB sin marca. [modelo.py](modelo.py) compara los centros de los triángulos por zona, redondeados al centímetro de maqueta. Una misma zona puede cambiar en varias revisiones. No sumes las filas. Los resultados de Street View y del [cotejo satelital](maps-azc.md) tienen registros propios. Las imágenes históricas orientan el diseño. Quedan por comprobar la continuidad de los cruces, los desniveles y el mobiliario actual en campo.
 
@@ -221,7 +229,7 @@ python -B docs/revision-2500/auditar.py
 python -B docs/revision-2500/azc/streetview.py
 ```
 
-Para reproducir **las siete revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código. Se obtienen 83 zonas con algún píxel distinto, 82 al umbral, 121 con cambio de geometría y 122 en la unión. Para aislar los exteriores de esta revisión, cambia `modelo.BASE` a `"5916347"` y comprueba que el resultado sea 0, 0, 22 y 22. Con los recursos de `ad97bff` y base `"d92852d"` se obtienen 7, 7, 19 y 19. Con los recursos de `8738e3d` y base `"b6c6c06"`, el cambio del alcorque de H da 0, 0, 1 y 1.
+Para reproducir **las ocho revisiones del 29 de diciembre** desde la raíz, ejecuta el siguiente código. Se obtienen 83 zonas con algún píxel distinto, 82 al umbral, 127 con cambio de geometría y 128 en la unión. Para aislar la segunda revisión del recorrido, cambia `modelo.BASE` a `"e1031cf"` y comprueba que el resultado sea 0, 0, 10 y 10. Con `"5916347"` se obtienen 0, 0, 29 y 29. Con los recursos de `ad97bff` y base `"d92852d"` se obtienen 7, 7, 19 y 19. Con los recursos de `8738e3d` y base `"b6c6c06"`, el cambio del alcorque de H da 0, 0, 1 y 1.
 
 ```python
 import sys

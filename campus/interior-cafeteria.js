@@ -32,13 +32,13 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
     return mesh(name, tube, color, x, y, z, radius, height, radius);
   }
 
-  // TfcZUu2xgD8, 9:53–10:09. Mantener la distribución aproximada de la
-  // remodelación y actualizar los acabados visibles del recorrido de 2026.
-  const terracotta = '#a5503e', ochre = '#cc9d55', blueGrey = '#77858f', concrete = '#c3b9a7';
-  const aluminum = '#a1a7a3', dark = '#303332', orange = '#c65b32';
-  box('Piso del comedor', ochre, 0, -.16, 0, 17.4, .32, 13.6);
+  // TfcZUu2xgD8, 9:50–10:12. Se conserva el corte de la remodelación.
+  // Las sillas recogidas corresponden al momento de la visita.
+  const terracotta = '#ae4941', ochre = '#db9e56', blueGrey = '#808b93', concrete = '#c3b9a7';
+  const aluminum = '#a1a7a3', dark = '#252226', orange = '#ed6219';
+  box('Piso del comedor', terracotta, 0, -.16, 0, 17.4, .32, 13.6);
   // Dos áreas gris azul con pasillo rojo y banda ocre junto a las columnas.
-  box('Piso terracota del pasillo central', '#b14e37', -2.275, .009, .7, .89, .018, 9.31);
+  box('Piso terracota del pasillo central', '#b4453c', -2.275, .009, .7, .89, .018, 9.31);
   for (const x of [-5.35, .8]) {
     box('Paño gris azul del comedor', blueGrey, x, .009, .7, 4.7, .018, 8.75);
     for (const side of [-1, 1]) {
@@ -60,9 +60,13 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
     box('Columna de sección cuadrada', '#eae6da', x, 1.76, z, .4, 3.52, .46);
     box('Zócalo claro de columna', '#ddd1b7', x, .075, z, .46, .15, .52);
     if (Math.abs(x) < 4) {
-      box('Banda ocre al pie de columna', ochre, x, .022, z, .91, .008, .93);
+      box('Banda ocre al pie de columna', ochre, x, .022, z, 1.28, .008, 1.42);
       box('Placa verde en columna', '#307b54', x, 2.13, z + .24, .251, .18, .016);
       box('Filete de la placa sin indicaciones de ruta', '#e8ede0', x, 2.14, z + .251, .138, .027, .008);
+      if (z > 0) {
+        box('Placa granate sobre la banda verde', '#8c2927', x, 2.43, z + .24, .16, .21, .016);
+        box('Diagonal blanca sobre placa', '#f3ece7', x, 2.43, z + .251, .015, .174, .007).rotation.z = -.62;
+      }
     }
   }
 
@@ -73,10 +77,10 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
     const x = (i + .5 - bays / 2) * bayWidth;
     const door = i === 5 || i === 6;
     box(door ? 'Hoja acristalada del cancel interior' : 'Paño acristalado', '#aec3b9', x, 1.46, glazingZ, bayWidth - .075, 2.65, .045, .19);
-    for (const y of [1.25, 1.43]) {
+    for (const y of [.99, 1.47]) {
       box('Franja naranja del cancel', orange, x, y, glazingZ + .031, bayWidth - .075, .111, .016);
     }
-    box('Travesaño inferior del cancel', aluminum, x, 1.06, glazingZ, bayWidth - .045, .045, .09);
+    box('Travesaño inferior del cancel', aluminum, x, .67, glazingZ, bayWidth - .045, .045, .09);
     box('Travesaño alto del cancel', aluminum, x, 2.23, glazingZ, bayWidth - .045, .045, .09);
     box('Montante del cancel', aluminum, x - bayWidth / 2, 1.46, glazingZ, .06, 2.75, .09);
     if (door) {
@@ -95,14 +99,28 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
   box('Montante extremo del cancel', aluminum, bays * bayWidth / 2, 1.46, glazingZ, .06, 2.75, .09);
   box('Cabezal del cancel', aluminum, 0, 2.83, glazingZ, 17.1, .09, .12);
   box('Umbral del cancel', '#81786b', 0, .032, glazingZ, 17.1, .064, .115);
-  // En la planta y las vistas de Bertely (piso-011 y comedores-01) el
-  // cancel tiene otra crujía tras él. Sugerir profundidad con paños opacos,
-  // sin deducir otra salida ni sustituir la franja naranja del primer plano.
+  // 9:56.88, jardín y troncos tras el cristal. El fondo de este corte
+  // sólo sirve para ver la profundidad y no localiza árboles del plano.
   for (let i = 0; i < bays; i++) {
     const x = (i + .5 - bays / 2) * bayWidth;
-    box('Paño de fondo tras el cancel', i % 3 ? '#acbab3' : '#b6c5bc', x, 1.63, -6.61,
+    box('Paño de fondo tras el cancel', i % 3 ? '#65746b' : '#839187', x, 1.63, -6.61,
       bayWidth - .053, 2.17, .035);
     box('Perfil de fondo', '#ded9cd', x, 2.27, -6.58, bayWidth - .053, .045, .034);
+    box('Montante del ventanal posterior', '#ded9cd', x - bayWidth / 2, 1.64, -6.57, .065, 2.23, .043);
+  }
+  const foliage = new THREE.DodecahedronGeometry(1);
+  for (const [x, lean] of [[-6.4,-.2],[-2.67,.14],[1.98,-.16],[5.6,.18]]) {
+    cylinder('Tronco tras el ventanal', '#62504a', x, 1.46, -5.95, .122, 2.98).rotation.z = lean;
+    for (const side of [-1,1]) {
+      mesh('Follaje tras el ventanal', foliage, side < 0 ? '#60824b' : '#849e61',
+        x + side * .52 - lean, 2.72 + side * .18, -5.94, 1.15, .74, .56);
+    }
+  }
+  for (const x of [-7.1, -4.4, 3.8, 6.4]) {
+    box('Jardinera al otro lado del vidrio', '#a38772', x, .29, -5.82, 2.46, .55, .72);
+    for (let k = -2; k <= 2; k++) {
+      mesh('Seto tras el vidrio', foliage, k%2 ? '#507543' : '#61864a', x + k*.49, .7, -5.82, .47, .36, .38);
+    }
   }
 
   // Solo se cubre el fondo del corte para poder ver el comedor desde la cámara existente.
@@ -186,30 +204,39 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
   }
 
   const chairs = new Map();
-  function chairPart(name, color, x, y, z, w, h, d) {
+  function chairPart(name, color, x, y, z, w, h, d, giro = 0) {
     if (!chairs.has(name)) chairs.set(name, {color, matrices: []});
-    const matrix = new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
+    const matrix = new THREE.Matrix4().makeRotationY(giro).scale(new THREE.Vector3(w, h, d)).setPosition(x, y, z);
     chairs.get(name).matrices.push(matrix);
   }
   for (const x of [-6.45, -4.28, -.34, 1.87]) for (const z of [-2.35, .75, 3.97]) {
-    box('Tablero claro de mesa', '#e4e0d4', x, .79, z, 1.65, .054, .9);
-    box('Canto oscuro de mesa', dark, x, .752, z, 1.64, .04, .895);
-    for (const dx of [-.72, .72]) for (const dz of [-.36, .36]) {
-      box('Pata de mesa', dark, x + dx, .367, z + dz, .045, .734, .045);
-    }
-    for (const side of [-1, 1]) for (const dx of [-.43, .43]) {
-      const seatX = x + dx;
-      const seatZ = z + side * .71;
-      chairPart('Bastidor de silla', dark, seatX, .413, seatZ, .415, .055, .4);
-      chairPart('Asiento oscuro de silla', '#382f2c', seatX, .454, seatZ, .4, .042, .39);
-      for (const leg of [-1, 1]) {
-        chairPart('Pata delantera de silla', dark, seatX + leg * .18, .205, seatZ - side * .168, .039, .41, .039);
-        chairPart('Pata y montante trasero de silla', dark, seatX + leg * .18, .43, seatZ + side * .169, .039, .86, .039);
+    // 9:59.80. Dos mesas contiguas de pedestal con pies en cruz, asiento
+    // naranja, base oscura y doble arco abierto en lugar de tablero trasero.
+    for (const dx of [-.415, .415]) {
+      const sx = x + dx;
+      box('Tablero claro de mesa', '#e4e0d4', sx, .797, z, .818, .04, .9);
+      box('Canto oscuro de mesa', dark, sx, .764, z, .825, .038, .905);
+      cylinder('Pedestal de mesa', dark, sx, .409, z, .048, .68);
+      for (const giro of [-.7854, .7854]) {
+        box('Pie de mesa en cruz', dark, sx, .048, z, .68, .06, .057).rotation.y = giro;
       }
-      for (const y of [.62, .832]) {
-        chairPart('Travesaño abierto del respaldo', dark, seatX, y, seatZ + side * .17, .36, .047, .047);
+      for (const side of [-1, 1]) {
+        const raised = recorrido;
+        const y = v => raised ? .817 + (.475 - v) : .018 + v;
+        const sz = z + side * (raised ? .256 : .702);
+        chairPart('Bastidor de silla', dark, sx, y(.41), sz, .415, .054, .40);
+        chairPart('Asiento naranja de silla', '#d85727', sx, y(.456), sz, .41, .038, .39);
+        for (const leg of [-1, 1]) {
+          chairPart('Pata delantera de silla', dark, sx + leg * .18, y(.20), sz - side * .168, .028, .4, .028);
+          chairPart('Pata trasera de silla', dark, sx + leg * .18, y(.21), sz + side * .168, .028, .42, .028);
+          chairPart('Codo del respaldo', dark, sx + leg * .18, y(.41), sz + side * .21, .028, .028, .12);
+          chairPart('Montante del respaldo', dark, sx + leg * .18, y(.635), sz + side * .255, .028, .47, .028);
+        }
+        for (const h of [.727, .83]) for (const k of [-1, 0, 1]) {
+          chairPart('Listón curvo de respaldo', dark, sx + .12*k, y(h), sz + side*(k ? .278 : .302),
+            k ? .135 : .124, .057, .018, k*side*.38);
+        }
       }
-      chairPart('Respaldo naranja de silla', '#d26b2f', seatX, .725, seatZ + side * .17, .325, .167, .045);
     }
   }
 
@@ -228,15 +255,67 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
   box('Base del mostrador', '#8e928d', counterX, .52, -.48, 1.55, 1.04, 9.1);
   box('Mostrador de acero inoxidable', '#bbc0bc', counterX, 1.08, -.48, 1.73, .13, 9.25);
   box('Zócalo oscuro del mostrador', dark, 6.43, .08, -.48, .054, .16, 9.04);
-  for (const z of [-4.22, -2.68, -1.14, .4, 1.94, 3.48]) {
-    box('Paño de acero del mostrador', '#a5aca7', 6.43, .59, z, .044, .86, 1.48);
+  // 10:31.63–10:45.27. El frente de la barra fría tiene paños de dos
+  // colores. Se interpreta como el extremo del mostrador del corte de J.
+  for (const z of [-4.2, -2.72]) {
+    box('Paño de acero del mostrador', '#a5aca7', 6.43, .59, z, .044, .86, 1.45);
   }
-  for (const z of [-3.42, -.52, 2.38]) {
-    box('Protección acristalada de servicio', '#aec5b9', 6.73, 1.44, z, .036, .53, 2.76, .24);
-    box('Perfil superior de la protección', aluminum, 6.73, 1.72, z, .044, .043, 2.83);
-    box('Soporte de la protección', aluminum, 6.73, 1.43, z - 1.41, .06, .56, .053);
+  for (let i = 0; i < 8; i++) {
+    const z = -1.568 + .75*i;
+    box('Panel inferior naranja de la barra fría', '#ce723c', 6.43, .40, z, .045, .47, .742);
+    box('Panel superior amarillo de la barra fría', '#e0b13f', 6.43, .825, z, .045, .37, .742);
   }
-  box('Soporte final de la protección', aluminum, 6.73, 1.43, 3.79, .06, .56, .053);
+  box('Remate de barra fría', '#ceb661', 6.36, 1.086, 1.05, .045, .101, 6);
+  for (const z of [-1.44, 2.88]) {
+    cylinder('Soporte del monitor', dark, 6.38, 3.38, z, .029, .89);
+    box('Monitor suspendido', '#2a2b2e', 6.38, 2.66, z, .084, .59, 1.014);
+    box('Pantalla apagada', '#141b20', 6.331, 2.66, z, .018, .53, .954);
+  }
+  const shade = new THREE.CylinderGeometry(.038, .10, .34, 10);
+  for (const z of [-.30, .69, 1.68]) {
+    cylinder('Cable de lámpara de barra', dark, 6.62, 3.27, z, .011, 1.12);
+    mesh('Pantalla ámbar', shade, '#c68328', 6.62, 2.54, z, 1, 1, 1);
+    cylinder('Difusor de lámpara de barra', '#ffedbc', 6.62, 2.366, z, .092, .014);
+  }
+  for (const z of [-.78, 1.84]) {
+    box('Base de equipo en barra', '#3f4140', 7.06, 1.235, z, .25, .18, .262);
+    cylinder('Vaso de licuadora', '#b7c7bd', 7.06, 1.47, z, .096, .30);
+    cylinder('Tapa de licuadora', dark, 7.06, 1.635, z, .106, .038);
+  }
+  for (const z of [-.42,-.29,-.16,-.03]) {
+    cylinder('Botella en barra fría', '#ded6bc', 6.97, 1.244, z, .047, .197);
+    cylinder('Dosificador de botella', '#d8c4a8', 6.97, 1.371, z, .022, .063);
+  }
+  box('Protección acristalada de servicio', '#aec5b9', 6.73, 1.44, -3.42, .036, .53, 2.76, .24);
+  box('Perfil superior de la protección', aluminum, 6.73, 1.72, -3.42, .044, .043, 2.83);
+  for (const z of [-4.83, -2.01]) {
+    box('Soporte de la protección', aluminum, 6.73, 1.43, z, .06, .56, .053);
+  }
+  if (recorrido) {
+    // El ventanal de la barra se ve al girar a la derecha. El cierre
+    // posterior es escenográfico y no prolonga la planta del comedor.
+    box('Fondo luminoso tras la barra', '#dce2d8', 10.28, 1.97, 0, .12, 4.04, 13.7);
+    box('Paño de cierre de la toma', '#e7e3d9', 5.71, 1.94, 6.71, 9.24, 3.9, .14);
+    box('Zócalo del cierre de la toma', '#c5bcaa', 5.71, .098, 6.63, 9.24, .194, .042);
+    box('Remate del techo de la toma', '#ebe7dc', 4.87, 3.91, 6.57, 7.55, .16, .27);
+    box('Zócalo claro bajo las ventanas de barra', concrete, 8.48, .39, 0, .144, .78, 13.54);
+    box('Dintel de la barra', '#d0caba', 8.48, 3.48, 0, .144, .89, 13.54);
+    box('Techo al fondo de la barra', '#ebe7dc', 9.45, 3.91, 0, 1.72, .16, 13.54);
+    for (let i = 0; i < 10; i++) {
+      const z = -6.03 + 1.34*i;
+      box('Perfil del ventanal lateral', aluminum, 8.48, 1.92, z - .67, .082, 2.44, .052);
+      box('Cristal lateral', '#c1dbdd', 8.48, 1.91, z, .032, 2.26, 1.29, .16);
+      box('Franja naranja del ventanal lateral', orange, 8.45, 1.46, z, .024, .109, 1.28);
+      box('Travesaño sobre el ventanal lateral', aluminum, 8.48, 2.62, z, .083, .05, 1.34);
+      mesh('Copa detrás de la barra', foliage, i%2 ? '#8aab71' : '#698c57',
+        9.57, 2.36 + (i%3)*.25, z, .58, 1.02, 1.16);
+      if (i%2) cylinder('Tronco detrás de la barra', '#766356', 9.5, 1.22, z, .12, 2.54).rotation.x = .18;
+    }
+    box('Piso al otro lado del cristal', '#99ac83', 9.45, -.07, 0, 1.88, .12, 13.54);
+    for (const z of [-2.1, 1.2, 4.5]) {
+      box('Perfil del plafón de barra', aluminum, 6.48, 3.48, z, 4.02, .076, .056);
+    }
+  }
   for (const z of [-4.6, -2.6, -.6, 1.4, 3.4]) {
     cylinder('Poste de la fila', aluminum, 4.38, .52, z, .043, 1.04);
     cylinder('Base del poste', aluminum, 4.38, .034, z, .112, .068);
