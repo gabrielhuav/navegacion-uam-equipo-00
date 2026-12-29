@@ -31,7 +31,7 @@ const formato = n => n.toLocaleString("es-MX", {maximumFractionDigits: 1});
 const nombrePaño = id => id.replace("parking_", "Paño ").replace("observado", "Suelo observado").replace("patio_norte", "Patio norte");
 const principales = {AZC:"AZC-439",CUA:"CUA-154",IZT:"IZT-244",LER:"LER-032",XOC:"XOC-318"};
 const info = {
-  AZC: ["De Puerta 7 a San Pablo · Puerta 2", "Sigue la calzada violeta en ambos sentidos. Revisa el paso junto a R y la continuidad frente a W, Hp y D. Los puntos marcan elementos de los cajones al ampliar."],
+  AZC: ["De Puerta 7 a San Pablo · Puerta 2", "Sigue la calzada violeta junto a la barda. El azul marca los cajones de W y el amarillo la guarnición de administrativos. Se puede cruzar a pie."],
   CUA: ["Canchas y escaleras", "Comprueba los bordes de las canchas y los descansos de escalera. El verde sintético del piso puede confundirse con vegetación."],
   IZT: ["Acceso de la caseta 4", "Revisa el espacio de paso en el acceso de Michoacán. Los autos del visor son ilustrativos y no indican ocupación."],
   LER: ["Cubiertas y andadores", "Revisa los cruces bajo cubierta y la separación entre autos y caminos. Las cubiertas no implican acceso público."],
@@ -49,14 +49,19 @@ function saltos() {
   $("saltos").replaceChildren();
   if (sede === "AZC") {
     enlace("Puerta 7", "AZC-439");
+    enlace("Cardio", "AZC-440");
     enlace("R", "AZC-385");
     enlace("Paso a R", "AZC-378");
-    enlace("W", "AZC-376");
+    enlace("Cajones de W", "AZC-376");
+    enlace("Administrativos", "AZC-295");
     enlace("Hp", "AZC-283");
     enlace("D", "AZC-043");
     enlace("San Pablo · Puerta 2", "AZC-006");
     enlace("Puerta 5 · Paño 4", "AZC-215");
     enlace("Motos", "AZC-023");
+    enlace("T", "AZC-339");
+    enlace("L", "AZC-346");
+    enlace("J", "AZC-325");
   } else {
     if (sede==="CUA") { enlace("Canchas", "CUA-154"); enlace("Descanso", "CUA-167"); }
     if (sede==="IZT") { enlace("Caseta 4", "IZT-244"); enlace("Vuelta", "IZT-246"); }
@@ -101,9 +106,12 @@ function dibujar() {
   if (plano && imagen.naturalWidth) {
     ctx.drawImage(imagen,0,0);
   } else {
-    for (const [id,polys] of Object.entries(unidad.superficies))
-      trazar(polys, id === "observado" ? "#f3dca2" : "#edbe6a", "#a78034", .65);
+    for (const [id,polys] of Object.entries(unidad.superficies)) {
+      if (sede === "AZC" && id === "parking_7") trazar(polys, "#a4cefa", "#235395", 1);
+      else trazar(polys, id === "observado" ? "#f3dca2" : "#edbe6a", "#a78034", .65);
+    }
     if (unidad.vialidad) trazar(unidad.vialidad.contornos, "#bca4eb", "#53317e", cerca ? 1.6 : 1);
+    if (unidad.vialidad?.guarnicion) trazar(unidad.vialidad.guarnicion, "#ffeb30", "#946100", .75);
     for (const polys of Object.values(unidad.edificios))
       trazar(polys, "#475867", "#ffffffc0", .8);
     if (cerca) {

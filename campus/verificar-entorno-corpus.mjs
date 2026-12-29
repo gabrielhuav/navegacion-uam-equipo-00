@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
 const root=new URL('../',import.meta.url);
 const original=JSON.parse(fs.readFileSync(new URL('campus/campus_editado.json',root),'utf8'));
-const net=JSON.parse(fs.readFileSync(new URL('campus/rutas.json',root),'utf8'));
+const redActual=JSON.parse(fs.readFileSync(new URL('campus/rutas.json',root),'utf8'));
 const source=fs.readFileSync(new URL('campus/detalles-entorno-corpus.js',root),'utf8').replace("from 'site-clearance'",'from '+JSON.stringify(new URL('campus/site-clearance.js',root).href));
 const {agregarEntornoCorpus}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 
@@ -37,14 +37,18 @@ function trianglesOverlap(a,b){
  }return true;
 }
 
-function run(yaw,offset,scaled=false){
+function run(yaw,offset,scaled=false,probarDesvio=false){
+ // En el trazado anterior n76–n77 pasaba por la banca. Recrear ese
+ // encuentro por separado para seguir comprobando la corrección mínima.
+ const net=structuredClone(redActual);
+ if(probarDesvio)net.nodos.find(n=>n.id==='n77').z=net.nodos.find(n=>n.id==='n76').z;
  const data=structuredClone(original),world=new THREE.Group();world.rotation.y=yaw;world.position.set(offset,0,-offset/2);if(scaled)world.scale.set(1.05,1,.92);
  const cube=new THREE.BoxGeometry(1,1,1),cache=new Map(),material=c=>{if(!cache.has(c))cache.set(c,new THREE.MeshStandardMaterial({color:c}));return cache.get(c);};
  function box(parent,name,x,y,z,w,h,d,c){const m=new THREE.Mesh(cube,material(c));m.name=name;m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;}
  const S=()=>data.metersPerPixel,X=x=>(x-895)*S(),Z=z=>(z-390)*S();
  for(const p of data.plazas){const r=p.rect;box(world,'Superficie',X((r[0]+r[2])/2),.23,Z((r[1]+r[3])/2),(r[2]-r[0])*S(),.25,(r[3]-r[1])*S(),p.name==='Plaza Roja'?'#b86d50':'#b87861');}
  for(const [x,z]of [[505,432],[585,432],[505,545],[585,545]])for(let i=0;i<2;i++)box(world,'Bote_doble_Plaza_Roja',X(x)+1.2+i*.5,.48,Z(z),.45,.72,.38,i?'#eceee9':'#b8292f');
- const pj=new THREE.Group();pj.name='Plazuela_bancas_curvas_J';pj.position.set(X(894),.18,Z(462));world.add(pj);
+ const pj=new THREE.Group();pj.name='Plazuela_bancas_curvas_J';pj.position.set(X(data.cosei.caracol[0]),.18,Z(data.cosei.caracol[1]));world.add(pj);
  const floor=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,.12,36),material('#b4b6ae'));floor.position.y=.06;pj.add(floor);
  const garden=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.18,24),material('#567449'));garden.position.y=.12;pj.add(garden);
  for(const [start,end]of[[.25,2.6],[3.4,5.8]]){const s=new THREE.Shape();s.absarc(0,0,4.8,start,end,false);s.absarc(0,0,4.2,end,start,true);s.closePath();const b=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.52,bevelEnabled:false,curveSegments:28}),material('#c4c5bd'));b.name='Banca_curva_plazuela_J';b.rotation.x=-Math.PI/2;b.position.y=.58;pj.add(b);}
@@ -52,7 +56,7 @@ function run(yaw,offset,scaled=false){
  world.updateMatrixWorld(true);
  const benches=pj.children.filter(n=>n.name==='Banca_curva_plazuela_J'),prior=benches.map(n=>({x:n.position.x,z:n.position.z,scale:n.scale.toArray(),rotation:n.quaternion.toArray(),geometry:n.geometry}));
  const report=agregarEntornoCorpus({THREE,data,world,box,material,X,Z,S,net});
- assert.equal(report.botesCompletados,8);assert.equal(report.bancasApoyadas,2);assert.equal(report.bancasReubicadas,1);assert.equal(report.bancasSinResolver,0);assert.ok(report.postesJardin>0);assert.ok(report.cordonesJardin>0);assert.ok(report.drenajes===1);assert.equal(report.mesasPlazaRoja,1);assert.ok(report.panosPavimento>0);
+ assert.equal(report.botesCompletados,8);assert.equal(report.bancasApoyadas,2);assert.equal(report.bancasReubicadas,probarDesvio?1:0);assert.equal(report.bancasSinResolver,0);assert.ok(report.postesJardin>0);assert.ok(report.cordonesJardin>0);assert.ok(report.drenajes===1);assert.equal(report.mesasPlazaRoja,1);assert.ok(report.panosPavimento>0);
  for(const [i,b]of benches.entries()){
   const correction=b.userData.corpusRouteAdjustment;
   assert.equal(b.position.y,.12);assert.equal(b.position.x,prior[i].x+(correction?.dx||0));assert.equal(b.position.z,prior[i].z+(correction?.dz||0));
@@ -79,6 +83,10 @@ function run(yaw,offset,scaled=false){
  for(const m of all.filter(n=>n.userData.corpusEnvironment))assert.equal(m.userData.groundSurface,!m.userData.pedestrianObstacle,'Clasificar suelo y mueble por separado');
  const routeAudit=independentRoutes(world,net);assert.equal(routeAudit.newCollisions.length,0,JSON.stringify(routeAudit.newCollisions));assert.equal(routeAudit.preservedFootprintCollisions.length,0);
  assert.equal(independentRoutes(world,net,.92).newCollisions.length,0,'Margen adicional de .02');
+ if(!probarDesvio){
+  assert.ok(benches.every(b=>!b.userData.corpusRouteAdjustment && b.userData.existingFootprintPreserved));
+  return {...report,routeAudit};
+ }
  const adjusted=benches.find(b=>b.userData.corpusRouteAdjustment),adjustedTriangles=projectedTriangles(world,adjusted),adjustedBox=new THREE.Box3().setFromObject(adjusted);
  for(const other of all){
   if(other===adjusted||!other.userData.pedestrianObstacle)continue;
@@ -90,4 +98,11 @@ function run(yaw,offset,scaled=false){
  assert.ok(independentRoutes(world,net,.92).newCollisions.some(v=>v.name==='Banca_curva_plazuela_J'),'Un paso menos no satisface el margen');
  adjusted.position.z+=.01;world.updateWorldMatrix(true,true);return {...report,routeAudit};
 }
-const results=[run(0,0),run(.32,18),run(-.27,-11,true)];for(const result of results.slice(1))assert.deepEqual(result,results[0]);console.log(JSON.stringify({pass:true,results},null,2));
+function verificarTransformaciones(probarDesvio){
+ const casos=[[0,0,false],[.32,18,false],[-.27,-11,true]];
+ const resultados=casos.map(args=>run(...args,probarDesvio));
+ for(const caso of resultados.slice(1))assert.deepEqual(caso,resultados[0]);
+ return resultados;
+}
+const results=verificarTransformaciones(false),desvio=verificarTransformaciones(true);
+console.log(JSON.stringify({pass:true,results,desvio},null,2));

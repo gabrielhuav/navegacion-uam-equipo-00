@@ -3,7 +3,7 @@
   "unidades": {
     "AZC": {
       "unidad": "Azcapotzalco",
-      "zonas_con_observaciones": 31,
+      "zonas_con_observaciones": 28,
       "zonas_autos_visor": 0,
       "zonas": 500,
       "ancho": 1560,
@@ -13,7 +13,7 @@
       "destinos": 113,
       "tramos": 140,
       "nodos": 133,
-      "longitud_m": 4450.15,
+      "longitud_m": 4467.6,
       "superficies_m2_modelo": {
         "parking_0": 7424.23,
         "parking_1": 9883.51,
@@ -21,32 +21,33 @@
         "parking_3": 5949.4,
         "parking_4": 3345.8,
         "parking_5": 228.94,
-        "parking_6": 1774.36
+        "parking_6": 1774.36,
+        "parking_7": 750.79
       },
-      "zonas_con_firme": 163,
+      "zonas_con_firme": 169,
       "zonas_con_ruta": 205,
       "zonas_con_referencia": 67,
-      "zonas_con_cambio_2d": 27,
-      "zonas_con_cambio_2d_o_3d": 30,
+      "zonas_con_cambio_2d": 115,
+      "zonas_con_cambio_2d_o_3d": 137,
       "png": {
         "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
-        "actual": "2e9a22bf5e5cabac7923ae21c9efcea390c8ad9db45d596de4abd4cdf32175fe",
-        "pixeles": 2612,
-        "contraste": 2569,
+        "actual": "eeedebc453bd7c3e3efa2ff2e0d1c365e6b3030b8ca6fe8aaeb0418df03e7624",
+        "pixeles": 47111,
+        "contraste": 35930,
         "alfa": 0
       },
       "png_web": {
         "antes": "23c9ffdb28233ad1ed772142d204ebdab6a362229a766e2df21b53dbe7edda3a",
-        "actual": "ed1bd1a1dee949accd44aa42359f95525992dfde380364de440fe51309e342b6",
-        "pixeles": 2061,
-        "contraste": 2033,
+        "actual": "aeb7fa1cfd196a52e6cf0b1e3276fc8092733bd881edbbbaa2d190f854e6d589",
+        "pixeles": 33532,
+        "contraste": 26824,
         "alfa": 0
       },
       "glb": {
         "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "actual": "a37e6632ac9c223542d89d069c131ee90f2a33df7a0a0b5260cb10bd0d3985d4",
-        "zonas": 14,
-        "triangulos": 622924,
+        "actual": "e05cc5fee84a3651e7e02b6aa22e37b973a8546e182d436f2088569ea12a4504",
+        "zonas": 121,
+        "triangulos": 622375,
         "fuera": 0
       }
     },

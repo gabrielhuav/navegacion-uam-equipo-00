@@ -50,7 +50,10 @@ firme = grupo("Asfalto", "Carril_vial_conexion", "Carril_estacionamientos_conect
 autos = por_nombre["Autos_carroceria"]
 ocupados = grupo("Autos_", "Especiales_")
 troncos = grupo("Árbol_tronco", "Palmera_tronco", "Troncos_observados")
-borde = grupo("Guarnicion_estacionamiento")
+administrativos = grupo("Guarnicion_amarilla_administrativos")
+assert administrativos.area > 0, "Falta la separación física del estacionamiento de administrativos"
+assert ocupados.disjoint(administrativos), "Un vehículo del visor cruza la guarnición amarilla"
+borde = unir([grupo("Guarnicion_estacionamiento"), administrativos])
 obstaculos = grupo("Poste_luz_estacionamiento", "Camellon_estacionamiento", "Caseta_vigilancia")
 assert ocupados.difference(firme).area < .001
 assert ocupados.intersection(unir([troncos, borde, obstaculos])).area < .001
@@ -78,12 +81,24 @@ if "--contrastar" in sys.argv:
             assert np.array_equal(antes[:, :, 3], ahora[:, :, 3])
             cambio = np.any(antes != ahora, axis=2)
             totales = [int(cambio[y:v, x:u].sum()) for x, y, u, v in areas]
-            assert min(totales) > 0 and sum(totales) == cambio.sum()
+            fuera = cambio.copy()
+            for x, y, u, v in areas:
+                fuera[y:v, x:u] = False
+            if fuera.any():
+                yy, xx = np.nonzero(fuera)
+                raise AssertionError((etiqueta, "Píxeles fuera del ajuste", len(xx),
+                                      (xx.min(), yy.min(), xx.max(), yy.max())))
+            assert min(totales) > 0 and sum(totales) == cambio.sum(), (etiqueta, totales)
             print("Píxeles cambiados en", etiqueta, totales, sum(totales))
         return originales
 
+    # Ventanas disjuntas en el PNG, con límites superiores exclusivos. La
+    # calzada, el paño de W y la guarnición recorren el frente de la barda.
+    piloto = verificar_cambio("80ea8b1", "Calzada y estacionamientos / Cardio y palmas / J, L y T",
+                              [(171, 35, 1324, 193), (1254, 193, 1320, 248),
+                               (714, 315, 997, 552)], (plano, marcado))
     previos = verificar_cambio("21e52d0", "Puerta 7 (vialidad y vanos)",
-                               [(1009, 139, 1293, 169), (1296, 145, 1322, 164)], (plano, marcado))
+                               [(1009, 139, 1293, 169), (1296, 145, 1322, 164)], piloto)
     verificar_cambio("49b030d", "las tres reservas",
                      [(54, 251, 133, 298), (54, 304, 82, 335), (136, 467, 204, 478)], previos)
 for nombre, cantidad in [("Cajon_moto", 93), ("Bahia_camion_foraneo", 6), ("Bahia_autobuses_UAM", 4)]:
@@ -106,6 +121,7 @@ for lote, objetos in sorted(por_lote.items()):
     a = asfaltos[lote] = unir([p for n, p in objetos if n == "Asfalto"])
     print(lote, round(a.area, 1), sum(n == "Tope_cajon" for n, p in objetos),
           sum(a.contains(p.centroid) for p in autos))
+assert asfaltos["parking_7"].area > 0, "Falta el estacionamiento de W"
 
 campos = ["zona", "firme_m2", "panos", "topes", "autos", "marcas_moto", "marcas_bus",
           "eje_sobre_firme_m", "topes_con_fuste", "rayas_cubiertas"]
@@ -142,7 +158,8 @@ def diagrama():
         ("06   Franjas frente a K", (814, 109, 1008, 270)),
     ]
     estilos = [
-        (firme, "#405463"), (borde, "#97a9b0"), (grupo("Camellon_estacionamiento"), "#97b487"),
+        (firme, "#405463"), (borde, "#97a9b0"), (administrativos, "#ffdc35"),
+        (grupo("Camellon_estacionamiento"), "#97b487"),
         (grupo("Cajón", "Linea_cabecera_bateria", "Cajon_moto"), "#ffffff"),
         (grupo("Bahia_"), "#ffd15b"), (grupo("Caseta_vigilancia", "Pluma_vehicular"), "#eb8754"),
         (grupo("Autos_carroceria"), "#93b6ce"), (grupo("Especiales_carroceria"), "#ffcc5d"),

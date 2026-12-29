@@ -1,6 +1,10 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
-## Calzada de Puerta 7 · 28 de diciembre de 2026
+## Puerta 7, Cardio y conjunto T–L–J · 28 de diciembre de 2026
+
+La [última corrección](../docs/revision-2500/azcapotzalco.md) sitúa la calzada junto a la barda, deja los cajones de W entre el camino y la fachada y delimita administrativos con una guarnición amarilla transitable a pie. El octavo paño (`parking_7`) y el Gimnasio de Cardio son grupos del generador. Se conservan las siete entradas del arreglo `parking` y los 26 edificios catalogados. T tiene dos alas unidas en L sin invadir talleres. Se ajustaron las proporciones de L y J y [los andadores de los tres edificios](RUTAS.md). Las medidas y los cajones son aproximados.
+
+### Primera revisión del acceso de Puerta 7
 
 El [contraste de las 500 zonas en Edge](../docs/revision-2500/maps-azc.md) documenta la continuidad de la calzada que pasa por R y W hacia el estacionamiento y San Pablo. La sección recta frente a R pasa de 3.85 a 5.32 m de maqueta. En [Puerta 7](../docs/revision-2500/azc/puerta-7.png) dos portones rojos flanquean un paso central señalizado. V3 sigue sin ruta peatonal. Antes de habilitarla hay que verificar el servicio y la conexión con la red interior. El [control geométrico](../docs/revision-2500/azcapotzalco.md) distingue el ancho de calzada del paso por caseta. Se conservan IDs, red y georreferencia.
 

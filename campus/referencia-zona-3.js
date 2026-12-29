@@ -15,8 +15,8 @@ export const HILERAS = [
 
 /** Árboles o grupos sueltos: [x, z, radio de copa]. */
 export const ARBOLES = [
-  [152, -61.5, 2.6], // palma/arbusto alto en la jardinera frente a la fachada sur de W
-  [146, -61.5, 2.6], // ídem, jardinera sur de W
+  [128.5, -60.8, 2.3], // extremos libres a los costados de los anexos bajos de W
+  [171.8, -60.8, 2.35],
   [135, -61.5, 3],   // mancha verde en el extremo este de la jardinera sur de W
 ];
 

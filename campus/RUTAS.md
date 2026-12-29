@@ -1,5 +1,11 @@
 # Red peatonal de Azcapotzalco · PB
 
+## Ajuste de T, L y J del 28 de diciembre de 2026
+
+Las nuevas huellas dejan libre el patio de T. Se desplazaron `n77`, `n78`, `n79`, `n80` y `n82` y se recalcularon siete distancias. La red sigue conectada con 133 nodos, 140 tramos, 113 destinos y 4 467,60 m. Desde Puerta 2, en ambos sentidos, los controles dan 945,44 m a T (14 min), 918,78 m a L (13 min) y 837,28 m a J (12 min).
+
+Los tramos n31–n32 y n48–n49 cruzan la guarnición amarilla a pie. No se ha comprobado la existencia de rebajes. V3 y el Gimnasio de Cardio quedan sin conexión nueva hasta verificar sus accesos. T conserva la llegada desde el patio interior y no tiene salida al Eje 5. [Evidencia y pruebas](../docs/revision-2500/azcapotzalco.md).
+
 ## Revisión del 26 de diciembre de 2026
 
 La red actual consta de **133 nodos, 140 tramos y 113 destinos** en un componente. Las plazas de ajedrez de HO y HP, La piel del mar y la jardinera entre W, P y R se conectan a los andadores existentes. Los cuatro puntos nuevos (`n130` a `n133`) suman 175.87 m al trazado. Se conservan los nodos, tramos y destinos anteriores. Las referencias exteriores solo guían hasta el punto de llegada en el andador.

@@ -11,10 +11,10 @@ assert.deepEqual(net,BASE_ROUTES);assert.deepEqual(geo,ROUTE_GEO);
 const exteriores = net.destinos.filter(d => !d.edificio);
 assert.equal(exteriores.length, data.buildings.length + 10);
 assert.equal(exteriores.filter(d => d.id.startsWith('ACCESO_')).length, 4);
-// Huellas del diseño publicado en b8be20d. Funciona en clones sin historial.
+// Georreferencia de b8be20d y huellas corregidas de J, L y T en AZC.
 const huella = objeto => createHash('sha256').update(JSON.stringify(objeto)).digest('hex');
 assert.equal(huella(geo), '69eaa26fa7b904b9fe9d4405b133cbdc5a085453adba69bb89cfde1f14981bb9', 'Revisar cambios en georreferencia.json');
-assert.equal(huella(data), 'a359aa170b6e0a3faf52fea6e625dd6290249c5ffeb371de5b889aab8c6e4654', 'Revisar cambios en campus_editado.json');
+assert.equal(huella(data), 'b9684f7bb6527c93ae8f81bc7be8f5b3f379a74b1bbb3f2011a0ce72c74fb995', 'Revisar cambios en campus_editado.json');
 const png=await read('plano_2d.png');assert.equal(png.readUInt32BE(16),1560);assert.equal(png.readUInt32BE(20),640);
 for(const [x,z,key]of [[-390,-150,'superiorIzquierda'],[390,-150,'superiorDerecha'],[-390,170,'inferiorIzquierda']]){const p=modelToGeo(x,z,geo);assert(Math.abs(p.lat-geo[key][0])<1e-8);assert(Math.abs(p.lon-geo[key][1])<1e-8);}
 const check=(fn,pattern)=>{const changed=structuredClone(net);fn(changed);assert(routeIssues(changed,data,geo).some(s=>pattern.test(s)),'No rechazó '+pattern);};

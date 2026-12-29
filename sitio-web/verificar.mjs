@@ -185,8 +185,13 @@ try {
     }
     if (slug === 'azcapotzalco') {
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
-      const ruta = rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('T'));
-      assert.deepEqual([Math.trunc(ruta.metros), ruta.minutos], [921, 13]);
+      // La galería de J, la nave de L y el ala de T delimitan el nuevo andador.
+      for (const [destino, longitud, minutos] of [['T','945.44',14], ['J','837.28',12], ['L','918.78',13]]) {
+        const a = nodo('ACCESO_PUERTA_2'), b = nodo(destino);
+        for (const ruta of [rutaMasCorta(red, a, b), rutaMasCorta(red, b, a)]) {
+          assert.deepEqual([ruta.metros.toFixed(2), ruta.minutos], [longitud, minutos], destino);
+        }
+      }
       assert.ok(rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('I')).escaleras);
     } else {
       assert.equal(red.aproximada, true);

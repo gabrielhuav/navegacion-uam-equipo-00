@@ -16,7 +16,7 @@ const accessSource=fs.readFileSync(new URL('./detalles-maps-accesos.js',import.m
 const {crearDetallesMapsAccesos}=await import('data:text/javascript;base64,'+Buffer.from(accessSource).toString('base64'));
 const register=source.slice(source.indexOf('function registerEditable('),source.indexOf('// Las reservas son visuales'));
 const parking=source.slice(source.indexOf('let parkingObstaclesCache=null;'),source.indexOf('function editSnapshot()'));
-const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable};');
+const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable,frenteW};');
 
 function projectedHull(mesh){const p=mesh.geometry.getAttribute('position'),points=[];for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);points.push({x:v.x,z:v.z});}return clearance.convexHull(points);}
 function intersectionArea(a,b){return clearance.polygonArea(clearance.intersectConvex(a,b));}
@@ -59,7 +59,9 @@ for(const transformed of [false,true]){
  for(const [key,id,radius] of [['serpentina','sculpture_serpentina_H',4],['universitas','sculpture_universitas',5.6],['casaAbierta','sculpture_casa_abierta',6.8],['habitacionesLuz','sculpture_habitaciones_luz',6.5]]){
   const spec=data[key];if(!spec)continue;const g=new THREE.Group();g.position.set(X(spec.position[0]),0,Z(spec.position[1]));g.scale.setScalar(spec.scale||1);world.add(g);api.registerEditable(id,id,'sculpture',g);box(g,'fixture sculpture',0,1,0,radius*2,2,radius*2);
  }
- for(const [i,r] of data.parking.entries())api.parkingArea(r,'parking_'+i,'fixture parking');api.vialidadEstacionamientos();world.updateMatrixWorld(true);
+ for(const [i,r] of data.parking.entries())api.parkingArea(r,'parking_'+i,'fixture parking');
+ api.parkingArea(api.frenteW,'parking_7','Estacionamiento de W');
+ api.vialidadEstacionamientos();world.updateMatrixWorld(true);
  const masks=api.parkingObstacles(),failures=[];
  const gardenContours=[...parcelasVerdesHHP,...jardinesAcademicos].map(contour=>contour.map(([x,z])=>({x:X(x),z:Z(z)})));
  const gardenTriangles=gardenContours.flatMap(contour=>{
@@ -133,7 +135,7 @@ for(const transformed of [false,true]){
   for(const obstacle of exclusions){const area=intersectionArea(poly,obstacle);if(area>1e-4){failures.push({mesh:mesh.name,area});break;}}
  });
  assert.equal(failures.length,0,JSON.stringify({transformed,failures:failures.slice(0,10)}));
- assert.equal([...editables.keys()].filter(k=>/^parking_\d$/.test(k)).length,7);
+ assert.equal([...editables.keys()].filter(k=>/^parking_\d$/.test(k)).length,8);
  assert(stalls>20,'El filtro no debe borrar todos los cajones para esconder colisiones.');
  assert(pavement.length>7,'El firme debe incluir varios paños y sus conexiones.');
  assert.equal(vadosV2,1,'El vano V2 necesita un vado continuo hasta la calle.');
@@ -148,6 +150,7 @@ for(const transformed of [false,true]){
   node.traverse(mesh=>{if(mesh.name==='Tope_cajon')stallsByLot[id]++;});
  }
  assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
+ assert(stallsByLot.parking_7>=3,'Conservar una batería de cajones frente a W.');
  if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
   checkedPaint,motorcycleMarkings,busMarkings,vadosV2,roadsideLamps,collisions:failures.length});

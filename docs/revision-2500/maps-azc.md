@@ -1,5 +1,7 @@
 # Azcapotzalco · contraste de las 500 zonas en Google Maps
 
+**Después del cotejo.** Gabriel precisó la posición de la calzada y los cajones frente a W, la barrera de administrativos, la ubicación de Cardio y las proporciones de T, L y J. La [revisión de la maqueta](azcapotzalco.md) registra esos cambios. Para J, L y T se volvió a contrastar en Edge [el entorno de M107](https://www.google.com/maps/@19.5037486,-99.1878053,61m/data=!3m1!1e3) junto con M077 y M078. Las 500 fichas conservan el resultado visual de la primera pasada.
+
 **28 de diciembre de 2026 · Microsoft Edge en Windows.** [Abrir Puerta 7 en el atlas local](index.html#AZC-439) · [500 fichas](azc/maps.csv) · [135 vistas satelitales](azc/vistas.csv) · [Pruebas de la maqueta](azcapotzalco.md)
 
 La revisión anterior comparó archivos del proyecto y 83 puntos históricos en Azcapotzalco. Sí había [consultas a Maps en noviembre](../../campus/AUDITORIA_GALERIAS_MAPS_AZC_2026-11-21.md) y [un inventario anterior de 100 zonas](../../campus/CONTRASTE_MAPS_100_ZONAS.md). La malla actual es diferente. Esta pasada visual cubre exclusivamente **Azcapotzalco**. Las otras cuatro unidades conservan los resultados de su revisión técnica.

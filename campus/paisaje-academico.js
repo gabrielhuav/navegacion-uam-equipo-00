@@ -1,5 +1,5 @@
 // Croquis en coordenadas del campus. El andador sigue los cruces existentes de K a T.
-export const andadorAcademico = [966,414,980,617];
+export const andadorAcademico = [968,414,984.75,617];
 export const jardinesAcademicos = [
   [[907,554],[939,554],[950,558],[962,568],[964,578],[954,581],[942,579],[929,571],[907,566]],
   [[919,575],[933,575],[945,582],[950,590],[941,596],[930,596],[920,590]],
@@ -20,6 +20,16 @@ export function construirPaisajeAcademico({THREE,world,box,slab,meshPoly,materia
   const cambioMaterial = 556;
   slab(group,[x0,z0,x1,cambioMaterial],'#a7aaa1',.324,.063,'Andador_concreto_K_L');
   slab(group,[x0,cambioMaterial,x1,z1],'#b39684',.361,.048,'Andador_grano_terracota_T');
+  // La franja verde entre la galería de J y la nave de CyAD queda abierta
+  // en n80–n82. El ramal termina a ras del acceso, antes del ala de T.
+  slab(group,[x1,516.4,1022,523.6],'#b2b3a9',.324,.063,'Andador_de_llegada_L');
+  for(let x=x1+3.4/S();x<1022;x+=3.4/S()){
+    box(group,'Junta_del_andador_a_L',X(x),.360,Z(520),.047,.008,7.2*S(),'#898d82');
+  }
+  meshPoly(group,[[988,431],[1019,431],[1019,513],[1000,513],[988,510]],
+    .247,'#718652','Jardin_entre_J_y_L');
+  meshPoly(group,[[988,530],[998,526],[1019,526],[1019,549],[988,549]],
+    .247,'#7e915e','Jardin_entre_T_y_L');
   for (const x of [x0+.58,x1-.58]) {
     slab(group,[x-.32,z0,x+.32,cambioMaterial],'#bdbbb0',.359,.011,'Junta_longitudinal_K_L');
     slab(group,[x-.32,cambioMaterial,x+.32,z1],'#c7b9a3',.387,.009,'Junta_longitudinal_T');
@@ -112,9 +122,9 @@ export function construirJardinPosgrados({THREE,world,box,slab,meshPoly,tree,X,Z
 }
 
 const setosJK = [
-  [917,420,936,423.1],
-  [939.5,420,954,423.1],
-  [952,422.8,955,435.4],
+  [917,432,928,435.1],
+  [939.5,425,954,427.7],
+  [952,427.7,955,435.4],
 ];
 
 export function excluirArboladoAmbientalJK(x,z) {
@@ -125,9 +135,9 @@ export function excluirArboladoAmbientalJK(x,z) {
 function colocarAdoquinJK({THREE,terreno,material,X,Z,S,alcorque}) {
   const paso = .48/S(), junta = .009/S();
   const lotes = ['#838679','#97998d','#777d73','#8d9181'].map(color=>({color,vertices:[]}));
-  for (let fila=0;418.34+(fila+1)*paso<=442.2;fila++) {
-    const z = 418.34+fila*paso;
-    for (let columna=0;956.05+(columna+1)*paso<=969.75;columna++) {
+  for (let fila=0;424.84+(fila+1)*paso<=437.2;fila++) {
+    const z = 424.84+fila*paso;
+    for (let columna=0;956.05+(columna+1)*paso<=967.95;columna++) {
       const x = 956.05+columna*paso;
       if (x+paso>alcorque[0]&&x<alcorque[2]&&z+paso>alcorque[1]&&z<alcorque[3]) continue;
       const horizontal = (fila+columna)%2===0;
@@ -162,18 +172,25 @@ export function construirJardinJK({THREE,world,vegetation,box,meshPoly,material,
     reference: 'Panteras Al Rescate, Recorrido en RV por la UAM Azcapotzalco, 8:03–8:10 y 9:51–10:04; plano PC 2026, EAE 10 y ortofoto Esri',
   };
   world.add(terreno);
-  meshPoly(terreno,[[915,418],[955,418],[958,421],[958,434],[953,437],[916,436]],
+  // Desde la explanada de COSEI el paso diagonal continúa a n77. Dejar
+  // libres la vuelta a n79 y el cruce n77–n78, sin prolongarlo a través de K.
+  meshPoly(terreno,[[898,429.65],[932.4,417.5],[968,417.5],[968,424.5],
+    [936.5,424.5],[936.5,437.4],[929.5,437.4],[929.5,426],[898,437.1]],
+    .314,'#b9b6a6','Llegada_a_J_desde_COSEI');
+  meshPoly(terreno,[[914,432],[929,426.5],[929,437],[915,437]],
+    .246,'#829653','Cesped_junto_al_Caracol');
+  meshPoly(terreno,[[937,424.5],[956,424.5],[956,435],[953,437],[937,437]],
     .246,'#829653','Cesped_entre_cafeteria_y_K');
-  meshPoly(terreno,[[938,426],[948,424],[953,429],[950,434],[941,434]],
+  meshPoly(terreno,[[938,426],[948,425],[953,429],[950,434],[941,434]],
     .253,'#78894e','Franja_verde_bajo_yucas_J_K');
 
   // El piso de K y el adoquín se encuentran junto a K-001. En el otro extremo
   // se ve un borde bajo antes de la terracota de J. Se modela el suelo visible.
   meshPoly(terreno,[[913,413],[969.8,413],[969.8,418],[913,418]],
     .250,'#d5d4ca','Franja_clara_al_pie_de_K');
-  meshPoly(terreno,[[956,418],[969.8,418],[969.8,442.3],[956,442.3]],
+  meshPoly(terreno,[[956,424.5],[968,424.5],[968,437.3],[956,437.3]],
     .248,'#7c8175','Ensanche_adoquinado_K');
-  meshPoly(terreno,[[956,418],[969.8,418],[969.8,418.29],[956,418.29]],
+  meshPoly(terreno,[[956,424.5],[968,424.5],[968,424.79],[956,424.79]],
     .260,'#bebcb0','Junta_entre_galeria_y_adoquin_K');
 
   const alcorque = [960,427,965,436];
@@ -187,8 +204,8 @@ export function construirJardinJK({THREE,world,vegetation,box,meshPoly,material,
   tree(963.3,434.4,.53,false,.267);
 
   // Alturas y límites orientativos de la transición observada en 10:02–10:04.
-  box(terreno,'Borde_bajo_hacia_J',X(962.9),.278,Z(442.32),13.8*S(),.053,.35*S(),'#aaa797');
-  meshPoly(terreno,[[956,442.49],[969.8,442.49],[969.8,446],[956,446]],
+  box(terreno,'Borde_bajo_hacia_J',X(962),.278,Z(437.32),12*S(),.053,.35*S(),'#aaa797');
+  meshPoly(terreno,[[956,437.49],[968,437.49],[968,439.9],[956,439.9]],
     .305,'#ad7969','Loseta_terracota_del_borde_de_J');
 
   const plantas = new THREE.Group();

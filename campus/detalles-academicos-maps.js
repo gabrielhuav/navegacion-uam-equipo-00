@@ -2,15 +2,16 @@
 // H: corpus de alumnos, imagen_0150 e imagen_0155, desde el patio de la cafetería.
 // HO: imagen_0005, imagen_0006 e imagen_0007, frente curvo y vestíbulo.
 
-// Edificio L, levantamiento de talleres CyAD (pp. 68–69) y vista aérea registrada.
+// Edificio L, levantamiento de talleres CyAD (pp. 68–69). Planta 1:2 y dos
+// niveles. Número y paso de faldones estimados en la vista aérea registrada.
 export function construirCubiertaL({THREE,part,w,d,h,box,material}) {
  const group = new THREE.Group();
  group.name = 'L_cubierta_diente_de_sierra';
  group.userData = {approximate:true,reference:'Levantamiento fotográfico UNAM, pp. 68–69; vista aérea Esri'};
  part.add(group);
- const cantidad = 16;
+ const cantidad = 22;
  const margen = .6, paso = (d-2*margen)/cantidad;
- const ancho = w*.70, ejeX = w*.084, alto = 1.10, base = h+.4;
+ const ancho = w-1.2, ejeX = 0, alto = 1.10, base = h+.4;
  const claro = paso-.08;
  const forma = new THREE.Shape();
  forma.moveTo(-claro/2,0);
@@ -30,7 +31,27 @@ export function construirCubiertaL({THREE,part,w,d,h,box,material}) {
   const frente = z+claro/2+.014;
   box(group,'L_lucernario_vertical',ejeX,base+alto*.46,frente,ancho-.42,alto*.75,.05,'#6c6661');
   box(group,'L_remate_de_acerado',ejeX,base+alto-.035,frente,ancho+.06,.091,.107,'#bd7866');
+  // Las dos juntas longitudinales de la nave siguen cada faldón.
+  for(const lado of [-1,1]){
+   const junta=box(group,'L_junta_longitudinal',lado*ancho*.18,base+alto/2+.034,
+    z,.2,.063,Math.hypot(claro,alto),'#c8856c');
+   junta.rotation.x=-Math.atan2(alto,claro);
+  }
  }
+ // Umbral aproximado en la llegada n82. Columnas redondas y cancel claro
+ // según el panorama del vestíbulo de CyAD. El andador llega hasta la fachada.
+ const entrada=new THREE.Group();entrada.name='L_llegada_desde_el_jardin';
+ entrada.userData={approximate:true,reference:'Vestíbulo de CyAD, junio de 2019. Ubicación del vano por verificar'};
+ entrada.position.set(-w/2,0,-d/182);part.add(entrada);
+ const columna=new THREE.CylinderGeometry(.18,.18,3.1,12);
+ for(const signo of [-1,1]){
+  const pilar=new THREE.Mesh(columna,material('#d4d4c8'));
+  pilar.name='L_columna_del_vestibulo';pilar.position.set(-1.65,1.55,signo*2.4);
+  pilar.castShadow=true;entrada.add(pilar);
+  box(entrada,'L_jamba_clara_del_cancel',-.15,1.55,signo*1.8,.24,3.1,.18,'#ecebe0');
+  box(entrada,'L_cancel_del_vestibulo',-.102,1.68,signo*1.39,.045,2.72,.65,'#526965');
+ }
+ box(entrada,'L_dintel_del_vestibulo',-1.08,3.22,0,2.16,.24,5.9,'#c7c7b8');
 }
 
 // El panorama de CyADtv (junio de 2019) muestra la cara de K hacia el estacionamiento.

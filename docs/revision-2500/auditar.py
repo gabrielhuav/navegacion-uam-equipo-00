@@ -141,8 +141,12 @@ def auditar(codigo, nombre):
     data = leer(ruta / "campus_editado.json")
     geo = leer(ruta / "georreferencia.json")
     red = leer(ruta / "rutas.json")
-    for f in ("georreferencia.json", "rutas.json", "campus_editado.json"):
-        assert leer(ruta / f) == json.loads(anterior(ruta / f)), (codigo, f)
+    if codigo == "AZC":
+        from azc.verificar_edificios import verificar_datos
+        verificar_datos()
+    else:
+        for f in ("georreferencia.json", "rutas.json", "campus_editado.json"):
+            assert leer(ruta / f) == json.loads(anterior(ruta / f)), (codigo, f)
     px, _ = proyeccion(data)
     ppm = marco(data)["pxPorMetro"]
     sitio, rects = malla(codigo)
@@ -169,6 +173,13 @@ def auditar(codigo, nombre):
     edificios = huellas_edificios(data)
     superficies = modelo["parking"]
     firme = unary_union([s for k, s in superficies.items() if k != "observado"])
+    if codigo == "AZC":
+        # Es un volumen de la maqueta sin acceso confirmado en la red.
+        # Usar su cubierta exportada evita asignarle la huella del gimnasio R.
+        cardio = modelo["cardio"]
+        assert cardio.geom_type == "Polygon" and sitio.covers(cardio)
+        assert cardio.disjoint(edificios["R"]) and cardio.disjoint(firme)
+        edificios["Gimnasio de Cardio"] = cardio
     for objetos, campo in ((edificios, "edificios"), (superficies, "superficies")):
         for k, forma in objetos.items():
             for i in arbol.query(forma, predicate="intersects"):
@@ -197,6 +208,8 @@ def auditar(codigo, nombre):
         segmentos.append([*a, *b])
         tramo = LineString([a, b])
         assert tramo.length > 0
+        if codigo == "AZC":
+            assert tramo.disjoint(cardio), ("Tramo sobre el gimnasio de Cardio", t)
         total = 0
         for i in arbol.query(tramo, predicate="intersects"):
             parte = tramo.intersection(celdas[i])
@@ -237,6 +250,8 @@ def auditar(codigo, nombre):
                  red=segmentos, destinos=destinos, marcas=marcas, zonas=zonas)
     if codigo == "AZC":
         atlas["vialidad"] = vialidad_azc(data, modelo["vialidad"], firme, rects, modelo["reservas_viales"])
+        assert not modelo["borde_admin"].is_empty
+        atlas["vialidad"]["guarnicion"] = contornos(modelo["borde_admin"])
     return resumen, atlas
 
 

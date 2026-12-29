@@ -1,6 +1,7 @@
 """Compara los dos GLB a ambos lados del cambio en Puerta 7. --svg regenera el diagrama."""
 import json
 import math
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -26,6 +27,9 @@ _, celdas = malla("AZC")
 nodos = {n["id"]: (895+n["x"]/S, 390+n["z"]/S) for n in red["nodos"]}
 paso = LineString([nodos["n48"], nodos["n49"]])
 ventana = box(1125, 165, 1525, 277)
+secciones = json.loads(re.search(r"const seccionesV3=(\[.*?\]);",
+                       (CAMPUS/"app.js").read_text(encoding="utf-8"), re.S)[1])
+via = Polygon([(x,a) for x,a,b in secciones] + [(x,b) for x,a,b in reversed(secciones)])
 
 
 def zona(x, z):
@@ -99,6 +103,8 @@ def geometria(raw):
         firme = nombre.startswith(("Asfalto", "Carril_vial", "Carril_estacionamientos", "Continuidad_vehicular_Puerta_7"))
         if firme:
             capa = "firme"
+        elif nombre == "Guarnicion_amarilla_administrativos":
+            capa = "banqueta"
         elif nombre.startswith("Linea_carril"):
             capa = "pintura"
         elif nombre in ("Poste_terminal_de_reja", "Poste_central_V3"):
@@ -243,7 +249,13 @@ def comprobar_vanos(antes, ahora):
 def medir(capas, etiqueta):
     firme = capas["firme"]
     obstaculos = obstaculos_de(capas)
-    bloqueo = obstaculos.intersection(firme).intersection(box(1174,190,1470,244))
+    # Antes había una sola franja frente a W. Hoy el firme incluye también
+    # los topes de la batería, fuera del carril de circulación.
+    tramo = box(1174,190,1470,244)
+    actual = "banqueta" in capas
+    if actual:
+        tramo = tramo.intersection(via)
+    bloqueo = obstaculos.intersection(firme).intersection(tramo)
     libre = firme.difference(obstaculos)
     print(etiqueta, "zonas de n48, n49 y Puerta 7", [zona(*nodos[n]) for n in ("n48","n49")], zona(1485,235))
     for k in ("tronco","otros","edificio"):
@@ -256,7 +268,7 @@ def medir(capas, etiqueta):
         print(" ", x, zona(x,220), round(seccion(libre,x).length*S,3))
     cruce = LineString([nodos["n49"],nodos["n50"]])
     paralelo = paso.intersection(box(1308,190,1427,239))
-    ancho = paso_continuo(libre)
+    ancho = paso_continuo(libre.intersection(via), Point(1160,207), Point(1460,232)) if actual else paso_continuo(libre)
     print("  Disco continuo (m)", round(ancho,3), "separación en R", round(paralelo.distance(firme)*S,3))
     print("  n49–n50 sobre firme", round(cruce.intersection(firme).length*S,3),
           "distancia a pintura", round(cruce.distance(capas["pintura"])*S,3))
@@ -321,7 +333,8 @@ def diagrama(antes, ahora, diametros):
         capa(Polygon(datos["site"]),"#d4e6ce")
         for k,color in [("firme","#405665"), ("pintura","#ffdc72"), ("edificio","#9fafbb"),
                         ("otros","#637268"), ("control","#bb5331"), ("brazo","#bb5331"),
-                        ("tronco","#197347"), ("isleta","#ffcd59"), ("poste","#732d2b"), ("reja","#c72a36")]:
+                        ("tronco","#197347"), ("isleta","#ffcd59"), ("banqueta","#ffcd59"),
+                        ("poste","#732d2b"), ("reja","#c72a36")]:
             if k in capas:
                 capa(capas[k],color)
 
@@ -367,7 +380,7 @@ def diagrama(antes, ahora, diametros):
             linea(x-6,y,x+6,y,"white",2.4)
         texto(x, y2+23,16,ancho+" m",True,"#112e3c","middle")
         if i:
-            for x, z, sentido in [(1398,223.8,1),(1398,229.5,-1),(1211,228.5,1),(1211,237.5,-1)]:
+            for x, z, sentido in [(1398,223.2,1),(1398,229,-1),(1211,208,1),(1211,216,-1)]:
                 a,b = pos(x,z)
                 linea(a-18*sentido,b,a+18*sentido,b,"#fff",2)
                 for delta in (-4,4):
@@ -446,8 +459,8 @@ def diagrama(antes, ahora, diametros):
 
 
 if __name__ == "__main__":
-    for nombre in ("campus_editado.json", "rutas.json", "georreferencia.json"):
-        assert leer(CAMPUS / nombre) == json.loads(anterior(nombre))
+    from verificar_edificios import verificar_datos
+    verificar_datos()
     antes = comprobar(True)
     ahora = comprobar(False)
     ancho_antes,_,_,_ = medir(antes, "Antes")
@@ -456,18 +469,20 @@ if __name__ == "__main__":
     assert 3.84 < ancho_antes < 3.86 and ancho > 5.30
     assert bloqueo.area*S*S < .0001, "Una pieza rígida entra en la calzada"
     assert paso.intersection(obstaculos_de(antes)).length*S > .5
-    assert paso.distance(obstaculos_de(ahora))*S > .89
-    assert paralelo.distance(ahora["firme"])*S > .28
+    peaton = obstaculos_de({k:g for k,g in ahora.items() if k!="banqueta"})
+    assert paso.distance(peaton)*S > .89
+    assert paralelo.disjoint(peaton)
     assert cruce.intersection(obstaculos_de(ahora)).length*S < .001
     assert cruce.distance(ahora["pintura"])*S > .9
-    assert abs(cruce.intersection(ahora["firme"]).length*S - 12*S) < .001
-    # Las dos rutas se superponen parcialmente al pavimento existente.
-    # Un eje despejado no equivale a una acera segregada.
+    assert cruce.intersection(ahora["firme"]).length*S > 4.8
+    # Dos pasos sobre la guarnición baja. La reserva de vehículos sí
+    # cuenta la pieza completa como obstáculo en comprobar-calzada.py.
     for a,b in [("n31","n32"), ("n48","n49")]:
         eje = LineString([nodos[a],nodos[b]])
-        assert eje.intersection(antes["firme"].symmetric_difference(ahora["firme"])).length*S < .001
+        assert eje.disjoint(peaton)
+        assert abs(eje.intersection(ahora["banqueta"]).length*S - .92) < .001
     libre = ahora["firme"].difference(obstaculos_de(ahora))
     for x in range(1308,1428):
-        assert abs(seccion(libre,x).length*S - 12*S) < .001, x
+        assert 12*S-.001 < seccion(libre,x).length*S < 13*S+.001, x
     if "--svg" in sys.argv:
         diagrama(antes, ahora, diametros)

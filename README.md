@@ -19,7 +19,7 @@
 ## Cómo llegar
 
 1. En el navegador selecciona la unidad y pulsa **Ruta**. En el teléfono usa **Tema → unidad → Ir** para cambiar de campus.
-2. Elige **Desde** y **Hasta**. En Azcapotzalco prueba **Puerta 2 → Edificio T**. El recorrido mide 921 m y toma unos 13 minutos a pie.
+2. Elige **Desde** y **Hasta**. En Azcapotzalco prueba **Puerta 2 → Edificio T**. En esta rama el recorrido mide 945 m y toma unos 14 minutos a pie.
 3. Pulsa **Trazar**. Alterna entre **2D** y **3D** para ver referencias. Si eliges un salón interior, la línea llega al acceso del edificio y la ficha indica el piso cuando se conoce.
 
 **En las tiendas**, la versión 0.6.1 incluye las cinco unidades y las rutas de Azcapotzalco. **En la web y el código en desarrollo**, ya puedes trazar rutas en las cinco unidades. Los nuevos recorridos son aproximados. Falta comprobar en campo entradas, horarios, pendientes y obstáculos.

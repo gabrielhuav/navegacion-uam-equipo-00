@@ -25,7 +25,7 @@ CALZADA_AZC = frozenset(("Carril_vial_conexion", "Carril_vial_conexion_V1",
 # para descontarlas una sola vez después de incorporar el firme compartido.
 RESERVAS_AZC = frozenset(("Isleta_central_V3", "Guarnicion_amarilla_V3", "Plinto_caseta_V3",
                           "Plinto_caseta_Puerta_2", "Guarnicion_empalme_sur",
-                          "Retorno_guarnicion_empalme_sur"))
+                          "Retorno_guarnicion_empalme_sur", "Guarnicion_amarilla_administrativos"))
 
 
 def anterior(path):
@@ -93,7 +93,7 @@ def glb(raw, data, ids, recoger):
     # Se preservan las instancias por separado, aplicando toda la cadena de transformaciones.
     caras = {}
     puntos, capa = [], defaultdict(list)
-    marcas, vialidad, reservas = [], [], []
+    marcas, vialidad, reservas, cardio, borde_admin = [], [], [], [], []
     calzada = CALZADA_AZC if "unit" not in data else frozenset()
     piezas_fijas = RESERVAS_AZC if "unit" not in data else frozenset()
 
@@ -124,8 +124,11 @@ def glb(raw, data, ids, recoger):
                 suelo = nombre == "Suelo_observado_estacionamiento"
                 firme = (nombre == "Asfalto" and sector) or (
                     sector == "patio_norte" and nombre in ("Patio_norte_concreto", "Pano_norte_este", "Pano_norte_sur_auxiliar"))
-                if suelo or firme or nombre in calzada or nombre in piezas_fijas:
-                    if nombre in calzada:
+                cubierta_cardio = nombre == "Cardio_cubierta_clara" and "unit" not in data
+                if suelo or firme or nombre in calzada or nombre in piezas_fijas or cubierta_cardio:
+                    if cubierta_cardio:
+                        destino = cardio
+                    elif nombre in calzada:
                         destino = vialidad
                     elif nombre in piezas_fijas:
                         destino = reservas
@@ -137,6 +140,8 @@ def glb(raw, data, ids, recoger):
                         poly = Polygon(t)
                         if poly.area > 1e-5:
                             destino.append(poly)
+                            if nombre == "Guarnicion_amarilla_administrativos":
+                                borde_admin.append(poly)
                 if nombre in ("Cajón", "Cajon_moto", "Tope_cajon"):
                     x, z = (xyz.min(axis=0) + xyz.max(axis=0))[[0, 2]] / 2
                     marcas.append([round((x-m["xMin"])*m["pxPorMetro"], 3),
@@ -157,7 +162,8 @@ def glb(raw, data, ids, recoger):
     huellas = [huella(parte.tobytes()) for parte in np.split(cm[orden], contados.cumsum()[:-1])]
     return dict(caras=contados, firmas=huellas, fuera=int((k < 0).sum()), marcas=marcas,
                 parking={clave: unary_union(polys) for clave, polys in capa.items()},
-                vialidad=unary_union(vialidad), reservas_viales=unary_union(reservas))
+                vialidad=unary_union(vialidad), reservas_viales=unary_union(reservas),
+                cardio=unary_union(cardio), borde_admin=unary_union(borde_admin))
 
 
 def revisar_glb(path, data, ids):
