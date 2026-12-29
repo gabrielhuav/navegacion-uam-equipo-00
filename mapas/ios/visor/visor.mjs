@@ -153,10 +153,36 @@ function iniciarVisor() {
   let ancho = 1;
   let alto = 1;
   let cuadroSolicitado = false;
+  let recorrido;
+  let mantenerEncuadre = false;
 
   const rayoMetrobus = new Raycaster();
   const puntoPantalla = new Vector2();
   let toqueMetrobus;
+  async function prepararRecorrido(archivo, signal) {
+    try {
+      const url = new URL('recorrido-azc.json', new URL(archivo, document.baseURI));
+      const [respuesta, { montarRecorrido }] = await Promise.all([
+        fetch(url, { signal }), import('./panel-recorrido.mjs'),
+      ]);
+      if (!respuesta.ok) throw Error('No se pudo abrir el recorrido de Azcapotzalco.');
+      const datos = await respuesta.json();
+      if (signal.aborted) return;
+      recorrido = montarRecorrido(datos, camara, controles, modeloCanvas, pedirDibujo, activo => {
+        toqueMetrobus = null;
+        // Al volver, SwiftUI y Pages hacen más pequeño el lienzo al recuperar la cabecera.
+        // Ese cambio de tamaño no debe sustituir el encuadre restaurado por el de toda la ruta.
+        mantenerEncuadre = !activo;
+        modeloCanvas.dispatchEvent(new CustomEvent('recorrido-activo', { detail: activo }));
+        window.webkit?.messageHandlers?.recorridoActivo?.postMessage(activo);
+      });
+      recorrido.mostrar(configuracion.visible && !renderer.getContext().isContextLost());
+    } catch (error) {
+      // La exploración y las rutas siguen disponibles aunque falle el recurso opcional.
+      if (!signal.aborted) console.warn(error);
+    }
+  }
+
   function mostrarFichaMetrobus(direccion) {
     modeloCanvas.dispatchEvent(new CustomEvent('metrobus-tocado', { detail: direccion }));
     window.webkit?.messageHandlers?.metrobusTocado?.postMessage(direccion);
@@ -177,7 +203,7 @@ function iniciarVisor() {
   const posicionIndicador = new Vector3();
   function dibujarIndicadores() {
     for (const { boton, bus } of indicadores) {
-      if (!metrobus.capa.visible || !bus.visible || camara.position.distanceTo(bus.position) < 180) {
+      if (recorrido?.activo || !metrobus.capa.visible || !bus.visible || camara.position.distanceTo(bus.position) < 180) {
         boton.hidden = true;
         continue;
       }
@@ -226,7 +252,7 @@ function iniciarVisor() {
 
   function trazarRuta() {
     rutaDibujo.clearRect(0, 0, ancho, alto);
-    if (!modelo || configuracion.ruta.length < 2) return;
+    if (recorrido?.activo || !modelo || configuracion.ruta.length < 2) return;
 
     const puntos = configuracion.ruta.map(([x, z]) => {
       punto.set(x, escalaPlano * 0.004, z).project(camara);
@@ -337,23 +363,30 @@ function iniciarVisor() {
     return enAzcapotzalco;
   }
 
+  function puedeDibujar() {
+    return configuracion?.visible && !configuracion.suspendida && !document.hidden;
+  }
+
   function pedirDibujo() {
-    if (cuadroSolicitado || !configuracion?.visible) return;
+    if (cuadroSolicitado || !puedeDibujar()) return;
     cuadroSolicitado = true;
     requestAnimationFrame(tiempo => {
       cuadroSolicitado = false;
-      if (!configuracion.visible) return;
+      if (!puedeDibujar() || renderer.getContext().isContextLost()) return;
       const enMovimiento = dibujarMetrobus(tiempo);
+      recorrido?.actualizar(tiempo);
       dibujarConPlumasV2(enMovimiento ? modelo : null, metrobus.aperturaPlumas,
         () => renderer.render(escena, camara));
       trazarRuta();
       dibujarIndicadores();
-      if (modelo && !renderer.getContext().isContextLost()) {
+      if (modelo && modeloCanvas.hasAttribute('aria-hidden')) {
         modeloCanvas.setAttribute('aria-label', configuracion.tituloModelo);
         modeloCanvas.removeAttribute('aria-hidden');
         mostrarEstado('');
       }
-      if (enMovimiento && !siguienteCuadroMetrobus) {
+      if (recorrido?.activo) {
+        if (recorrido.reproduciendo) pedirDibujo();
+      } else if (enMovimiento && !siguienteCuadroMetrobus) {
         siguienteCuadroMetrobus = setTimeout(() => {
           siguienteCuadroMetrobus = 0;
           pedirDibujo();
@@ -368,6 +401,7 @@ function iniciarVisor() {
 
   function encuadrar(encuadreAnterior) {
     if (!modelo) return;
+    mantenerEncuadre = false;
     const { norte: [norteX, norteZ], inclinada } = estadoAplicado;
     const elevacion = (inclinada ? 39 : 80) * Math.PI / 180;
     const alSur = Math.cos(elevacion);
@@ -443,6 +477,8 @@ function iniciarVisor() {
   }
 
   function solicitarModelo(archivo) {
+    recorrido?.desmontar();
+    recorrido = null;
     abortarPeticion?.abort();
     const peticion = new AbortController();
     abortarPeticion = peticion;
@@ -484,7 +520,7 @@ function iniciarVisor() {
       areaCampus.copy(limitesDeLaMaqueta(gltf.scene));
       areaCampus.getCenter(centro);
       escalaPlano = caja.getSize(new Vector3()).length() / 2;
-      if (configuracion.sede === 'azcapotzalco') {
+      if (estadoAplicado.sede === 'azcapotzalco') {
         vida.estacionar(gltf.scene);
         estacionarEspecialesAzc(vida);
         if (!redPeatonal) {
@@ -511,6 +547,7 @@ function iniciarVisor() {
       escena.add(modelo);
       iluminar();
       encuadrar(encuadres.get(estadoAplicado.sede));
+      if (estadoAplicado.sede === 'azcapotzalco') prepararRecorrido(archivo, signal);
       pedirDibujo();
     } catch (error) {
       if (signal.aborted) return;
@@ -523,22 +560,30 @@ function iniciarVisor() {
   controles.addEventListener('change', pedirDibujo);
   new ResizeObserver(() => {
     ajustarLienzo();
-    if (configuracion?.visible && configuracion.ruta.length >= 2 && modelo) encuadrar();
+    if (configuracion?.visible && configuracion.ruta.length >= 2 && modelo && !recorrido?.activo && !mantenerEncuadre) encuadrar();
     pedirDibujo();
   }).observe(modeloCanvas);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) recorrido?.pausar();
+    else pedirDibujo();
+  });
+  window.addEventListener('pagehide', () => recorrido?.pausar());
   modeloCanvas.addEventListener('webglcontextlost', evento => {
     evento.preventDefault();
+    recorrido?.salir();
+    recorrido?.mostrar(false);
     modeloCanvas.setAttribute('aria-hidden', 'true');
     mostrarEstado('Se interrumpió el visor 3D.');
   });
   modeloCanvas.addEventListener('webglcontextrestored', () => {
+    recorrido?.mostrar(configuracion?.visible);
     if (!modelo) mostrarEstado('No se pudo abrir el modelo 3D de esta unidad.');
     pedirDibujo();
   });
   ajustarLienzo();
   // Detecta la llegada de un autobús con un solo cuadro cada segundo.
   setInterval(() => {
-    if (configuracion?.visible && configuracion.sede === 'azcapotzalco' &&
+    if (puedeDibujar() && !recorrido?.activo && configuracion.sede === 'azcapotzalco' &&
         (configuracion.intervaloMetrobus ?? configuracion.metrobus)) pedirDibujo();
   }, 1000);
 
@@ -546,10 +591,13 @@ function iniciarVisor() {
     if (configuracion?.secuencia > nuevoEstado.secuencia) return;
     const estabaVisible = configuracion?.visible;
     configuracion = nuevoEstado;
+    recorrido?.mostrar(nuevoEstado.visible && !renderer.getContext().isContextLost());
     if (!nuevoEstado.visible) {
+      recorrido?.salir();
       for (const { boton } of indicadores) boton.hidden = true;
       return;
     }
+    if (nuevoEstado.suspendida) recorrido?.pausar();
     const anterior = estadoAplicado;
     if (anterior?.sede !== nuevoEstado.sede) faroles.cambiarPosiciones(nuevoEstado.lamparas ?? []);
     if (anterior?.metrobus !== nuevoEstado.metrobus) ultimoSegundo = -1;
@@ -561,6 +609,9 @@ function iniciarVisor() {
     const reencuadrar = anterior?.sede === nuevoEstado.sede
       && (anterior.inclinada !== nuevoEstado.inclinada || anterior.reinicio !== nuevoEstado.reinicio
         || JSON.stringify(anterior.ruta) !== JSON.stringify(nuevoEstado.ruta));
+    if (reencuadrar || archivoSolicitado !== nuevoEstado.archivo ||
+        anterior?.revisionAcceso !== nuevoEstado.revisionAcceso ||
+        anterior?.demoMetrobus !== nuevoEstado.demoMetrobus) recorrido?.salir();
     estadoAplicado = nuevoEstado;
     if (reencuadrar) encuadres.delete(nuevoEstado.sede);
     iluminar();

@@ -178,6 +178,10 @@ const dibujo = lluvia.getContext('2d');
 const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
 let peticion = null, animacion = null;
 function pintar(tiempo) {
+  if (document.hidden || document.body.classList.contains('en-recorrido')) {
+    animacion = null;
+    return;
+  }
   const { clientWidth: ancho, clientHeight: alto } = lluvia;
   if (lluvia.width !== ancho || lluvia.height !== alto) {
     lluvia.width = ancho;
@@ -205,6 +209,12 @@ function mostrarLluvia(llueve) {
   lluvia.hidden = !llueve;
   if (llueve) pintar(0);
 }
+
+id('modelo').addEventListener('recorrido-activo', evento => {
+  document.body.classList.toggle('en-recorrido', evento.detail);
+  mostrarLluvia(!lluvia.hidden);
+});
+document.addEventListener('visibilitychange', () => mostrarLluvia(!lluvia.hidden));
 
 async function actualizarClima() {
   peticion?.abort();
