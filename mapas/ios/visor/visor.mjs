@@ -1,6 +1,7 @@
 import {
   ACESFilmicToneMapping,
   Box3,
+  Color,
   DirectionalLight,
   HemisphereLight,
   InstancedMesh,
@@ -154,6 +155,7 @@ function iniciarVisor() {
   let alto = 1;
   let cuadroSolicitado = false;
   let recorrido;
+  let interiores;
   let mantenerEncuadre = false;
 
   const rayoMetrobus = new Raycaster();
@@ -168,6 +170,26 @@ function iniciarVisor() {
       if (!respuesta.ok) throw Error('No se pudo abrir el recorrido de Azcapotzalco.');
       const datos = await respuesta.json();
       if (signal.aborted) return;
+      if (datos.paradas.some(p => p.interior)) {
+        try {
+          const recurso = await fetch(new URL('interiores-azc.glb', url), { signal });
+          if (!recurso.ok) throw Error('No se pudo abrir el modelo de interiores.');
+          const gltf = await lectorGLB.parseAsync(await recurso.arrayBuffer(), '');
+          if (signal.aborted) {
+            soltarModelo(gltf.scene);
+            return;
+          }
+          // Escena local con iluminación de sala, independiente de sol, tráfico y noche.
+          const luz = new DirectionalLight(0xfff4db, 1.35);
+          luz.position.set(4, 9, 6);
+          interiores = new Scene();
+          interiores.background = new Color(0xe4e8e7);
+          interiores.add(gltf.scene, new HemisphereLight(0xfffaf4, 0xd2c6bb, 2.32), luz);
+        } catch (error) {
+          if (signal.aborted) return;
+          console.warn('Se omitirán las tomas de interior.', error);
+        }
+      }
       recorrido = montarRecorrido(datos, camara, controles, modeloCanvas, pedirDibujo, activo => {
         toqueMetrobus = null;
         // Al volver, SwiftUI y Pages hacen más pequeño el lienzo al recuperar la cabecera.
@@ -175,7 +197,7 @@ function iniciarVisor() {
         mantenerEncuadre = !activo;
         modeloCanvas.dispatchEvent(new CustomEvent('recorrido-activo', { detail: activo }));
         window.webkit?.messageHandlers?.recorridoActivo?.postMessage(activo);
-      });
+      }, interiores);
       recorrido.mostrar(configuracion.visible && !renderer.getContext().isContextLost());
     } catch (error) {
       // La exploración y las rutas siguen disponibles aunque falle el recurso opcional.
@@ -227,7 +249,7 @@ function iniciarVisor() {
   modeloCanvas.addEventListener('pointerup', evento => {
     const toque = toqueMetrobus;
     toqueMetrobus = null;
-    if (!metrobus.capa.visible || !toque || toque.id !== evento.pointerId ||
+    if (recorrido?.activo || !metrobus.capa.visible || !toque || toque.id !== evento.pointerId ||
         Math.hypot(evento.clientX - toque.x, evento.clientY - toque.y) > 8) return;
     const rect = modeloCanvas.getBoundingClientRect();
     puntoPantalla.set(2 * (evento.clientX - rect.left) / rect.width - 1,
@@ -375,7 +397,9 @@ function iniciarVisor() {
       if (!puedeDibujar() || renderer.getContext().isContextLost()) return;
       const enMovimiento = dibujarMetrobus(tiempo);
       recorrido?.actualizar(tiempo);
-      dibujarConPlumasV2(enMovimiento ? modelo : null, metrobus.aperturaPlumas,
+      renderer.toneMappingExposure = configuracion.noche && !recorrido?.enInterior ? 0.85 : 1.15;
+      if (recorrido?.enInterior) renderer.render(interiores, camara);
+      else dibujarConPlumasV2(enMovimiento ? modelo : null, metrobus.aperturaPlumas,
         () => renderer.render(escena, camara));
       trazarRuta();
       dibujarIndicadores();
@@ -435,7 +459,6 @@ function iniciarVisor() {
   function iluminar() {
     const { noche, oscuro } = configuracion;
     document.body.classList.toggle('oscuro', noche || oscuro);
-    renderer.toneMappingExposure = noche ? 0.85 : 1.15;
     sol.color.set(noche ? 0x91adff : 0xfff6e5);
     sol.intensity = noche ? 0.34 : 2.6;
     ambiente.intensity = noche ? 0.32 : 1.3;
@@ -479,6 +502,10 @@ function iniciarVisor() {
   function solicitarModelo(archivo) {
     recorrido?.desmontar();
     recorrido = null;
+    if (interiores) {
+      soltarModelo(interiores);
+      interiores = null;
+    }
     abortarPeticion?.abort();
     const peticion = new AbortController();
     abortarPeticion = peticion;
