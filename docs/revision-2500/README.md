@@ -6,9 +6,13 @@
 
 ## Qué cambió el 29 de diciembre
 
-En tres revisiones de Azcapotzalco cambiaron **88 zonas distintas** frente a `aa60650`. La [comparación de los estacionamientos](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7) muestra las 12 isletas transversales de D, las filas junto a H y HP y el acceso frontal a W desde el ramal de R. Frente a `4346aaa`, los estacionamientos y la fachada de P3 cambiaron en 77 zonas de la maqueta, de las cuales 60 tienen cambios visibles en planta. Hubo 13 040 píxeles distintos en el plano sin marca y 12 829 en el marcado.
+**Patio de H · `8738e3d`.** En [AZC-267](index.html#AZC-267) se añadió el alcorque de la palmera, separado del anillo que ya había en el patio. Los dos GLB incorporan el borde y la tierra. Los PNG se conservan. Las cinco revisiones de Azcapotzalco del día suman **96 zonas distintas** frente a `aa60650`.
 
-En la última corrección junto al andador de D, los 79 cajones perpendiculares de `d9db794` se sustituyeron por 35 en cordón. Los 25 autos ilustrativos de esa fila quedan paralelos al andador. Los 148 cajones oblicuos entre isletas se conservan.
+**Estacionamientos · `b6c6c06` frente a `1d595c8`.** En la [comparación de los estacionamientos](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7) el turquesa identifica los 23 autos simulados en los 34 cajones nuevos entre la barda de D y la calzada. Frente a W, otra línea amarilla separa el estacionamiento de la vía de doble sentido. Quedan 13 cajones del lado de la calzada y siete en sentido contrario junto al edificio. El acceso desde el ramal de R conserva una franja libre de 3,69 m en el modelo.
+
+El ajuste de D y W alcanzó 20 zonas del plano y 19 de la maqueta, 20 distintas en conjunto. Frente a `4346aaa`, los estacionamientos, la fachada de P3 y el alcorque de H suman 84 zonas con cambios en la maqueta y 70 en el plano, 85 distintas. Hubo 15 218 píxeles distintos en el plano sin marca y 15 006 en el marcado.
+
+Se conservan los 148 cajones oblicuos entre las 12 isletas de D y la fila junto al andador. En `1d595c8` los 79 cajones perpendiculares de ese borde se sustituyeron por 35 en cordón. Los 25 autos simulados de esa fila quedan paralelos al andador.
 
 En la primera revisión, `4346aaa` frente a `aa60650`, cambiaron 38 zonas. Se ajustó el vado de Puerta 2, se enlazaron losas del andador de HP hacia San Pablo y se añadieron cabeceras de isletas, un bicicletero cubierto y mobiliario. La red peatonal conserva sus 113 destinos. [Cambios y prueba de píxeles](azcapotzalco.md#comparación-con-aa60650).
 
@@ -23,7 +27,9 @@ Abre `docs/revision-2500/index.html` desde el repositorio en tu navegador. Funci
 3. Para revisar las filas de un estacionamiento, selecciona **Estacionamiento**. Los puntos de la ampliación señalan trazos y topes. **Puerta 5 · Paño 4** lleva a [AZC-215](index.html#AZC-215), una explanada distinta del acceso por Puerta 7. Indica dónde empiezan y terminan las filas y hacia qué lado se estacionan los autos.
 4. Puedes tocar el mapa, escribir un código o usar las flechas. **Descargar notas** guarda las observaciones de todas las unidades en un JSON con sus códigos. Las notas se quedan en el navegador, sujetas a su política de almacenamiento local. Descárgalas antes de cerrar la página si necesitas conservarlas. No se envían ni modifican el modelo.
 
-En Azcapotzalco hay dos consultas con el norte arriba. **Cotejo ↑ N** muestra el [contraste satelital del 28 de diciembre](maps-azc.md), con 310 rasgos visibles, 164 vistas parciales y 26 ubicaciones por revisar. **Street View** abre las [fichas de calle](azc/streetview.csv) y enlaza las [vistas consultadas](azc/streetview-vistas.csv). En [AZC-170](index.html?vista=calle#AZC-170) se distingue el seto junto al cruce, pero una copa tapa parte de la señal. Una zona puede tener varias vistas, una vista parcial o ninguna toma útil. Los controles de los archivos se cuentan aparte.
+En Azcapotzalco hay dos consultas con el norte arriba. **Cotejo ↑ N** muestra el [contraste satelital del 28 de diciembre](maps-azc.md), con 310 rasgos visibles, 164 vistas parciales y 26 ubicaciones por revisar. **Street View** abre las [fichas de calle](azc/streetview.csv) y enlaza las [vistas consultadas](azc/streetview-vistas.csv). En [AZC-170](index.html?vista=calle#AZC-170) se distingue el seto junto al cruce, pero una copa tapa parte de la señal. Los controles de los archivos se cuentan aparte.
+
+Para repetir la búsqueda de esferas, abre [el patio de H](index.html?vista=calle#AZC-267) y despliega **Encuadres del barrido**. En **Mostrar**, los filtros **Zoom 21** distinguen las 335 zonas iniciales, las 24 con panoramas asociados y las que falta mostrar en pantalla. Los [107 encuadres de la capa](azc/streetview-barrido.csv) cubrieron las 335. Las 311 restantes sin panorama asociado pueden tener esferas que Maps no mostró. [Método y límites](maps-azc.md#cómo-reproducir-el-barrido).
 
 ## Resultados
 
@@ -31,22 +37,22 @@ En Azcapotzalco hay dos consultas con el norte arriba. **Cotejo ↑ N** muestra 
 
 | Informe | Zonas | Destinos | Tramos | Zonas con ruta | Cambio 2D¹ | Cambio 3D² | Zonas con observaciones³ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 159 | 158 | 18 |
+| [Azcapotzalco](azcapotzalco.md) | 500 | 113 | 140 | 205 | 159 | 159 | 18 |
 | [Cuajimalpa](cuajimalpa.md) | 500 | 10 | 54 | 107 | 0 | 69 | 29 |
 | [Iztapalapa](iztapalapa.md) | 500 | 25 | 124 | 85 | 0 | 0 | 2 |
 | [Lerma](lerma.md) | 500 | 22 | 101 | 70 | 3 | 85 | 31 |
 | [Xochimilco](xochimilco.md) | 500 | 37 | 169 | 112 | 10 | 29 | 37 |
-| **Total** | **2500** | **207** | **588** | **579** | **172** | **341** | **117** |
+| **Total** | **2500** | **207** | **588** | **579** | **172** | **342** | **117** |
 
 1. Al menos un píxel del plano sin marca con diferencia de 12 o más en algún canal de 8 bits. El CSV incluye también las diferencias menores. Los dos PNG de cada unidad conservan su tamaño y alfa.
 2. Cambio del conjunto de centros de triángulos del GLB sin marca, en coordenadas de la escena redondeadas a centímetros. El orden de exportación, las texturas y el color quedan fuera de esta comparación. Los cambios de 2D y 3D pueden coincidir en una zona.
 3. Zonas con un control específico documentado en los informes, incluidas correcciones y comprobaciones pendientes. Los autos simulados de Iztapalapa y Xochimilco pertenecen al visor. Sus cambios se contabilizan por separado en el CSV. Un cero en las columnas de imagen o geometría no descarta cambios en el visor.
 
-En conjunto, **367 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
+En conjunto, **368 zonas distintas** muestran cambios en los planos al umbral indicado, en los triángulos de la maqueta o en los autos simulados de Iztapalapa y Xochimilco. El recuento excluye las variaciones exclusivas del visor de Lerma. Las 117 zonas con observaciones incluyen los puntos de comprobación en campo y las incidencias descritas en los controles específicos.
 
 ### Cambios y prioridades
 
-- **Azcapotzalco.** En el [eje de Puerta 7](azc/vialidad.svg), la calzada frente al gimnasio pasó de 3.85 a 5.32 m de ancho en la maqueta. Se liberó el paso peatonal hacia R y se ajustaron las transiciones frente a W. En otra zona del plano se recuperaron 93 trazos de moto y 10 de autobuses y camiones. Los solapes de topes y fustes pasaron de 15 a cero. Falta comprobar las filas junto a Puerta 5 y las medidas de T, L, J y Cardio. La calzada perimetral y los cajones de W quedan separados de administrativos. [Informe de la vialidad y los ocho paños](azcapotzalco.md).
+- **Azcapotzalco.** En el [dibujo de la calzada de Puerta 7](azc/vialidad.svg), el corte frente al gimnasio R pasó de 3,85 a 5,63 m de ancho en la maqueta. El ancho mínimo del trazado es de 5,32 m y se alcanza más adelante, hacia la caseta. Se liberó el paso peatonal hacia R y se ajustaron las transiciones frente a W. En otra zona del plano se recuperaron 93 trazos de moto y 10 de autobuses y camiones. Los solapes de topes y fustes pasaron de 15 a cero. Falta comprobar las filas junto a Puerta 5 y las medidas de T, L, J y Cardio. La calzada perimetral y los cajones de W quedan separados de administrativos. [Informe de la vialidad y los ocho paños](azcapotzalco.md).
 - **Cuajimalpa.** La comprobación 3D de fustes en superficies reservadas pasó de 41 a cero al excluir losas, gradas, caminos y superficies deportivas de la detección automática. [Informe](cuajimalpa.md).
 - **Iztapalapa.** Se despejó la ruta de la caseta 4 en [IZT-244](index.html#IZT-244) e [IZT-246](index.html#IZT-246). Se retiraron cuatro coches del visor. Se conservaron los planos y ambas maquetas. [Informe](iztapalapa.md).
 - **Lerma.** Se representaron tres volúmenes de contexto como cubiertas a la misma altura superior. Dos obstruían 405.36 m de ejes en el modelo. Se filtraron fustes en caminos y senderos, trazos de cajones y coches decorativos en conflicto. [Informe](lerma.md).
@@ -64,7 +70,7 @@ En conjunto, **367 zonas distintas** muestran cambios en los planos al umbral in
 
 ## Reproducir
 
-Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3 y `d9db794` para el cordón de D.
+Desde la raíz, usa Node 20 y Python 3.12 en un entorno aislado. El historial de Git debe incluir `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` para el atlas completo, `21e52d0` para Puerta 7, `80ea8b1` para las huellas y la calzada perimetral, `aa60650` para la primera revisión de calle, `4346aaa` para los estacionamientos y P3, `d9db794` para el cordón del andador de D, `1d595c8` para la fila de la barda y el frente de W y `b6c6c06` para el alcorque de H.
 
 ```sh
 python -m pip install -r docs/revision-2500/requirements.txt

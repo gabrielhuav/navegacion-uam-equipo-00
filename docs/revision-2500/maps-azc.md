@@ -2,23 +2,52 @@
 
 ## Barrido de Street View del 29 de diciembre
 
-[Abrir el atlas en el andador de D](index.html?vista=calle#AZC-044) · [500 fichas de calle](azc/streetview.csv) · [Encuadres y fuentes](azc/streetview-vistas.csv) · [Comparar estacionamientos](azc/estacionamientos-comparados.png)
+[Patio de H en el atlas](index.html?vista=calle#AZC-267) · [Andador de D](index.html?vista=calle#AZC-044) · [500 fichas de calle](azc/streetview.csv) · [Encuadres y fuentes](azc/streetview-vistas.csv) · [107 vistas del mapa](azc/streetview-barrido.csv) · [Comparar estacionamientos](azc/estacionamientos-comparados.png)
 
-En Edge se examinó la capa de cobertura sobre el [predio completo a zoom 18](https://www.google.com/maps/@19.503002,-99.1873,18z) y se repasó el centro a zoom 19. Para repetirlo, activa **Street View** en Maps. El encuadre de referencia medía 1707 × 906 píxeles. Se recortó cada zona por el contorno del predio en el plano de 1560 × 640 y se proyectó con las tres esquinas de [georreferencia](../../campus/georreferencia.json). Los 500 recortes cubrían el predio.
+El 29 de diciembre de 2026 se volvieron a examinar en Edge las **335 zonas** donde no se había distinguido una línea azul de Street View. Las 335 entraron por completo en pantalla al recorrer el mapa a zoom 21. Los giros de seis esferas conocidas y una recién localizada en el patio de H aportaron información para **24 zonas**. En 23 se reconoce al menos parte de un elemento. En [AZC-232](index.html?vista=calle#AZC-232), el giro SV709 permitió comprobar que los alcorques de COSEI quedaban fuera de vista.
 
-El primer filtro detectó 65 zonas que cruzaban trazos de referencia y otras 41 a menos de 6 m. Esa tolerancia solo sirvió para buscar tomas. Entre las 394 restantes también se revisaron los frentes de las calles, la parte oculta por el panel, los puntos interiores y los sectores a los que miraban las cámaras. Se compararon las direcciones de observación con los edificios y los accesos y se consultaron ángulos alternativos cuando la reja, los árboles o el andén del Metrobús tapaban la vista.
+| Estado de la ficha | Primera revisión | Tras el barrido a zoom 21 | Qué se puede concluir |
+|---|---|---|---|
+| Rasgo visible | 27 | 28 | Se distingue el elemento descrito en la ficha. |
+| Parcial | 114 | 136 | Se ve una parte o solo el frente. El resto queda sin confirmar. |
+| Sin vista útil | 24 | 25 | La toma consultada no permite distinguir el elemento. |
+| Sin trazo azul | 335 | 311 | En SV900 no se distinguió una línea azul y no se ha asociado un panorama a la zona. Pueden existir esferas aisladas o imágenes posteriores. |
+| Pendiente | 0 | 0 | Las 500 fichas tienen estado. |
 
-| Estado más informativo encontrado | Zonas | Qué se puede concluir |
-|---|---:|---|
-| Rasgo visible | 27 | Se distingue el elemento descrito en la ficha. |
-| Parcial | 114 | Se ve una parte o solo el frente. El resto queda sin confirmar. |
-| Sin vista útil | 24 | La toma consultada no permite distinguir el elemento. |
-| Sin trazo azul | 335 | En el barrido SV900 no se distinguió una línea azul. Pueden existir esferas aisladas o cobertura más reciente. |
-| Pendiente de clasificar | 0 | Las 500 fichas tienen estado. |
+Hay **189 zonas con encuadres de calle**, 37 de ellas con más de uno. El registro reúne 104 encuadres de 67 panoramas de Google y 125 de 48 panoramas de terceros. De los 229 encuadres, diez se consultaron el 28 de diciembre y 219 el día 29. Los 30 giros de la última revisión están incluidos en el total. SV900 es el registro adicional del barrido inicial. Las 107 vistas del mapa se documentan por separado.
 
-En total se asociaron encuadres a 165 zonas, 32 con más de una consulta. Se registraron 104 encuadres de 67 panoramas de Google y 95 de 47 panoramas de terceros. Los 199 encuadres incluyen diez del 28 de diciembre. El registro 200 es el barrido SV900. Siete encuadres históricos carecen de coordenadas de cámara y no se logró reconfirmar los enlaces de SV006–010. Para futuras revisiones, abre también la búsqueda por zona y comprueba el lugar de captura real. La fecha de consulta puede ser años posterior a la imagen.
+### Cómo reproducir el barrido
 
-**Orientación de la fila junto a D.** Las tomas del andador SV045–059 muestran el entorno, pero la dirección de esa fila la confirmó Gabriel sobre la captura de `d9db794`. En `1d595c8` corregimos solo el borde del andador. Las plazas en cordón dejan los autos paralelos a la fachada. En planta permanecen las doce isletas y las diagonales del centro. [Medidas y pruebas del visor](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7).
+1. Activa **Street View** sobre el [mapa claro del predio a zoom 18](https://www.google.com/maps/@19.503002,-99.1873,18z). En la primera revisión se repasó el centro a zoom 19. Los trazos de referencia cruzaban 65 zonas y pasaban a menos de 6 m de otras 41. Ese margen solo orientó la búsqueda. También se revisaron los frentes de calle, las partes tapadas por el panel, los puntos interiores y las zonas hacia las que miraban las cámaras. El registro **SV900** conserva la selección inicial de 335 zonas sin línea discernible a esas escalas.
+2. Recorre las franjas solapadas [B001–B107](azc/streetview-barrido.csv) con el norte arriba, sin inclinación ni panel lateral. En esta sesión, **Acercar** quedó deshabilitado a zoom 21. La vista medía 1707 × 906 píxeles CSS. Para excluir los controles se descartaron 80 píxeles a la izquierda, 72 arriba, 60 a la derecha y 105 abajo. Si cambia la ventana, vuelve a medir los márgenes.
+3. El [verificador del barrido](azc/streetview_barrido.py) recorta cada zona por el contorno del predio en el plano de 1560 × 640 y la proyecta con las tres esquinas de la [georreferencia](../../campus/georreferencia.json). Calcula los límites útiles de cada vista mediante la proyección de Mercator web y descuenta los solapes. Para repetir la comprobación desde la raíz del proyecto, ejecuta `python -B docs/revision-2500/azc/streetview.py`. El resultado de **335 completas, 0 parciales y 0 pendientes** describe el área del mapa que quedó en pantalla. No garantiza que exista un panorama ni que se distingan todos los círculos.
+4. En el [atlas](index.html?vista=calle#AZC-267), los filtros **Zoom 21 · Selección inicial**, **Zoom 21 · Con panoramas** y **Zoom 21 · Por completar** muestran 335, 24 y 0 zonas, respectivamente. Abre **Encuadres del barrido** para repetir las vistas que cubren la zona. Las fichas también enlazan los círculos reconocidos en el mapa. Se registraron nueve panoramas distintos mediante 22 observaciones de círculos en 17 encuadres del mapa. Un mismo círculo puede aparecer en varias vistas.
+
+Un giro puede mostrar un objeto de otra zona. Comprueba el edificio, el acceso y la dirección de la toma antes de atribuir el rasgo a la posición de la cámara. Por ejemplo, en [el jardín junto a HO](index.html?vista=calle#AZC-175), la orientación aparente de las esculturas en SV705 difiere de la que sugiere el punto de SV035. Siete encuadres históricos carecen de coordenadas de cámara y no se lograron reconfirmar los enlaces de SV006–010. En esos casos usa también **Buscar cerca** y verifica dónde se abre la vista.
+
+### Patio de H en noviembre de 2016
+
+El círculo visto en [B059](https://www.google.com/maps/@19.5030655,-99.1875333,21z) y [B068](https://www.google.com/maps/@19.502692,-99.1871651,21z) permitió abrir una esfera de visitante en [AZC-267](index.html?vista=calle#AZC-267). Los ocho giros SV730–737 corresponden a una sola captura de noviembre de 2016.
+
+| Giro de la esfera | Qué se distingue |
+|---|---|
+| [SV732 · 26,36°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,26.36h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) | Una jardinera rectangular con árboles interrumpe el ladrillo rojo. Queda paso entre la jardinera y los canceles hacia [AZC-270](index.html?vista=calle#AZC-270). |
+| [SV730 · 247,36°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,247.36h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) y [SV731 · 315,57°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,315.57h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) | Dos canceles negros con zócalos rojos forman una esquina junto al rótulo del Departamento de Evaluación del Diseño en el Tiempo. El frente acristalado continúa hacia [AZC-268](index.html?vista=calle#AZC-268) y [AZC-269](index.html?vista=calle#AZC-269). El paso gris queda un escalón por encima del ladrillo. |
+| [SV733 · 97,89°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,97.89h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) y [SV735 · 105,96°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,105.96h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) | Junto al paso de ladrillo hay dos alcorques circulares contiguos, uno para una palmera y otro para un árbol pequeño. Al fondo sube una escalera en sombra bajo una franja horizontal oscura. |
+| [SV736 · 123,47°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,123.47h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) | Queda centrada la torre de franjas diagonales rojas, negras y blancas. El rumbo concuerda con la esquina sureste del patio, hacia [AZC-183](index.html?vista=calle#AZC-183). A la derecha se distingue la galería elevada. |
+| [SV737 · 141,66°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,141.66h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) y [SV734 · 170,24°](https://www.google.com/maps/@19.5028507,-99.1870398,3a,75y,170.24h,90t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDq3bytkQE!2e10) | La puerta roja queda junto al hueco de la escalera en el frente sur, hacia [AZC-266](index.html?vista=calle#AZC-266). |
+
+En `8738e3d` se añadió un borde bajo y tierra alrededor del tronco de la palmera en [AZC-267](index.html?vista=calle#AZC-267). Se conservó el alcorque anterior y la posición de ambos elementos. El radio exterior de 0,91 m es una aproximación de la maqueta. En [Pages](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=8738e3d) elige **Sectores del campus → H · palmera en el arriate del patio**.
+
+Quedan por comprobar en campo la separación entre los dos alcorques, la base exacta de la torre, el estado actual de la pintura y el uso de los locales. La esfera tampoco acredita que la puerta o la escalera estén habilitadas.
+
+### Dos correcciones de Gabriel del 29 de diciembre de 2026
+
+**Fila junto al andador de D · `1d595c8`.** Las tomas SV045–059 muestran el entorno. Gabriel aclaró la orientación sobre una captura de `d9db794`. En el borde del andador se sustituyeron 79 cajones perpendiculares por 35 en cordón, con 25 autos simulados paralelos a la fachada. Se conservaron las doce isletas y los 148 cajones oblicuos del centro.
+
+**Fila de la barda de D y frente de W · `b6c6c06`.** Gabriel indicó que también se estacionan coches entre la barda y la calzada. Para encontrar la fila en la maqueta, abre **Sectores del campus → D · Fila junto a la barda en turquesa**. El visor destaca temporalmente los 23 autos de los 34 cajones nuevos. Al cambiar de vista recuperan sus colores habituales. El resaltado aparece en la [comparación en planta](azc/estacionamientos-comparados.png) y queda fuera de los planos y las maquetas exportados.
+
+En **W · Dos filas y separación amarilla**, la línea amarilla separa los cajones de la calzada. Gabriel confirmó que hay coches en los dos sentidos. En el modelo hay 13 cajones del lado de la vía y siete en sentido contrario junto al edificio. La entrada por el ramal R–W conserva una franja continua de 3,69 m entre las filas con los autos del visor. Los encuadres M003 y M116 ayudan a ubicar el ramal. Las cantidades y los anchos proceden de la [medición de la maqueta](azcapotzalco.md#estacionamientos-de-puerta-2-a-puerta-7).
 
 ## Contraste satelital del 28 de diciembre
 
@@ -99,7 +128,14 @@ Las tres isletas del [sector de HP](index.html#AZC-276) conservan sus contornos 
 
 El [verificador](azc/verificar_detalles_sv.py) recompone los triángulos superiores de las isletas en ambos GLB. Las franjas quedan sobre el asfalto, los bordes y los postes dentro del jardín y el eje peatonal más próximo a 1,99 m de estos elementos elevados. Las piezas no se cruzan con troncos, topes, pintura de cajones ni autos del visor. En este sector las 10 coincidencias previas entre topes y troncos se redujeron a cero.
 
-De HP hacia W, la distancia mínima entre las rayas enfrentadas de cada pasillo es de 7,39 m, 9,14 m y 9,14 m. Con los 66 autos que coloca el visor en esas filas, las distancias mínimas entre carrocerías opuestas son 5,91 m, 7,24 m y 7,52 m. Se mide la distancia más corta entre polígonos de la maqueta. La maniobra real queda por comprobar. Frente a `4346aaa` hay contraste de al menos 12 niveles en las 30 franjas del plano limpio y en 28 del plano con marca. Los ocho tramos longitudinales de guarnición se distinguen en ambos planos.
+**Mediciones del 29 de diciembre de 2026.** De HP hacia W, las distancias mínimas entre las rayas enfrentadas de los tres pasillos se mantienen en 7,39 m, 9,14 m y 9,14 m. El visor reparte los autos según el orden de los topes. Añadir la fila de la barda en D cambió la ocupación simulada de HP sin mover sus 94 topes.
+
+| Versión | Autos en HP | Pasillo del lado de HP | Pasillo central | Pasillo del lado de W |
+|---|---:|---:|---:|---:|
+| `1d595c8` | 66 | 5,91 m | 7,24 m | 7,52 m |
+| `b6c6c06` | 65 | 5,47 m | 7,61 m | 7,67 m |
+
+El [verificador de detalles](azc/verificar_detalles_sv.py) mide la distancia más corta entre polígonos de carrocerías opuestas de la maqueta. La maniobra real queda por comprobar. Frente a `4346aaa` hay contraste de al menos 12 niveles en las 30 franjas del plano limpio y en 28 del plano con marca. Los ocho tramos longitudinales de guarnición se distinguen en ambos planos.
 
 ### Costado de P3 desde el campo
 

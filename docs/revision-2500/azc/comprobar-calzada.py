@@ -58,8 +58,11 @@ def comprobar_borde_glb(archivo):
         g = json.loads(f.read(int.from_bytes(cabecera[12:16], "little")))
     partes = [n for n in g["nodes"] if n.get("name", "").startswith(BORDE)]
     assert len(partes) == 4, (archivo.name, "Piezas de guarnición", len(partes))
+    linea_w = [n for n in g["nodes"] if n.get("name") == "Linea_amarilla_W"]
+    assert len(linea_w) == 1 and linea_w[0]["extras"]["pintura"] is True
     for n in partes:
         assert n["extras"]["peatonal"] is True and n["extras"]["vehicular"] is False
+    for n in partes + linea_w:
         for p in g["meshes"][n["mesh"]]["primitives"]:
             material = g["materials"][p["material"]]["pbrMetallicRoughness"]
             r, v, a, _ = material["baseColorFactor"]
@@ -68,9 +71,11 @@ def comprobar_borde_glb(archivo):
 
 def comprobar():
     via, eje = corredor()
-    # La fila frente a W debe tener un pasillo hasta el ramal. Se comprueba
-    # como parte del estacionamiento, sin exigir el ancho de dos carriles.
-    maniobra = box(*metros(1180, 240), *metros(1296, 248))
+    # La sección de ocho píxeles de croquis sigue las bocas de las dos
+    # filas de W. El pasillo se desplaza junto a los anexos y la rampa.
+    centro_w = LineString([metros(x, z) for x, z in [(1180, 239), (1206.5, 239), (1215.5, 241.8),
+                           (1228.2, 244), (1260, 244), (1274, 239), (1296, 239)]])
+    maniobra = centro_w.buffer(4*S, cap_style=2)
     recorrido = via.union(maniobra)
     assert recorrido.geom_type == "Polygon"
     # El extractor compara el orden, la geometría y los vehículos de ambos
@@ -86,13 +91,17 @@ def comprobar():
                          and abs(m["min"] - .306) < .001 and abs(m["max"] - .306) < .001])
     hueco = recorrido.difference(firme.buffer(.001))
     assert hueco.is_empty, ("Falta asfalto", croquis(hueco), hueco.area)
-    obstaculos = ("Guarnicion_", "Cajón", "Tope_cajon", "Camellon_", "Plinto_caseta_",
+    obstaculos = ("Guarnicion_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon", "Camellon_", "Plinto_caseta_",
                   "Poste_luz_", "Base_luminaria_", "Base_pluma_", "Pluma_vehicular_",
                   "Árbol_tronco", "Palmera_tronco", "Troncos_observados", "Autos_", "Especiales_")
     interior = recorrido.buffer(-.001)
     for m, p in piezas:
         if m["nombre"].startswith(obstaculos):
             assert not interior.intersects(p), ("Ocupación de calzada", m["nombre"], croquis(p))
+    # No contar como borde los encuentros entre mallas con origen distinto.
+    paso_w = 2*min(centro_w.distance(grupo(*obstaculos)),
+                   centro_w.distance(firme.buffer(.001).boundary)-.001)
+    assert paso_w >= 8*S-.002, ("Paso de W demasiado estrecho", paso_w)
     # Debe haber eje discontinuo tanto junto a W como al otro lado de la
     # guarnición. No se presupone pintura en cruces o pasos peatonales.
     marcas = [p.centroid for m, p in piezas if m["nombre"] == "Linea_carril_vial"
@@ -130,6 +139,20 @@ def comprobar():
     paño = unary_union([p for m, p in piezas if m["lado"] == "parking_7"
                        and m["nombre"] == "Asfalto"]).difference(via)
     assert not paño.is_empty and box(*metros(1160, 200), *metros(1308, 260)).covers(paño)
+    fachada = grupo("W_volumen_bajo", "W_rampa_servicio", "W_muro_ala", "W_cuerpo_concreto")
+    assert not fachada.is_empty and grupo("W_rampa_servicio").area > 5
+    assert paño.disjoint(fachada) and paño.disjoint(grupo("Troncos_observados"))
+    assert paño.disjoint(box(*metros(1210.01, 249.01), *metros(1273.99, 259)))
+    # Amarillo paralelo al tramo de calzada. A diferencia de la guarnición
+    # de administrativos, esta pieza es pintura que se cruza a nivel.
+    linea = grupo("Linea_amarilla_W")
+    assert linea.geom_type == "Polygon" and paño.covers(linea)
+    assert all(.305 < m["min"] < m["max"] <= .33 for m, _ in piezas if m["nombre"] == "Linea_amarilla_W")
+    assert linea.disjoint(unary_union([grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria"), autos]))
+    borde_w = LineString([metros(1168, 215.75), metros(1298, 228)])
+    assert linea.bounds[2]-linea.bounds[0] > 50 and .40 < linea.distance(borde_w) < .46
+    assert borde_w.buffer(.9).covers(linea)
+    assert LineString([nodos["n48"], nodos["n49"]]).crosses(linea)
     topes = [p for m, p in piezas if m["lado"] == "parking_7" and m["nombre"] == "Tope_cajon"]
     assert topes and all(paño.buffer(.001).covers(p) for p in topes)
     estacionados = sum(paño.covers(p) for m, p in piezas if m["nombre"] == "Autos_carroceria")
@@ -138,6 +161,7 @@ def comprobar():
     print("Separación mínima auto–guarnición (m)", round(autos.distance(borde), 3))
     print("W · Área pavimentada (m²)", round(paño.area, 1), "· Topes de maqueta", len(topes),
           "· Autos simulados", estacionados)
+    print("Ancho libre de una franja continua entre W y el ramal de R (m)", round(paso_w, 2))
 
 
 if __name__ == "__main__":

@@ -16,38 +16,38 @@
       "longitud_m": 4467.6,
       "superficies_m2_modelo": {
         "parking_0": 7424.23,
-        "parking_1": 9883.51,
+        "parking_1": 10106.15,
         "parking_2": 7626.53,
         "parking_3": 5949.4,
         "parking_4": 3345.8,
         "parking_5": 228.94,
         "parking_6": 1774.36,
-        "parking_7": 750.79
+        "parking_7": 818.39
       },
       "zonas_con_firme": 169,
       "zonas_con_ruta": 205,
       "zonas_con_referencia": 67,
       "zonas_con_cambio_2d": 159,
-      "zonas_con_cambio_2d_o_3d": 173,
+      "zonas_con_cambio_2d_o_3d": 174,
       "png": {
         "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
-        "actual": "973162ef527182985e0c9312bb6ec11a10f2a1396b79684b52c7e41e2eeca07e",
-        "pixeles": 61992,
-        "contraste": 50379,
+        "actual": "e2572efb1362c069751b481c78c7070b0af19914a7ff738d2dfa0374c12c4418",
+        "pixeles": 63485,
+        "contraste": 51858,
         "alfa": 0
       },
       "png_web": {
         "antes": "23c9ffdb28233ad1ed772142d204ebdab6a362229a766e2df21b53dbe7edda3a",
-        "actual": "b2eda56b98634915f97814ef30777ea328aad10fc182e85598e38173b6e4985f",
-        "pixeles": 48167,
-        "contraste": 39777,
+        "actual": "51791a1dccd1a612921bd3627e4616b259f94a25bc5052c1111979098273d763",
+        "pixeles": 49659,
+        "contraste": 41255,
         "alfa": 0
       },
       "glb": {
         "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
-        "actual": "6da9602f158d2ae9577309be05ad35355530628a684239c89734e3a4a4c1327b",
-        "zonas": 158,
-        "triangulos": 634669,
+        "actual": "c46109322c47701f64b3930c6a565f916cb202c653c918112da7f2f5b33d018b",
+        "zonas": 159,
+        "triangulos": 636327,
         "fuera": 0
       }
     },

@@ -10,6 +10,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from streetview_barrido import barrido
 
 
 BASE = Path(__file__).resolve().parent
@@ -183,7 +184,7 @@ def revisar_vista(r):
 
 
 def registro(unidad):
-    vistas, panoramas, encuadres = {}, set(), set()
+    vistas, panoramas, encuadres = {}, {}, set()
     por_zona = {z["id"]: {} for z in unidad["zonas"]}
     with (BASE / "streetview-vistas.csv").open(encoding="utf-8-sig", newline="") as archivo:
         for r in csv.DictReader(archivo):
@@ -198,7 +199,7 @@ def registro(unidad):
             vistas[clave] = vista
             encuadres.add(encuentro)
             if pano:
-                panoramas.add(pano)
+                panoramas[clave] = pano
             if not any(r[e].strip() for e in ESTADOS[:-1]):
                 raise ValueError(f"{clave} · falta asignación explícita por zona")
             for estado in ESTADOS[:-1]:
@@ -207,6 +208,25 @@ def registro(unidad):
                         raise ValueError(f"{clave} · zona desconocida o repetida {zona}")
                     por_zona[zona][clave] = estado
 
+    # La selección inicial de SV900 se conserva al añadir observaciones posteriores.
+    objetivos = {k for k, d in por_zona.items() if d.get("SV900") == "sin_trazo"}
+    if "SV900" in vistas and len(objetivos) != 335:
+        raise ValueError("SV900 debe conservar las 335 zonas del barrido original")
+    centros, revision = barrido(BASE / "streetview-barrido.csv", unidad, objetivos, proyectar)
+    # Un círculo observado se enlaza a todos los giros del mismo ID de panorama.
+    # La proximidad de un pin a la ventana nunca basta para añadir un círculo.
+    circulos = {}
+    for centro, encuadre in centros.items():
+        for clave in encuadre["circulos"]:
+            if clave not in panoramas:
+                raise ValueError(f"{centro} · falta el panorama de referencia de {clave}")
+            apoyos = circulos.setdefault(panoramas[clave], [])
+            if centro in apoyos:
+                raise ValueError(f"{centro} · panorama duplicado en los círculos")
+            apoyos.append(centro)
+    for clave, pano in panoramas.items():
+        if pano in circulos:
+            vistas[clave]["circulo"] = circulos[pano]
     fichas, filas = {}, []
     for z in unidad["zonas"]:
         zona = z["id"]
@@ -223,19 +243,26 @@ def registro(unidad):
             raise ValueError(f"{zona} · la búsqueda quedó fuera del foco del predio")
         busqueda = f"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat:.6f},{lon:.6f}"
         fichas[zona] = dict(estado=estado, vistas={k: hallazgos[k] for k in orden}, busqueda=busqueda)
+        detalle = revision.get(zona, {})
+        if detalle:
+            fichas[zona]["barrido"] = detalle
         filas.append(dict(zona=zona, estado=estado, principal=clave,
                           **{k: vistas.get(clave, {}).get(k, "") for k in DETALLE},
                           camara_aproximada=vistas.get(clave, {}).get("camara", ""),
                           **{e: " ".join(k for k in orden if hallazgos[k] == e) for e in ESTADOS[:-1]},
-                          busqueda_aproximada=busqueda))
+                          busqueda_aproximada=busqueda,
+                          barrido_z21=detalle.get("estado", ""),
+                          porcentaje_en_pantalla=detalle.get("porcentaje", ""),
+                          encuadres_z21=" ".join(detalle.get("apoyo", []))))
     totales = Counter(f["estado"] for f in filas)
-    print(f"AZC · {len(panoramas)} panoramas distintos · {len(vistas)} registros · {len(filas)} zonas")
+    print(f"AZC · {len(set(panoramas.values()))} panoramas distintos · {len(vistas)} registros · {len(filas)} zonas")
     print(" · ".join(f"{e} {totales[e]}" for e in ESTADOS))
     resultado = io.StringIO()
     escritor = csv.DictWriter(resultado, fieldnames=filas[0].keys(), lineterminator="\n")
     escritor.writeheader()
     escritor.writerows(filas)
-    datos = json.dumps(dict(vistas=vistas, fichas=fichas, totales=totales), ensure_ascii=False, separators=(",", ":"))
+    datos = json.dumps(dict(vistas=vistas, fichas=fichas, totales=totales, centros=centros),
+                       ensure_ascii=False, separators=(",", ":"))
     return {"streetview.csv": resultado.getvalue(), "streetview.js": "window.REVISION.AZC.calle="+datos+";\n"}
 
 

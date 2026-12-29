@@ -43,6 +43,19 @@ for (const [estado, [nombre, color]] of Object.entries(estadosCalle)) {
   item.style.setProperty("--color", color);
   $("leyendaCalle").append(item);
 }
+const zonasBarrido = Object.values(sedes.AZC.calle?.fichas || {}).filter(f => f.barrido);
+const completas = zonasBarrido.filter(f => f.barrido.estado === "completa").length;
+for (const [valor, nombre, coincide] of [
+  ["sv_barrido", "Selección inicial", () => true],
+  ["sv_consultas", "Con panoramas", f => Object.keys(f.vistas).some(id => unidad.calle.vistas[id].rumbo !== undefined)],
+  ["sv_incompleto", "Por completar", f => f.barrido.estado !== "completa"]
+]) {
+  filtros[valor] = z => {
+    const f = unidad.calle?.fichas[z.id];
+    return f?.barrido && coincide(f);
+  };
+  $("filtro").add(new Option("Zoom 21 · "+nombre, valor));
+}
 const formato = n => n.toLocaleString("es-MX", {maximumFractionDigits: 1});
 const nombrePaño = id => id.replace("parking_", "Paño ").replace("observado", "Suelo observado").replace("patio_norte", "Patio norte");
 const principales = {AZC:"AZC-439",CUA:"CUA-154",IZT:"IZT-244",LER:"LER-032",XOC:"XOC-318"};
@@ -233,9 +246,39 @@ function evidenciaCalle(z) {
       (v.camara ? " · Pin proyectado "+v.camara : "");
     nota.textContent = v.rasgo+" "+v.limite;
     datos.append(resumen, fechas, nota);
+    if (v.circulo) {
+      const circulo = document.createElement("p");
+      circulo.append("Círculo a zoom 21 en ");
+      for (const id of v.circulo) fuente(circulo, calle.centros[id].enlace, id+" ↗");
+      datos.append(circulo);
+    }
     fuente(datos, v.enlace, "Ver en Maps ↗");
     datos.append(" · "+estadosCalle[resultado][0]);
     panel.append(datos);
+  }
+  if (f.barrido) {
+    const {estado, porcentaje, apoyo} = f.barrido;
+    const nota = document.createElement("p");
+    const cifra = porcentaje ? porcentaje.toLocaleString("es-MX")+" %" : "menos del 0.01 %";
+    const area = estado === "completa" ? "Toda la zona quedó en pantalla." :
+      estado === "parcial" ? "Se revisó parte de la zona ("+cifra+")." :
+      "Falta revisar esta zona a ese aumento.";
+    nota.textContent = "Capa azul a zoom 21 · "+area;
+    panel.append(nota);
+    if (apoyo.length) {
+      const referencias = document.createElement("details"), resumen = document.createElement("summary");
+      resumen.textContent = "Encuadres del barrido ("+apoyo.length+")";
+      referencias.append(resumen);
+      for (const id of apoyo) {
+        const c = calle.centros[id];
+        fuente(referencias, c.enlace, id+" · "+c.consulta+" ↗");
+      }
+      const limite = document.createElement("p");
+      limite.textContent = "Activa Street View para repetir la consulta. El área en pantalla no acredita que haya panoramas.";
+      referencias.append(limite);
+      panel.append(referencias);
+    }
+    fuente(panel, "azc/streetview-barrido.csv", "Registro del barrido");
   }
   fuente(panel, f.busqueda, "Buscar cerca ↗");
   const aviso = document.createElement("small");
@@ -364,7 +407,8 @@ function cambiarModo(id) {
       capas: info.AZC[1],
       plano: "Compara los bordes del pavimento y el arbolado. Vuelve a Capas para seguir la calzada violeta.",
       cotejo: "Norte arriba. Selecciona una zona para abrir su vista en Google Maps. El color indica qué se pudo distinguir en el sector.",
-      calle: "Los totales corresponden a toda la unidad. Abre una ficha para ver las fuentes y los límites de cada toma. La falta de trazo azul en una consulta no descarta otras vistas."
+      calle: "Los totales corresponden a toda la unidad. En el barrido a zoom 21 se vio en pantalla la superficie completa de "+
+        completas+" de "+zonasBarrido.length+" zonas. La falta de trazo azul no descarta esferas aisladas."
     }[id];
   }
 }

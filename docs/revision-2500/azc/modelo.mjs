@@ -36,14 +36,16 @@ function analizar(archivo) {
     return new THREE.BufferAttribute(new Float32Array(b.buffer, b.byteOffset + p, 3 * a.count), 3);
   }
   const mundo = new THREE.Group(), piezas = [];
-  function visitar(indice, padre, lote = null, seleccionado = false) {
+  function visitar(indice, padre, lote = null, seleccionado = false, bardaD = false) {
     const n = gltf.nodes[indice], nombre = n.name || '';
     const m = padre.clone();
     assert(!n.translation && !n.rotation && !n.scale);
     if (n.matrix) m.multiply(new THREE.Matrix4().fromArray(n.matrix));
     const match = nombre.match(/^Estacionamiento_editable_(parking_\d+)$/);
     if (match) lote = match[1];
+    bardaD ||= nombre === 'Cordon_barda_D';
     seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' ||
+      /^W_(volumen_bajo_escalonado|rampa_servicio_norte|muro_ala_portico|cuerpo_concreto_gris)$/.test(nombre) ||
       /_Puerta_2$|^Árbol_tronco$|^Palmera_tronco$|^Troncos_observados$|^Vado_vehicular|^Jardinera_W_P_R/.test(nombre);
     if (seleccionado && n.mesh != null) {
       for (const prim of gltf.meshes[n.mesh].primitives) {
@@ -58,6 +60,7 @@ function analizar(archivo) {
           continue;
         }
         const p = pieza(nombre, lote, pos, m);
+        if (bardaD) p.fila = 'barda_D';
         if (p.puntos.length) piezas.push(p);
         if (nombre === 'Cajón' || nombre === 'Tope_cajon') {
           const g = new THREE.BufferGeometry();
@@ -71,7 +74,7 @@ function analizar(archivo) {
         }
       }
     }
-    for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado);
+    for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado, bardaD);
   }
   for (const n of gltf.scenes[gltf.scene].nodes) visitar(n, new THREE.Matrix4());
   const vida = crearVida({scene: new THREE.Scene()});
@@ -82,7 +85,10 @@ function analizar(archivo) {
     for (let i = 0; i < malla.count; i++) {
       const m = new THREE.Matrix4();
       malla.getMatrixAt(i, m);
-      vehiculos.push(pieza(malla.name, i, malla.geometry.getAttribute('position'), m));
+      const p = pieza(malla.name, i, malla.geometry.getAttribute('position'), m);
+      // La envolvente por sí sola confunde los dos sentidos del coche.
+      if (malla.name === 'Autos_carroceria') p.frente = [m.elements[8], m.elements[10]];
+      vehiculos.push(p);
     }
   }
   return {piezas, vehiculos, cuenta: vida.cuenta};

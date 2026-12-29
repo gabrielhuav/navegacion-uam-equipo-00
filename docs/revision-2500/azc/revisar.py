@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from shapely.affinity import rotate
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union as unir
 
@@ -18,7 +19,8 @@ from malla import ROOT, leer, malla, proyeccion
 
 campus = ROOT / "campus"
 modelo = json.loads(subprocess.check_output(["node", HERE / "modelo.mjs"], cwd=ROOT))
-px, _ = proyeccion(leer(campus / "campus_editado.json"))
+configuracion = leer(campus / "campus_editado.json")
+px, _ = proyeccion(configuracion)
 _, limites = malla("AZC")
 zonas = {k: box(i / 2 - 390, j / 2 - 150, u / 2 - 390, v / 2 - 150)
          for k, (i, j, u, v) in limites.items()}
@@ -64,26 +66,20 @@ print("Distancia mínima al eje peatonal", round(ocupados.distance(unir(ejes)), 
 print("Tramos con más de 1 cm sobre firme", sum(e.intersection(firme).length > .01 for e in ejes))
 
 
-def comprobar_cordon_d(piezas, isletas):
-    """La fila del andador sigue el eje X. Las otras baterías son oblicuas."""
-    limite = max(p.bounds[3] for p in isletas)
-    lote = unir([p for n, p in piezas if n == "Asfalto"])
-    topes = [p for n, p in piezas if n == "Tope_cajon"]
-    fila = sorted((p for p in topes if p.centroid.y > limite), key=lambda p: p.centroid.x)
-    coches = [p for p in autos if p.centroid.y > limite and lote.covers(p.centroid)]
-    assert len(fila) == 35 and coches, "Falta la fila de cordón frente a D o sus autos"
-    assert len(topes) - len(fila) == 148, "Cambió el número de topes de las baterías oblicuas"
+def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
+    """Comparar las dos filas en su marco local, con el eje X a lo largo de los cajones."""
+    fila = sorted((p for n, p in piezas if n == "Tope_cajon"), key=lambda p: p.centroid.x)
+    assert len(fila) == cantidad and coches, ("Falta la fila de cordón o sus autos", lado)
     # El vuelo del coche puede variar en X. Los centros deben compartir
     # una misma alineación en Z y el lado largo de cada auto ser paralelo a X.
     eje = fila[0].centroid.y
     for p in fila + coches:
-        assert abs(p.centroid.y - eje) < .001, ("Fuera de la alineación en D", zona(p))
-        assert p.envelope.area - p.area < .001, ("Giro inesperado en D", zona(p))
+        assert abs(p.centroid.y - eje) < .001, ("Fuera de la alineación en D", lado)
+        assert p.envelope.area - p.area < .001, ("Giro inesperado en D", lado)
     # Dos cajones contiguos comparten una marca de extremo. Las medidas
     # de 6,10 × 2,55 m se toman de eje a eje de los trazos exportados.
-    extremos = sorted((p.centroid.x for n, p in piezas if n == "Linea_cabecera_bateria"
-                       and p.centroid.y > limite))
-    rayas = sorted((p for n, p in piezas if n == "Cajón" and p.centroid.y > limite),
+    extremos = sorted(p.centroid.x for n, p in piezas if n == "Linea_cabecera_bateria")
+    rayas = sorted((p for n, p in piezas if n == "Cajón"),
                    key=lambda p: p.centroid.x)
     assert len(rayas) == len(fila) == len(extremos) - 1
     assert np.allclose(np.diff(extremos), 6.1, atol=.001)
@@ -92,16 +88,47 @@ def comprobar_cordon_d(piezas, isletas):
         assert abs(u-x-.23) < .001 and abs(v-z-1.4) < .001
         raya = rayas[i].centroid
         assert abs(raya.x - (extremos[i] + extremos[i+1]) / 2) < .001
-        assert abs(2 * (raya.y - eje) - 2.55) < .001
+        assert abs(2 * (raya.y - eje) - sentido * 2.55) < .001
         assert extremos[i] < x < u < extremos[i+1]
     usados = set()
     for p in coches:
         x, z, u, v = p.bounds
-        assert u - x > v - z, ("Auto perpendicular al andador de D", zona(p))
+        assert u - x > v - z, ("Auto perpendicular al cordón de D", lado)
         i = np.searchsorted(extremos, x) - 1
         assert 0 <= i < len(fila) and i not in usados and u < extremos[i+1]
         usados.add(i)
-    print("Cordón en D", len(fila), "topes y", len(coches), "autos paralelos al andador")
+    print("Cordón en D", lado, len(fila), "topes y", len(coches), "autos paralelos")
+
+
+def comprobar_filas_d(piezas, isletas):
+    limite = max(p.bounds[3] for p in isletas)
+    lote = unir([p for n, p in piezas if n == "Asfalto"])
+    coches = [p for p in autos if lote.covers(p.centroid)]
+    andador = [(n, p) for n, p in piezas if p.centroid.y > limite]
+    comprobar_cordon_d("andador", andador, [p for p in coches if p.centroid.y > limite], 35, 1)
+
+    # Tramo del plano de edición entre x=246 y 740. El lado exterior de
+    # la calzada sube de z=112 a 159. Deshacer sólo ese giro para medir.
+    escala = configuracion["metersPerPixel"]
+    origen = ((246-895)*escala, (112-390)*escala)
+    angulo = -np.arctan2(47, 494)
+
+    def local(p):
+        return rotate(p, angulo, origin=origen, use_radians=True)
+
+    barda = [(m["nombre"], local(Polygon(m["puntos"]))) for m in modelo["piezas"]
+             if m["lado"] == "parking_1" and m.get("fila") == "barda_D"]
+    al_exterior = [p for p in map(local, coches) if p.centroid.y < origen[1]]
+    assert all(p.bounds[3] < origen[1] for _, p in barda), "Marca de la barda en la calzada"
+    comprobar_cordon_d("barda", barda, al_exterior, 34, -1)
+    # Los topes oblicuos conservan el ángulo de 22° entre las dos filas.
+    diagonales = [p for n, p in piezas if n == "Tope_cajon"
+                  and p.centroid.y < limite and local(p).centroid.y > origen[1]]
+    assert len(diagonales) == 148, "Cambió el número de topes de las baterías oblicuas"
+    for p in diagonales:
+        lados = np.diff(p.exterior.coords, axis=0)
+        largo = lados[np.linalg.norm(lados, axis=1).argmax()]
+        assert abs(np.degrees(np.arctan2(*np.abs(largo))) - 22) < .01, ("Ángulo de tope", zona(p))
 
 
 def comprobar_pasillos_d():
@@ -110,7 +137,7 @@ def comprobar_pasillos_d():
     isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"),
                      key=lambda p: p.centroid.x)
     assert len(isletas) >= 2
-    comprobar_cordon_d(piezas, isletas)
+    comprobar_filas_d(piezas, isletas)
     rayas = unir([p for n, p in piezas if n == "Cajón"])
     aletas = grupo("Aleta_amarilla_isleta_D")
     assert ocupados.disjoint(unir([rayas, aletas, grupo("Flecha_pasillo_D", "Flecha_punta_D")]))
@@ -179,8 +206,26 @@ if "--contrastar" in sys.argv:
 
     # Ventanas disjuntas del PNG, con límites superiores exclusivos. Cada etapa
     # se contrasta con su propia referencia antes de pasar a la anterior.
+    filas = verificar_cambio("1d595c8", "Cordón de la barda de D / filas enfrentadas de W",
+                             [(203, 45, 645, 99), (1026, 145, 1130, 182)], (plano, marcado), bajo_marca=True)
+    # La pintura de W mide menos de un píxel de ancho. Proyectar el eje
+    # largo desde el GLB y comprobar el color en cada columna completa.
+    vertices = sorted(px(x, z) for x, z in grupo("Linea_amarilla_W").exterior.coords[:-1])
+    assert len(vertices) == 4
+    extremos = np.mean(np.reshape(vertices, (2, 2, 2)), axis=1)
+    columnas = np.arange(np.ceil(extremos[0, 0]), np.floor(extremos[1, 0]), dtype=int)
+    centros = np.interp(columnas+.5, extremos[:, 0], extremos[:, 1]).astype(int)
+    vecinos = centros[:, None] + np.arange(-1, 2)
+    assert len(columnas) >= 100
+    for antes, actual in zip(filas, (plano, marcado)):
+        colores = actual[vecinos, columnas[:, None], :3].astype(int)
+        cambio = np.max(abs(colores-antes[vecinos, columnas[:, None], :3]), axis=2)
+        r, g, b = colores.transpose(2, 0, 1)
+        visible = np.any((r > g) & (g-b > 10) & (cambio >= 12), axis=1)
+        assert visible.all(), ("Línea amarilla de W interrumpida", columnas[~visible])
+        print("Columnas con separación amarilla de W", int(visible.sum()), "de", len(columnas))
     cordon = verificar_cambio("d9db794", "Fila en cordón junto a D",
-                              [(208, 150, 638, 160)], (plano, marcado), bajo_marca=True)
+                              [(208, 150, 638, 160)], filas, bajo_marca=True)
     estacionamientos = verificar_cambio("4346aaa", "D / H / HP / W",
                                        [(113, 74, 643, 150), (660, 141, 768, 161),
                                         (842, 153, 1005, 275), (1085, 154, 1103, 165)],
@@ -218,11 +263,44 @@ for lote, objetos in sorted(por_lote.items()):
     print(lote, round(a.area, 1), sum(n == "Tope_cajon" for n, p in objetos),
           sum(a.contains(p.centroid) for p in autos))
 assert asfaltos["parking_7"].area > 0, "Falta el estacionamiento de W"
-w = asfaltos["parking_7"]
-frente = max(p.bounds[3] for p in autos if w.covers(p.centroid))
-paso_w = w.bounds[3] - frente
-assert paso_w > 0 and w.buffer(.001).covers(box(w.bounds[0], frente, w.bounds[2], w.bounds[3]))
-print("Paso frente a W en metros con los autos del visor", round(paso_w, 2))
+
+
+def comprobar_filas_w():
+    """Cruzar la orientación del vehículo, el sentido de la batería y el tope que lo genera."""
+    lote = asfaltos["parking_7"]
+    umbral = (240-390)*configuracion["metersPerPixel"]
+    giros = LineString([nodos[n] for n in ("n31", "n32", "n47")])
+    marcas = unir([p for n, p in por_lote["parking_7"] if n in ("Cajón", "Linea_cabecera_bateria")])
+    assert marcas.disjoint(ocupados) and marcas.disjoint(troncos)
+    usados = set()
+    for lado, sentido, cantidad in (("calzada", 1, 13), ("fachada", -1, 7)):
+        def en_fila(p):
+            return lote.covers(p.centroid) and (umbral-p.centroid.y)*sentido > 0
+
+        fila = [p for n, p in por_lote["parking_7"] if n == "Tope_cajon" and en_fila(p)]
+        assert len(fila) == cantidad and unir(fila).disjoint(troncos)
+        asignados = set()
+        for m in modelo["vehiculos"]:
+            if m["nombre"] != "Autos_carroceria":
+                continue
+            p = Polygon(m["puntos"])
+            if not en_fila(p):
+                continue
+            dx, dz = m["frente"]
+            assert abs(dx) < .001 and 3.899 < sentido*dz < 4.701, ("Giro de auto en W", lado, zona(p))
+            i = min(range(cantidad), key=lambda j: fila[j].centroid.distance(p.centroid))
+            t = fila[i].centroid
+            assert abs(t.x-p.centroid.x) < .001 and 1.999 < (p.centroid.y-t.y)*sentido < 2.501
+            assert i not in asignados and lote.covers(p)
+            assert p.distance(giros) > .9, ("Auto en el giro peatonal de W", zona(p))
+            asignados.add(i)
+            usados.add(m["lado"])
+        assert asignados, ("Faltan autos en W", lado)
+        print("W", lado, len(fila), "topes y", len(asignados), "autos")
+    assert len(usados) == sum(lote.covers(p.centroid) for p in autos)
+
+
+comprobar_filas_w()
 
 campos = ["zona", "firme_m2", "panos", "topes", "autos", "marcas_moto", "marcas_bus",
           "eje_sobre_firme_m", "topes_con_fuste", "rayas_cubiertas"]
