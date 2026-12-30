@@ -6,13 +6,13 @@ Las dos tiendas de México muestran las **rutas para las cinco unidades** desde 
 
 ### Cambios para la siguiente compilación
 
-En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para elegir una toma. La cámara se detiene allí para que puedas observar los detalles. Las opciones **Interior** muestran la escalera de C, el puente entre E y H, la biblioteca, el comedor, CyAD y el atrio de W. Las salas son aproximadas. La ruta a pie sigue llegando al acceso del edificio.
+En **Azcapotzalco → 3D**, toca el edificio o su etiqueta para entrar. Puedes explorar 13 interiores de C, D, E, F, G, I, J, L, R y W. C ofrece cuatro opciones. Usa el mando para desplazarte y arrastra para mirar. En **Recorrido**, pulsa el contador y selecciona **Caminar** en una parada interior. Al volver, la visita queda en pausa en el mismo punto. Las salas son aproximadas. La ruta a pie sigue llegando al acceso del edificio.
 
 El [guion](../campus/recorrido-azc.json) y [las salas](../campus/interiores-azc.glb) se empaquetan solo en Azcapotzalco. Android usa Filament e iOS comparte el reproductor de Pages en WKWebView. El campo `interior` de cada toma selecciona el grupo `Interior_<id>` en una escena independiente, en metros locales y sin afectar la escala del campus. Si falta una sala se omiten sus tomas y se recalcula el reloj.
 
 En ambas plataformas prueba la selección directa, la pausa, los saltos entre exteriores e interiores, el regreso desde segundo plano y la rotación. Sal desde una sala con una ruta activa y comprueba que se recuperen la cámara, las luces y el trayecto. Consulta la [guía de revisión](../campus/RECORRIDO_VIRTUAL_AZC.md).
 
-**Comprobación en Windows del 29 de diciembre de 2026.** Pasaron las 50 pruebas de host Android, incluidas ocho del recorrido. Se verificaron la firma de la APK de prueba y los 37 recursos de campus de cada paquete móvil. El guion `9fce8c3f` y las salas `d11232fd` (prefijos SHA-256) dieron 24 paradas en 3 min 40 s. En iOS se probó la copia de recursos con el script de Xcode y la cámara JavaScript en Node. Quedan la compilación en Xcode, las pruebas en dispositivos y el envío a las tiendas.
+**Comprobación en Windows del 29 de diciembre de 2026.** Pasaron las 57 pruebas de Android en la JVM, siete nuevas de paseo. Se verificaron la firma de la APK de prueba y sus 37 recursos de campus. El guion `18d1f1b4` y el modelo de salas `138f7100` (prefijos SHA-256) dan 31 paradas en 4 min 50 s y 95 tramos transitables. En iOS se comprobó la copia con el script de Xcode y el visor compartido, incluidos los encuadres verticales y horizontales. Quedan la compilación en Xcode, las pruebas en dispositivos y el envío a las tiendas.
 
 El mapa, el plano y la maqueta de las apps de tienda usan las variantes sin marca repetida, incluso al actualizar una instalación con ajustes anteriores. Se conserva un solo texto `copyright @gabrielhuav` junto a la atribución del proveedor. En pantallas estrechas puede ocupar una segunda fila. En los visores web siguen las marcas habituales. La [revisión por unidad](../docs/revision-2500/README.md) documenta los cambios del campus y las pruebas.
 

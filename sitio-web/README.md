@@ -18,6 +18,8 @@ El sitio se sirve desde la rama `gh-pages`. Su raíz contiene la página de sopo
 
 Xcode y GitHub Pages leen [el mismo manifiesto](../app-kmp/iosApp/recursos-campus.tsv) y copian los archivos canónicos byte a byte. La vista principal comparte también el renderizador 3D con iOS. Los cambios de modelo se distribuyen al reconstruir Pages y al instalar o publicar una nueva compilación de iOS.
 
+En **Azcapotzalco → 3D**, toca un edificio o su etiqueta para entrar a pie. Hay 13 interiores repartidos en 10 edificios. En el visor completo puedes abrir directamente el [Auditorio Incalli](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=bfb1ccf&explorar=interior-incalli) o cambiar `explorar` por `parada` para comenzar en pausa. El [control de movimiento](../campus/paseo-visor.js) se incrusta en el HTML autónomo y se copia como `ios/visor/paseo-visor.mjs` en Pages.
+
 En **Azcapotzalco → 3D → Recorrido**, pulsa **Parada ▾** para detenerte en cualquier toma. El [guion](../campus/recorrido-azc.json) alterna la maqueta con [los interiores](../campus/interiores-azc.glb). Las salas son aproximaciones y se dibujan por separado. Si el GLB de interiores no carga, el selector y el reloj conservan solo los exteriores. Al salir se recuperan el encuadre manual y la ruta. El verificador abre el GLB con el lector del paquete y comprueba el campo de visión en formato vertical y horizontal.
 
 El [atlas de 500 zonas](../docs/AUDITORIA_500_ZONAS.md) conserva la evidencia de esa revisión. Cuando el plano canónico se actualiza, las comparaciones publicadas siguen usando los [PNG históricos de c7addca](../docs/auditoria-500-zonas/planos-c7addca), verificados contra los hashes del informe original.
