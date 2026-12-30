@@ -34,7 +34,7 @@ import {construirJardinTresGracias} from 'jardin-tres-gracias';
 import {parcelasVerdesHHP,andadorHHP,trazadosHHP,construirPaisajeHHP,bateriasFrenteW} from 'paisaje-h-hp';
 import {contornoPlazaEgresados,crearPlazaEgresados} from 'plaza-egresados';
 import {andadorAcademico,jardinesAcademicos,construirPaisajeAcademico,construirJardinPosgrados,excluirArboladoAmbientalPosgrados,construirJardinJK,excluirArboladoAmbientalJK} from 'paisaje-academico';
-import {construirLlegadaPuerta6,excluirArboladoAmbientalPuerta6} from 'llegada-puerta6';
+import {construirLlegadaPuerta6,excluirArboladoAmbientalPuerta6,sobreAndadorPuerta6} from 'llegada-puerta6';
 import {crearEsculturaPielDelMar} from 'escultura-piel-del-mar';
 import {crearEsculturaDosSoluciones} from 'escultura-dos-soluciones';
 import {crearEsculturaPrimavera} from 'escultura-primavera';
@@ -1578,7 +1578,7 @@ function generate(){
  construirPaisajeAcademico({THREE,world,box,slab,meshPoly,material,tree,X,Z,S});
  construirJardinPosgrados({THREE,world,box,slab,meshPoly,tree,X,Z,S});
  construirJardinJK({THREE,world,vegetation,box,meshPoly,material,tree,X,Z,S});
- construirLlegadaPuerta6({THREE,world,meshPoly,tree});
+ construirLlegadaPuerta6({THREE,world,meshPoly,tree,slab,S});
  construirGimnasioExteriorM({THREE,world,meshPoly,box,material,X,Z});
  construirPaisajeHHP({THREE,world,meshPoly,slab,box,material,cylinder,farolGlobo,tree,X,Z,S});
  const egresados=crearPlazaEgresados({THREE,world,material,X,Z});
@@ -3016,6 +3016,7 @@ function mapaDeSuelo(){
  });
  const esVerde=(x,z)=>{
   const px=x/S()+895,pz=z/S()+390;
+  if(sobreAndadorPuerta6(px,pz))return false;
   // Las tres isletas de HP ya tienen cinco árboles propios cada una.
   if(px>=1002&&px<=1152&&pz>=221&&pz<=355)return false;
   if(px>902&&px<986&&pz>437&&pz<538)return false;

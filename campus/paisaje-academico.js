@@ -28,7 +28,8 @@ export function construirPaisajeAcademico({THREE,world,box,slab,meshPoly,materia
   }
   meshPoly(group,[[988,431],[1019,431],[1019,513],[1000,513],[988,510]],
     .247,'#718652','Jardin_entre_J_y_L');
-  meshPoly(group,[[988,530],[998,526],[1019,526],[1019,549],[988,549]],
+  // El borde junto a T deja libre el giro que enlaza con la Puerta 6.
+  meshPoly(group,[[988,530],[998,526],[1019,526],[1019,547.15],[988,547.15]],
     .247,'#7e915e','Jardin_entre_T_y_L');
   for (const x of [x0+.58,x1-.58]) {
     slab(group,[x-.32,z0,x+.32,cambioMaterial],'#bdbbb0',.359,.011,'Junta_longitudinal_K_L');

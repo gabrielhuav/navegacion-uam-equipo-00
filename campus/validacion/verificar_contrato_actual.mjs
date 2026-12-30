@@ -198,6 +198,31 @@ for (const {gltf} of [marked, plain]) {
     assert.ok(links.get(nodos.at(-1)).some(id => !nodos.includes(id)), 'Andador sin salida a la red: ' + puerta);
   }
   assert.ok(gltf.nodes.some(nodo => nodo.name === 'Continuidad_vehicular_Puerta_7' && nodo.mesh >= 0));
+  // Verificar las losas exportadas en los dos GLB, independientemente del
+  // dibujo de rutas. También debe quedar libre el borde de los edificios.
+  const losas = ['Entrada','Frente_M','Entre_T_y_L','Enlace_J_T','Ramal_K'].map(id => {
+    const pieza = gltf.nodes.find(n => n.name === 'Paso_P6_'+id);
+    assert.ok(pieza?.mesh >= 0, 'Falta el andador '+id);
+    const m = pieza.matrix, ancho = Math.min(m[0], m[10]);
+    assert.ok(Math.abs(pieza.extras.ancho-ancho)<1e-5 && ancho>1.4);
+    const u = data.metersPerPixel;
+    return {ancho, x0:895+(m[12]-m[0]/2)/u, x1:895+(m[12]+m[0]/2)/u,
+      z0:390+(m[14]-m[10]/2)/u, z1:390+(m[14]+m[10]/2)/u};
+  });
+  const [entrada, m, tl, jt, k] = losas;
+  const coincide = (a,b) => Math.abs(a-b)<1e-4;
+  assert.ok(losas.slice(0,4).every(l => coincide(l.ancho,m.ancho)) && k.ancho<m.ancho);
+  assert.ok(coincide(entrada.x0,m.x1) && coincide(m.x0,tl.x1) && coincide(tl.x0,jt.x1));
+  assert.ok(coincide(m.z0,entrada.z0) && coincide(m.z1,tl.z1) && coincide(tl.z0,jt.z0));
+  assert.ok(coincide(k.z1,m.z0) && k.x0>m.x0 && k.x1<m.x1);
+  const rect = id => data.buildings.find(b => b.id===id).rects[0];
+  assert.ok(coincide(k.z0,rect('K')[3]) && k.x0>rect('L')[2] && k.x1<rect('K')[2]);
+  assert.ok(m.z0>rect('L')[3] && m.z1<rect('M')[1] && tl.x1<rect('L')[0]);
+  const alaT = data.buildings.find(b=>b.id==='T').rects[1];
+  assert.ok(tl.x0>alaT[2] && jt.z1<alaT[1] && coincide(jt.x0,data.paths[5][2]));
+  const acceso6 = gltf.nodes.find(n=>n.name==='Andador_Puerta_P3');
+  const fin = {x:((entrada.x0+entrada.x1)/2-895)*data.metersPerPixel,z:(entrada.z1-390)*data.metersPerPixel};
+  assert.ok(pointInside(fin,acceso6.extras.huellaXZ.map(enModelo)),'El andador debe enlazar con Puerta 6');
   const andadorB = gltf.nodes.find(nodo => nodo.name === 'Andador_techado_Puerta_4_Edificio_B');
   assert.deepEqual(andadorB?.extras.nodos, ['n3', 'n4', 'n5']);
   const techo = andadorB.children.map(indice => gltf.nodes[indice])
