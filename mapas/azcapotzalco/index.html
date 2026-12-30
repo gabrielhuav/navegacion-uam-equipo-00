@@ -2560,17 +2560,19 @@ let parkingObstaclesCache=null;
 function andadorRetiradoA([x0,z0,x1,z1]){return x0===164&&z0===240&&x1===181&&z1===447;}
 // V2 es la entrada vehicular de la Puerta 5: el carril meridional sale a San Pablo por llegadaVehicularV2.
 const parkingRoadRects=[[224,118,246,211],[1289,220,1307,338],[80,618,640,636]];
-// Con la ocupación habitual del visor (68 %), llenar las dos isletas
-// que dan al carril amarillo. Al reducirla se van vaciando con el resto.
+// Las hileras que deben verse completas con el 68 % de ocupación
+// también responden al control cuando se reduce el número de autos.
 const ocupacionIsletasDelCarril=1/.68;
 // Croquis de Gabriel sobre la maqueta. El colector de doble sentido sigue
 // la barda hasta el enlace de San Pablo. driveAisles sigue dando servicio
 // a las filas interiores. X, borde exterior y borde interior, en px.
-// Después de Villa Miau el colector se ciñe a la barda ante HP.
+// Después de Villa Miau el colector se ciñe a la barda hasta rebasar
+// la última fila de H. Desde allí retoma la alineación frente a K.
 // La sección útil perpendicular al eje se conserva por encima de 6 m.
 const seccionesV3=[
  [224,110,126],[246,112,128],[740,159,175],[805,165.19,181.19],
- [851,165.25,179.1],[965,176.1,189.95],[1138,189.35,204],[1168,199.75,215.75],
+ [851,165.25,179.1],[940.5,168.05,182.55],[965,175.45,189.95],
+ [1138,189.35,204],[1168,199.75,215.75],
  [1298,212,228],[1308,216.5,229.5],[1430,220.65,232.65],[1442,221.15,234.15],
  [1462,223.5,240.5],[1474,224,242],[1488,224,242]
 ];
@@ -2851,7 +2853,11 @@ function bateriasDiagonales(layout,draw,w,d,site,reserved,frente=null){
   return !subtractObstacles(draw.footprint(x,z,ancho,fondo),site.paved,.002).length;
  };
  const hoja=new THREE.DodecahedronGeometry(1);
- function fila(borde,lado,inclinacion,inicio,fin,{llena=false,ancho=2.62,compacta=false}={}){
+ // Los cuatro cajones nuevos entre el control y H se ocupan al final.
+ // Mantener los doce turnos originales de esas dos islas en la secuencia.
+ let filasEH;
+ const largoCuatro=ancho=>4*ancho/c+largo*s+.09;
+ function fila(borde,lado,inclinacion,inicio,fin,{llena=false,ancho=2.62,compacta=false,grupo=layout,centrada=!!frente}={}){
   const modulo=ancho/c;
   // Las hileras largas llegan hasta el jardín o la banqueta. Mantienen
   // 11 cm de margen trasero y reservan 5,61 m hacia el pasillo.
@@ -2862,20 +2868,20 @@ function bateriasDiagonales(layout,draw,w,d,site,reserved,frente=null){
   const longitud=fin-inicio,medio=(inicio+fin)/2;
   // En H y K se centra cada batería corta por la huella de su pintura.
   // El último tramo es más corto por la pendiente del colector.
-  const fondo=frente?largo:5.75;
+  const fondo=centrada?largo:5.75;
   const huecos=Math.floor((longitud-fondo*s-.08)/modulo);
-  const zMin=frente?medio-uz*fondo/2-(huecos-1)*modulo/2:inicio+Math.max(0,-uz*fondo)+1.45;
-  const zMax=frente?zMin+(huecos-1)*modulo+.001:fin-Math.max(0,uz*fondo)-1.45;
+  const zMin=centrada?medio-uz*fondo/2-(huecos-1)*modulo/2:inicio+Math.max(0,-uz*fondo)+1.45;
+  const zMax=centrada?zMin+(huecos-1)*modulo+.001:fin-Math.max(0,uz*fondo)-1.45;
   let anterior=false;
   for(let z=zMin;z<=zMax;z+=modulo){
-   if(!limpio(borde+lado*centro,z+uz*(frente?largo/2:2.86),huella,modulo+fondo*s+(frente?.08:.22))){
+   if(!limpio(borde+lado*centro,z+uz*(centrada?largo/2:2.86),huella,modulo+fondo*s+(centrada?.08:.22))){
     anterior=false;continue;
    }
    for(const dz of anterior?[modulo/2]:[-modulo/2,modulo/2]){
-    const raya=box(layout,'Cajón',borde+ux*largo/2,.325,z+dz+uz*largo/2,.17,.032,largo,'#f4f1df');
+    const raya=box(grupo,'Cajón',borde+ux*largo/2,.325,z+dz+uz*largo/2,.17,.032,largo,'#f4f1df');
     raya.rotation.y=giro;
    }
-   const tope=box(layout,'Tope_cajon',borde+ux*.73,.371,z+uz*.73,1.45,.13,.23,'#d9af52');
+   const tope=box(grupo,'Tope_cajon',borde+ux*.73,.371,z+uz*.73,1.45,.13,.23,'#d9af52');
    tope.rotation.y=giro;
    if(llena)tope.userData.ocupacionRelativa=ocupacionIsletasDelCarril;
    anterior=true;
@@ -2964,15 +2970,28 @@ function bateriasDiagonales(layout,draw,w,d,site,reserved,frente=null){
     // Entre los pasos a pie en z=220 y z=240. La cara que da a la
     // guarnición se deja libre, sin sugerir una entrada desde W.
     if(lado===-1)fila(borde,lado,-lado*sentido,inicio,fin,{ancho:remate.ancho,llena:true});
-   }else if(sector==='K'){
-    // Cuatro por cara, con el arranque de cada fila ajustado a la
-    // pendiente de la guarnición exterior.
-    const ancho=2.45;
+   }else if(frente){
+    // Cuatro autos por cara en las isletas cortas de H y K. La
+    // guarnición cambia de pendiente en H junto a Villa Miau.
+    const ancho=sector==='H'?2.30:2.45;
     const extremo=borde+lado*centroHuella+anchoHuella/2;
     const px=frente.limites[0]+(extremo+w/2)/S();
-    const arranque=(seccionV3(px)[1]+3+2.4-frente.limites[1])*S()-d/2;
-    fila(borde,lado,-lado*sentido,arranque,arranque+4*ancho/c+largo*s+.09,{ancho,llena:true});
-   }else fila(borde,lado,-lado*sentido,inicio,fin,{llena:!frente&&i===0&&!data.elementEdits?.parking_1});
+    const limite=Math.max(seccionV3(px)[1],seccionV3(px-anchoHuella/S())[1]);
+    const arranque=(limite+3+2.4-frente.limites[1])*S()-d/2;
+    fila(borde,lado,-lado*sentido,arranque,arranque+largoCuatro(ancho),{ancho,llena:true});
+   }else if(!data.elementEdits?.parking_1&&i>=cantidad-2){
+    if(!filasEH){
+     filasEH=new THREE.Group();filasEH.name='Cajones_E_H';
+     filasEH.userData.turnosDeAutos=12;layout.add(filasEH);
+    }
+    // Desfasar 31 cm la última batería para salvar el giro de la guarnición.
+    const ancho=2.30,mitad=largoCuatro(ancho)/2;
+    const ejeFila=medio+(i===cantidad-1?.31:0);
+    fila(borde,lado,-lado*sentido,ejeFila-mitad,ejeFila+mitad,{ancho,llena:true,centrada:true,grupo:filasEH});
+   }else{
+    const llena=!data.elementEdits?.parking_1&&(i===0||limite||punta.x>X(controlD.eje));
+    fila(borde,lado,-lado*sentido,inicio,fin,{llena});
+   }
   }
  }
 }
