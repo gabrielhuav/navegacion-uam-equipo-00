@@ -84,40 +84,169 @@ function detallarPlantaBajaCICTE({THREE, buildingGroups, box}) {
   }
 }
 
-function detallarEsquinaB({THREE, buildingGroups, box, material, data}) {
-  const volumen = buildingGroups.get('B')?.getObjectByName('B_volumen_0');
-  const base = volumen?.getObjectByName('B_cuerpo_PB');
-  if (!base) return;
-
-  const grupo = grupoDeDetalle(THREE, volumen, 'Esquina_acristalada_junto_al_jardin_B',
-    'UAMFoto, corpus web 000292 y 000295. Esquina identificada por el rótulo B. Posición y longitud aproximadas.');
-  const {x: ancho, z: fondo} = base.scale;
-  const x = ancho/2, frente = -fondo/2;
-  const piso = data.storeyHeight;
-  const ventana = '#4b625c';
-  const naranja = '#cf6435';
-  box(grupo, 'Pano_vidriado_del_acceso_B', x-2.71, 1.46, frente-.025, 3.06, 2.85, .064, ventana);
-  box(grupo, 'Sobremarco_oscuro_B', x-2.71, 2.94, frente-.033, 3.08, .105, .093, '#555d54');
-  box(grupo, 'Pilar_naranja_en_esquina_B', x-.26, piso/2, frente-.045, .43, piso, .146, naranja);
-  box(grupo, 'Jamba_naranja_en_esquina_B', x-4.44, 1.47, frente-.044, .267, 2.94, .127, naranja);
-
-  const vidrio = material('#bad5c4').clone();
-  vidrio.transparent = true;
-  vidrio.opacity = .47;
-  vidrio.depthWrite = false;
-  for (const [centro, anchoPano] of [[x-3.55, 1.38], [x-.57, .73]]) {
-    const paño = box(grupo, 'Guardacuerpo_translucido_en_B', centro, .655, frente-.33,
-      anchoPano, .74, .034, '#a9c6ad');
-    paño.material = vidrio;
-    box(grupo, 'Pasamanos_metalico_B', centro, 1.045, frente-.33,
-      anchoPano+.059, .036, .049, '#babeba');
-    for (const lateral of [-.5, .5]) {
-      box(grupo, 'Montante_guardacuerpo_B', centro+anchoPano*lateral, .657, frente-.33,
-        .036, .80, .042, '#a8b0a7');
+// Las dos fotos miran de C a Puerta 4 (−X). La pared queda hacia +Z.
+// El letrero, las vitrinas y el seto se leen desde la planta baja. La
+// repetición en los tramos lejanos es ilustrativa, sin números de aulas.
+export function detallarPasilloB({THREE,box,material,galeria:g,suelo,ancho,frente,centro,fondoPaso,
+  rasante,dintel,vestibulo,entrada,semivano,cruceA}) {
+  const fin=ancho/2, inicio=-fin+vestibulo, pared=fondoPaso-.018;
+  const alto=dintel-rasante;
+  const caja=(nombre,...args)=>box(g,'B_'+nombre,...args);
+  function lienzo(w,h,dibujar) {
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    dibujar(canvas.getContext('2d'),w,h);
+    const mapa=new THREE.CanvasTexture(canvas);
+    mapa.colorSpace=THREE.SRGBColorSpace;
+    mapa.anisotropy=4;
+    return mapa;
+  }
+  function mosaico(columnas,filas,fondo,tono,junta) {
+    const mapa=lienzo(256,256,(p,w,h)=>{
+      p.fillStyle=junta;p.fillRect(0,0,w,h);
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+        p.fillStyle=(i+j*3)%7?fondo:tono;
+        p.fillRect(i*64+.8,j*64+.8,62.4,62.4);
+      }
+    });
+    mapa.wrapS=mapa.wrapT=THREE.RepeatWrapping;
+    mapa.repeat.set(columnas/4,filas/4);
+    return new THREE.MeshStandardMaterial({map:mapa,roughness:.52});
+  }
+  suelo.material=mosaico(Math.round(ancho/.48),8,'#dbd9d1','#d7d4cc','#b4b1a7');
+  suelo.userData.disposeMaterial=true;
+  caja('borde_terrazo_PB',0,rasante+.003,frente+.095,ancho,.006,.19,'#a4a39c');
+  caja('trabe_jardin_PB',0,dintel-.185,frente+.11,ancho,.37,.26,'#9c9a90');
+  caja('trabe_salida_PB',inicio,dintel-.16,centro,.34,.32,fondoPaso-frente,'#9b978e');
+  for(let k=0;k<3;k++)caja('canalizacion_PB',(fin+inicio)/2,dintel-.052,pared-.10-k*.075,
+    fin-inicio,.052,.048,'#6d7371');
+  // Los paneles van bajo la losa. Usar focos de calle aquí iluminaría
+  // la azotea y quemaría el piso al sumar los haces de luz contiguos.
+  const panel=new THREE.MeshStandardMaterial({color:'#fbfffc',emissive:'#ecf6ff',emissiveIntensity:.65});
+  const n=Math.round(ancho/3.15);
+  for(let i=0;i<n;i++){
+    const x=fin-(i+.5)*ancho/n;
+    caja('marco_plafon_PB',x,dintel-.015,centro,.425,.03,1.32,'#b7bab8');
+    const luz=caja('luz_galeria_PB',x,dintel-.038,centro,.368,.019,1.24,'#fbfffc');
+    luz.material=panel;
+    if(i===0)luz.userData.disposeMaterial=true;
+    if(i%2===0&&x>inicio)caja('abrazadera_PB',x,dintel-.086,pared-.176,.055,.024,.36,'#606562');
+  }
+  // La cabeza de concreto que se ve junto a C lleva la vitrina de tres carteles.
+  const esquina=fin-5.05;
+  caja('muro_vitrina_C',fin-2.525,rasante+alto/2,pared-.07,5.05,alto,.18,'#b2ada3');
+  const cartelera=lienzo(512,288,(p,w,h)=>{
+    p.fillStyle='#783644';p.fillRect(0,0,w,h);
+    for(let i=0;i<3;i++){
+      const x=12+i*167;
+      p.fillStyle='#f6f3e9';p.fillRect(x,12,152,264);
+      p.fillStyle=['#bbb950','#39568a','#28736b'][i];p.fillRect(x+9,27,134,172);
+      p.fillStyle='#ffffffbb';
+      p.beginPath();p.arc(x+74,111,43,0,Math.PI*2);p.fill();
+      p.fillStyle='#564942';
+      for(let j=0;j<4;j++)p.fillRect(x+12,213+j*12,j===3?79:125,5);
+      p.fillStyle='#e1ded7';p.fillRect(x-6,0,3,h);
+    }
+  });
+  const afiches=new THREE.MeshStandardMaterial({map:cartelera,roughness:.37});
+  function vitrina(x,z) {
+    caja('marco_vitrina_PB',x,1.86,z,1.65,.98,.075,'#d7d8d5');
+    const avisos=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.88),afiches);
+    avisos.name='B_carteles_vitrina_PB';
+    avisos.rotation.y=Math.PI;avisos.position.set(x,1.86,z-.039);
+    g.add(avisos);
+    return avisos;
+  }
+  vitrina(fin-3.58,pared-.194).userData.disposeMaterial=true;
+  const azulejo=mosaico(36,13,'#e2e0da','#dbdbd5','#a8aaa5');
+  let primera=true;
+  for(const [a,b] of [[inicio,entrada-semivano],[entrada+semivano,esquina]]){
+    const tramos=Math.max(1,Math.round((b-a)/6.45)), largo=(b-a)/tramos;
+    for(let j=0;j<tramos;j++){
+      const x=b-(j+.5)*largo;
+      const paño=caja('azulejo_blanco_PB',x,rasante+1.105,pared,largo,2.21,.04,'#e2e0da');
+      paño.material=azulejo;
+      if(primera){paño.userData.disposeMaterial=true;primera=false;}
+      caja('ventana_alta_PB',x,rasante+2.39,pared-.017,largo-.11,.35,.045,'#283637');
+      caja('junta_entre_panos_PB',x+largo/2-.06,rasante+alto/2,pared-.026,.115,alto,.095,'#aea99b');
+      if(largo<5)continue;
+      const puerta=x+.53;
+      caja('marco_puerta_PB',puerta,rasante+1.106,pared-.045,1.055,2.212,.076,'#99958d');
+      caja('puerta_roja_PB',puerta,rasante+1.073,pared-.09,.94,2.146,.038,'#993737');
+      caja('manija_PB',puerta+.34,rasante+.99,pared-.135,.17,.04,.07,'#dedcd2');
+      caja('marco_ventanilla_PB',x+1.99,rasante+1.367,pared-.049,1.53,1.51,.082,'#bdbcb5');
+      caja('ventanilla_PB',x+1.99,rasante+1.367,pared-.096,1.34,1.31,.035,'#405153');
+      if(j%3===0)vitrina(x-1.41,pared-.076);
+      else for(let i=0;i<4;i++){
+        const u=x-.53-.47*i,y=1.85+.12*Math.sin(i*4+j);
+        caja('aviso_PB',u,y,pared-.029,.345,.5,.012,i===2?'#eee1ce':'#faf8ee');
+        caja('cabecera_aviso_PB',u,y+.18,pared-.037,.24,.038,.006,'#845b54');
+      }
     }
   }
-  box(grupo, 'Plinto_gris_esquina_B', x-2.18, .239, frente-.175,
-    4.22, .15, .38, '#565c58');
+  const rotulo=lienzo(1024,192,(p,w,h)=>{
+    p.fillStyle='#69132b';p.beginPath();p.moveTo(0,0);p.lineTo(w,0);
+    p.quadraticCurveTo(w,h,w-h*.84,h);p.lineTo(0,h);p.fill();
+    p.fillStyle='#fffaf0';p.font='bold 159px Arial';p.fillText('B',48,154);
+    p.font='bold 127px Arial';p.fillText('Edificio B',366,149,555);
+    p.save();p.translate(34,156);p.rotate(-Math.PI/2);p.font='bold 26px Arial';p.fillText('Edificio',0,0);p.restore();
+  });
+  const placa=new THREE.Mesh(new THREE.PlaneGeometry(1.94,.364),
+    new THREE.MeshBasicMaterial({map:rotulo,alphaTest:.49}));
+  placa.name='B_rotulo_desde_C';placa.userData.disposeMaterial=true;
+  placa.rotation.y=Math.PI/2;placa.position.set(fin-3.2,dintel-.295,centro);g.add(placa);
+  const reverso=placa.clone();
+  reverso.name='B_rotulo_desde_San_Pablo';reverso.rotation.y=-Math.PI/2;
+  reverso.position.x-=.015;reverso.userData.disposeMaterial=false;g.add(reverso);
+  for(const lado of [-1,1])caja('suspension_rotulo_PB',placa.position.x,dintel-.057,centro+lado*.69,.018,.114,.018,'#616661');
+  // Deja abiertos el cruce al jardín de A y la explanada junto a C.
+  const copa=new THREE.DodecahedronGeometry(1);
+  const jardin=Number.isFinite(cruceA)?Math.max(inicio,cruceA+1.65):inicio;
+  for(let x=jardin;x<fin-6;x+=4.35){
+    const largo=Math.min(fin-6-x,x<jardin+18?4.38:3.02);
+    const h=x<jardin+18?1.09:.59;
+    if(largo<.45)continue;
+    const matas=Math.ceil(largo/.6);
+    caja('seto_jardin_PB',x+largo/2,.10+h/2,frente-.43,largo,h,.54,'#405c2c');
+    for(let j=0;j<matas;j++){
+      const brote=new THREE.Mesh(copa,material(j%3?'#507439':'#587940'));
+      brote.name='B_follaje_PB';
+      brote.position.set(x+(j+.5)*largo/matas,.04+h*.79+.05*Math.sin(x+j),frente-.4);
+      brote.scale.set(.48,h*.48+.10,.42);brote.rotation.y=x+j;g.add(brote);
+    }
+  }
+  // Sólo materiales propios de la galería. Conservar el color de día
+  // del concreto, del follaje y del resto de los módulos del campus.
+  const locales=new Map();
+  for(const pieza of g.children){
+    if(!pieza.isMesh||pieza.material.map||pieza.material===panel)continue;
+    const original=pieza.material;
+    if(!locales.has(original)){
+      locales.set(original,original.clone());
+      pieza.userData.disposeMaterial=true;
+    }
+    pieza.material=locales.get(original);
+  }
+  // Un módulo de luz suave bajo cada difusor, sin añadir luces dinámicas
+  // al render. La modulación sigue el eje X y cae hacia el borde del jardín.
+  const reflejo=lienzo(128,128,p=>{
+    const luz=p.createRadialGradient(64,64,0,64,64,64);
+    luz.addColorStop(0,'#f5f6fa');luz.addColorStop(1,'#aaaaaa');
+    p.fillStyle=luz;p.fillRect(0,0,128,128);
+  });
+  reflejo.wrapS=THREE.RepeatWrapping;
+  reflejo.repeat.x=n;
+  suelo.material.emissiveMap=reflejo;
+  azulejo.emissiveMap=azulejo.map;
+  afiches.emissiveMap=cartelera;
+  return intensidad=>{
+    panel.emissiveIntensity=.65+intensidad*1.2;
+    for(const m of locales.values())m.emissive.copy(m.color).multiplyScalar(.14*intensidad);
+    suelo.material.emissive.setScalar(.18*intensidad);
+    azulejo.emissive.setScalar(.14*intensidad);
+    afiches.emissive.setScalar(.11*intensidad);
+    placa.material.color.setScalar(1-.73*intensidad);
+  };
 }
 
 function dibujarCorte(THREE, grupo) {
@@ -280,7 +409,6 @@ export function detallarZonasSanPablo(contexto) {
   detallarCaseta(contexto);
   detallarLuminariaPuerta2(contexto);
   detallarPlantaBajaCICTE(contexto);
-  detallarEsquinaB(contexto);
 }
 
 export function detallarCortesSanPablo(id, THREE, modelo) {

@@ -86,6 +86,8 @@ for(const transformed of [false,true]){
   assert(!clearance.subtractObstacles(franja,masks.gardens,.0001).length,'Falta césped en el borde de H o HP.');
  }
  if(!transformed){
+  const union=zonaH(740,177,965,186);
+  assert(!clearance.subtractObstacles(union,masks.paved,.001).length,'Falta firme entre el colector y las isletas de H y HP.');
   const giro=zonaH(889,215,916,233);
   assert(!clearance.subtractObstacles(giro,masks.paved,.001).length,'El giro de H a HP debe ser de asfalto continuo.');
   for(const id of ['parking_6','parking_2'])editables.get(id).node.traverse(m=>{
@@ -177,11 +179,11 @@ for(const transformed of [false,true]){
  assert.equal(loteA.userData.turnosDeAutos,transformed?38:43);
  if(!transformed){
   const topes=enA('Tope_cajon'),oblicuos=topes.filter(m=>Math.abs(Math.sin(m.rotation.y)*Math.cos(m.rotation.y))>.25);
-  assert.equal(oblicuos.length,54);
+  assert.equal(oblicuos.length,63);
   assert.equal(topes.length-oblicuos.length,60);
   assert.equal(topes.filter(m=>m.userData.ocupacionRelativa===.55).length,40);
   assert.equal(topes.filter(m=>m.userData.ocupacionRelativa===.70).length,20);
-  assert.equal(enA('Cajón').length,126);
+  assert.equal(enA('Cajón').length,136);
   assert.equal(enA('Luminaria_estacionamiento').length,1);
   const isletas=enA('Camellon_estacionamiento'),troncos=enA('Árbol_tronco');
   assert.equal(isletas.length,4);
@@ -240,21 +242,54 @@ for(const transformed of [false,true]){
   fila.splice(inicio+i,0,fila.pop());
  }
  const vida=crearVida({scene:new THREE.Scene()});
- function autosEn(mundo){
-  vida.estacionar(mundo,1);
+ function autosEn(mundo,ocupacion=1){
+  vida.estacionar(mundo,ocupacion);
   const autos=vida.autos.getObjectByName('Autos_carroceria'),m=new THREE.Matrix4();
   return Array.from({length:autos.count},(_,i)=>{autos.getMatrixAt(i,m);return m.toArray();});
  }
  const actuales=autosEn(world),previos=autosEn(anterior);
+ if(!transformed){
+  // Desde San Pablo, el carril amarillo separa la última isleta de
+  // Puerta 2 de la primera de D. Debe poderse entrar por ambos lados.
+  const carril=zonaH(224,129,246,205);
+  assert(!clearance.subtractObstacles(carril,masks.paved,.001).length,'Falta firme entre las isletas 4 y 5.');
+  const bordillos=[...enA('Guarnicion_estacionamiento'),...piezas('Guarnicion_estacionamiento')].map(projectedHull);
+  const bocas=zonaH(222,129,248,193);
+  assert(!bordillos.some(p=>intersectionArea(p,bocas)>.001),'Una guarnición cierra el acceso a la cuarta o quinta isleta.');
+  const marcas=[...enA('Cajón'),...piezas('Cajón')].map(projectedHull);
+  const filas=[...enA('Tope_cajon'),...inclinados];
+  const separadores=[enA('Camellon_estacionamiento')[3],isletas[0]];
+  const barreras=[...marcas,...bordillos,...separadores.map(projectedHull),
+   ...piezas('Aleta_amarilla_isleta_D').map(projectedHull),...masks.roads];
+  const dentro=m=>m[12]>X(190)&&m[12]<X(285)&&m[14]>Z(128)&&m[14]<Z(205);
+  const ocupados=actuales.filter(dentro);
+  for(const [i,separador] of separadores.entries()){
+   const eje=separador.getWorldPosition(new THREE.Vector3()).x;
+   for(const lado of [-1,1]){
+    const mismaFila=x=>Math.sign(x-eje)===lado&&Math.abs(x-eje)<6;
+    assert.equal(filas.filter(t=>mismaFila(t.getWorldPosition(new THREE.Vector3()).x)&&
+     Math.abs(Math.sin(t.rotation.y)*Math.cos(t.rotation.y))>.25).length,9+i);
+    assert.equal(ocupados.filter(m=>mismaFila(m[12])).length,9+i);
+   }
+  }
+  for(const m of ocupados){
+   const p=clearance.rectanglePolygon(m[12],m[14],Math.hypot(m[0],m[2]),Math.hypot(m[8],m[10]),Math.atan2(m[8],m[10]));
+   assert(!barreras.some(b=>intersectionArea(p,b)>.001),'Conflicto en los cajones de las isletas 4 y 5.');
+   barreras.push(p);
+  }
+  assert.deepEqual(autosEn(world,.68).filter(dentro),ocupados,'Las dos isletas deben verse completas de inicio.');
+  const parcial=autosEn(world,.34).filter(dentro);
+  assert(parcial.length>0&&parcial.length<ocupados.length,'La ocupación de las isletas debe poder reducirse.');
+ }
  assert.equal(previos.length,actuales.length+12);
  const retirado=m=>Math.abs(m[14]-centroPaso.z)<=1&&(Math.abs(m[12]-centroPaso.x)<=2||m[12]>=X(584)&&m[12]<=X(740));
  assert.deepEqual(actuales,previos.filter(m=>!retirado(m)),'Los recortes de D no deben redistribuir los demás autos.');
- // Un paño con más o menos topes que antes debe dejar a los demás en
- // la misma posición de la secuencia. Simular sus turnos previos sin coches.
+ // Simular los turnos originales de A y sus plazas agregadas, también
+ // al final de la secuencia y antes de las nuevas isletas de HP y H.
  const referencia=world.clone(),lotePrevio=referencia.getObjectByName(loteA.name);
  lotePrevio.clear();
- delete lotePrevio.userData.turnosDeAutos;
- for(let i=0;i<(transformed?38:43);i++)box(lotePrevio,'Tope_cajon',-100,0,i,.23,.1,1.4);
+ lotePrevio.userData.turnosDeAutos=transformed?38:43;
+ for(let i=0;i<stallsByLot.parking_0;i++)box(lotePrevio,'Tope_cajon',-100,0,i,.23,.1,1.4);
  const fueraDeA=m=>m[12]>X(300);
  assert.deepEqual(actuales.filter(fueraDeA),autosEn(referencia).filter(fueraDeA),
   'La nueva distribución de A no debe cambiar los autos de D, H, HP ni W.');
@@ -278,7 +313,7 @@ for(const transformed of [false,true]){
  const borde=via.children.filter(n=>n.name==='Guarnicion_amarilla_administrativos');
  const plumas=via.children.filter(n=>n.name==='Pluma_vehicular_Egresados');
  assert.equal(plumas.length,2);
- assert.equal(borde.length,4);
+ assert.equal(borde.length,9,'Dos retornos de la pluma, seis paños de la barda y el retorno junto a W.');
  const cabina=via.getObjectByName('Techo_caseta_Egresados'),puesto=loteD.getObjectByName('Techo_caseta_Isleta_D');
  const punto=puesto.getWorldPosition(new THREE.Vector3());
  assert(Math.abs(punto.x-X(391.45))<.01&&Math.abs(punto.z-Z(175.1))<.01,'Falta la vigilancia de la isleta central.');
@@ -332,36 +367,48 @@ for(const transformed of [false,true]){
    assert(!clearance.subtractObstacles(asfalto,masks.paved,.001).length,'Falta firme entre los paños de A desde '+inicio);
   }
  }
- const h=editables.get('parking_6').node, piezasH=[];
+ const h=editables.get('parking_6').node,hp=editables.get('parking_2').node,piezasH=[];
  h.traverse(m=>{if(m.isMesh)piezasH.push(m);});
+ if(!transformed){
+  assert.equal(hp.userData.turnosDeAutos,94,'Las dos baterías nuevas no desplazan la secuencia anterior.');
+  hp.traverse(m=>{
+   if(!m.isMesh)return;
+   const p=m.getWorldPosition(new THREE.Vector3());
+   if(p.x<X(944)&&p.z<Z(215))piezasH.push(m);
+  });
+ }
  const enH=nombre=>piezasH.filter(m=>m.name===nombre);
  const isletasH=enH('Camellon_estacionamiento'),aletasH=enH('Aleta_amarilla_isleta_H'),topesH=enH('Tope_cajon');
- assert.equal(h.userData.turnosDeAutos,18,'La reducción de cajones de H conserva la secuencia de W.');
+ assert.equal(h.userData.turnosDeAutos,18,'Las altas de H conservan la secuencia de W.');
  const antesDeH=world.clone(),loteAnteriorH=antesDeH.getObjectByName(h.name);
  delete loteAnteriorH.userData.turnosDeAutos;
  loteAnteriorH.clear();
  for(let i=0;i<18;i++)box(loteAnteriorH,'Tope_cajon',0,0,0,.23,.1,1.4);
- const fueraDeH=m=>m[12]<X(740)||m[12]>X(866)||m[14]<Z(180.5)||m[14]>Z(212);
+ const fueraDeH=m=>m[12]<X(740)||m[12]>X(901)||m[14]<Z(180.5)||m[14]>Z(215);
  assert.deepEqual(actuales.filter(fueraDeH),autosEn(antesDeH).filter(fueraDeH),'H no debe redistribuir los demás autos.');
- assert.equal(stallsByLot.parking_6,16);
- assert.equal(isletasH.length,3);
- assert.equal(aletasH.length,6);
- assert.equal(enH('Árbol_tronco').length,6);
- assert.equal(enH('Flecha_pasillo_H').length,3);
- assert.equal(enH('Cajón').length,22);
+ const cantidad=transformed?4:5;
+ assert.equal(stallsByLot.parking_6,24);
+ if(!transformed)assert.equal(stallsByLot.parking_2,98);
+ assert.equal(isletasH.length,cantidad);
+ assert.equal(aletasH.length,2*cantidad);
+ assert.equal(enH('Árbol_tronco').length,2*cantidad);
+ assert.equal(enH('Flecha_pasillo_H').length,cantidad);
+ assert.equal(enH('Cajón').length,transformed?32:38);
  const anguloH=22*Math.PI/180;
  for(const [i,m] of isletasH.entries()){
   assert.equal(m.scale.x,isletas[0].scale.x);
-  if(i>0)assert(m.scale.z<isletasH[i-1].scale.z);
+  const centro=m.getWorldPosition(new THREE.Vector3());
+  assert(Math.abs(centro.x-X([764,804.6,845.2,884.4,925][i]))<.001);
+  assert(Math.abs(centro.z+m.scale.z/2-Z(i?214.8:211.82))<.001);
   const base=projectedHull(m);
   assert.equal(enH('Árbol_tronco').filter(a=>!clearance.subtractObstacles(projectedHull(a),[base],.001).length).length,2);
   for(const lado of [-1,1]){
-   const fila=topesH.filter(t=>Math.abs(t.position.x-m.position.x)<2&&Math.sign(t.position.x-m.position.x)===lado);
-   assert.equal(fila.length,i===2?2:3);
+   const fila=topesH.filter(t=>t.parent===m.parent&&Math.abs(t.position.x-m.position.x)<2&&Math.sign(t.position.x-m.position.x)===lado);
+   assert.equal(fila.length,i===4?2:3);
    assert(fila.every(t=>Math.abs(t.rotation.y-lado*Math.PI/2-(i%2?1:-1)*anguloH)<1e-6));
   }
  }
- const verde=clearance.rectanglePolygon(X(803),Z(196.25),126*S(),31.5*S());
+ const verde=zonaH(740,180.5,944,215);
  const limitesH=[...isletasH,...aletasH].map(projectedHull);
  for(const m of [...isletasH,...aletasH,...enH('Cajón'),...topesH,...enH('Árbol_tronco'),...enH('Flecha_pasillo_H'),...enH('Flecha_punta_H')]){
   const p=projectedHull(m);
@@ -372,22 +419,27 @@ for(const transformed of [false,true]){
  }
  // Incluso con el 100 % de las plazas ocupadas, el volumen real de cada
  // carrocería debe quedar en el paño de H sin subir al camellón ni a sus puntas.
- const autosH=actuales.filter(m=>m[12]>X(740)&&m[12]<X(866)&&m[14]>Z(180.5)&&m[14]<Z(212));
- assert.equal(autosH.length,16);
+ const autosH=actuales.filter(m=>m[12]>X(740)&&m[12]<X(944)&&m[14]>Z(180.5)&&m[14]<Z(215));
+ assert.equal(autosH.length,transformed?24:28);
  const huellasH=[];
  for(const m of autosH){
   const p=clearance.rectanglePolygon(m[12],m[14],Math.hypot(m[0],m[2]),Math.hypot(m[8],m[10]),Math.atan2(m[8],m[10]));
   assert(!clearance.subtractObstacles(p,[verde],.001).length);
-  assert(![...limitesH,...masks.roads,...huellasH].some(l=>intersectionArea(l,p)>.001),'Auto en conflicto en H');
+  assert(![...limitesH,...masks.roads,...huellasH,...enH('Cajón').map(projectedHull)].some(l=>intersectionArea(l,p)>.001),'Auto en conflicto en H');
   huellasH.push(p);
  }
- const calzada=clearance.rectanglePolygon(X(735),Z(221),240*S(),16*S());
- assert(!clearance.subtractObstacles(calzada,masks.paved,.002).length,'La calzada de E a H debe tener firme continuo.');
+ const ejes=[[615,218.6],[636,221],[760,221],[783,222.4],[943,222.4],[951,222],[959,220.5],[969,216],[977,214],[991,214]];
+ const calzadas=ejes.slice(1).map(([x,z],i)=>clearance.segmentPolygon({x:X(ejes[i][0]),z:Z(ejes[i][1])},{x:X(x),z:Z(z)},i<3?7:6.2));
+ for(const calzada of calzadas){
+  assert(!clearance.subtractObstacles(calzada,masks.paved,.002).length,'La calzada de E a HP debe tener firme continuo.');
+  assert(!huellasH.some(p=>intersectionArea(p,calzada)>.001),'Auto en la calzada interior de H.');
+ }
  assert.equal(via.children.filter(m=>m.name==='Trazo_flecha_administrativos').length,4);
  assert(via.children.filter(m=>m.name==='Eje_calzada_administrativos').length>=15);
  for(const m of [...piezasH,...via.children,...loteD.getObjectsByProperty('name','Guarnicion_estacionamiento')]){
   if(!m.isMesh||!/^(Guarnicion_|Camellon_|Tope_|Cajón|Árbol_|Poste_|Plinto_caseta)/.test(m.name))continue;
-  assert(intersectionArea(projectedHull(m),calzada)<.001,m.name+' interrumpe la calzada interior.');
+  const huella=projectedHull(m);
+  assert(!calzadas.some(c=>intersectionArea(huella,c)>.001),m.name+' interrumpe la calzada interior.');
  }
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
   checkedPaint,motorcycleMarkings,busMarkings,vadosV2,roadsideLamps,collisions:failures.length});

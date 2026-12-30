@@ -33,6 +33,17 @@ def corredor():
     assert tramos[0][0] <= 224 and tramos[-1][0] >= 1460, "Falta un extremo de la calzada"
     assert all(a[0] < b[0] for a, b in zip(tramos, tramos[1:]))
     assert all(b - a >= 12 - 1e-6 for x, a, b in tramos if x <= 1460)
+    # El estrechamiento comienza después de Villa Miau. Medir la anchura
+    # perpendicular al eje en los dos extremos de cada sección y transición.
+    assert [x for x, _, _ in tramos if 805 <= x <= 1040] == [805, 851, 965, 1040]
+    for (x, a, b), (u, c, d) in zip(tramos, tramos[1:]):
+        if x < 805 or u > 1040:
+            continue
+        pendiente = (c+d-a-b)/(2*(u-x))
+        anchos = [ancho*S/(1+pendiente**2)**.5 for ancho in (b-a, d-c)]
+        assert min(anchos) >= 6, ("Colector insuficiente frente a H y HP", x, u, anchos)
+        if x == 851:
+            assert u == 965 and max(anchos) < 6.2, ("Falta la sección estrecha de HP", anchos)
     eje = LineString([metros(x, (a+b)/2) for x, a, b in tramos])
     # Referencia aproximada de Gabriel en la maqueta. No es una medición de campo.
     rojo = LineString([metros(x, z) for x, z in
@@ -57,7 +68,7 @@ def comprobar_borde_glb(archivo):
         cabecera = f.read(20)
         g = json.loads(f.read(int.from_bytes(cabecera[12:16], "little")))
     partes = [n for n in g["nodes"] if n.get("name", "").startswith(BORDE)]
-    assert len(partes) == 4, (archivo.name, "Piezas de guarnición", len(partes))
+    assert len(partes) == 9, (archivo.name, "Piezas de guarnición", len(partes))
     linea_w = [n for n in g["nodes"] if n.get("name") == "Linea_amarilla_W"]
     assert len(linea_w) == 1 and linea_w[0]["extras"]["pintura"] is True
     for n in partes:
@@ -117,12 +128,16 @@ def comprobar():
     bordes = [p for m, p in piezas if m["nombre"].startswith(BORDE)]
     assert all(m["min"] <= .307 and .35 < m["max"] < .60
                for m, _ in piezas if m["nombre"].startswith(BORDE))
-    largo = max(bordes, key=lambda p: p.length)
+    # El remate corto de la isleta de E puede ser más ancho que largo.
+    paños = [p for p in bordes if p.bounds[2]-p.bounds[0] > 10]
+    retornos = [p for p in bordes if p not in paños]
+    largo = unary_union(paños)
+    assert len(paños) == 6 and largo.geom_type == "Polygon" and not largo.interiors
     izq, der = largo.bounds[0], largo.bounds[2]
-    assert der - izq > 400 * S
-    assert sum(abs(p.centroid.x - izq) < 3 for p in bordes) == 2
-    assert sum(abs(p.centroid.x - der) < 3 for p in bordes) == 1
-    assert sum(p.distance(largo) < .01 for p in bordes if p is not largo) == 2
+    assert der - izq > 570 * S
+    assert sum(abs(p.centroid.x - izq) < 3 for p in retornos) == 2
+    assert sum(abs(p.centroid.x - der) < 3 for p in retornos) == 1
+    assert sum(p.distance(largo) < .01 for p in retornos) == 2
     borde = unary_union(bordes)
     plumas = grupo("Pluma_vehicular_Egresados")
     assert not plumas.is_empty and not borde.intersects(plumas)

@@ -1,3 +1,5 @@
+import {semianchoSalidaBPx as semianchoPasoPx} from 'route-space';
+
 const trazos = [
   { puerta: 'V1', nodos: ['n125', 'n126', 'n127', 'n128', 'n129', 'n24'], ancho: 2.7 },
   { puerta: 'P1', nodos: ['n1', 'n2'], ancho: 2.7 },
@@ -54,13 +56,18 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
   const retiro = .30;
   const eje = [[inicio[0] + retiro * ux, inicio[1] + retiro * uz],
     [fin[0] - retiro * ux, fin[1] - retiro * uz]];
-  const anchoPaso = 2.7;
-  const anchoCubierta = 3.35;
+  // El vestíbulo de B termina en la fila 491 del croquis. El ancho del
+  // piso y el del acceso al jardín son independientes del vano del portón.
+  const escala = data.metersPerPixel;
+  const anchoPaso = 2 * semianchoPasoPx * escala;
+  const anchoCubierta = 8.30, distanciaPoste = 3.70;
   const aleroBajo = 3.12, aleroAlto = 3.32;
   const suelo = .307;
-  // Se traslada el paño original de 26,42 m con sus apoyos, sin alargarlo
-  // hasta el cruce del camino de Puerta 5 ni cubrir la galería de B.
-  const largoTerracota = Math.min(longitud - 2 * retiro, 26.42);
+  // La lámina cubre el ancho del piso. Su extremo interior queda antes
+  // de la boca del ramal hacia Puerta 5, que mide seis píxeles de ancho.
+  const semianchoP5Px = 3;
+  const largoTerracota = Math.min(longitud - retiro - semianchoP5Px * escala - .10, 32);
+  if (largoTerracota <= 0) return;
   const cubierta = new THREE.Group();
   cubierta.name = 'Andador_techado_Puerta_4_Edificio_B';
   cubierta.userData = {
@@ -105,7 +112,7 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
 
   const numPaños = cubierta.children.length;
   const geometriaBarra = new THREE.BoxGeometry(1, 1, 1);
-  const acero = new THREE.MeshStandardMaterial({color: '#747b74', roughness: .79});
+  const acero = new THREE.MeshStandardMaterial({color: '#902f31', roughness: .56, metalness: .25});
   function barra(nombre, x, y, z, largo, alto, fondo) {
     const pieza = new THREE.Mesh(geometriaBarra, acero);
     pieza.name = nombre;
@@ -117,34 +124,60 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     return pieza;
   }
   const [x, z] = eje[0];
-  for (let avance = 2.8; avance < largoTerracota - .1; avance += 5.4) {
+  const pendiente = (aleroAlto - aleroBajo) / anchoCubierta;
+  const alturaEje = (aleroAlto + aleroBajo) / 2;
+  const giro = -Math.atan2(uz, ux);
+  // Las dos correas longitudinales reciben los perfiles transversales
+  // y dejan el centro despejado. Cada pie descansa dentro de la losa.
+  for (const lado of [-1, 1]) {
+    const t = lado * distanciaPoste;
+    const correa = barra('B_correa_lateral_de_cubierta', x + ux*largoTerracota/2 - uz*t,
+      alturaEje + t*pendiente - .18, z + uz*largoTerracota/2 + ux*t, largoTerracota, .10, .10);
+    correa.rotation.y = giro;
+  }
+  const disco = new THREE.CylinderGeometry(.245, .245, .048, 20);
+  const opal = new THREE.MeshStandardMaterial({color:'#fff5df',roughness:.63});
+  const vanos = Math.max(1, Math.round(largoTerracota / 5.4));
+  const separacion = vanos > 1 ? Math.min(5.4, (largoTerracota - 1.5) / (vanos-1)) : 0;
+  for (let i = 0; i < vanos; i++) {
+    const avance = largoTerracota / 2 + (i - (vanos-1)/2) * separacion;
     const cx = x + avance * ux, cz = z + avance * uz;
-    const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
-      .075, .12, anchoCubierta);
-    perfil.rotation.set(-Math.atan2(aleroAlto - aleroBajo, anchoCubierta), -Math.atan2(uz, ux), 0, 'YXZ');
+    const perfil = barra('B_perfil_transversal_de_cubierta', cx, alturaEje - .07, cz,
+      .085, .12, Math.hypot(anchoCubierta, aleroAlto - aleroBajo));
+    perfil.rotation.set(-Math.atan(pendiente), giro, 0, 'YXZ');
     for (const lado of [-1, 1]) {
-      const voladizo = lado * (anchoPaso / 2 + .18);
-      const alero = lado < 0 ? aleroBajo : aleroAlto;
-      const altoPoste = alero - suelo - .07;
-      barra('B_poste_lateral_del_andador', cx - uz * voladizo, suelo + altoPoste / 2,
-        cz + ux * voladizo, .115, altoPoste, .115);
+      const t = lado * distanciaPoste, px = cx - uz*t, pz = cz + ux*t;
+      const altoPoste = alturaEje + t*pendiente - .23 - suelo;
+      barra('B_poste_lateral_del_andador', px, suelo + altoPoste / 2, pz, .09, altoPoste, .09).rotation.y = giro;
+      // La riostra abre hacia la correa en el plano de cada hilera.
+      const sentido = avance < largoTerracota/2 ? 1 : -1;
+      const alto = altoPoste - .36, salida = sentido * .65;
+      const medio = sentido * .071 + salida / 2;
+      const riostra = barra('B_riostra_lateral_del_andador', px + ux*medio, suelo + .35 + alto/2,
+        pz + uz*medio, .054, Math.hypot(alto, salida), .054);
+      riostra.rotation.set(0, giro, -Math.atan2(salida, alto), 'YXZ');
     }
+    barra('B_soporte_lampara_del_andador', cx, alturaEje - .164, cz, .19, .068, .21).rotation.y = giro;
+    // El visor nocturno y el entorno móvil comparten el nombre del difusor.
+    const luz = new THREE.Mesh(disco, opal);
+    luz.name = 'Luminaria';
+    luz.position.set(cx, alturaEje - .222, cz);
+    if (i === 0) luz.userData.disposeMaterial = true;
+    cubierta.add(luz);
   }
 
   // La corrección de Gabriel alinea el eje con el portón de San Pablo
   // (fila 482) y conserva la columna 159 para el ramal a Puerta 5.
   const b = data.buildings.find(edificio => edificio.id === 'B');
   if (!b || !porId.has('n2')) return;
-  const escala = data.metersPerPixel;
   const oeste = b.rects[0][0] + (b.offsetX || 0) / escala;
   const norte = b.rects[0][1] + (b.offsetZ || 0) / escala;
   const [umbral] = aCroquis(punto('n2'));
   const [inicioX, fila] = aCroquis(inicio);
   const [columna] = aCroquis(fin);
-  const fondo = fila + 8.5;
-  const semiancho = 3; // Los seis píxeles del ramal anterior.
+  const frente = fila - semianchoPasoPx, fondo = fila + semianchoPasoPx;
   // Ambos bordes llegan rectos al vano de B, incluso tras el empalme en T.
-  const llegada = [[inicioX,fila-8.5], [oeste,fila-8.5], [oeste,fondo], [inicioX,fondo]];
+  const llegada = [[inicioX,frente], [oeste,frente], [oeste,fondo], [inicioX,fondo]];
 
   function losa(nombre, contorno, nodosPiso, ancho, desnivel, color='#d5cbb1') {
     const forma = new THREE.Shape(contorno.map(([x,z]) => new THREE.Vector2((x-895)*escala, (390-z)*escala)));
@@ -162,21 +195,22 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     piso.userData = { approximate:true, nodos:nodosPiso, ancho, referencia:referenciaCubiertaB, disposeMaterial:true };
     grupo.add(piso);
   }
-  losa('B_ensanche_tras_Puerta_4', [[umbral,fila-8.5], [inicioX,fila-8.5], [inicioX,fondo], [umbral,fondo]],
+  losa('B_ensanche_tras_Puerta_4', [[umbral,frente], [inicioX,frente], [inicioX,fondo], [umbral,fondo]],
     ['n2','n3'], anchoPaso, x => x < inicio[0]-.01 ? .351-suelo : 0);
   losa('Andador_enrasado_de_llegada_al_B', llegada, [...nodos,'n134'], anchoPaso, () => 0);
   // Llegada exterior al tapial por el jardín entre A y B, a nivel de la galería.
   if (porId.has('n25') && porId.has('n26')) {
     const [xA,zA] = punto('n26'), [xB] = punto('n25');
-    const acceso = contornoDeAndador([[xA,zA-.08], [xB,(norte-390)*escala]], anchoPaso);
-    losa('Llegada_exterior_jardin_A', acceso.map(aCroquis), ['n25','n26'], anchoPaso, () => 0, '#b5a68b');
+    const anchoJardin = 2.7;
+    const acceso = contornoDeAndador([[xA,zA-.08], [xB,(norte-390)*escala]], anchoJardin);
+    losa('Llegada_exterior_jardin_A', acceso.map(aCroquis), ['n25','n26'], anchoJardin, () => 0, '#b5a68b');
   }
   if (!porId.has('n136')) return;
   const [x5,z5] = punto('n136'), anchoP5 = trazos.find(t => t.puerta === 'P2').ancho;
   const [finalX,finalZ] = aCroquis([x5,z5-anchoP5/2]);
-  const ramal = [[columna-semiancho,fondo], [columna+semiancho,fondo],
-    [finalX+semiancho,finalZ], [finalX-semiancho,finalZ]];
-  losa('B_andador_hacia_Puerta_5', ramal, ['n4','n136'], 2*semiancho*escala,
+  const ramal = [[columna-semianchoP5Px,fondo], [columna+semianchoP5Px,fondo],
+    [finalX+semianchoP5Px,finalZ], [finalX-semianchoP5Px,finalZ]];
+  losa('B_andador_hacia_Puerta_5', ramal, ['n4','n136'], 2*semianchoP5Px*escala,
     (x,z) => z > z5-anchoP5 ? .351-suelo : 0);
 }
 

@@ -21,8 +21,9 @@ export function gPassage(depth){
 export const ejePasoE=-148.60;
 export const galeriaBPx=8;
 // El testero oeste abre la primera crujía hasta el borde del andador.
-// El eje en la fila 482 queda a 12 px de la fachada y el ancho es 17 px.
-export const vestibuloBPx={ancho:13,fondo:12+8.5};
+// El eje en la fila 482 queda a 12 px de la fachada.
+export const semianchoSalidaBPx=9;
+export const vestibuloBPx={ancho:13,fondo:12+semianchoSalidaBPx};
 export function ePassage(centerX,width){
  // El corredor de 3 m desemboca en un vestíbulo más ancho. Estimación
  // según las tres filas de luminarias y la cartelera de la foto hacia la plaza.

@@ -232,17 +232,19 @@ for (const {gltf,bin} of [marked, plain]) {
   const posiciones = nodo => gltf.accessors[primitiva(nodo).attributes.POSITION];
   const lamina = posiciones(piezasB.find(n => n.name === 'B_laminas_terracota_salida_San_Pablo'));
   assert.ok(!gltf.nodes.some(n=>['Remate_terracota_cubierta_B','B_cubierta_ligera_del_andador_Puerta_4'].includes(n.name)));
-  assert.equal(piezasB.filter(n=>n.name==='B_poste_lateral_del_andador').length,10);
-  assert.equal(piezasB.filter(n=>n.name==='B_perfil_transversal_de_cubierta').length,5);
+  assert.equal(piezasB.filter(n=>n.name==='B_poste_lateral_del_andador').length,12);
+  assert.equal(piezasB.filter(n=>n.name==='B_riostra_lateral_del_andador').length,12);
+  assert.equal(piezasB.filter(n=>n.name==='B_perfil_transversal_de_cubierta').length,6);
+  assert.equal(piezasB.filter(n=>n.name==='Luminaria').length,6);
   const inicioB=routeNodes.get('n3'), cruceB=routeNodes.get('n4'), cruce5=routeNodes.get('n136');
   // Desde San Pablo el portón, la lámina, el cruce y el vano de B
   // comparten eje. La conexión a Puerta 5 mantiene su posición.
   const ejeSanPablo=['n1','n2','n3','n4','n134'].map(id=>routeNodes.get(id));
   assert.ok(ejeSanPablo.every((p,i)=>coincide(p.z,inicioB.z)&&(!i||ejeSanPablo[i-1].x<p.x)));
   assert.ok(coincide(cruceB.x,(159-895)*data.metersPerPixel) && coincide(cruceB.x,cruce5.x));
-  assert.equal(lamina.count,1926);
-  assert.ok(coincide(lamina.min[0],inicioB.x+.30) && coincide(lamina.max[0]-lamina.min[0],26.42));
-  assert.ok(coincide((lamina.min[2]+lamina.max[2])/2,inicioB.z) && coincide(lamina.max[2]-lamina.min[2],3.35));
+  assert.equal(lamina.count,2334);
+  assert.ok(coincide(lamina.min[0],inicioB.x+.30) && coincide(lamina.max[0]-lamina.min[0],32));
+  assert.ok(coincide((lamina.min[2]+lamina.max[2])/2,inicioB.z) && coincide(lamina.max[2]-lamina.min[2],8.30));
   assert.ok(lamina.max[0]<cruceB.x-1.35, 'El cruce de Puerta 5 queda después de la lámina');
   const llegadaB = gltf.nodes.find(nodo => nodo.name === 'Andador_enrasado_de_llegada_al_B');
   assert.deepEqual(llegadaB?.extras.nodos, ['n3', 'n4', 'n134']);
@@ -358,7 +360,8 @@ for (const {gltf,bin} of [marked, plain]) {
   const vestibuloB=cajas.get(porNombre('B_piso_vestibulo_PB')), llegadaA=cajas.get(porNombre('Llegada_exterior_jardin_A'));
   assert.ok(coincide(llegada.max.x,vestibuloB.min.x) && coincide(vestibuloB.min.x,routeNodes.get('n134').x));
   assert.equal(posiciones(llegadaB).count,36,'La llegada es rectangular, sin chaflanes');
-  assert.ok(coincide(llegada.getCenter(new Vector3()).z,inicioB.z) && coincide(llegada.max.z-llegada.min.z,17*s));
+  assert.ok(coincide(llegada.getCenter(new Vector3()).z,inicioB.z) && coincide(llegada.max.z-llegada.min.z,18*s));
+  assert.ok(lamina.min[2]<llegada.min.z && lamina.max[2]>llegada.max.z);
   assert.ok(coincide(vestibuloB.max.z,llegada.max.z) && coincide(vestibuloB.min.z,pisoB.max.z));
   assert.ok(coincide(llegadaA.max.z,pisoB.min.z) && coincide(llegadaA.getCenter(new Vector3()).x,routeNodes.get('n26').x));
   assert.ok(llegadaA.min.z>(rect('A')[3]-390)*s && llegadaA.min.z<routeNodes.get('n26').z);
@@ -370,7 +373,27 @@ for (const {gltf,bin} of [marked, plain]) {
   for (const n of postes) {
     const p=cajas.get(n);
     assert.ok(p.min.x>=lamina.min[0] && p.max.x<=lamina.max[0] && p.min.z>lamina.min[2] && p.max.z<lamina.max[2]);
-    assert.ok(coincide(p.min.y,llegada.max.y) && (p.min.z>inicioB.z+1.35 || p.max.z<inicioB.z-1.35));
+    assert.ok(coincide(p.min.y,llegada.max.y) && (p.min.z>inicioB.z+3.65 || p.max.z<inicioB.z-3.65));
+    assert.ok(p.min.z>llegada.min.z && p.max.z<llegada.max.z);
+  }
+  // Foto desde C hacia la salida. El lado abierto queda a la derecha (−Z).
+  const ejeB=routeNodes.get('n6').z;
+  const claroB=new Box3(new Vector3(pisoB.min.x,.34,ejeB-1.30),new Vector3(pisoB.max.x,2.48,ejeB+1.30));
+  function revisarPasilloB(n) {
+    if(cajas.has(n))assert.ok(!cajas.get(n).intersectsBox(claroB),'Obstáculo en la galería de B: '+n.name);
+    for(const i of n.children||[])revisarPasilloB(gltf.nodes[i]);
+  }
+  revisarPasilloB(porNombre('Edificio_B'));
+  const deB=nombre=>gltf.nodes.filter(n=>n.name===nombre).map(n=>cajas.get(n));
+  const rotulo=cajas.get(porNombre('B_rotulo_desde_C'));
+  assert.ok(rotulo.min.x>routeNodes.get('n6').x && rotulo.max.x<pisoB.max.x && rotulo.min.y>2.48);
+  assert.ok(deB('B_luz_galeria_PB').length>=30 && deB('B_luz_galeria_PB').every(p=>
+    p.min.y>rotulo.max.y && p.max.z-p.min.z>1 && coincide(p.getCenter(new Vector3()).z,ejeB)));
+  assert.ok(deB('B_seto_jardin_PB').length>0 && deB('B_seto_jardin_PB').every(p=>
+    p.max.z<pisoB.min.z && !llegadaA.intersectsBox(p)));
+  for(const ladoMuro of ['B_puerta_roja_PB','B_carteles_vitrina_PB']){
+    const piezas=deB(ladoMuro);
+    assert.ok(piezas.length>=2 && piezas.every(p=>p.min.z>ejeB+1.30));
   }
   const antiguos=[[110,459],[85,535],[172,259],[172,410],[172,445]].map(([x,z])=>new Vector3((x-895)*s,.28,(z-390)*s));
   for(const [n,caja] of cajas) if(n.name==='Superficie')
@@ -436,17 +459,27 @@ for (const {gltf,bin} of [marked, plain]) {
     const centro=cajas.get(porNombre('Techo_caseta_'+id)).getCenter(new Vector3());
     assert.ok(Math.hypot(centro.x-(x-895)*s,centro.z-(z-390)*s)<.10,'Ubicación de caseta '+id);
   }
-  const piezasH=porNombre('Trazado_en_metros_parking_6').children.map(i=>gltf.nodes[i]);
+  // La quinta batería pertenece al lote de HP. Sus plazas quedan antes
+  // de la calzada y del estacionamiento perpendicular detrás de HP.
+  const piezasH=[6,2].flatMap(lote=>porNombre('Trazado_en_metros_parking_'+lote).children
+    .map(i=>gltf.nodes[i]).filter(n=>lote===6||cajas.get(n)?.max.z<(215-390)*s));
   const topesH=piezasH.filter(n=>n.name==='Tope_cajon');
   assert.equal(porNombre('Estacionamiento_editable_parking_6').extras.turnosDeAutos,18);
-  assert.equal(topesH.length,16);
-  assert.equal(piezasH.filter(n=>n.name==='Aleta_amarilla_isleta_H').length,6);
+  assert.equal(topesH.length,28);
+  assert.equal(piezasH.filter(n=>n.name==='Aleta_amarilla_isleta_H').length,10);
   assert.ok(topesH.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)),
     'Los topes de H deben mantener la diagonal de D');
   const isletasH=piezasH.filter(n=>n.name==='Camellon_estacionamiento').map(n=>cajas.get(n));
-  assert.equal(isletasH.length,3);
-  assert.ok(isletasH.every((p,i)=>coincide(p.max.x-p.min.x,2.12)&&p.max.z<(212-390)*s&&
-    (!i||p.min.z>isletasH[i-1].min.z&&coincide(p.max.z,isletasH[i-1].max.z))));
+  assert.equal(isletasH.length,5);
+  for(const [i,p] of isletasH.entries()){
+    const x=p.getCenter(new Vector3()).x;
+    assert.ok(coincide(p.max.x-p.min.x,2.12) && coincide(p.max.z,((i?214.8:211.82)-390)*s));
+    assert.ok(coincide(x,([764,804.6,845.2,884.4,925][i]-895)*s));
+    for(const lado of [-1,1])assert.equal(topesH.filter(n=>{
+      const dx=cajas.get(n).getCenter(new Vector3()).x-x;
+      return Math.abs(dx)<2 && Math.sign(dx)===lado;
+    }).length,i===4?2:3);
+  }
 }
 assert.equal(plain.gltf.nodes.some(x=>x.name==='Marca_copyright_modelo'||x.name?.startsWith('Copyright_integrado_')),false);
 if(data.showCopyright!==false){

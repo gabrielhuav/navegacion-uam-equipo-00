@@ -24,6 +24,8 @@ export const parcelasVerdesHHP = [
 export const trazadosHHP = {
   parking_2: {
     limites: [901,185,1174,365],
+    // La quinta isleta de la secuencia de H cae dentro del paño de HP.
+    frenteHP: {isletas:[925], carriles:[[904.7,193,215]], finIsletas:[214.8]},
     // SV025–034 y M005, M122. Baterías enfrentadas entre los cordones
     // arbolados. La boca del pasillo central se abre en diagonal hacia H.
     filas: [[971,1,249,345],[998,-1,251,345],[1028,1,258,345],
@@ -33,16 +35,15 @@ export const trazadosHHP = {
   },
   parking_6: {
     limites: [740,180,901,270],
-    // Tres ejes a casi 18 m, como en D. Los extremos del lado de la
-    // guarnición amarilla siguen su pendiente. El otro lado queda a ras
-    // del pasillo, antes de la reserva de doble sentido que inicia en 212.
-    isletas: [764,804.6,845.2],
-    inicioIsletas: 184.18, finIsletas: 211.82,
+    // El lado de la guarnición sigue la vía de la barda. La primera
+    // isleta termina antes de la transición al paso interior más estrecho.
+    isletas: [764,804.6,845.2,884.4],
+    finIsletas: [211.82,214.8,214.8,214.8],
     // Al editar el rectángulo libremente se recalculan las filas locales.
     get filas() {
       return this.isletas.flatMap(x=>[[x-8.15,-1,195.4,208],[x+8.15,1,195.4,208]]);
     },
-    carriles: [[746.5,187,212],[784.3,190,212],[824.9,192,212]],
+    carriles: [[746.5,187,212],[784.3,190,215],[824.9,190,215],[864.8,190,215]],
   },
 };
 

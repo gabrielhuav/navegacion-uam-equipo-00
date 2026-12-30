@@ -19,6 +19,13 @@ export const mejorasPorSector = [
     {rasante:true,id:"caseta-eh",title:"E y H · Pluma y doble sentido",target:[603,1.5,222],offset:[-16.84,4.5,-2.66],fov:61},
     {rasante:true,id:"paso-san-pablo",title:"Av. San Pablo · Pasillo hacia B",target:[168,1.75,482],offset:[-43.87,.27,0],fov:64}
   ]},
+  {sector:"Edificio B y salida a San Pablo",vistas:[
+    {rasante:true,id:"b-desde-c",title:"De C a B · Inicio del pasillo",target:[396,1.72,474],offset:[15.07,.17,0],fov:62,
+      vertical:{target:[396,.22,474.7],offset:[15.66,1.67,-.19],fov:77,aspectoMinimo:.72}},
+    {rasante:true,id:"b-salida",title:"Pasillo de B · Hacia San Pablo",target:[179,1.74,476],offset:[16.84,.18,-.91],fov:61,
+      vertical:{target:[179,1.25,476],offset:[16.84,.67,-.91],fov:77,aspectoMinimo:.65}},
+    {rasante:true,id:"b-cubierta",title:"Puerta 4 · Salida cubierta",target:[113,1.57,482],offset:[26,.35,0],fov:56,aspectoMinimo:1.12}
+  ]},
   {sector:"Estacionamientos y llegadas",vistas:[
     {"id":"integracion-principal","title":"Estacionamientos · Vista de conjunto","target":[840,3,400],"offset":[-72,282,-325],"fov":56},
     {"id":"integracion-norte","title":"Estacionamientos · Eje norte","target":[664,4.5,271],"offset":[-96,202,-202],"fov":48},

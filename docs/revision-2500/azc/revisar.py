@@ -72,7 +72,7 @@ def comprobar_isletas_a():
     fustes = [p for n, p in piezas if n == "Árbol_tronco"]
     topes = [p for n, p in piezas if n == "Tope_cajon"]
     marcas = [p for n, p in piezas if n == "Cajón"]
-    assert len(isletas) == 4 and len(fustes) == 16 and len(marcas) == 126
+    assert len(isletas) == 4 and len(fustes) == 16 and len(marcas) == 136
     assert sum(n == "Luminaria_estacionamiento" for n, _ in piezas) == 1
     for isleta in isletas:
         assert sum(isleta.covers(f) for f in fustes) == 4
@@ -83,8 +83,21 @@ def comprobar_isletas_a():
     def por_fila(lista):
         return Counter("isletas" if p.centroid.y < (200-390)*s else
                        "San Pablo" if p.centroid.x < (175-895)*s else "D" for p in lista)
-    assert por_fila(topes) == {"isletas": 54, "San Pablo": 40, "D": 20}
-    assert por_fila(coches) == {"isletas": 39, "San Pablo": 16, "D": 9}
+    assert por_fila(topes) == {"isletas": 63, "San Pablo": 40, "D": 20}
+    assert por_fila(coches) == {"isletas": 51, "San Pablo": 16, "D": 9}
+    # El carril de doble sentido conecta las dos filas enfrentadas.
+    carril = box((224-895)*s, (129-390)*s, (246-895)*s, (205-390)*s)
+    assert firme.buffer(.001).covers(carril)
+    assert carril.disjoint(unir([ocupados, troncos, borde, obstaculos, grupo("Cajón", "Tope_cajon")]))
+    cuarta = max(isletas, key=lambda p: p.centroid.x)
+    quinta = min((p for n, p in por_lote["parking_1"] if n == "Camellon_estacionamiento"),
+                 key=lambda p: p.centroid.x)
+    for isla, cantidad in [(cuarta, 9), (quinta, 10)]:
+        eje = isla.centroid.x
+        for lado in (-1, 1):
+            fila = [p for p in autos if 0 < lado * (p.centroid.x - eje) < 6
+                    and isla.bounds[1] < p.centroid.y < isla.bounds[3]]
+            assert len(fila) == cantidad, "Falta completar una fila junto al carril de Puerta 2"
     z = (333-390)*s - .9
     assert not por_nombre["Franja_enrasada_A"]
     nombre = "Guarnicion_amarilla_A"
@@ -107,26 +120,30 @@ comprobar_isletas_a()
 
 def comprobar_calzada_h():
     s = configuracion["metersPerPixel"]
-    piezas = por_lote["parking_6"]
-    verde = box((740-895)*s, (180.5-390)*s, (866-895)*s, (212-390)*s)
-    for nombre, cantidad in [("Camellon_estacionamiento", 3), ("Árbol_tronco", 6), ("Tope_cajon", 16),
-                             ("Aleta_amarilla_isleta_H", 6), ("Flecha_pasillo_H", 3), ("Cajón", 22)]:
+    # El último par de baterías está en el paño de HP, después de la junta
+    # de asfalto en x=901. Los otros cuatro pertenecen a H.
+    piezas = por_lote["parking_6"] + [(n, p) for n, p in por_lote["parking_2"]
+                                    if p.centroid.x < (950-895)*s and p.centroid.y < (220-390)*s]
+    verde = box((740-895)*s, (180.5-390)*s, (944-895)*s, (215-390)*s)
+    for nombre, cantidad in [("Camellon_estacionamiento", 5), ("Árbol_tronco", 10), ("Tope_cajon", 28),
+                             ("Aleta_amarilla_isleta_H", 10), ("Flecha_pasillo_H", 5), ("Cajón", 38)]:
         huellas = [p for n, p in piezas if n == nombre]
         assert len(huellas) == cantidad and all(verde.covers(p) for p in huellas)
         assert all(p.disjoint(administrativos) for p in huellas)
     isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"), key=lambda p: p.centroid.x)
     topes = [p for n, p in piezas if n == "Tope_cajon"]
     coches = [p for p in autos if verde.covers(p)]
-    assert len(coches) == 7
+    assert len(coches) == 14
     assert unir(coches).disjoint(grupo("Aleta_amarilla_isleta_H"))
     for i, isleta in enumerate(isletas):
         x, z, u, v = isleta.bounds
-        assert abs(u-x-2.12) < .001 and abs(v-(211.82-390)*s) < .001
-        assert not i or isletas[i-1].bounds[1] < z
+        assert abs(u-x-2.12) < .001 and abs(v-((214.8 if i else 211.82)-390)*s) < .001
+        assert abs(isleta.centroid.x-([764, 804.6, 845.2, 884.4, 925][i]-895)*s) < .001
+        assert abs(z-([184.19, 188.05, 186.26, 189.18, 193.04][i]-390)*s) < .005
         assert sum(isleta.covers(p) for n, p in piezas if n == "Árbol_tronco") == 2
         for lado in (-1, 1):
             fila = [p for p in topes if 0 < lado*(p.centroid.x-isleta.centroid.x) < 2]
-            assert len(fila) == (2 if i == 2 else 3)
+            assert len(fila) == (2 if i == 4 else 3)
     # El lado largo de cada coche sigue la diagonal de 22°; su tope es perpendicular.
     for p in coches + topes:
         lados = np.diff(p.exterior.coords, axis=0)
@@ -135,10 +152,11 @@ def comprobar_calzada_h():
         assert abs(angulo - (22 if p in coches else 68)) < .01, ("Diagonal de H", zona(p))
     # Comprobar el ancho en el giro hacia HP y en el arranque, a partir
     # del extremo interior de las plumas y sin incluir sus brazos cerrados.
-    eje = LineString([((x-895)*s, (z-390)*s) for x, z in
-                      [(596, 216.37), (636, 221), (860, 221), (866, 220), (872, 216),
-                       (879, 209), (884, 207), (890, 206.5), (906, 206.5)]])
-    paso = eje.buffer(3.5, cap_style=2)
+    eje = [((x-895)*s, (z-390)*s) for x, z in
+           [(596, 216.37), (636, 221), (760, 221), (783, 222.4), (943, 222.4),
+            (951, 222), (959, 220.5), (969, 216), (977, 214), (991, 214)]]
+    paso = unir([LineString(eje[:4]).buffer(3.5, cap_style=2),
+                 LineString(eje[3:]).buffer(3.1, cap_style=2)])
     barreras = unir([ocupados, troncos, borde, obstaculos,
                      grupo("Cajón", "Tope_cajon", "Aleta_amarilla_isleta_", "Base_pluma_", "Plinto_caseta_")])
     assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E a H"
@@ -146,7 +164,7 @@ def comprobar_calzada_h():
     assert len(por_nombre["Trazo_flecha_administrativos"]) == 4
     for nombre in ("Eje_calzada_administrativos", "Trazo_flecha_administrativos", "Punta_flecha_administrativos"):
         assert firme.buffer(.001).covers(grupo(nombre))
-    print("Calzada E–H · ancho comprobado de 7 m sobre firme continuo,", len(topes), "cajones diagonales y", len(coches), "autos en H")
+    print("Calzada E–H–HP · 7 m hasta H y 6,2 m hacia HP sobre firme continuo,", len(topes), "cajones diagonales y", len(coches), "autos")
 
 
 comprobar_calzada_h()

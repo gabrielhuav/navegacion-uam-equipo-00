@@ -214,8 +214,6 @@ export function aplicarCuartaPasadaPoniente(contexto) {
   detallarTorrePuerta5(contexto);
   detallarPórticosCICTE(contexto);
   detallarMesasJardinBD(contexto);
-  const accesoB = contexto.buildingGroups.get('B')?.getObjectByName('Esquina_acristalada_junto_al_jardin_B');
-  if (accesoB) accesoB.userData.reference = 'Cerramiento esquemático; la identificación con las fotos de la pasada anterior queda pendiente de verificar.';
 }
 
 export function interiorCuartaPasadaPoniente(id, THREE, modelo) {
