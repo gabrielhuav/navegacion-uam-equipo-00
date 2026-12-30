@@ -33,6 +33,8 @@ export const mejorasPorSector = [
     {"id":"integracion-poniente","title":"Poniente · Encuentro de estacionamientos","target":[227,0.45,212],"offset":[-15,34,28],"fov":46},
     {rasante:true,id:"integracion-h-hp",title:"H y HP · Estacionamiento y andadores",target:[841,.6,247],offset:[0,72,-34],fov:54,aspectoMinimo:1.45,
       vertical:{target:[839,.6,252],offset:[-33,94,0],fov:75,aspectoMinimo:9/16}},
+    {rasante:true,id:"estacionamiento-k",title:"K · Estacionamiento de profesores y trabajadores",target:[1063,.5,262],offset:[65,70,-27],fov:57,aspectoMinimo:1.45,
+      vertical:{target:[1060,.5,266],offset:[80,100,-11],fov:70,aspectoMinimo:9/16}},
     {"id":"integracion-sur","title":"Sur · Encuentro de los dos paños","target":[382,0.45,628],"offset":[-20,42,42],"fov":49},
     {"id":"integracion-w-r","title":"W y R · Paño junto a los edificios","target":[1318,0.45,352],"offset":[-26,26,-28],"fov":46},
     {"id":"integracion-puerta-7","title":"Puerta 7 · Vado y caseta","target":[1469,0.45,229],"offset":[12,19,-15],"fov":47}

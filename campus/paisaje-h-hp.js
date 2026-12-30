@@ -12,9 +12,11 @@ export const parcelasVerdesHHP = [
    [927.5,309],[941,322.5],[957.5,322.5],[957.5,andadorHHP[3]]],
   [[1007,262],[1017,260],[1020,273],[1018,309],[1020,333],[1016,352],
    [1006,351],[1005,325],[1005,280]],
-  [[1072,224],[1084,226],[1087,245],[1086,269],[1088,292],[1086,318],
-   [1083,336],[1072,332],[1070,306],[1071,271],[1068,247]],
-  [[1138,247],[1146,251],[1149,267],[1148,301],[1149,322],[1146,345],
+  // Las dos cabeceras cortas acompañan el giro de la calzada. Los
+  // quince árboles conservan su posición dentro de las tres isletas.
+  [[1071,247],[1085,248],[1086,269],[1088,292],[1086,318],
+   [1083,336],[1072,332],[1070,306],[1071,271]],
+  [[1138,259],[1147,260],[1149,267],[1148,301],[1149,322],[1146,345],
    [1138,345],[1137,326],[1137,291],[1137,266]],
   franjaHHP,
 ];
@@ -26,11 +28,23 @@ export const trazadosHHP = {
     limites: [901,185,1174,365],
     // La quinta isleta de la secuencia de H cae dentro del paño de HP.
     frenteHP: {isletas:[925], carriles:[[904.7,193,215]], finIsletas:[214.8]},
+    // Continuación de las isletas de H frente a K. La última termina
+    // antes del paso n31–n48. Todas se abren hacia el carril interior.
+    frenteK: {
+      sector:'K', desfase:1, isletas:[966,1012,1078,1121], finIsletas:[215.5,222.4,230.7,235.7],
+      carriles:[[945.5],[989],[1045],[1099.5]],
+    },
+    // Borde de la fila, lado abierto, inclinación longitudinal y límites.
+    // Las tres parejas dejan libres las cebras. Del lado de W sólo se
+    // aparca en una cara, con todos los autos en el mismo sentido.
+    filasK: [[965.2,1,-1,245.5,352],[1003.7,-1,-1,245.5,352],
+      [1022.9,1,1,251,352],[1064,-1,1,251,352],
+      [1094,1,-1,254,349],[1135,-1,-1,259.8,349],[1150,1,1,265,348]],
     // SV025–034 y M005, M122. Baterías enfrentadas entre los cordones
     // arbolados. La boca del pasillo central se abre en diagonal hacia H.
     filas: [[971,1,249,345],[998,-1,251,345],[1028,1,258,345],
       [1059,-1,251,342],[1099,1,248,345],[1130,-1,248,345]],
-    carriles: [[984.5,224,356],[1043.5,222,356],[1114.5,222,356]],
+    carriles: [[984.5,243,356],[1043.5,248,356],[1114.5,255,356]],
     pintura: pintarPasosHP,
   },
   parking_6: {
@@ -204,19 +218,10 @@ function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
     pieza.receiveShadow = true;
     grupo.add(pieza);
   }
-  // Recortar ambos laterales del segundo separador en el paso n30–n31.
-  // El cruce se resuelve a nivel con el asfalto a ambos lados.
-  function cortar(puntos,z,lado) {
-    const recorte = [];
-    for (const [i,a] of puntos.entries()) {
-      const b = puntos[(i+1)%puntos.length];
-      if (lado*(a.y-z)>=0) recorte.push(a);
-      if ((a.y-z)*(b.y-z)<0) recorte.push(a.clone().lerp(b,(z-a.y)/(b.y-a.y)));
-    }
-    return recorte;
-  }
-  const inicio = Z(235.5), fin = Z(244.5);
-  for (const [i,j] of [[1,5],[2,6],[3,5]]) {
+  // El paso n30–n31 queda ya fuera del césped. Ambos laterales de cada
+  // isleta unen sus cabeceras sin cortes ni losas sobre el asfalto.
+  for (const i of [1,2,3]) {
+    const j = 5;
     const vertices = parcelasVerdesHHP[i].map(([x,z])=>new THREE.Vector2(X(x),Z(z)));
     const n = vertices.length;
     const normales = vertices.map((a,k)=>{
@@ -242,17 +247,7 @@ function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
     }
     for (const [a,b] of [[1,j],[j+1,n]]) {
       const lado = franja(v=>[v[a].at(-1),...v.slice(a+1,b).flat(),v[b%n][0]]);
-      const tramos = i===2?[cortar(lado,inicio,-1),cortar(lado,fin,1)]:[lado];
-      for (const tramo of tramos) borde(tramo,'Guarnicion_amarilla_isleta_HP',i);
-    }
-    if (i===2) {
-      const paso = cortar(cortar(vertices,inicio,1),fin,-1);
-      const losa = new THREE.Mesh(new THREE.ShapeGeometry(plano(paso)),material('#aaa99e'));
-      losa.name = 'Paso_enrasado_isleta_HP';
-      losa.rotation.x = -Math.PI/2;
-      losa.position.y = .306;
-      losa.receiveShadow = true;
-      grupo.add(losa);
+      borde(lado,'Guarnicion_amarilla_isleta_HP',i);
     }
   }
   // Postes discretos en tierra entre los troncos. Sin rótulos ni flechas de sentido.

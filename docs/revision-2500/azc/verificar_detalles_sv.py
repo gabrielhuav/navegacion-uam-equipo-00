@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union as unir
 
 CAMPUS = Path(__file__).resolve().parents[3] / "campus"
@@ -47,13 +47,16 @@ MARQUESINA_Q = "Q_marquesina_translucida"
 ISLETAS = {f"Cesped_camellon_H_HP_{j}" for j in (1, 2, 3)}
 NUEVAS = {BORDE: 8, SENAL: 3, RAYA: 30, PASO: 1, TABIQUE: 2, MARCO: 4, ALTA: 14, BAJA: 3,
           "P3_bajante_campo": 1, "P3_respiradero_campo": 1, TORRE: 4, MURO_Q: 1, MARQUESINA_Q: 1}
+# --hp usa la planta actual. La revisión histórica conserva la isleta
+# partida en cuatro laterales y la losa que en aquel momento la atravesaba.
+HP_ACTUAL = {CABECERA: 6, BORDE: 6, SENAL: 3, RAYA: 30}
 
 
 def anterior(nombre, revision=BASE):
     return subprocess.check_output(["git", "show", revision + ":campus/" + nombre], cwd=CAMPUS.parent)
 
 
-def detalles(archivo, red, datos, historico=False):
+def detalles(archivo, red, datos, historico=False, solo_hp=False):
     with io.BytesIO(anterior(archivo.name, CALLE)) if historico else archivo.open("rb") as f:
         cabecera = f.read(20)
         assert cabecera[:4] == b"glTF"
@@ -67,6 +70,8 @@ def detalles(archivo, red, datos, historico=False):
     plantas = defaultdict(list)
     laterales = []
     cuentas = CUENTAS if historico else CUENTAS | NUEVAS
+    if solo_hp:
+        cuentas = HP_ACTUAL
     x_campo = (1430-895)*datos["metersPerPixel"]
 
     def visitar(i, padre, farol=False, en_p3=False):
@@ -121,6 +126,9 @@ def detalles(archivo, red, datos, historico=False):
         visitar(raiz, np.eye(4))
     assert {k: len(v) for k, v in piezas.items()} == cuentas, (archivo, "Reexportar GLB")
     assert isletas == {1: 2, 2: 2, 3: 2}
+    if solo_hp:
+        assert PASO not in plantas, "Queda la losa que cortaba la isleta central"
+        return piezas, {k: unir(v) for k, v in plantas.items()}
     for i, (_, amarillo, blanco) in enumerate(sorted(franjas)):
         assert (amarillo, blanco) == (i % 2 == 0, i % 2 == 1), ("Color del vado", i)
     comprobar_losas(red, losas)
@@ -194,12 +202,14 @@ def comprobar_p3(datos, piezas, laterales):
     assert c[0] < a[0] < d[0] < b[0] and a[2] < c[2] < d[2] < b[2]
 
 
-def comprobar_hp(red, plantas, modelo):
+def comprobar_hp(red, plantas, modelo, escala=None):
     por_nombre = defaultdict(list)
     topes, rayas = [], []
     for p in modelo["piezas"] + modelo["vehiculos"]:
         poligono = Polygon(p["puntos"])
         por_nombre[p["nombre"]].append(poligono)
+        if escala and (poligono.centroid.x < (962.5-895)*escala or poligono.centroid.y < (244.5-390)*escala):
+            continue  # Las baterías cortas de la barda no son las filas largas de K.
         if p["nombre"] == "Tope_cajon" and p["lado"] == "parking_2":
             topes.append(poligono)
         if p["nombre"] == "Cajón" and p["lado"] == "parking_2":
@@ -214,18 +224,44 @@ def comprobar_hp(red, plantas, modelo):
     fijo = unir([plantas[t] for t in (CABECERA, BORDE, SENAL)])
     assert fijo.distance(ejes) >= 1.6
     assert fijo.difference(plantas["cesped"]).area < .0001
-    assert plantas[PASO].intersection(paso).length > 6
-    assert plantas[PASO].intersection(fijo).area < .0001
+    if escala:
+        # Las dos cabeceras y los dos laterales forman un anillo por isla.
+        # Absorber únicamente la tolerancia de los vértices Float32 del GLB.
+        anillos = unir([plantas[CABECERA], plantas[BORDE]]).buffer(.0001)
+        assert anillos.geom_type == "MultiPolygon" and len(anillos.geoms) == 3
+        assert all(len(p.interiors) == 1 for p in anillos.geoms), "Hay una guarnición de HP abierta"
+        cesped = sorted(plantas["cesped"].geoms, key=lambda p: p.centroid.x)
+        assert len(cesped) == 3
+        for isla, z in zip(cesped, [260, 247, 259], strict=True):
+            assert abs(isla.bounds[1]-(z-390)*escala) < .001
+            assert sum(isla.covers(t) for t in por_nombre["Árbol_tronco"]) == 5
+        zona = box((1070-895)*escala, (235.5-390)*escala, (1088-895)*escala, (244.5-390)*escala)
+        asfaltos = [p for p in modelo["piezas"] if p["nombre"] == "Asfalto" and p["lado"] == "parking_2"]
+        plano = unir([Polygon(p["puntos"]) for p in asfaltos if max(abs(p[k]-.306) for k in ("min", "max")) < .0001])
+        assert plano.buffer(.0001).covers(zona), "Hueco o desnivel en la antigua cabecera de HP"
+        assert zona.disjoint(unir([fijo, plantas["cesped"]]))
+        assert PASO not in plantas
+    else:
+        assert plantas[PASO].intersection(paso).length > 6
+        assert plantas[PASO].intersection(fijo).area < .0001
     assert plantas[RAYA].difference(grupo("Asfalto")).area < .0001
     assert plantas[RAYA].distance(ejes) > 1.6
     troncos = grupo("Árbol_tronco", "Palmera_tronco", "Troncos_observados")
     assert sum(plantas["cesped"].covers(t) for t in por_nombre["Árbol_tronco"]) == 15
     ocupados = grupo("Autos_", "Especiales_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon")
-    protegido = unir([fijo, plantas[RAYA], plantas[PASO]])
+    protegido = unir([fijo, plantas[RAYA], zona if escala else plantas[PASO]])
     assert protegido.intersection(unir([troncos, ocupados])).area < .0001
     assert troncos.intersection(unir(topes)).area < .0001
     filas = Counter(round(p.centroid.x, 2) for p in topes)
-    assert [filas[x] for x in sorted(filas)] == [16, 16, 15, 15, 16, 16], filas
+    if escala:
+        assert len(filas) == 7 and min(filas.values()) > 1, filas
+        for piezas, angulo in [(topes, 68), (rayas, 22)]:
+            for p in piezas:
+                lados = np.diff(p.exterior.coords, axis=0)
+                dx, dz = np.abs(lados[np.linalg.norm(lados, axis=1).argmax()])
+                assert abs(np.degrees(np.arctan2(dz, dx)) - angulo) < .01, ("Diagonal de K", p.centroid)
+    else:
+        assert [filas[x] for x in sorted(filas)] == [16, 16, 15, 15, 16, 16], filas
     print("HP, topes por hilera", list(filas.values()), "margen mínimo al eje", round(fijo.distance(ejes), 3))
     recinto = unir(rayas).envelope
     autos = [p for p in por_nombre["Autos_carroceria"] if recinto.covers(p.centroid)]
@@ -360,5 +396,25 @@ def comprobar():
     print("Los GLB coinciden, incluida la fachada de P3. I3 tiene pavimento continuo y los 14 faroles figuran en el entorno móvil.")
 
 
+def comprobar_hp_actual():
+    """Revisa los dos GLB canónicos sin exigir las rutas históricas de aa60650."""
+    red = json.loads((CAMPUS / "rutas.json").read_bytes())
+    datos = json.loads((CAMPUS / "campus_editado.json").read_bytes())
+    referencia = None
+    for sufijo in ("", "_sin_marca"):
+        _, plantas = detalles(CAMPUS / f"UAM_Azcapotzalco{sufijo}.glb", red, datos, solo_hp=True)
+        if referencia is not None:
+            assert plantas.keys() == referencia.keys()
+            for tipo in plantas:
+                assert plantas[tipo].symmetric_difference(referencia[tipo]).area < .0001
+        referencia = plantas
+    modelo = json.loads(subprocess.check_output(["node", str(Path(__file__).with_name("modelo.mjs"))]))
+    comprobar_hp(red, referencia, modelo, datos["metersPerPixel"])
+    print("Ambos GLB · tres bordes continuos de HP, quince árboles y asfalto enrasado")
+
+
 if __name__ == "__main__":
-    comprobar()
+    if "--hp" in sys.argv:
+        comprobar_hp_actual()
+    else:
+        comprobar()

@@ -459,10 +459,20 @@ for (const {gltf,bin} of [marked, plain]) {
     const centro=cajas.get(porNombre('Techo_caseta_'+id)).getCenter(new Vector3());
     assert.ok(Math.hypot(centro.x-(x-895)*s,centro.z-(z-390)*s)<.10,'Ubicación de caseta '+id);
   }
-  // La quinta batería pertenece al lote de HP. Sus plazas quedan antes
-  // de la calzada y del estacionamiento perpendicular detrás de HP.
+  // La quinta batería de H comparte paño y cotas de Z con las cortas
+  // de K. Separarlas por X a la mitad del primer pasillo entre ambas.
+  const piezasHP=porNombre('Trazado_en_metros_parking_2').children.map(i=>gltf.nodes[i]);
+  const enK=n=>cajas.get(n)?.getCenter(new Vector3()).x>(945.5-895)*s;
+  const topesK=piezasHP.filter(n=>n.name==='Tope_cajon'&&enK(n));
+  assert.equal(topesK.length,115);
+  assert.ok(topesK.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)));
+  const cortasK=topesK.filter(n=>cajas.get(n).max.z<(240-390)*s);
+  assert.equal(cortasK.length,16);
+  const filaW=topesK.filter(n=>cajas.get(n).min.x>(1149-895)*s);
+  assert.equal(filaW.length,12);
+  assert.ok(filaW.every(({matrix:m})=>m[8]>0&&m[10]>0),'La fila exterior de K mantiene un único sentido');
   const piezasH=[6,2].flatMap(lote=>porNombre('Trazado_en_metros_parking_'+lote).children
-    .map(i=>gltf.nodes[i]).filter(n=>lote===6||cajas.get(n)?.max.z<(215-390)*s));
+    .map(i=>gltf.nodes[i]).filter(n=>lote===6||(!enK(n)&&cajas.get(n)?.max.z<(215-390)*s)));
   const topesH=piezasH.filter(n=>n.name==='Tope_cajon');
   assert.equal(porNombre('Estacionamiento_editable_parking_6').extras.turnosDeAutos,18);
   assert.equal(topesH.length,28);

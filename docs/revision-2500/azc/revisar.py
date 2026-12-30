@@ -133,7 +133,8 @@ def comprobar_calzada_h():
     isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"), key=lambda p: p.centroid.x)
     topes = [p for n, p in piezas if n == "Tope_cajon"]
     coches = [p for p in autos if verde.covers(p)]
-    assert len(coches) == 14
+    # Los turnos adicionales de K preceden a los del frente de H y HP.
+    assert len(coches) == 16
     assert unir(coches).disjoint(grupo("Aleta_amarilla_isleta_H"))
     for i, isleta in enumerate(isletas):
         x, z, u, v = isleta.bounds
@@ -154,17 +155,35 @@ def comprobar_calzada_h():
     # del extremo interior de las plumas y sin incluir sus brazos cerrados.
     eje = [((x-895)*s, (z-390)*s) for x, z in
            [(596, 216.37), (636, 221), (760, 221), (783, 222.4), (943, 222.4),
-            (951, 222), (959, 220.5), (969, 216), (977, 214), (991, 214)]]
+            (951, 222.6), (959, 223), (977, 225), (991, 228), (1020, 231.95),
+            (1084, 239.45), (1105, 242), (1136, 248), (1153, 251), (1159, 252)]]
     paso = unir([LineString(eje[:4]).buffer(3.5, cap_style=2),
                  LineString(eje[3:]).buffer(3.1, cap_style=2)])
     barreras = unir([ocupados, troncos, borde, obstaculos,
-                     grupo("Cajón", "Tope_cajon", "Aleta_amarilla_isleta_", "Base_pluma_", "Plinto_caseta_")])
-    assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E a H"
-    assert len(por_nombre["Eje_calzada_administrativos"]) >= 15
-    assert len(por_nombre["Trazo_flecha_administrativos"]) == 4
+                     grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria", "Aleta_amarilla_isleta_",
+                           "Base_pluma_", "Plinto_caseta_")])
+    assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E al retorno de W"
+    # n30–n31 atraviesa a nivel la calzada de K. Comprobar los dos sentidos,
+    # dejando libre de pintura la franja peatonal de 1,8 m.
+    peatonal = LineString([nodos["n30"], nodos["n31"]]).buffer(.9, cap_style=2)
+    assert paso.intersection(peatonal).area > 6.2 * 1.8
+    rayas = por_nombre["Eje_calzada_administrativos"]
+    assert len(rayas) >= 15 and any(p.centroid.x > (1140-895)*s for p in rayas)
+    flechas = por_nombre["Trazo_flecha_administrativos"]
+    assert len(flechas) == 6 and len(por_nombre["Punta_flecha_administrativos"]) == 12
+    flechas_k = [p for p in flechas if p.centroid.x > (1020-895)*s]
+    assert len(flechas_k) == 2
+    for flecha in flechas_k:
+        centro = flecha.centroid
+        lado = np.sign(centro.y - (231.95-390)*s - (centro.x - (1020-895)*s)*7.5/64)
+        puntas = [p.centroid for p in por_nombre["Punta_flecha_administrativos"] if p.centroid.distance(centro) < 1.5]
+        assert len(puntas) == 2 and all(lado * (p.x - centro.x) > 1 for p in puntas)
     for nombre in ("Eje_calzada_administrativos", "Trazo_flecha_administrativos", "Punta_flecha_administrativos"):
         assert firme.buffer(.001).covers(grupo(nombre))
-    print("Calzada E–H–HP · 7 m hasta H y 6,2 m hacia HP sobre firme continuo,", len(topes), "cajones diagonales y", len(coches), "autos")
+        assert grupo(nombre).disjoint(peatonal)
+        assert all(paso.buffer(.001).covers(p) for p in por_nombre[nombre] if p.centroid.x > (977-895)*s)
+    print("Calzada E–H–HP–K · 7 m hasta H y 6,2 m hasta el retorno de W sobre firme continuo,",
+          len(topes), "cajones diagonales y", len(coches), "autos frente a H y HP")
 
 
 comprobar_calzada_h()
