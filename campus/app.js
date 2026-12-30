@@ -2374,7 +2374,7 @@ const ocupacionIsletasDelCarril=1/.68;
 // La sección útil perpendicular al eje se conserva por encima de 6 m.
 const seccionesV3=[
  [224,110,126],[246,112,128],[740,159,175],[805,165.19,181.19],
- [851,165.25,179.1],[965,176.1,189.95],[1104,189.25,203.1],[1168,199.75,215.75],
+ [851,165.25,179.1],[965,176.1,189.95],[1138,189.35,204],[1168,199.75,215.75],
  [1298,212,228],[1308,216.5,229.5],[1430,220.65,232.65],[1442,221.15,234.15],
  [1462,223.5,240.5],[1474,224,242],[1488,224,242]
 ];
@@ -2415,11 +2415,15 @@ function tramosAdministrativos(isleta){
  const x=X(controlD.eje),fin={x,z:Z(controlD.finIsleta)};
  const esquina={x,z:Z(178+(controlD.eje-740)*(218.75-178)/(1168-740))};
  const borde=[esquina,...seccionesV3.filter(([x])=>x>=740&&x<=1168).map(([x,,z])=>({x:X(x),z:Z(z+3)}))];
- const giro=borde.at(-1);
+ // El cierre superior alcanza la línea del estacionamiento de Hanói.
+ // Abajo, unir la punta al bordillo gris sin cruzar el acceso de W.
+ const giro=borde.at(-1),pie={x:giro.x,z:Z(267)},inicioW=frenteW[0]+.35;
+ const remates=[[giro,{x:X(inicioW),z:Z(seccionV3(inicioW)[1])+.65}],
+  [pie,{x:X(frenteW[0])-.24,z:pie.z}]];
  // El camellón ya constituye la separación física. Unir sus testas sin
  // superponer una segunda pieza de concreto a los árboles y la luminaria.
  const retorno=isleta?[[esquina,{x,z:isleta.inicio-.08}],[{x,z:isleta.fin+.08},fin]]:[[esquina,fin]];
- return [...retorno,...borde.slice(1).map((b,i)=>[borde[i],b]),[giro,{x:giro.x,z:Z(267)}]];
+ return [...retorno,...borde.slice(1).map((b,i)=>[borde[i],b]),[giro,pie],...remates];
 }
 function calzadaV3(conEmpalme=false){
  return seccionesV3.slice(1).map(([x1,a1,b1],i)=>{
@@ -2709,12 +2713,13 @@ function bateriasDiagonales(layout,draw,w,d,site,reserved,frente=null){
   const x=eje(i),sentido=(i+(frente?.desfase??0))%2?1:-1;
   // Saltar de una orilla a la otra en vez de interrumpir el eje de paso.
   // El margen medido deja la calzada principal y el giro en ambas puntas.
+  const remate=i===cantidad-1?frente?.remate:null;
   const avance=x/w+.5;
   let inicio=-d/2+d*(1+47*avance)/106+2,fin=d/2-12;
   if(frente){
    // Misma sección que la guarnición, más 3,9 px para la punta y las diagonales.
    const borde=seccionV3(frente.isletas[i])[1]+3;
-   inicio=(borde+3.9-frente.limites[1])*S()-d/2;
+   inicio=((remate?.inicio??borde+3.9)-frente.limites[1])*S()-d/2;
    fin=(frente.finIsletas[i]-frente.limites[1])*S()-d/2;
   }else{
    while(inicio<fin&&!limpio(x,inicio,13.1,.4))inicio+=.25;
@@ -2754,11 +2759,15 @@ function bateriasDiagonales(layout,draw,w,d,site,reserved,frente=null){
    box(layout,'Poste_luz_estacionamiento',x,3.31,z,.16,5.8,.16,'#464c4e');
    box(layout,'Luminaria_estacionamiento',x,6.2,z,1.3,.18,.35,'#eef0ec');
   }
-  flecha(frente?(frente.carriles[i][0]-frente.limites[0])*S()-w/2:x-paso/2,medio,-sentido);
+  if(!frente||frente.carriles[i])flecha(frente?(frente.carriles[i][0]-frente.limites[0])*S()-w/2:x-paso/2,medio,-sentido);
   if(!frente&&i===cantidad-1)flecha(x+paso/2,medio,sentido);
   for(const lado of [-1,1]){
    const borde=x+lado*(anchoIsleta/2+.14);
-   if(sector==='K'){
+   if(remate){
+    // Entre los pasos a pie en z=220 y z=240. La cara que da a la
+    // guarnición se deja libre, sin sugerir una entrada desde W.
+    if(lado===-1)fila(borde,lado,-lado*sentido,inicio,fin,{ancho:remate.ancho,llena:true});
+   }else if(sector==='K'){
     // Cuatro por cara, con el arranque de cada fila ajustado a la
     // pendiente de la guarnición exterior.
     const ancho=2.45;

@@ -204,7 +204,7 @@ def comprobar_p3(datos, piezas, laterales):
 
 def comprobar_hp(red, plantas, modelo, escala=None):
     por_nombre = defaultdict(list)
-    topes, rayas, cortas = [], [], []
+    topes, rayas, cortas, rayas_cortas = [], [], [], []
     for p in modelo["piezas"] + modelo["vehiculos"]:
         poligono = Polygon(p["puntos"])
         por_nombre[p["nombre"]].append(poligono)
@@ -213,9 +213,12 @@ def comprobar_hp(red, plantas, modelo, escala=None):
         if escala:
             if poligono.centroid.x < (945.5-895)*escala:
                 continue  # La última isleta de H comparte el paño de HP.
-            if poligono.centroid.y < (240-390)*escala:
-                if p["nombre"] == "Tope_cajon":
-                    cortas.append(poligono)
+            if p["nombre"] == "Tope_cajon" and poligono.centroid.y < (240-390)*escala:
+                cortas.append(poligono)
+                continue
+            if p["nombre"] == "Cajón" and poligono.centroid.y <= (245-390)*escala:
+                # Las dos plazas del remate comparten X con la séptima fila.
+                rayas_cortas.append(poligono)
                 continue
         if p["nombre"] == "Tope_cajon":
             topes.append(poligono)
@@ -262,7 +265,11 @@ def comprobar_hp(red, plantas, modelo, escala=None):
     filas = Counter(round(p.centroid.x, 2) for p in topes)
     if escala:
         caras = Counter(round(p.centroid.x, 2) for p in cortas)
-        assert len(caras) == 8 and set(caras.values()) == {4}, ("Isletas cortas de K", caras)
+        assert [caras[x] for x in sorted(caras)] == [4]*10+[2], ("Isletas cortas de K", caras)
+        assert (1155-895)*escala < max(caras) < (1161-895)*escala, "La última pareja abre a la izquierda"
+        remate = [p for p in rayas_cortas if p.centroid.x > (1140-895)*escala]
+        entre_pasos = box((1140-895)*escala, (222-390)*escala, (1161-895)*escala, (238-390)*escala)
+        assert len(remate) == 3 and entre_pasos.covers(unir(remate)), "Rayas del remate fuera de su cara o sobre el paso"
         assert len(filas) == 8 and min(filas.values()) > 1, filas
         septima, muro = sorted(filas)[-2:]
         assert filas[septima] == 12 and (1149-895)*escala < septima < (1153-895)*escala
@@ -275,7 +282,7 @@ def comprobar_hp(red, plantas, modelo, escala=None):
         permitida = unir(tramos)
         assert all(permitida.covers(p) for p in topes if round(p.centroid.x, 2) == muro)
         print("K, cajones por cara de isleta corta", [caras[x] for x in sorted(caras)])
-        for piezas, angulo in [(topes+cortas, 68), (rayas, 22)]:
+        for piezas, angulo in [(topes+cortas, 68), (rayas+rayas_cortas, 22)]:
             for p in piezas:
                 lados = np.diff(p.exterior.coords, axis=0)
                 dx, dz = np.abs(lados[np.linalg.norm(lados, axis=1).argmax()])

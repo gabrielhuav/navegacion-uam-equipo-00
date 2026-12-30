@@ -35,6 +35,8 @@ export const mejorasPorSector = [
       vertical:{target:[839,.6,252],offset:[-33,94,0],fov:75,aspectoMinimo:9/16}},
     {rasante:true,id:"estacionamiento-k",title:"K · Estacionamiento de profesores y trabajadores",target:[1063,.5,262],offset:[65,70,-27],fov:57,aspectoMinimo:1.45,
       vertical:{target:[1060,.5,266],offset:[80,100,-11],fov:70,aspectoMinimo:9/16}},
+    {rasante:true,id:"cierre-k-w",title:"K y W · Isletas y separación amarilla",target:[1134,.5,237],offset:[-6,42,17],fov:55,aspectoMinimo:1.45,
+      vertical:{target:[1137,.5,236],offset:[-6,57,16],fov:64,aspectoMinimo:9/16}},
     {rasante:true,id:"muro-w",title:"W · Cajones junto al muro y acceso",target:[1162,.5,299],offset:[-33,39,3],fov:53,aspectoMinimo:1.45,
       vertical:{target:[1161,.5,297],offset:[-30,64,3],fov:66,aspectoMinimo:9/16}},
     {"id":"integracion-sur","title":"Sur · Encuentro de los dos paños","target":[382,0.45,628],"offset":[-20,42,42],"fov":49},

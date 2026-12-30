@@ -8,7 +8,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
@@ -36,14 +36,18 @@ def corredor():
     # El estrechamiento comienza después de Villa Miau. Medir la anchura
     # perpendicular al eje en los dos extremos de cada sección y transición.
     frente = [seccion for seccion in tramos if 805 <= seccion[0] <= 1168]
-    assert [x for x, _, _ in frente] == [805, 851, 965, 1104, 1168]
-    assert frente[2:] == [[965, 176.1, 189.95], [1104, 189.25, 203.1], [1168, 199.75, 215.75]]
+    assert [x for x, _, _ in frente] == [805, 851, 965, 1138, 1168]
+    assert frente[2:] == [[965, 176.1, 189.95], [1138, 189.35, 204], [1168, 199.75, 215.75]]
     for (x, a, b), (u, c, d) in zip(frente, frente[1:]):
         pendiente = (c+d-a-b)/(2*(u-x))
         anchos = [ancho*S/(1+pendiente**2)**.5 for ancho in (b-a, d-c)]
         assert min(anchos) >= 6, ("Colector insuficiente frente a H, HP o K", x, u, anchos)
-        if x in (851, 965):
-            assert max(anchos) < 6.2, ("Falta la sección estrecha de HP o K", x, u, anchos)
+        # La transición en 1138 se ensancha para doblar hacia W. Medir
+        # allí sobre el último tramo, cuya pendiente es más pronunciada.
+        if x == 851:
+            assert max(anchos) < 6.2, ("Falta la sección estrecha de HP", x, u, anchos)
+        if x in (965, 1138):
+            assert anchos[0] < 6.2, ("Falta la sección estrecha de K", x, u, anchos)
     eje = LineString([metros(x, (a+b)/2) for x, a, b in tramos])
     # Referencia aproximada de Gabriel en la maqueta. No es una medición de campo.
     rojo = LineString([metros(x, z) for x, z in
@@ -68,7 +72,7 @@ def comprobar_borde_glb(archivo):
         cabecera = f.read(20)
         g = json.loads(f.read(int.from_bytes(cabecera[12:16], "little")))
     partes = [n for n in g["nodes"] if n.get("name", "").startswith(BORDE)]
-    assert len(partes) == 9, (archivo.name, "Piezas de guarnición", len(partes))
+    assert len(partes) == 11, (archivo.name, "Piezas de guarnición", len(partes))
     linea_w = [n for n in g["nodes"] if n.get("name") == "Linea_amarilla_W"]
     assert len(linea_w) == 1 and linea_w[0]["extras"]["pintura"] is True
     for n in partes:
@@ -78,6 +82,43 @@ def comprobar_borde_glb(archivo):
             material = g["materials"][p["material"]]["pbrMetallicRoughness"]
             r, v, a, _ = material["baseColorFactor"]
             assert r > v > .25 and a < .1, (archivo.name, "Guarnición sin amarillo")
+
+
+def comprobar_acceso_e(firme, piezas, obstaculos):
+    """Conectividad sobre pavimento real, sin imponer por dónde circulan los vehículos."""
+    # Sin autos ni topes, el cierre debe bastar por sí solo. La pintura no
+    # corta el firme. Los brazos se retiran al abrir, las bases permanecen.
+    fijos = ("Guarnicion_", "Camellon_", "Plinto_caseta_", "Base_pluma_")
+    brazos = ("Pluma_vehicular_Egresados", "Banda_pluma_Egresados")
+    barreras = unary_union([p for m, p in piezas if m["nombre"].startswith(fijos + brazos)])
+    ocupacion = unary_union([p for m, p in piezas if m["nombre"].startswith(obstaculos)
+                             and not m["nombre"].startswith(brazos + ("Cajón", "Linea_cabecera_bateria"))])
+    asfalto = firme.buffer(.001)  # Juntas de exportación, sin rellenar ningún vano.
+    interior = MultiPoint([metros(x, z) for x, z in
+                           [(600, 216.2), (823, 222.4), (985, 300), (1136, 248), (1166, 317)]])
+    exterior = MultiPoint([metros(x, z) for x, z in
+                           [(580, 216.2), (700, 160), (1000, 185), (1180, 239), (1297, 240)]])
+    paso = LineString([metros(580, 216.2), metros(600, 216.2)])
+
+    def componente(libre, x, z):
+        partes = [libre] if libre.geom_type == "Polygon" else libre.geoms
+        punto = Point(metros(x, z))
+        return next((p for p in partes if p.covers(punto)), Polygon())
+
+    # Erosión del firme para el centro de un gálibo circular. Se prueba
+    # anchura disponible, no radios de giro. Si no pasa una moto de 60 cm
+    # con el lote vacío, tampoco pasa un auto. Al abrir exigimos 1,88 m
+    # libres incluso con los vehículos estacionados por el visor.
+    cerrado = asfalto.difference(barreras).buffer(-.30)
+    dentro = componente(cerrado, 823, 222.4)
+    fuera = componente(cerrado, 580, 216.2)
+    assert dentro.covers(interior), "Administrativos desconectado entre E, H y K"
+    assert fuera.covers(exterior), "Falta continuidad exterior de E a la barda o a W"
+    assert dentro.disjoint(fuera), "Con las plumas cerradas hay un acceso alternativo de 60 cm"
+    abierto = asfalto.difference(ocupacion).buffer(-.94)
+    entrada = componente(abierto, 823, 222.4)
+    assert entrada.covers(paso), "Falta el paso de 1,88 m por las plumas de E abiertas"
+    assert entrada.covers(interior) and entrada.covers(exterior), "Falta acceso de E a H, K o la vía exterior"
 
 
 def comprobar():
@@ -118,11 +159,11 @@ def comprobar():
     # guarnición. No se presupone pintura en cruces o pasos peatonales.
     marcas = [p.centroid for m, p in piezas if m["nombre"] == "Linea_carril_vial"
               and eje.distance(p.centroid) < .1]
-    for a, b in [(246, 740), (740, 965), (965, 1104), (1104, 1168), (1168, 1298), (1298, 1460)]:
+    for a, b in [(246, 740), (740, 965), (965, 1138), (1138, 1168), (1168, 1298), (1298, 1460)]:
         assert any(metros(a, 0)[0] < p.x < metros(b, 0)[0] for p in marcas), ("Falta eje", a, b)
 
-    # Un lado longitudinal y dos retornos. El de Egresados se interrumpe
-    # frente a las plumas. El resalto amarillo no es un cierre peatonal.
+    comprobar_acceso_e(firme, piezas, obstaculos)
+    # Dos remates en E y tres en W. El resalto se puede cruzar a pie.
     for archivo in ("UAM_Azcapotzalco.glb", "UAM_Azcapotzalco_sin_marca.glb"):
         comprobar_borde_glb(CAMPUS / archivo)
     bordes = [p for m, p in piezas if m["nombre"].startswith(BORDE)]
@@ -135,13 +176,20 @@ def comprobar():
     assert len(paños) == 6 and largo.geom_type == "Polygon" and not largo.interiors
     # El separador amarillo acompaña a V3 tres píxeles de croquis hacia
     # las baterías. Comprobar también el cambio de pendiente en el GLB.
-    borde_k = LineString([metros(965, 192.95), metros(1104, 206.1), metros(1168, 218.75)])
+    borde_k = LineString([metros(965, 192.95), metros(1138, 207), metros(1168, 218.75)])
     assert largo.buffer(.001).covers(borde_k), "La guarnición de K no sigue la sección de V3"
     izq, der = largo.bounds[0], largo.bounds[2]
     assert der - izq > 570 * S
     assert sum(abs(p.centroid.x - izq) < 3 for p in retornos) == 2
-    assert sum(abs(p.centroid.x - der) < 3 for p in retornos) == 1
-    assert sum(p.distance(largo) < .01 for p in retornos) == 2
+    remates_w = [p for p in retornos if abs(p.centroid.x - der) < 3]
+    assert len(remates_w) == 3
+    assert sum(p.distance(largo) < .01 for p in retornos) == 3
+    cierre = unary_union(remates_w)
+    trazado = LineString([metros(1174.35, 217.82), metros(1168, 218.75),
+                          metros(1168, 267), metros(1173.46, 267)])
+    assert cierre.geom_type == "Polygon" and cierre.buffer(.001).covers(trazado), "Remate abierto en W"
+    assert cierre.intersects(grupo("Guarnicion_estacionamiento")), "Falta unión al bordillo en W"
+    assert cierre.intersects(grupo("Linea_amarilla_W")), "Falta unión a la pintura en W"
     borde = unary_union(bordes)
     plumas = grupo("Pluma_vehicular_Egresados")
     assert not plumas.is_empty and not borde.intersects(plumas)
@@ -178,6 +226,7 @@ def comprobar():
     estacionados = sum(paño.covers(p) for m, p in piezas if m["nombre"] == "Autos_carroceria")
     assert 0 < estacionados <= len(topes)
     print("Ambos GLB · Calzada, ramal R–W y enlace al colector de Puerta 2 comprobados")
+    print("Administrativos · Sin paso de 0,60 m al cerrar las plumas de E · Paso de 1,88 m al abrir")
     print("Separación mínima auto–guarnición (m)", round(autos.distance(borde), 3))
     print("W · Área pavimentada (m²)", round(paño.area, 1), "· Topes de maqueta", len(topes),
           "· Autos simulados", estacionados)

@@ -28,11 +28,13 @@ export const trazadosHHP = {
     limites: [901,185,1174,365],
     // La quinta isleta de la secuencia de H cae dentro del paño de HP.
     frenteHP: {isletas:[925], carriles:[[904.7,193,215]], finIsletas:[214.8]},
-    // Continuación de las isletas de H frente a K. La última termina
-    // antes del paso n31–n48. Todas se abren hacia el carril interior.
+    // Cinco isletas dobles hasta el paso n31–n48. Al otro lado,
+    // la media isleta junto al cierre de W abre solamente hacia K.
     frenteK: {
-      sector:'K', desfase:1, isletas:[966,1006.5,1047,1087.5], finIsletas:[224,228,232,236],
-      carriles:[[945.5],[986.25],[1026.75],[1067.25]],
+      sector:'K', desfase:1, isletas:[966,1005,1044,1083,1122,1161],
+      finIsletas:[224,228,232,236,236,237.85],
+      carriles:[[945.5],[985.5],[1024.5],[1063.5],[1102.5],null],
+      remate:{inicio:222.12,ancho:2.30},
     },
     // Borde de la fila, lado abierto, inclinación longitudinal y límites.
     // Las tres parejas dejan libres las cebras. La séptima fila se

@@ -472,18 +472,21 @@ for (const {gltf,bin} of [marked, plain]) {
     // incompleto o un tope duplicado en la isleta de al lado.
     const islas=piezasHP.filter(n=>n.name==='Camellon_estacionamiento'&&enK(n)).sort((a,b)=>centro(a).x-centro(b).x);
     const cortas=topesK.filter(n=>centro(n).z<Z(240));
-    assert.equal(islas.length,4);
-    assert.equal(cortas.length,32);
+    const finales=[224,228,232,236,236,237.85];
+    assert.equal(islas.length,finales.length);
+    assert.equal(cortas.length,42);
     for(const [i,isla] of islas.entries()){
-      const x=centro(isla).x;
-      assert.ok(coincide(x,X(966+40.5*i))&&coincide(cajas.get(isla).max.z,Z(224+4*i)));
+      const x=centro(isla).x,remate=i===islas.length-1;
+      assert.ok(coincide(x,X(966+39*i))&&coincide(cajas.get(isla).max.z,Z(finales[i])));
       for(const lado of [-1,1]){
         const cara=cortas.filter(n=>{
           const dx=(centro(n).x-x)*lado;
           return dx>0&&dx<2;
         }).sort((a,b)=>centro(a).z-centro(b).z);
-        assert.equal(cara.length,4,'Cada isleta corta de K necesita cuatro cajones por lado');
-        assert.ok(cara.every((n,j)=>lado*n.matrix[8]>0&&(!j||centro(n).z-centro(cara[j-1]).z>2.5)));
+        assert.equal(cara.length,remate?(lado<0?2:0):4,'Cajones de K en isleta '+(i+1)+', lado '+lado);
+        // El módulo de la pareja final se mide perpendicular a las rayas.
+        const paso=(remate?2.30:2.45)/Math.cos(22*Math.PI/180);
+        assert.ok(cara.every((n,j)=>lado*n.matrix[8]>0&&(!j||coincide(centro(n).z-centro(cara[j-1]).z,paso))));
       }
     }
     const filas=new Map();
@@ -501,7 +504,8 @@ for (const {gltf,bin} of [marked, plain]) {
       n.matrix[8]>0&&n.matrix[10]>0),'La séptima fila de K mantiene su posición y sentido');
     const rampa=cajas.get(porNombre('W_rampa_acceso_portico'));
     const portico=cajas.get(porNombre('W_piso_portico_acceso'));
-    const juntoAW=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).x>X(1166));
+    const rayasW=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).z>Z(245)&&centro(n).x>X(1149));
+    const juntoAW=rayasW.filter(n=>centro(n).x>X(1166));
     assert.ok(muro.every(n=>centro(n).x>X(1178)&&n.matrix[8]<0),'La fila parcial abre hacia K');
     for(const n of [...muro,...juntoAW]){
       const p=cajas.get(n);
@@ -510,7 +514,7 @@ for (const {gltf,bin} of [marked, plain]) {
     }
     assert.ok(muro.filter(n=>centro(n).z<rampa.min.z).length>=2&&muro.filter(n=>centro(n).z>rampa.max.z).length>=2,
       'Falta la pareja de cajones a un lado de la rampa de W');
-    const septima=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).x>X(1149)&&centro(n).x<X(1166));
+    const septima=rayasW.filter(n=>centro(n).x<X(1166));
     assert.ok(septima.length&&juntoAW.length&&
       Math.min(...juntoAW.map(n=>cajas.get(n).min.x))-Math.max(...septima.map(n=>cajas.get(n).max.x))>3.50,
       'Falta espacio de circulación entre las franjas de K y el muro de W');
