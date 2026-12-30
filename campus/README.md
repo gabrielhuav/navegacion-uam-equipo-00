@@ -1,16 +1,25 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Jardín de C y D y paso de Plaza Roja al estacionamiento · 30 de diciembre de 2026
+
+En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=afa2485) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
+
+- [Pavimentos y setos](sector-acceso-plaza.js) y [vestíbulo de D](detalles-maps-corredor-cultural.js). La posición sigue el croquis de Gabriel y el mobiliario interpreta el [video de 0:36 a 1:22](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=36s).
+- [Cubierta de Puerta 4](caminos-de-puertas.js). Solo el extremo hacia Av. San Pablo lleva la lámina terracota. Se mantuvieron los 34 postes y 17 perfiles.
+- [Casetas y entrada de E](../docs/revision-2500/azc/estacionamientos.svg). La isleta central alberga un puesto independiente. La prolongación de la guarnición amarilla lleva a la caseta de administrativos con sus dos plumas.
+- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. Se conservan las rutas calculadas mientras se confirman los cruces y la foto pendiente de E.
+
 ## Andadores de Puerta 6 · 30 de diciembre de 2026
 
-En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=efd581d) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
+En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=afa2485) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
 
 ## Recorrido virtual y jardín de D · 29 de diciembre de 2026
 
-En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=efd581d) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=afa2485) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
 
 En la maqueta toca la fachada o la etiqueta de C, D, E, F, G, I, J, L, R o W para entrar. En un corte del editor o una parada interior pulsa **Caminar**. El [visor del paseo](paseo-visor.js) y Android usan los mismos [pasillos y alturas](paseos-interiores.js), independientes del grafo de navegación. Si ajustas los pasillos, sincroniza las salas antes de generar la web y los paquetes móviles.
 
-La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 35 interiores y 148 oblicuos. La parada 10 muestra el mobiliario de Plaza Roja y la 22 la fachada de atención de T.
+La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 34 interiores y 148 oblicuos. La parada 10 muestra el mobiliario de Plaza Roja y la 22 la fachada de atención de T.
 
 ## Patio de H · 29 de diciembre de 2026
 
@@ -18,11 +27,11 @@ En **Sectores del campus → H · palmera en el arriate del patio** se ve el rem
 
 ## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
 
-En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
+En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. De esos 35 se conservan 34 desde que se liberó el paso hacia E. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
 
 En el centro se mantienen los 148 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y ocho luminarias redistribuidas. Las isletas faltaban en `4346aaa`. Se contrastaron en Edge con M008–M011 y las vistas de calle de CyADtv. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas. Al cambiar el número de topes puede variar la distribución simulada de los coches en otros cajones.
 
-**Segunda fila de D y separación de W.** Gabriel confirmó otra fila junto a la barda. En **Sectores del campus → D · Fila junto a la barda en turquesa** se destacan los 23 autos ilustrativos de los 34 cajones nuevos. Al cambiar de vista se restauran los colores habituales. El resaltado queda fuera de la exportación. La calzada de doble sentido de 7,06 m en el modelo sigue libre entre los autos de la barda y las isletas. Las 122 carrocerías anteriores de D conservan su posición.
+**Segunda fila de D y separación de W.** Gabriel confirmó otra fila junto a la barda. En **Sectores del campus → D · Fila junto a la barda en turquesa** se destacan los 23 autos ilustrativos de los 34 cajones nuevos. Al cambiar de vista se restauran los colores habituales. El resaltado queda fuera de la exportación. La calzada de doble sentido de 7,06 m en el modelo sigue libre entre los autos de la barda y las isletas. La apertura de E retira un auto de la fila interior. Se mantienen las demás posiciones.
 
 En **W · Dos filas y separación amarilla** se ven los 13 cajones junto a la carretera y otros siete en sentido contrario en los espacios libres de la fachada. La línea amarilla separa el estacionamiento de W de la calzada y deja libre el ramal de R. El paso entre filas mide 3,69 m en la maqueta con coches. En H se ven tres isletas cortas y 18 cajones. En HP las guarniciones amarillas recorren los lados largos de las tres isletas y los pasos pintados quedan del lado de K. Las cantidades describen la geometría del modelo. No certifican aforo, accesibilidad ni sentidos de circulación vigentes.
 
