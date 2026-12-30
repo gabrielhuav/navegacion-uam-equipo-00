@@ -1304,3 +1304,38 @@ Pedido de Gabriel: los carros de ESCOM también en la UAM, varios colores en los
 **Evidencia.** El plano 2D sale idéntico byte por byte. En el GLB cambia un solo árbol observado, 2.5 m, por un píxel del mapa de suelo. Siete corridas de cuatro minutos: dos roces leves y ningún atorón. Recorrido, interior, noche y vistas de detalle dan la misma imagen que la versión anterior.
 
 **Pendiente.** Verlo en un teléfono y una computadora con tarjeta gráfica: aquí se dibujó por software. Para regresar: `f1cb709` en esta rama y `95d01a4` en `gh-pages`.
+
+## 30 de diciembre de 2026 · Revisión XYZ de Cuajimalpa, Iztapalapa, Lerma y Xochimilco
+
+Pedido de Gabriel: aplicar a las otras cuatro unidades la metodología XYZ de Azcapotzalco y usar también ahí los carros nuevos. Queda en la rama `revision/xyz-cuatro-unidades`; **no está publicada**, porque él quiere verla antes.
+
+**Qué se cotejó.** Las 500 zonas de cada unidad contra Mapa y Satélite de Google, sólo mirando y midiendo puntos. Los encuadres y el cruce por zona están en `docs/revision-2500/xyz/<unidad>/`. Zonas completas, parciales y pendientes:
+
+| Unidad | Mapa | Satélite |
+| --- | --- | --- |
+| Cuajimalpa | 500 / 0 / 0 | 500 / 0 / 0 |
+| Iztapalapa | 500 / 0 / 0 | 499 / 1 / 0 |
+| Lerma | 442 / 12 / 46 | 476 / 22 / 2 |
+| Xochimilco | 472 / 28 / 0 | 476 / 24 / 0 |
+
+El zoom fue de 18 a 20. «Completa» significa que la zona entró en pantalla, no que cada detalle se distinga bajo los árboles.
+
+**Qué cambió en la vista** (`campus-<unidad>/referencia-xyz.js`):
+
+- **Cuajimalpa:** la franja oriente casi sin árboles, camino y seto; fila de autos con cajones frente al edificio.
+- **Lerma:** hileras inclinadas del estacionamiento de F y filas del de G, piso de concreto, seto continuo en el lindero sur y claros donde no hay árboles.
+- **Xochimilco:** las dos canchas grandes de pasto en lugar de una con pista, canchas de básquetbol, voleibol y frontón, hileras de los estacionamientos, y jardín al sur de S donde el inventario marca un estacionamiento.
+- **Iztapalapa:** cancha de 51 × 105 m girada 17,5° dentro de la pista, canchas sintéticas, azules y de arena, y el estacionamiento de Puerta 5 con filas inclinadas y camellones con seto.
+
+**Carros.** `campus/estacionados-unidad.js` estaciona en las cuatro unidades los 250 diseños del catálogo, sin marcas y sin camiones pesados. No hay tráfico en movimiento: ese sigue sólo en Azcapotzalco.
+
+**Más ligero.** Iztapalapa, Lerma y Xochimilco usan `fusion-vista.js` como Azcapotzalco. Llamadas de dibujo en la vista de planta: 2 963 → 365, 6 484 → 311 y 20 432 → 329. Cuajimalpa dibuja con sombreadores propios y queda igual (1 371 → 1 387).
+
+**Intacto.** Ningún edificio, ID ni ruta se movió. El plano dibujado es idéntico píxel por píxel en las cuatro unidades y no se regeneraron PNG ni GLB. El visor de Azcapotzalco sale idéntico byte por byte. `app-kmp`, `app-flutter` y `mapas/ios` no se tocaron.
+
+**Por decidir o confirmar en sitio.**
+
+- Lerma: la superficie verde azulada al sur de A2 (118 × 15,6 m) no parece agua en el satélite.
+- Cuajimalpa: las canchas del modelo quedan unos 3 m al este y 5 m al norte de las de Maps.
+- Xochimilco: el inventario conserva el estacionamiento al sur de S que en Maps es jardín, y un andador cruza la esquina de una cancha.
+- Todo el arbolado bajo copas cerradas y la vista en teléfono y computadora con tarjeta gráfica.

@@ -30,13 +30,14 @@ export const SETOS = [
 ];
 export const SUELOS = [
   // {tipo, puntos: [[x, z], …]}
-  {tipo: 'estacionamiento', giro: 0, puntos: [[78, -268], [124, -268], [124, -203], [78, -203]]},                  // estacionamiento arbolado al sur de las aulas provisionales AP: autos en hileras oriente-poniente, asfalto bajo las copas
+  {tipo: 'asfalto', puntos: [[78, -268], [124, -268], [124, -203], [78, -203]]},                  // estacionamiento arbolado al sur de las aulas provisionales AP: autos en hileras oriente-poniente, asfalto bajo las copas
   {tipo: 'tierra', puntos: [[-151.5, -426], [-147.5, -426], [-139, -264], [-143, -264]]},                           // trotapista perimetral, tramo poniente junto a la barda (franja café)
   {tipo: 'tierra', puntos: [[-151.5, -426], [-146, -433], [-78, -431], [-78, -427], [-144, -429], [-147.5, -426]]}, // trotapista, curva noroeste y tramo norte casi horizontal
   {tipo: 'tierra', puntos: [[-78, -431], [22, -379], [22, -374.5], [-78, -426.5]]},                                 // trotapista, tramo diagonal paralelo a la barda norte
   {tipo: 'tierra', puntos: [[22, -379], [28, -375], [31, -366], [30, -356], [26, -356], [26.5, -365], [25, -371], [22, -374.5]]}, // trotapista, curva nororiente
   {tipo: 'tierra', puntos: [[26, -356], [30, -356], [19.5, -215], [15.5, -215]]},                                   // trotapista, tramo oriente pegado al pasillo techado (franja en sombra, menos nítida)
   {tipo: 'tierra', puntos: [[19.5, -215], [15, -202], [6, -194], [-17, -189.5], [-30, -190], [-30, -194], [-17, -193.5], [4, -198], [11.5, -205.5], [15.5, -215]]}, // trotapista, curva suroriente hasta el andador al norte de T
+  // cancha poniente, ahora con sus marcas en referencia-xyz.js
   {tipo: 'duela', puntos: [[-134, -244.5], [-119.5, -244.5], [-119.5, -211.5], [-134, -211.5]]},                    // tercera cancha azul (la más poniente), que el modelo no trae
   {tipo: 'pavimento', puntos: [[-134, -251], [-76, -251], [-76, -246.5], [-134, -246.5]]},                          // andador de concreto entre el edificio Z y las canchas azules
   {tipo: 'huella', puntos: [[32, -356], [41, -364], [40, -356], [27.5, -205], [26, -172], [20, -172], [21, -211]]}, // pasillo techado blanco (lona/velaria lineal) del acceso norte hasta el edificio T, ~7 m de ancho

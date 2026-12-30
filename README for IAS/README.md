@@ -141,6 +141,23 @@ Lecturas manuales de [Google Maps en Edge](https://www.google.com/maps/@19.50201
 
 El primer par de ramales queda a 16,35 m entre sí al proyectarlo. El modelo deja 21,27 m entre sus ejes para respetar el andador intermedio. El punto del portón difiere unos 22,7 m del eje de V1 y el de E unos 10,9 m de la boca modelada. Son referencias para comprobar el orden y la continuidad. La alineación fina de la entrada queda pendiente de medición en campo.
 
+## XYZ en Cuajimalpa, Iztapalapa, Lerma y Xochimilco
+
+El mismo método, con un solo programa para las cuatro unidades. Lee `campus_editado.json` y la georreferencia de cada una, así que el giro del modelo (0,38° en Cuajimalpa, 2,0° en Iztapalapa, 0,01° en Lerma y −0,47° en Xochimilco) ya va incluido.
+
+```sh
+python3 docs/revision-2500/xyz_unidades.py plan xochimilco
+python3 docs/revision-2500/xyz_unidades.py punto lerma 19.29142 -99.49820
+python3 docs/revision-2500/xyz_unidades.py cotejo iztapalapa --escribir
+```
+
+1. Recorre Mapa y luego Satélite. Anota cada vista en `docs/revision-2500/xyz/<unidad>/encuadres-xyz.csv` y repite `cotejo`: dice qué zonas quedan sin ver.
+2. Lleva el cambio a `campus-<unidad>/referencia-xyz.js`: `HILERAS` y `ARBOLES` (copas), `CLAROS` y `SIN_ARBOLES`, `SETOS`, `SUELOS`, `FILAS` (cajones con autos), `CANCHAS` y `OCULTAR` (piezas del modelo que la vista reemplaza).
+3. Ese archivo es sólo capa de vista. El plano y los GLB guardados no cambian y los elementos ocultos regresan al exportar. Un edificio corrido se reporta con su medida; moverlo lo decide Gabriel.
+4. El techo de un edificio alto sale desplazado en el satélite. Mide siempre al nivel del suelo o en la capa Mapa.
+
+Estas pasadas se hicieron a zoom 18 a 20, menos cerca que el 21 de Azcapotzalco.
+
 ## Tráfico y carros de Azcapotzalco
 
 Los diseños salen de `campus/catalogo-carros.js` y `campus/catalogo-vehiculos.js`; el vehículo real en que se inspira cada uno está en `campus/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.

@@ -19,14 +19,14 @@ export const SETOS = [
 ];
 export const SUELOS = [
   // --- superficies grandes primero ---
-  {tipo: 'estacionamiento', giro: 0, puntos: [[90, -220], [160, -220], [172, -209], [124, -153], [62, -157], [68, -170], [90, -192]]},   // explanada-estacionamiento de F: cuña de concreto claro entre el edificio y la vialidad, autos en fila junto a z≈-210
+  {tipo: 'concreto', color: '#9d978c', puntos: [[90, -220], [160, -220], [172, -209], [124, -153], [62, -157], [68, -170], [90, -192]]},   // explanada-estacionamiento de F: cuña de concreto claro entre el edificio y la vialidad, autos en fila junto a z≈-210
   {tipo: 'tierra', puntos: [[46, -243], [56, -243], [58, -200], [57, -174], [50, -174], [49, -200]]},                                    // brecha de terracería norte-sur entre el conjunto E y el ala poniente de F
   {tipo: 'tierra', puntos: [[330, -250], [344, -248], [356, -222], [357, -198], [343, -198], [343, -212], [331, -224]]},                // terracería ancha que rodea el remate oriente de G hacia el estacionamiento
   {tipo: 'tierra', puntos: [[190, -143], [245, -146], [250, -135], [236, -122], [195, -122]]},                                          // patio de tierra con casetas provisionales al sur de la vialidad
   {tipo: 'tierra', puntos: [[181, -143], [188, -143], [190, -110], [194, -91], [186, -91], [183, -110]]},                               // brecha de tierra que baja hacia el sur desde la vialidad
-  {tipo: 'estacionamiento', giro: 90, puntos: [[353, -190], [362, -190], [362, -160], [353, -160]]},                                    // franja oriente del estacionamiento de G (autos fuera del rectángulo del modelo)
-  {tipo: 'estacionamiento', giro: 0, puntos: [[306, -166], [353, -166], [353, -160], [306, -160]]},                                     // fila sur de cajones del estacionamiento de G
-  {tipo: 'asfalto', puntos: [[304, -193], [353, -193], [353, -187], [304, -187]]},                                                      // franja de asfalto entre G y la primera fila de autos
+  {tipo: 'concreto', color: '#9d978c', puntos: [[353, -190], [362, -190], [362, -160], [353, -160]]},                                    // franja oriente del estacionamiento de G (autos fuera del rectángulo del modelo)
+  {tipo: 'concreto', color: '#9d978c', puntos: [[306, -166], [353, -166], [353, -160], [306, -160]]},                                     // fila sur de cajones del estacionamiento de G
+  {tipo: 'concreto', color: '#9d978c', puntos: [[304, -193], [353, -193], [353, -187], [304, -187]]},                                                      // franja de asfalto entre G y la primera fila de autos
   // --- andadores y plazoletas ---
   {tipo: 'pavimento', puntos: [[58, -172], [88, -197], [92, -193], [66, -166], [58, -166]]},                                            // andador techado blanco pegado a la fachada diagonal de F
   {tipo: 'pavimento', puntos: [[166, -170], [172, -164], [158, -151], [153, -156]]},                                                    // brazo diagonal que une la vialidad con la plazoleta 1

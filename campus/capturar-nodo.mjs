@@ -16,11 +16,12 @@ const pedir = createRequire(path.join(process.env.NODO_GL || aqui, 'x.js')), cre
 await fs.mkdir(salida, {recursive: true});
 
 const mapa = JSON.parse((await fs.readFile(path.join(aqui, 'index.html'), 'utf8')).match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
+const UNIDAD = !!mapa['vista-unidad']; // Cuajimalpa, Iztapalapa, Lerma y Xochimilco comparten vista-unidad.js; sólo admiten «capturas»
 const APP = pathToFileURL(path.join(aqui, 'app.js')).href;
 registerHooks({
   resolve: (n, ctx, sig) => (mapa[n] ? {url: pathToFileURL(path.resolve(aqui, mapa[n])).href, format: 'module', shortCircuit: true} : sig(n, ctx)),
   // El módulo no exporta nada: se le añade una línea que deja a la mano la escena y las funciones de guardado.
-  load: (url, ctx, sig) => (url === APP ? {format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8') + '\n;globalThis.__uam={THREE,vida,gente,scene,renderer,efectos,lotes,metrobus,view,controls,get world(){return world;},get camera(){return camera;},set camera(c){camera=c;},get noche(){return typeof intensidadNocturna==="undefined"?0:intensidadNocturna;},get listo(){return !!routeEditor;},renderViewport,exportarGLB,planoBlob};'} : sig(url, ctx)),
+  load: (url, ctx, sig) => (url === APP ? {format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8') + (UNIDAD ? '\n;globalThis.__uam={THREE,scene,renderer,efectos:typeof efectos==="undefined"?vista.efectos:efectos,vista,get world(){return world;},get vegetation(){return vegetation;},get camera(){return camera;},set camera(c){camera=c;},get listo(){return !!savedData&&!!world;},labelLayer};' : '\n;globalThis.__uam={THREE,vida,gente,scene,renderer,efectos,lotes,metrobus,view,controls,get world(){return world;},get camera(){return camera;},set camera(c){camera=c;},get noche(){return typeof intensidadNocturna==="undefined"?0:intensidadNocturna;},get listo(){return !!routeEditor;},renderViewport,exportarGLB,planoBlob};')} : sig(url, ctx)),
 });
 
 // ── Lo mínimo del navegador ──
@@ -65,7 +66,7 @@ function lienzo() {
 class Imagen { addEventListener(e, f) { (this.on ??= {})[e] = f; } removeEventListener() {} set src(u) { const r = u.startsWith('data:') ? Buffer.from(u.split(',')[1], 'base64') : readFileSync(u.startsWith('file:') ? fileURLToPath(u) : path.resolve(aqui, u)); loadImage(r).then(i => { const c = createCanvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); c.__2d = x; this.width = i.width; this.height = i.height; const cb = this.on?.load; cb?.call(c); }).catch(e => this.on?.error?.call(this, e)); } }
 Object.assign(globalThis, {Option: class extends Nodo { constructor(t, v) { super('option'); this.textContent = t; this.value = v; } }, HTMLElement: Nodo, HTMLCanvasElement: Lienzo, HTMLImageElement: class {}, ImageBitmap: class {}, OffscreenCanvas: undefined, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720, addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, matchMedia: () => ({matches: false, addEventListener() {}}), getComputedStyle: () => ({getPropertyValue: () => ''}), ResizeObserver: class { observe() {} disconnect() {} }, localStorage: {getItem: () => null, setItem() {}, removeItem() {}}});
 globalThis.window = globalThis; globalThis.self = globalThis; globalThis.location = new URL('http://localhost:8782/index.html');
-globalThis.document = Object.assign(new Nodo('document'), {documentElement: new Nodo('html'), head: new Nodo('head'), body: raiz, getElementById: id => id === 'datosRecorrido' ? null : (porId[id] ??= Object.assign(new Nodo(), {id})), createElement: t => (t === 'canvas' ? lienzo() : t === 'img' ? new Imagen() : new Nodo(t)), createElementNS: (_, t) => document.createElement(t), createTextNode: t => t});
+globalThis.document = Object.assign(new Nodo('document'), {documentElement: new Nodo('html'), head: new Nodo('head'), body: raiz, getElementById: id => id === 'datosRecorrido' || id === 'ejes-peatonales' ? null : (porId[id] ??= Object.assign(new Nodo(), {id})), createElement: t => (t === 'canvas' ? lienzo() : t === 'img' ? new Imagen() : new Nodo(t)), createElementNS: (_, t) => document.createElement(t), createTextNode: t => t});
 for (const id of ['zona', 'hora', 'nublado']) document.getElementById(id).value = '';
 document.getElementById('names').checked = false;
 globalThis.FileReader = class { readAsArrayBuffer(b) { b.arrayBuffer().then(r => { this.result = r; this.onloadend?.(); }); } readAsDataURL(b) { b.arrayBuffer().then(r => { this.result = `data:${b.type};base64,` + Buffer.from(r).toString('base64'); this.onloadend?.(); }); } };
@@ -87,10 +88,12 @@ globalThis.fetch = async (u, o) => {
   }
   document.getElementById('names').checked = false;
 }
+if (UNIDAD) { const base = (await fs.readFile(path.join(aqui, 'index.html'), 'utf8')).match(/TEXTURAS_BASE='([^']+)'/)?.[1]; if (base) globalThis.TEXTURAS_BASE = base; }
 await import(APP);
 const e = globalThis.__uam; for (let i = 0; i < 1200 && !e?.listo; i++) await new Promise(r => setTimeout(r, 50));
 await new Promise(r => setTimeout(r, 1500));
 if (!e?.listo) throw Error('El visor no terminó de cargar.');
+if (UNIDAD && orden !== 'capturas') throw Error('En esta unidad sólo se pueden guardar capturas.');
 const {THREE} = e, marca = e.world.getObjectByName('Marca_copyright_modelo');
 let reloj = 60_000; const avanzar = (s, cam, paso = 1 / 30) => { for (let k = Math.round(s / paso); k > 0; k--) { reloj += paso * 1000; e.metrobus.actualizar(reloj, true, cam, e.vida.autos.visible, e.noche); } };
 const poner = controles => { for (const [id, valor] of Object.entries(controles ?? {})) document.getElementById(id)[typeof valor === 'boolean' ? 'checked' : 'value'] = valor; };
@@ -117,6 +120,14 @@ if (orden === 'exportar') {
       reloj += 40; e.metrobus.actualizar(reloj, true, cam); e.renderer.info.reset(); t = performance.now(); e.renderViewport(); dib.push(performance.now() - t); const i = e.renderer.info.render;
       ms.sort((a, b) => a - b); console.log(`${nivel} · ${nombre}: ${i.calls} llamadas · ${i.triangles} triángulos · tráfico ${ms[450].toFixed(2)} ms (p95 ${ms[855].toFixed(2)}) · lotes ${lot.toFixed(1)} ms · dibujo ${dib[0].toFixed(0)} ms`);
     }
+  }
+} else if (UNIDAD) {
+  for (const v of JSON.parse(await fs.readFile(path.resolve(args[1]), 'utf8'))) {
+    const [w, h] = v.tamano ?? [1280, 720]; e.renderer.setSize(w, h, false); e.vista?.resize?.(w, h); if (marca) marca.visible = false; e.vista.invalidar?.(); e.camera = camaraDe(v);
+    if (v.ocultar?.includes('arboles')) { e.vegetation.visible = false; e.scene.traverse(o => { if (/arbol|Árbol|copa|Vida/i.test(o.name)) o.visible = false; }); }
+    e.renderer.shadowMap.enabled = !v.ocultar?.includes('sombras'); e.renderer.shadowMap.needsUpdate = true; e.renderer.setRenderTarget(null); e.vista.detallar?.(e.camera);
+    if (v.cielo) e.vista.render(); else (e.vista.dibujar ?? (f => f()))(() => e.renderer.render(e.scene, e.camera));
+    await fs.writeFile(path.join(salida, v.nombre + '.jpg'), Lienzo.prototype.toBuffer.call(foto(e.renderer.domElement), 'image/jpeg', 90)); console.log(v.nombre, e.renderer.info.render.calls, 'llamadas');
   }
 } else {
   for (const v of JSON.parse(await fs.readFile(path.resolve(args[1]), 'utf8'))) {

@@ -3,6 +3,7 @@
 // de copa); la imagen no se guarda ni se redistribuye. No es un inventario de árboles: da densidad y distribución.
 // Las listas observadas a mano zona por zona viven en referencia-zona-N.js.
 import * as Z1 from 'referencia-zona-1';
+import * as XYZ from 'referencia-xyz';
 import * as Z2 from 'referencia-zona-2';
 import * as Z3 from 'referencia-zona-3';
 export const FUENTE_AEREA = 'Esri World Imagery (Esri, Maxar, Earthstar Geographics), z19, consulta del 16 de diciembre de 2026';
@@ -78,10 +79,11 @@ export const ARBOLADO = new Int16Array([
   -1059,3016,56,-1005,3016,59,-972,3033,61,-900,3036,53,-858,3033,46,-656,3012,55,-601,3016,53,-287,3033,47,-984,3063,48,-940,3075,50,-896,3079,62,-677,3076,41,-617,3064,44,-563,3062,48,-239,3075,40,-915,3114,43,-595,3116,42,-266,3114,57,-823,3163,48,-774,3172,50,-293,3156,58,-818,3200,54,-698,3202,40,-655,3214,52,-587,3201,50,-334,3217,50,-286,3200,52,-615,3249,59,-567,3246,47,-307,3255,54,-636,3301,58,-582,3310,54,-610,3344,57,-641,3386,40,-457,3444,45,-702,3493,48,-647,3495,52,-433,3484,48,-663,3522,49,-413,3523,42,
   -689,3579,50,-432,3568,45,-732,3630,52,-456,3612,53,-413,3629,45,-748,3676,52,-423,3656,55,-589,3861,45,-547,3847,52,-506,3896,51,-469,3890,50,-474,3938,56,-441,3953,51,-509,3984,52,-451,3987,60,-403,3981,47,-477,4024,54
 ]);
-export const HILERAS = [...Z1.HILERAS, ...Z2.HILERAS, ...Z3.HILERAS];
-export const ARBOLES = [...Z1.ARBOLES, ...Z2.ARBOLES, ...Z3.ARBOLES];
-export const CLAROS = [...Z1.CLAROS, ...Z2.CLAROS, ...Z3.CLAROS];
-export const SETOS = [...Z1.SETOS, ...Z2.SETOS, ...Z3.SETOS];
-export const SUELOS = [...Z1.SUELOS, ...Z2.SUELOS, ...Z3.SUELOS];
+export const HILERAS = [...Z1.HILERAS, ...Z2.HILERAS, ...Z3.HILERAS, ...XYZ.HILERAS];
+export const ARBOLES = [...Z1.ARBOLES, ...Z2.ARBOLES, ...Z3.ARBOLES, ...XYZ.ARBOLES];
+export const CLAROS = [...Z1.CLAROS, ...Z2.CLAROS, ...Z3.CLAROS, ...XYZ.CLAROS];
+export const SETOS = [...Z1.SETOS, ...Z2.SETOS, ...Z3.SETOS, ...XYZ.SETOS];
+export const SUELOS = [...Z1.SUELOS, ...Z2.SUELOS, ...Z3.SUELOS, ...XYZ.SUELOS];
 // Tono de cubierta de cada SUELO de tipo «huella», en el orden en que aparecen en SUELOS (null: en sombra).
 export const TONOS_HUELLA = ["#585c4a", "#f5f4e4", null, null, "#d5cab2", "#c2bfab", "#a7ac9c", "#baa77e", "#bab49c", "#fcfbed", "#ddd8c5", "#757a61", "#9e604c", "#e1dbc7", "#879283", "#757756", "#b6b8a2", "#f4f3e5", "#58583f", "#f7ecdb", "#5c634e", "#2a453a", "#e4dac6", "#364635", "#5a5d3c", "#e5e1d2", "#8d8b6e", "#7a8058", "#615f52", null, "#fefef2"];
+export const {FILAS, CANCHAS, SIN_ARBOLES, OCULTAR} = XYZ;   // cotejo XYZ del 30 de diciembre de 2026

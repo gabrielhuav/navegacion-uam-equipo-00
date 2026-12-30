@@ -3,6 +3,7 @@
 // de copa); la imagen no se guarda ni se redistribuye. No es un inventario de árboles: da densidad y distribución.
 // Las listas observadas a mano zona por zona viven en referencia-zona-N.js.
 import * as Z1 from 'referencia-zona-1';
+import * as XYZ from 'referencia-xyz';
 export const FUENTE_AEREA = 'Esri World Imagery (Esri, Maxar, Earthstar Geographics), z19, consulta del 16 de diciembre de 2026';
 // Edificios sin tono (sombra o copas encima al muestrear): ninguno.
 export const AZOTEAS = {"TORRE_III": "#ac806d", "AUX_N": "#c1b6a0"};
@@ -18,10 +19,11 @@ export const ARBOLADO = new Int16Array([
   143,869,55,-1036,911,55,-990,913,59,-931,914,52,-888,913,59,-843,914,52,-771,924,47,-567,924,49,-526,923,45,-247,936,60,-185,923,53,-144,927,53,-89,934,54,-42,935,58,23,924,54,71,925,59,125,914,62,179,913,54,-1135,962,49,-1064,974,55,-951,962,51,-918,971,47,-870,960,57,-749,957,54,-583,979,60,-546,979,51,-494,967,56,-267,958,49,-227,961,59,-126,969,52,-74,970,52,0,974,55,153,971,49,-614,1013,47,-554,1015,54,-515,1014,42,-448,1018,54,-401,1028,44,-305,1013,52,-235,1020,52,
   -192,1025,59,-150,1021,63,-89,1009,60,-32,1013,55,11,1006,50,81,1018,50,112,1012,52,-368,1073,45,-322,1073,45,-228,1065,54,-177,1071,59,-110,1052,50,-66,1054,54,2,1071,50,36,1071,47,-290,1109,48,-257,1113,51,-206,1109,50,-146,1107,49,-234,1143,45,-169,1152,47,-283,1239,42,-219,1251,51,-558,1303,50,-298,1296,47,-248,1282,45
 ]);
-export const HILERAS = [...Z1.HILERAS];
-export const ARBOLES = [...Z1.ARBOLES];
-export const CLAROS = [...Z1.CLAROS];
-export const SETOS = [...Z1.SETOS];
-export const SUELOS = [...Z1.SUELOS];
+export const HILERAS = [...Z1.HILERAS, ...XYZ.HILERAS];
+export const ARBOLES = [...Z1.ARBOLES, ...XYZ.ARBOLES];
+export const CLAROS = [...Z1.CLAROS, ...XYZ.CLAROS];
+export const SETOS = [...Z1.SETOS, ...XYZ.SETOS];
+export const SUELOS = [...Z1.SUELOS, ...XYZ.SUELOS];
 // Tono de cubierta de cada SUELO de tipo «huella», en el orden en que aparecen en SUELOS (null: en sombra).
 export const TONOS_HUELLA = ["#f5f3e8", "#cecdc2", "#a2725f", "#f8f8f4", "#d9d3c0", "#d4c9b0"];
+export const {FILAS, CANCHAS, SIN_ARBOLES, OCULTAR} = XYZ;   // cotejo XYZ del 30 de diciembre de 2026

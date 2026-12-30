@@ -22,8 +22,8 @@ export const SETOS = [];
 export const SUELOS = [
   // {tipo, puntos: [[x, z], …]}
   {tipo: 'tierra', puntos: [[-178, -100], [-150, -98], [-150, -60], [-160, -50], [-164, 5], [-180, 5]]},   // franja de terreno desnudo con rocas entre la barda poniente y los edificios
-  {tipo: 'estacionamiento', giro: 12, puntos: [[-176, -123], [-116, -123], [-114, -100], [-124, -97], [-176, -108]]},   // extremo sur del estacionamiento norponiente (sigue en zona 1)
-  {tipo: 'estacionamiento', giro: 108, puntos: [[60, -123], [105, -123], [85, -50], [48, -58], [47, -90], [60, -93]]},   // estacionamiento oriente junto a la barda; hileras paralelas a la barda
+  {tipo: 'concreto', color: '#a49e92', puntos: [[-176, -123], [-116, -123], [-114, -100], [-124, -97], [-176, -108]]},   // extremo sur del estacionamiento norponiente (sigue en zona 1)
+  {tipo: 'asfalto', puntos: [[60, -123], [105, -123], [85, -50], [48, -58], [47, -90], [60, -93]]},   // estacionamiento oriente junto a la barda; hileras paralelas a la barda
   {tipo: 'asfalto', puntos: [[-122, -103], [-88, -93], [-38, -80], [10, -67], [48, -58], [84, -49], [80, -41], [46, -50], [10, -58], [-38, -72], [-88, -86], [-122, -96]]},   // vialidad interna diagonal: une los dos estacionamientos pasando al sur de M_CAF, con autos en batería
   {tipo: 'asfalto', puntos: [[86, -43], [168, -26], [166, -16], [128, -24], [86, -35]]},   // calle interna con autos entre la barda nororiente y la fachada norte de D
   {tipo: 'asfalto', puntos: [[158, -22], [170, -22], [163, 6], [156, 11], [147, 42], [144, 58], [136, 58], [140, 40], [148, 8], [153, -2]]},   // carril de servicio junto a la barda oriente, con camionetas estacionadas, al oriente de H

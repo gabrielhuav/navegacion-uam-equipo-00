@@ -3,6 +3,7 @@
 // de copa); la imagen no se guarda ni se redistribuye. No es un inventario de árboles: da densidad y distribución.
 // Las listas observadas a mano zona por zona viven en referencia-zona-N.js.
 import * as Z1 from 'referencia-zona-1';
+import * as XYZ from 'referencia-xyz';
 import * as Z2 from 'referencia-zona-2';
 import * as Z3 from 'referencia-zona-3';
 export const FUENTE_AEREA = 'Esri World Imagery (Esri, Maxar, Earthstar Geographics), z19, consulta del 16 de diciembre de 2026';
@@ -94,10 +95,11 @@ export const ARBOLADO = new Int16Array([
   3157,2429,52,3794,2447,46,1018,2497,56,1047,2494,49,2159,2473,56,2217,2478,48,2279,2473,50,2340,2486,51,2388,2497,54,2429,2499,52,2748,2481,49,3061,2498,42,3126,2476,52,3348,2475,42,3400,2486,46,3768,2495,58,3811,2495,45,986,2533,55,1029,2543,51,1075,2538,53,1150,2525,48,1200,2543,56,1239,2521,51,1360,2543,50,1415,2533,52,1872,2520,53,1933,2524,45,1982,2523,57,2028,2538,52,2104,2529,47,2153,2523,55,2200,2545,46,2258,2527,61,2306,2522,64,2363,2532,54,2421,2533,48,2469,2520,47,2528,2540,47,2790,2523,46,3789,2526,47,
   1061,2572,50,1165,2570,45,1229,2572,45,2010,2577,52,2216,2572,51,2340,2567,50
 ]);
-export const HILERAS = [...Z1.HILERAS, ...Z2.HILERAS, ...Z3.HILERAS];
-export const ARBOLES = [...Z1.ARBOLES, ...Z2.ARBOLES, ...Z3.ARBOLES];
-export const CLAROS = [...Z1.CLAROS, ...Z2.CLAROS, ...Z3.CLAROS];
-export const SETOS = [...Z1.SETOS, ...Z2.SETOS, ...Z3.SETOS];
-export const SUELOS = [...Z1.SUELOS, ...Z2.SUELOS, ...Z3.SUELOS];
+export const HILERAS = [...Z1.HILERAS, ...Z2.HILERAS, ...Z3.HILERAS, ...XYZ.HILERAS];
+export const ARBOLES = [...Z1.ARBOLES, ...Z2.ARBOLES, ...Z3.ARBOLES, ...XYZ.ARBOLES];
+export const CLAROS = [...Z1.CLAROS, ...Z2.CLAROS, ...Z3.CLAROS, ...XYZ.CLAROS];
+export const SETOS = [...Z1.SETOS, ...Z2.SETOS, ...Z3.SETOS, ...XYZ.SETOS];
+export const SUELOS = [...Z1.SUELOS, ...Z2.SUELOS, ...Z3.SUELOS, ...XYZ.SUELOS];
 // Tono de cubierta de cada SUELO de tipo «huella», en el orden en que aparecen en SUELOS (null: en sombra).
 export const TONOS_HUELLA = ["#969d8f", "#c88067", "#8e8973", "#aca78e", "#9d977f", "#9a9373", "#fbfdf6", "#767464", "#495341", "#c1b8a5", "#928161", "#aeaf9e", "#c47f66", "#a97a64", "#d2d5c7", "#f8f9f2", "#d9e0d6", "#ebf2ea", "#938a69", "#7d775a", "#8f9187", "#8d8061"];
+export const {FILAS, CANCHAS, SIN_ARBOLES, OCULTAR} = XYZ;   // cotejo XYZ del 30 de diciembre de 2026

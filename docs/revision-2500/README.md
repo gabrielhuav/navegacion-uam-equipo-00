@@ -96,6 +96,8 @@ node sitio-web/verificar.mjs
 
 La ejecución normal compara los resultados con los archivos guardados. Con `--escribir`, `auditar.py` regenera `resumen.json`, `zonas.csv`, `azc/maps.csv` y `datos.js`. Por separado, `azc/streetview.py --escribir` genera `azc/streetview.csv` y `azc/streetview.js` a partir del registro de consultas. La [metodología](../../campus/METODOLOGIA_MEJORA_IA.md) explica cómo revisar la evidencia en Edge. El plano web del atlas conserva la marca.
 
+Para la segunda revisión de Cuajimalpa, Iztapalapa, Lerma y Xochimilco con coordenadas XYZ usa `python3 docs/revision-2500/xyz_unidades.py cotejo <unidad>`. Los registros están en `xyz/<unidad>/`.
+
 ## Apps de tienda
 
 | Plano en Android | Maqueta en Android |
