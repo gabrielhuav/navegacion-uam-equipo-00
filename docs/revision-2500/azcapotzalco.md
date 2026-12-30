@@ -45,7 +45,7 @@ Ambos planos conservan los 1560 × 640 píxeles y cada valor del canal alfa. La 
 
 ## Estacionamientos de Puerta 2 a Puerta 7
 
-La imagen comparativa muestra el corte anterior. Para revisar los cambios del 30 de diciembre usa la [planta actual de estacionamientos](azc/estacionamientos.svg) y la [vista de H y HP](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b2ffb06&sector=integracion-h-hp).
+La imagen comparativa muestra el corte anterior. Para revisar los cambios del 30 de diciembre usa la [planta actual de estacionamientos](azc/estacionamientos.svg) y la [vista de H y HP](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=f3dd1b7&sector=integracion-h-hp).
 
 [Ampliar la comparación](azc/estacionamientos-comparados.png) · [Ocho paños y sus recuentos](#los-ocho-paños-de-estacionamiento) · [Prueba de geometría y píxeles](azc/revisar.py)
 
@@ -56,8 +56,8 @@ Las plantas usan la orientación del PNG y del croquis, girada media vuelta resp
 - **[D, junto a la barda](index.html#AZC-039).** Gabriel indicó que también se estacionan autos al otro lado de la calzada. La fila nueva tiene 34 cajones en cordón y 23 coches ilustrativos. Sigue la inclinación de la barda sin ocupar el carril. La vista ampliada muestra parte de esa fila.
 - **[D, junto al andador](index.html#AZC-134).** Junto a D quedan 23 plazas y 14 autos en cordón. Se dejó libre la salida del paso de E y se retiraron las posiciones de la franja de profesores. La [prueba](azc/revisar.py) comprueba las dos filas en cordón y los 148 topes oblicuos del centro.
 - **Pasillos interiores de D.** Las 12 isletas transversales tienen 32 árboles. En los 11 pasillos entre isletas hay al menos 6,08 m entre extremos de las rayas y 4,71 m libres con los autos. Se midió la mayor franja recta que permanece despejada en toda la longitud común de cada par de isletas. Las flechas alternadas son ilustrativas.
-- **[H y Egresados](index.html#AZC-170).** Tres isletas con seis árboles separan 16 cajones a 22°. El andador queda al otro lado de las filas, frente a H.
-- **[HP y K](index.html?vista=calle#AZC-298).** Los 94 cajones se distribuyen en seis filas que dejan libres las cabeceras y los tres separadores arbolados. Dos grupos de 15 franjas rematan los pasillos junto a K. Los pasos pintados son una interpretación visual de las vistas históricas y no añaden rutas.
+- **[H y Egresados](index.html#AZC-170).** Cinco isletas con diez árboles separan 28 cajones a 22°. Las primeras cuatro pertenecen al paño de H. La última ocupa el frente de HP y aporta cuatro de los 98 cajones de ese paño. El andador queda al otro lado de las filas, frente a H.
+- **[HP y K](index.html?vista=calle#AZC-298).** Los otros 94 cajones de HP y K se distribuyen en seis filas que dejan libres las cabeceras y los tres separadores arbolados. Dos grupos de 15 franjas rematan los pasillos junto a K. Los pasos pintados son una interpretación visual de las vistas históricas y no añaden rutas.
 - **[W y R](index.html#AZC-376).** Gabriel confirmó la separación amarilla y los dos sentidos de los autos. Los 13 cajones del lado de la calzada miran hacia W. De los siete en sentido contrario, cinco están junto al pórtico y dos hacia R. Se ensanchó el asfalto solo en los extremos y se desplazaron tres troncos estimados hasta el borde de los cajones. Los anexos, la rampa de servicio y el giro peatonal en n32 conservan su posición. El visor coloca nueve coches de un lado y cuatro del otro.
 - **Paso frente a W.** La [prueba de calzada](azc/comprobar-calzada.py) sigue un eje con dos desvíos suaves desde el extremo de la batería hasta el ramal R–W. Una franja de 3,69 m de ancho centrada en ese eje queda sobre el firme y libre de obstáculos, incluidos los autos simulados. El ramal mide 7,98 m en su tramo recto. Estas medidas describen la planta, sin simular el giro de un auto real. La línea de pintura amarilla tiene 0,44 m de ancho y se cruza a nivel por n48–n49.
 
@@ -186,21 +186,21 @@ Para aislar este primer ajuste se comparan `49b030d` y `21e52d0`. Se conservaron
 
 [Ampliar las seis vistas](azc/estacionamientos.svg) · [Descargar las 500 zonas de estacionamiento](azc/estacionamientos.csv)
 
-En el inventario de 500 zonas hay 178 celdas con más de 0,01 m² de firme y 79 con topes. La columna `firme_m2` incluye pavimento bajo las isletas. La tabla suma las superficies de cada paño, redondeadas a una décima de metro cuadrado.
+En el inventario de 500 zonas hay 178 celdas con más de 0,01 m² de firme y 80 con topes. La columna `firme_m2` incluye pavimento bajo las isletas. La tabla suma las superficies de cada paño, redondeadas a una décima de metro cuadrado.
 
 | ID | Referencia en el modelo | Asfalto del paño, m² | Topes de auto | Autos del visor |
 |---|---|---:|---:|---:|
-| `parking_0` | Puerta 2 y frente de A | 8 392,6 | 114 | 64 |
-| `parking_1` | Frente de D hasta Egresados | 9 870,8 | 205 | 134 |
-| `parking_2` | H, HP y K | 7 518,3 | 94 | 65 |
+| `parking_0` | Puerta 2 y frente de A | 8 392,6 | 123 | 76 |
+| `parking_1` | Frente de D hasta Egresados | 9 870,8 | 205 | 143 |
+| `parking_2` | H, HP y K | 7 518,3 | 98 | 66 |
 | `parking_3` | Puerta 5 y autobuses UAM | 5 949,4 | 33 | 21 |
 | `parking_4` | Continuación de la vialidad de Puerta 5 | 3 345,8 | 0 | 0 |
 | `parking_5` | Unión entre los paños 0 y 1 | 228,9 | 0 | 0 |
-| `parking_6` | Caseta de Egresados y jardines de H | 1 677,5 | 16 | 7 |
+| `parking_6` | Caseta de Egresados y jardines de H | 1 677,5 | 24 | 13 |
 | `parking_7` | Frente de W, incluido el firme compartido | 818,4 | 20 | 13 |
-| **Total** | | **37 801,7** | **482** | **304** |
+| **Total** | | **37 801,7** | **503** | **332** |
 
-El visor añade 51 motos y cinco autobuses o camiones. Las posiciones proceden de [la simulación](../../campus/vehiculos-estacionados-azc.js). La ocupación y la capacidad real siguen sin medirse. La simulación recorre los cajones en orden. Al añadir la fila de la barda de D, cambió también la distribución de autos en otros paños. Las 304 carrocerías de auto quedan separadas entre sí. Las huellas de los vehículos estacionados quedan sobre firme y libres de troncos, guarniciones de estacionamiento, camellones, casetas de vigilancia y postes de iluminación revisados. El mínimo hasta un eje peatonal es 1,09 m del modelo. En 20 tramos hay más de un centímetro de eje proyectado sobre el firme. Estos datos describen la maqueta y no certifican una ruta accesible.
+El visor añade 51 motos y cinco autobuses o camiones. Las posiciones proceden de [la simulación](../../campus/vehiculos-estacionados-azc.js). La ocupación y la capacidad real siguen sin medirse. La simulación recorre los cajones en orden. Al añadir la fila de la barda de D, cambió también la distribución de autos en otros paños. Las 332 carrocerías de auto quedan separadas entre sí. Las huellas de los vehículos estacionados quedan sobre firme y libres de troncos, guarniciones de estacionamiento, camellones, casetas de vigilancia y postes de iluminación revisados. El mínimo hasta un eje peatonal es 1,09 m del modelo. En 20 tramos hay más de un centímetro de eje proyectado sobre el firme. Estos datos describen la maqueta y no certifican una ruta accesible.
 
 ## Qué falta comprobar en sitio
 
