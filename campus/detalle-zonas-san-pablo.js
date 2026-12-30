@@ -239,6 +239,8 @@ export function detallarPasilloB({THREE,box,material,galeria:g,suelo,ancho,frent
   suelo.material.emissiveMap=reflejo;
   azulejo.emissiveMap=azulejo.map;
   afiches.emissiveMap=cartelera;
+  // Cambian de brillo por la noche: el visor no los junta con otros del mismo color.
+  for(const m of locales.values())m.__sinFusion=true;
   return intensidad=>{
     panel.emissiveIntensity=.65+intensidad*1.2;
     for(const m of locales.values())m.emissive.copy(m.color).multiplyScalar(.14*intensidad);

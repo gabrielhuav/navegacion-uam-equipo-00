@@ -156,6 +156,7 @@ if (avA.w >= 0.0) metalnessFactor = mix(metalnessFactor, avA.w * (1.0 - avMate),
 
 const techo = {tex: {value: blanca}, marco: {value: new THREE.Vector4(0, 0, 0, 0)}};
 const tratados = new WeakSet();
+const claves = new WeakMap(); // material tratado → clase y tipo de su acabado, para agrupar los que sólo difieren en el color
 // Mientras `crudo` es true los programas que se compilen NO llevan la inyección: el render del plano 2D usa su propio
 // WebGLRenderer y así sus sombreadores son exactamente los originales (un sombreador distinto cambia por redondeo algunos
 // píxeles de bordes coplanares, aunque el acabado esté apagado).
@@ -168,6 +169,7 @@ function inyectar(material, clase) {
   material.color.getHSL(hsl, THREE.SRGBColorSpace);
   const azotea = tipo === 0 && hsl.s < .22 && hsl.l > .3 ? 3 : tipo;
   const A = {value: new THREE.Vector4(tex ? grano : 0, metros, rug, met)}, B = {value: new THREE.Vector3(mancha, base, azotea)};
+  claves.set(material, clase + ':' + azotea);
   material.onBeforeCompile = sh => {
     if (crudo) return;
     Object.assign(sh.uniforms, {avTex: t.tex, avMedia: t.media, avLista: t.lista, avVista: interruptor, avA: A, avB: B, avTecho: techo.tex, avMarco: techo.marco});
@@ -298,6 +300,20 @@ export function crearAcabado({scene, norte = null} = {}) {
     },
     /** Da acabado de una clase ('follaje', 'pintura', 'metal'…) a un material propio de la vista. */
     vestir(material, clase) { if (!tratados.has(material) && CLASES[clase]) { inyectar(material, clase); tratados.add(material); } return material; },
+    /** Clase y tipo del acabado de un material, o null si no lo tiene. */
+    claveDe: material => claves.get(material) ?? null,
+    /** Pasto y follaje: el sombreador abulta como copa las piezas de este tipo que están en alto. */
+    esCopa: material => /:[24]$/.test(claves.get(material) ?? ''),
+    /** Material blanco con el mismo acabado que otro, para mallas que llevan el color en los vértices o en las instancias (fusion-vista.js). */
+    gemelo(material, porVertice = true) {
+      const m = material.clone(); m.color.set('#ffffff'); m.vertexColors = porVertice; m.userData = {};
+      m.onBeforeCompile = sh => {
+        material.onBeforeCompile(sh);
+        // El acabado parte del color final de la pieza: aquí ese color viene del vértice (o de la instancia) y hay que aplicarlo antes.
+        if (sh.fragmentShader.includes('float avMate = 0.0;')) sh.fragmentShader = sh.fragmentShader.replace('float avMate = 0.0;', 'diffuseColor.rgb *= vColor;\nfloat avMate = 0.0;').replace('#include <color_fragment>', '');
+      };
+      m.customProgramCacheKey = () => material.customProgramCacheKey() + '-color'; return m;
+    },
     /** huellas: [{id, color, rects: [[x0, z0, x1, z1]…], poligonos: [[[x, z]…]…]}] en metros del modelo; marco: {xMin, xMax, zMin, zMax}. */
     azoteas(huellas, marco) { if (typeof document !== 'undefined') pintarAzoteas(huellas, marco); },
     /** false mientras se exporta el plano 2D: colores planos y sin suelo de entorno. */

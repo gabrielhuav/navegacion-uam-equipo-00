@@ -141,6 +141,10 @@ Lecturas manuales de [Google Maps en Edge](https://www.google.com/maps/@19.50201
 
 El primer par de ramales queda a 16,35 m entre sí al proyectarlo. El modelo deja 21,27 m entre sus ejes para respetar el andador intermedio. El punto del portón difiere unos 22,7 m del eje de V1 y el de E unos 10,9 m de la boca modelada. Son referencias para comprobar el orden y la continuidad. La alineación fina de la entrada queda pendiente de medición en campo.
 
+## Tráfico y carros de Azcapotzalco
+
+Los diseños salen de `campus/catalogo-carros.js` y `campus/catalogo-vehiculos.js`; el vehículo real en que se inspira cada uno está en `campus/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.
+
 ## Historial privado de Salones UAM
 
 En Windows, `Salones-UAM.zip` y `Salones-UAM.sha256` están en esta carpeta y se excluyen de Git. Comprueba el archivo local con `Get-FileHash -Algorithm SHA256 '.\Salones-UAM.zip'` y compara el resultado con el archivo de control. El ZIP contiene el inventario con huellas SHA-256, las dos conversaciones en JSONL y 109 sesiones auxiliares vinculadas. En cada línea, `timestamp` indica la fecha e `item.content` contiene el mensaje completo. Tres auxiliares interrumpidas sin respuesta propia tienen un registro de actividad. Se recuperó el adjunto de imagen disponible.

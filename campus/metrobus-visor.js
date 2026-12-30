@@ -2,7 +2,10 @@ import {
   crearCapaMetrobus, FRECUENCIA_METROBUS, DURACION_PASO_METROBUS,
   horaMetrobusCDMX, progresoMetrobus, servicioMetrobus,
 } from 'metrobus-azc';
-import { dibujarConPlumasV2 } from 'plumas-visor';
+import { crearTraficoAzc } from 'trafico-azc-visor';
+import { compactar } from 'fusion-vista';
+
+const FOCO_CRUCE_SAN_PABLO = -381.2; // eje de la avenida San Pablo sobre Eje 5 Norte
 
 export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   const trafico = document.getElementById('nivelTrafico');
@@ -31,7 +34,24 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   const ficha = document.getElementById('metrobusFuturo');
   const estado = document.getElementById('metrobusEstado');
   const horaVisor = document.getElementById('hora');
-  const simulacion = crearCapaMetrobus({scene});
+  const simulacion = crearCapaMetrobus({scene, autosPropios: false});
+  // Los vehículos, los autos de los cajones y la gente que baja de ellos (trafico-azc.js). Cuelga del corredor: se oculta con él en el plano 2D.
+  // Estaciones, puente, casetas, autobuses y figuras: menos llamadas de dibujo con las mismas piezas.
+  for (const parte of [simulacion.estacion, simulacion.corredor, ...Object.values(simulacion.autobuses)]) compactar(parte);
+  const trafico3d = crearTraficoAzc();
+  simulacion.corredor.add(trafico3d.grupo);
+  const calidad = document.getElementById('calidadGrafica');
+  const anteriorX = {};
+  /** ¿Hay un Metrobús en el cruce de San Pablo o a punto de llegar? */
+  function busEnCruce() {
+    let cerca = false;
+    for (const [sentido, bus] of Object.entries(simulacion.autobuses)) {
+      const x = bus.position.x, avance = Math.sign(x - (anteriorX[sentido] ?? x)), falta = (FOCO_CRUCE_SAN_PABLO - x) * avance;
+      anteriorX[sentido] = x;
+      if (bus.visible && simulacion.capa.visible && (Math.abs(x - FOCO_CRUCE_SAN_PABLO) < 14 || (falta > 0 && falta < 55))) cerca = true;
+    }
+    return cerca;
+  }
 
   let frecuencia = FRECUENCIA_METROBUS, intervaloFrecuente = 30;
   let estacionVista = 'uam', inicioRecorridoDemo = 0;
@@ -39,7 +59,7 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   let segundo = -1, hora = null, paso = {}, texto = '';
   let horaInicial = horaVisor.valueAsNumber;
 
-  for (const control of [trafico, motos, maniobras, semaforos, peatones, nivelPeatones, puerta5, puerta6, vigilancia]) {
+  for (const control of [calidad, trafico, motos, maniobras, semaforos, peatones, nivelPeatones, puerta5, puerta6, vigilancia]) {
     const clave = 'salones-uam:visor-completo:' + control.id;
     const casilla = control.type === 'checkbox';
     try {
@@ -121,15 +141,31 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
   cambiar();
 
   return {
-    configurarRed: simulacion.configurarRed,
-    actualizar(tiempo, visible = true) {
+    configurarRed(red) { simulacion.configurarRed(red); trafico3d.configurarRed(red); },
+    /** Tras reconstruir el campus: autos de los cajones (vida-vista.js) y plumas del modelo. */
+    preparar({vida, mundo}) {
+      vida.autos.add(trafico3d.quietos);
+      trafico3d.construir({lugares: vida.lugares, motos: vida.motos, mundo});
+    },
+    get calidad() { return calidad.value; },
+    alCambiarCalidad(f) { calidad.addEventListener('change', () => { trafico3d.calidad(calidad.value); f(calidad.value); }); trafico3d.calidad(calidad.value); f(calidad.value); },
+    resaltarAutos: trafico3d.resaltar,
+    get autosResaltados() { return trafico3d.resaltados; },
+    moverPlumas: trafico3d.moverPlumas,
+    trafico: trafico3d,
+    actualizar(tiempo, visible = true, camara = null, conAutos = true, noche = 0) {
       simulacion.capa.visible = mostrar.checked && visible;
       simulacion.estacion.visible = visible;
       simulacion.corredor.visible = visible;
+      let externo = null;
+      if (visible) {
+        trafico3d.ajustar({nivel: trafico.value, motos: motos.checked, maniobras: maniobras.checked, peatones: peatones.checked, nivelPeatones: nivelPeatones.value, puerta5: puerta5.checked, puerta6: puerta6.checked});
+        externo = trafico3d.paso(tiempo / 1000, camara, {bus: busEnCruce(), vadoAPie: simulacion.ocupaVado()}, conAutos, noche);
+      }
       if (visible) simulacion.animarTrafico(tiempo, trafico.value, {
         motos: motos.checked, peatones: peatones.checked, nivelPeatones: nivelPeatones.value,
         maniobras: maniobras.checked, semaforos: semaforos.checked,
-        puerta5: puerta5.checked, puerta6: puerta6.checked, vigilancia: vigilancia.value,
+        puerta5: puerta5.checked, puerta6: puerta6.checked, vigilancia: vigilancia.value, externo,
       });
       if (!simulacion.capa.visible) return;
       const demo = inicioDemo === null ? 1 : inicioRecorridoDemo + (tiempo - inicioDemo) / 1000 / DURACION_PASO_METROBUS;
@@ -168,9 +204,6 @@ export function crearMetrobusVisor({scene, enfocar, enfocarAcceso}) {
       if (!simulacion.direccionTocada(raycaster)) return false;
       mostrarFicha();
       return true;
-    },
-    dibujarConPlumas(raiz, dibujar) {
-      return dibujarConPlumasV2(raiz, simulacion.aperturaPlumas, dibujar);
     },
     sinMetrobus: simulacion.sinMetrobus,
   };

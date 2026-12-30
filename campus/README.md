@@ -98,7 +98,10 @@ La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 
 El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al plano 2D ni a las rutas**. Del GLB sólo forma parte una versión ligera del arbolado observado (grupo `Entorno_observado`, ver «Capa observada dentro del GLB»):
 
 - `efectos.js`, `efectos-solar.js` y add-ons de three r160 (MIT) en `vendor/`: cielo, hora del día, nublado y efectos opcionales.
-- `lotes-vista.js`: dibujo por lotes de piezas repetidas (rendimiento).
+- `fusion-vista.js`: junta las piezas quietas por sector para dibujar con pocas llamadas (antes `lotes-vista.js`, que se conserva sin uso).
+- `trafico-azc.js`, `red-vial-azc.js`, `flota-azc.js` y `trafico-azc-visor.js`: tráfico, estacionamiento y gente a pie; `AUTOS_DE_REFERENCIA.md` anota en qué vehículo real se inspira cada diseño. Prueba: `node campus/verificar-trafico-azc.mjs`.
+- `calidad-visor.js`: calidad gráfica Automática, Alta o Ligera; ninguna quita elementos.
+- `capturar-nodo.mjs`: capturas, mediciones y exportación sin navegador.
 - `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
 - `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
 - `vista-unidad.js`: capa de vista común de las otras cuatro unidades (cielo, acabados, azoteas, arbolado, autos y suelo observado); no entra al plano; al exportar, `exportable()` añade al GLB la versión ligera de arbolado, suelo y construcciones observadas.

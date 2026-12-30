@@ -88,6 +88,7 @@ function crearFigura(estilo, geometrias, materiales, llevaCredencial = false) {
     credencial.name = 'Credencial_simulada';
     credencial.rotation.x = 1.24;
     credencial.visible = false;
+    credencial.userData.suelta = true;
   }
   return {
     grupo,

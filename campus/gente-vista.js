@@ -137,8 +137,9 @@ export function crearGente({scene, acabado}) {
     const estorbos = rejilla(8), p = new THREE.Vector3(), m4 = new THREE.Matrix4();
     for (const a of ctx.autos || []) estorbos.meter(a[0], a[1], Math.max(a[2] || 0, 2.9));
     for (const arbol of world.getObjectByName('Vegetación')?.children || []) estorbos.meter(arbol.position.x, arbol.position.z, 1.4);
-    const troncos = scene.getObjectByName('Troncos_observados');
-    if (troncos?.isInstancedMesh) for (let i = 0; i < troncos.count; i++) { troncos.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); estorbos.meter(p.x, p.z, 1.5); }
+    // El arbolado se reparte en celdas: hay una malla de troncos por cada una.
+    const mallas = []; scene.traverse(o => { if (o.name === 'Troncos_observados' && o.isInstancedMesh) mallas.push(o); });
+    for (const troncos of mallas) for (let i = 0; i < troncos.count; i++) { troncos.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); estorbos.meter(p.x, p.z, 1.5); }
 
     const libre = (x, z) => {
       if (x < PLANO.xMin + 2 || x > PLANO.xMax - 2 || z < PLANO.zMin + 2 || z > PLANO.zMax - 2) return false;

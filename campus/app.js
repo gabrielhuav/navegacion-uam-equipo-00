@@ -67,7 +67,9 @@ import {construirPlazaRoja,construirCuerpoConGaleriaF,construirPorticoV1,constru
 import {crearPlazasAjedrez} from 'plazas-ajedrez';
 import {construirFachadaM,construirGimnasioExteriorM} from 'recintos-deportivos';
 import {createEfectos,formatoHora} from 'efectos';
-import {crearLotes,CAPA_PIEZAS} from 'lotes-vista';
+import {crearFusion,CAPA_PIEZAS} from 'fusion-vista';
+import {ES_PLUMA} from 'trafico-azc-visor';
+import {crearCalidad} from 'calidad-visor';
 import {crearAcabado} from 'acabado-vista';
 import {crearVida} from 'vida-vista';
 import {camionesA, motosA, estacionarEspecialesAzc} from 'vehiculos-estacionados-azc';
@@ -111,19 +113,21 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamp
 const fondoInteriorDia=interiorScene.background, fondoInteriorNoche=new THREE.Color('#26303e');
 // Vista (no entra al GLB ni al plano 2D): cielo físico con hora del día y efectos opcionales (efectos.js), acabados de
 // materiales, azoteas observadas y suelo de entorno (acabado-vista.js), arbolado y autos (vida-vista.js con referencia-aerea.js)
-// y dibujo por lotes de las piezas repetidas (lotes-vista.js).
+// y dibujo por sectores de las piezas del modelo (fusion-vista.js).
 const efectos=createEfectos({renderer,scene,getCamera:()=>camera,getSun:()=>sun,hemi,fog:scene.fog,opciones:{exposicion:.8,ambiente:.62,exposicionNoche:1.9,ambienteNoche:2.6,entornoIntensidad:.2}});
 const acabado=crearAcabado({scene});
-const lotes=crearLotes({scene});
-const vida=crearVida({scene,vestir:acabado.vestir});
+const lotes=crearFusion({scene,acabado,suelta:o=>ES_PLUMA.test(o.name)});
+// Los autos de los cajones y las motos los pinta trafico-azc-visor.js con los diseños del catálogo.
+const vida=crearVida({scene,vestir:acabado.vestir,dibujaAutos:false,celda:90});
 // El GLB lleva además el arbolado observado en versión ligera (vida-vista.js), que es lo que la app puede mostrar: se añade al
 // modelo sólo mientras dura la exportación. El plano 2D y los datos no lo incluyen.
 async function exportarGLB(){const capa=new THREE.Group();capa.name='Entorno_observado';capa.userData={aproximado:true,uso:'Arbolado observado en la imagen aérea, en versión ligera. Referencia visual sin levantamiento: no son elementos del modelo.'};capa.add(vida.exportable());world.add(capa);try{return await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true});}finally{world.remove(capa);capa.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[]))m.dispose();});}}
 // Capas opcionales de la vista: si alguna falla, el mapa sigue funcionando sin ella.
 const capaOpcional=async(modulo,crear)=>{try{return (await import(modulo))[crear]({scene,acabado});}catch(error){console.error('Capa de vista no disponible: '+modulo,error);return null;}};
 const fachadas=await capaOpcional('fachadas-vista','crearFachadas'),gente=await capaOpcional('gente-vista','crearGente');
-let plafonE,iluminarPasilloB;
+let plafonE,iluminarPasilloB,intensidadNocturna=0;
 const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos,alCambiar:intensidad=>{
+ intensidadNocturna=intensidad;
  if(plafonE)plafonE.emissive.setScalar(intensidad*.86);
  iluminarPasilloB?.(intensidad);
  const noche=intensidad>=.5;
@@ -1809,6 +1813,7 @@ function generate(){
  detallarRecorridoAzc(contextoRevision);
  vegetation.visible=$('trees').checked;syncLabels();
  addCopyrightToModel();world.updateMatrixWorld(true);alumbrado.generar(world,PLANO);selectBuilding(selected);refreshEditor();routeEditor?.refresh();
+ if(plafonE)plafonE.__sinFusion=true;
  acabado.aplicar(world);lotes.preparar(world);vestirCampus();renderer.shadowMap.needsUpdate=true;
 }
 // Las piezas agrupadas en lotes viven en otra capa: el rayo de selección debe seguir encontrándolas.
@@ -1981,7 +1986,7 @@ function iniciarRecorrido(){
  if(!recorrido||recorrido.activo||isSaving||dragEdit||panelPaseo.activo)return;
  panelPaseo.ocultar();
  const ocultos=[grid,highlight,editHelper,drawPreview,routeEditor.group].filter(n=>n?.visible);
- vistaAnterior={camera,activeInterior,objetivo:controls.target.clone(),habilitado:controls.enabled,ocultos,cordon:coloresCordonD.size>0};
+ vistaAnterior={camera,activeInterior,objetivo:controls.target.clone(),habilitado:controls.enabled,ocultos,cordon:metrobus.autosResaltados};
  for(const n of ocultos)n.visible=false;
  if(vistaAnterior.cordon)restaurarCordonD();
  controls.enabled=false;
@@ -2335,10 +2340,12 @@ function renderViewport(){
  if(mark)mark.visible=false;
  // Las sombras sólo se recalculan si cambió el campus (piezas, capas, cortes) o la posición del sol.
  const sol=sun.position.x+sun.position.y*3.1+sun.position.z*7.3+sun.intensity*11.7;
- try{metrobus.dibujarConPlumas(world,()=>{
+ try{
+  if(editMode||down)lotes.invalidar();
   if(lotes.actualizar()||sol!==firmaSol){renderer.shadowMap.needsUpdate=true;firmaSol=sol;}
-  efectos.render();
- });}finally{if(mark)mark.visible=visible;}
+  metrobus.moverPlumas(lotes);vida.detallar(camera,{alta:220,ligera:60}[metrobus.calidad]??120);
+  lotes.dibujar(()=>efectos.render());
+ }finally{if(mark)mark.visible=visible;}
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),6000);}
 async function save(blob,kind,name){if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){const res=await fetch('/guardar/'+kind,{method:'POST',body:blob});if(!res.ok)throw Error('No se pudo guardar');const r=await res.json();message('Guardado en la carpeta del modelo: '+r.saved);}else{download(blob,name);message('Archivo preparado para descargar.');}}
@@ -3488,9 +3495,9 @@ function mapaDeSuelo(){
  const ocultos=[vegetation,world.getObjectByName('Marca_copyright_modelo'),world.getObjectByName('H_alcorque_de_la_palmera'),world.getObjectByName('Detalles_recorrido_exteriores_AZC'),editHelper,highlight,routeEditor?.group,vida.grupo,fachadas?.grupo,gente?.grupo,grid].filter(Boolean).map(node=>({node,visible:node.visible}));
  const salirPlano=efectos.modoPlano(),fog=scene.fog;acabado.activar(false);
  for(const o of ocultos)o.node.visible=false;scene.fog=null;
- try{lotes.actualizar();renderer.setRenderTarget(destino);renderer.clear();metrobus.sinMetrobus(()=>renderer.render(scene,cam));renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}
- finally{renderer.setRenderTarget(null);for(const o of ocultos)o.node.visible=o.visible;scene.fog=fog;salirPlano();acabado.activar(true);destino.dispose();}
- const tono=v=>Math.pow(v/255,1/2.2);
+ try{lotes.actualizar(true);renderer.setRenderTarget(destino);renderer.clear();metrobus.sinMetrobus(()=>lotes.dibujar(()=>renderer.render(scene,cam)));renderer.readRenderTargetPixels(destino,0,0,ancho,fondo,px);}
+ finally{renderer.setRenderTarget(null);for(const o of ocultos)o.node.visible=o.visible;scene.fog=fog;salirPlano();acabado.activar(true);destino.dispose();lotes.invalidar();}
+ const tonos=Float64Array.from({length:256},(_,v)=>Math.pow(v/255,1/2.2)),tono=v=>tonos[v];
  const verde=new Uint8Array(ancho*fondo);
  for(let k=0,n=0;n<verde.length;k+=4,n++){const R=tono(px[k]),G=tono(px[k+1]),B=tono(px[k+2]);
   verde[n]=(G>R*1.03&&G>B*1.06)||(R>B*1.2&&G>R*.8&&G>B*1.1&&R+G+B<2.25)?1:0;} // pasto, o tierra y pasto seco
@@ -3571,48 +3578,18 @@ function mapaDeSuelo(){
 }
 // Solo el encuadre de revisión colorea los coches. No modifica el modelo
 // exportado, los planos ni las preferencias persistentes del usuario.
-const coloresCordonD=new Map();
-function restaurarCordonD(){
- for(const [autos,{material,color}] of coloresCordonD){
-  if(autos.material!==material)autos.material.dispose();
-  autos.material=material;
-  if(color)autos.instanceColor.array.set(color);
-  if(autos.instanceColor)autos.instanceColor.needsUpdate=true;
-  if(!color)autos.instanceColor=null;
- }
- coloresCordonD.clear();
-}
+function restaurarCordonD(){metrobus.resaltarAutos(null);}
 function destacarCordonD(){
  const fila=world.getObjectByName('Cordon_barda_D');
  if(!fila)return;
  fila.updateWorldMatrix(true,false);
- const inversa=fila.matrixWorld.clone().invert(),p=new THREE.Vector3(),m=new THREE.Matrix4();
- const color=new THREE.Color('#00f5e5');
+ const inversa=fila.matrixWorld.clone().invert(),p=new THREE.Vector3();
  const ancho=fila.userData.stallWidthMeters,largo=fila.userData.stallLengthMeters;
  const mitad=fila.children.filter(o=>o.name==='Tope_cajon').length*largo/2;
- for(const nombre of ['Autos_carroceria','Autos_cabina']){
-  const autos=vida.autos.getObjectByName(nombre);
-  if(!autos)continue;
-  coloresCordonD.set(autos,{material:autos.material,color:autos.instanceColor?.array.slice()});
-  const sinColor=!autos.instanceColor;
-  if(sinColor){
-   autos.material=autos.material.clone();
-   const base=autos.material.color.clone();
-   autos.material.color.set('#ffffff');
-   for(let i=0;i<autos.count;i++)autos.setColorAt(i,base);
-  }
-  autos.updateWorldMatrix(true,false);
-  for(let i=0;i<autos.count;i++){
-   autos.getMatrixAt(i,m);
-   p.setFromMatrixPosition(m).applyMatrix4(autos.matrixWorld).applyMatrix4(inversa);
-   if(Math.abs(p.x)<mitad&&Math.abs(p.z)<ancho/2)autos.setColorAt(i,color);
-  }
-  if(autos.instanceColor)autos.instanceColor.needsUpdate=true;
- }
+ metrobus.resaltarAutos((x,z)=>{p.set(x,.6,z).applyMatrix4(inversa);return Math.abs(p.x)<mitad&&Math.abs(p.z)<ancho/2;});
 }
 // Vida del campus en la vista: azoteas con el tono observado, autos en los cajones y arbolado donde el modelo tiene área verde.
 function vestirCampus(){
- restaurarCordonD();
  const huella=(b,r)=>[X(r[0])+(b.offsetX||0),Z(r[1])+(b.offsetZ||0),X(r[2])+(b.offsetX||0),Z(r[3])+(b.offsetZ||0)];
  acabado.azoteas(data.buildings.map(b=>({id:b.id,color:AZOTEAS[b.id],rects:b.rects.map(r=>huella(b,r))})),PLANO);
  const autos=vida.estacionar(world);
@@ -3642,6 +3619,7 @@ function vestirCampus(){
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
  for(const capa of [fachadas,gente])try{capa?.construir(ctx);}catch(error){console.error('Capa de vista con error',error);}
  if(gente)gente.grupo.visible=$('personas').checked;
+ metrobus.preparar({vida,mundo:world});
 }
 async function saveEditorChanges(withModel=true){
  if(isSaving||!routeEditor)return;let routeSnapshot;try{routeSnapshot=routeEditor.exportNet();}catch(e){message(e.message);return;}isSaving=true;resetDraw();updateSaveState();const buttons=['copyrightToggle','saveChanges','saveglb','savejson','apply','applyObject','deleteObject','resetObject','loadjson','toggleEdit','editUndo','editRedo'].filter(id=>$(id));for(const id of buttons)$(id).disabled=true;
@@ -3690,6 +3668,7 @@ async function startCampus(){
 updateSaveState();$('interior').disabled=false;$('sectorDetalle').disabled=false;$('zonaAzc').disabled=false;message(notice);
 }
 startCampus();
+const calidad=crearCalidad({renderer,metrobus,dimensionar:()=>{dimensionarVisor();renderer.shadowMap.needsUpdate=true;}});
 const v=new THREE.Vector3(),scaleA=new THREE.Vector3(),scaleB=new THREE.Vector3(),scaleRight=new THREE.Vector3();
 const scaleBar=mount.querySelector('.scale');
 function animate(tiempo=performance.now()){
@@ -3699,7 +3678,8 @@ function animate(tiempo=performance.now()){
  else controls.update();
  alumbrado.enfocar(controls.target);
  lluvia.actualizarVista(tiempo,!activeInterior);
- metrobus.actualizar(tiempo,!activeInterior);
+ metrobus.actualizar(tiempo,!activeInterior,camera,vida.autos.visible,intensidadNocturna);
+ calidad.cuadro(tiempo);
  renderViewport();
  const w=mount.clientWidth,h=mount.clientHeight;
  routeEditor?.paint(camera,w,h,!activeInterior&&!recorrido?.activo);
@@ -3709,8 +3689,12 @@ function animate(tiempo=performance.now()){
   v.copy(l.p).project(camera);
   const cercana=!deCerca||l.p.distanceToSquared(camera.position)<25*25;
   const visible=!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent);
-  l.el.style.display=cercana&&visible&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';
-  l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';
+  // Tocar los estilos sólo cuando cambian: con la cámara quieta la página no recalcula nada.
+  const ver=cercana&&visible&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none',izq=((v.x+1)*w/2).toFixed(1)+'px',arr=((-v.y+1)*h/2).toFixed(1)+'px';
+  if(l.ver!==ver)l.el.style.display=l.ver=ver;
+  if(ver)continue;
+  if(l.izq!==izq)l.el.style.left=l.izq=izq;
+  if(l.arr!==arr)l.el.style.top=l.arr=arr;
  }
  if(activeInterior)return;
  // Medida horizontal en el suelo bajo el punto al que apunta la cámara.

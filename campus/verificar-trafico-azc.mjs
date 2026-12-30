@@ -1,0 +1,39 @@
+// Comprueba la simulación de tráfico de Azcapotzalco sin navegador: node campus/verificar-trafico-azc.mjs [segundos=90] [semillas=1,5]
+// Los 615 cajones de validacion/fixtures/cajones-azc.json son [x, z, giro, ocupado], tal como los entrega vida-vista.js.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {registerHooks} from 'node:module';
+
+const aqui = new URL('./', import.meta.url), mapa = JSON.parse(fs.readFileSync(new URL('index.html', aqui), 'utf8').match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
+registerHooks({resolve: (n, c, sig) => mapa[n] ? {url: new URL(mapa[n], aqui).href, format: 'module', shortCircuit: true} : sig(n, c)});
+const {crearSimulacion} = await import('./trafico-azc.js'), flota = await import('./flota-azc.js'), {fasesConMasAutos} = await import('./metrobus-azc.js');
+
+// ── Flota ──
+const tipos = flota.todosLosTipos(), nota = fs.readFileSync(new URL('AUTOS_DE_REFERENCIA.md', aqui), 'utf8');
+assert.ok(tipos.length >= 254, 'Deben estar los 250 diseños del catálogo y los cuatro de siempre');
+for (const t of tipos) { assert.ok(flota.largoDe(t) > 1 && flota.anchoDe(t) > .4, 'Medidas de ' + t); if (!t.startsWith('u0')) assert.ok(nota.includes(t), 'Falta la nota del modelo real de ' + t); }
+for (const t of ['u01', 'u02', 'u03', 'u04']) assert.ok(new Set(Array.from({length: 400}, (_, i) => String(flota.pintura(t, i / 400)))).size >= 20, t + ' debe salir en muchos colores');
+
+// ── Simulación ──
+let serie = 20261230; const azar = () => (serie = (serie * 1664525 + 1013904223) >>> 0) / 4294967296;
+const lugares = JSON.parse(fs.readFileSync(new URL('validacion/fixtures/cajones-azc.json', aqui))).map(([x, z, giro, o]) => ({x, z, giro, ocupado: !!o, a: [azar(), azar(), azar(), azar()]}));
+const rutas = JSON.parse(fs.readFileSync(new URL('rutas.json', aqui))), segundos = +process.argv[2] || 90, semillas = (process.argv[3] || '1,5').split(',').map(Number);
+for (const semilla of semillas) {
+  const s = crearSimulacion({lugares, rutas, ...flota, semilla}), previo = new Map(), quieto = new Map(), roces = new Set(); s.ajustar({nivel: 'medio', nivelPeatones: 'medio'});
+  let estacionan = 0, salen = 0, bajan = 0, maximo = 0, gente = 0, atorados = 0; const conocidos = new Set();
+  for (let k = 0; k < segundos * 30; k++) {
+    s.avanzar(1 / 30, {fases: fasesConMasAutos(k / 30)});
+    for (const g of s.gente) if (!conocidos.has(g.n)) { conocidos.add(g.n); if (g.llego) bajan++; }
+    for (const v of s.vehiculos) { const a = previo.get(v.n); if (a === 'entra' && v.estado === 'quieto') estacionan++; if (v.estado === 'sale' && a !== 'sale') salen++; previo.set(v.n, v.estado); if (v.estado !== 'quieto') { const q = v.v < .05 ? (quieto.get(v.n) || 0) + 1 / 30 : 0; quieto.set(v.n, q); if (q > 125 && q < 125.04) atorados++; } }
+    maximo = Math.max(maximo, s.vehiculos.filter(v => v.estado !== 'quieto').length); gente = Math.max(gente, s.gente.length);
+    if (k % 6) continue;
+    const c = s.vehiculos.map(v => { const q = s.pose(v, {}); return {v, ...q, ux: Math.sin(q.giro), uz: Math.cos(q.giro), l: v.L / 2 - .12, w: (v.moto ? .35 : flota.anchoDe(v.tipo) / 2) - .1}; }).filter(q => q.escala > .9);
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) {
+      const a = c[i], b = c[j]; if (a.v.estado === 'quieto' && b.v.estado === 'quieto') continue; const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > (a.l + b.l + 2) ** 2) continue;
+      const separa = [[a.ux, a.uz], [-a.uz, a.ux], [b.ux, b.uz], [-b.uz, b.ux]].some(([x, z]) => Math.abs(dx * x + dz * z) > [a, b].reduce((r, q) => r + q.l * Math.abs(q.ux * x + q.uz * z) + q.w * Math.abs(-q.uz * x + q.ux * z), 0)); if (!separa) roces.add(a.v.n + '-' + b.v.n);
+    }
+  }
+  console.log(`semilla ${semilla}: ${maximo} vehículos en movimiento, ${estacionan} se estacionaron, ${salen} salieron, ${bajan} personas bajaron, ${gente} a pie, ${roces.size} roces, ${atorados} atorados`);
+  assert.ok(maximo >= 60 && gente >= 40, 'Poco movimiento'); assert.ok(estacionan >= 3 && salen >= 5 && bajan >= 4, 'No hay maniobras o nadie baja'); assert.ok(roces.size <= 1, 'Vehículos encimados'); assert.equal(atorados, 0, 'Vehículos atorados');
+}
+console.log('Tráfico de Azcapotzalco verificado.');

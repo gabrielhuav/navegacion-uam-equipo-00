@@ -1280,3 +1280,27 @@ Las notas describen lo observable en cada encuadre compartido. Los edificios, la
 **Publicación.** Código `82b0a9d`, Pages `95d01a4`. Pasaron 16 comprobaciones de JavaScript y las tres vigentes de Python. `verificar_detalles_sv.py --hp` revisa la planta actual de K y `node docs/revision-2500/azc/modelo.mjs --movil` compara los dos GLB. Coinciden 1.699 piezas de vehículos, se conservan los 245 identificadores, las rutas, la georreferencia y las máscaras alfa y de marca de ambos planos. Se comprobaron las cámaras de H, E y K en Edge, localmente en horizontal y vertical y sobre Pages en horizontal. Los 11 archivos de Pages coinciden con la publicación con y sin parámetro de versión.
 
 **Pendientes.** Las medidas y el ajuste de la curva junto a HP requieren comprobación en campo. Las pruebas son de geometría en planta y ocupación simulada. No se probaron maniobras ni teléfonos físicos. La réplica de Descargas sigue en otra copia de trabajo.
+
+## 30 de diciembre de 2026 · Tráfico, carros nuevos y visor ligero de Azcapotzalco
+
+Pedido de Gabriel: los carros de ESCOM también en la UAM, varios colores en los modelos que ya había, mucho más tráfico, carros que entren, se estacionen y bajen gente que camina, y un visor que aguante un celular de gama baja sin perder nada. Esto cambia sólo el visor web de Azcapotzalco. No se tocaron `app-kmp`, `app-flutter` ni `mapas/ios`: Gabriel lo pasa a la app.
+
+**Archivos nuevos en `campus/`.**
+
+- `catalogo-carros.js`, `catalogo-vehiculos.js`, `carros-dibujo.js` y `vehiculos-dibujo.js`: los 220 autos, 5 taxis y 30 micros, autobuses, motos, camiones y tráileres de Salones IPN. `AUTOS_DE_REFERENCIA.md` dice en qué vehículo real se inspira cada uno; en el mapa no hay marcas.
+- `flota-azc.js`: une el catálogo con los cuatro modelos de siempre (`u01` a `u04`), que ahora salen en 30 colores.
+- `red-vial-azc.js`: carriles, vueltas, plumas y paradas, trazados sobre las flechas pintadas. No mueve cajones, islas, casetas ni andadores.
+- `trafico-azc.js`: la simulación, sin dependencias de dibujo. `crearSimulacion({lugares, rutas, ...flota})`, `avanzar(dt, {fases, bus, vadoAPie})`, `vehiculos`, `gente`, `quietos`, `plumas`, `pose` y `posePieza`.
+- `trafico-azc-visor.js`: la dibuja con más o menos detalle según la distancia.
+- `fusion-vista.js`: junta las piezas del modelo por sector y color de vértice; sustituye a `lotes-vista.js`, que se conserva para regresar. `calidad-visor.js`: ajusta la nitidez.
+- `verificar-trafico-azc.mjs` y `capturar-nodo.mjs`: prueba de la simulación, y capturas y mediciones sin navegador.
+
+**Para pasarlo a la app.** Hacen falta los siete módulos de tráfico y catálogo, `rutas.json` y los cajones de `crearVida(...).lugares` (la muestra está en `validacion/fixtures/cajones-azc.json`). `crearCapaMetrobus` acepta `autosPropios: false` y `animarTrafico` recibe `externo` con los semáforos y el estado del cruce. Sin esas opciones, los módulos que comparte iOS funcionan como antes.
+
+**Reglas del tráfico.** Los camiones de carga y los tráileres circulan sólo por Eje 5 Norte; al campus entran autos y motos. De los autos estacionados, 72 rotan y los demás quedan quietos. Las motos estacionadas no llevan conductor. El tráfico y la densidad de peatones empiezan en Medio.
+
+**Mediciones (nivel Alto, mismas cámaras).** Llamadas de dibujo: general 2 987 → 820; estacionamiento 1 134 → 154; Eje 5 y San Pablo 3 177 → 887; K 1 703 → 362. Página publicada: 4.14 → 3.70 MB, porque el portátil lleva la compilación reducida oficial de three r160.
+
+**Evidencia.** El plano 2D sale idéntico byte por byte. En el GLB cambia un solo árbol observado, 2.5 m, por un píxel del mapa de suelo. Siete corridas de cuatro minutos: dos roces leves y ningún atorón. Recorrido, interior, noche y vistas de detalle dan la misma imagen que la versión anterior.
+
+**Pendiente.** Verlo en un teléfono y una computadora con tarjeta gráfica: aquí se dibujó por software. Para regresar: `f1cb709` en esta rama y `95d01a4` en `gh-pages`.
