@@ -14,7 +14,10 @@ const geo=JSON.parse(await read('georreferencia.json'));
 const net=JSON.parse(await read('rutas.json'));
 const {ORIGINAL}=await import(pathToFileURL(path.join(campus,'model-data.js')).href);
 const {routeIssues,modelToGeo,pointInside,segmentCuts,ejePasoE,obstacles}=await import(pathToFileURL(path.join(campus,'route-space.js')).href);
-const {Box3,Matrix4,Vector3}=await import(pathToFileURL(path.join(campus,'vendor/three.module.js')).href);
+const three=pathToFileURL(path.join(campus,'vendor/three.module.js')).href;
+const {Box3,Matrix4,Vector3,Group,Mesh,Scene,BufferGeometry,BufferAttribute}=await import(three);
+const vida=(await read('vida-vista.js')).replace("from 'three'", "from '"+three+"'");
+const {crearVida}=await import('data:text/javascript;base64,'+Buffer.from(vida).toString('base64'));
 const {BASE_ROUTES,ROUTE_GEO}=await import(pathToFileURL(path.join(campus,'route-data.js')).href);
 const {zonasAzc}=await import(pathToFileURL(path.join(campus,'zonas-azc.js')).href);
 const parseGlb=async name=>{
@@ -283,14 +286,41 @@ for (const {gltf,bin} of [marked, plain]) {
   // Comprobar el paso libre real, incluidos aparatos de fachada y pilares.
   // Las cajas de los hijos del volumen de E tienen su origen en el edificio.
   const cajas=new Map(),matricesTroncos=new Map();
-  function recoger(i,padre) {
+  // El GLB contiene los topes y la pintura. Conservar el orden y los turnos
+  // de todos los paños para ejecutar la misma ocupación que el visor.
+  const aparcamiento=new Group(),geometrias=new Map();
+  function recoger(i,padre,grupo=aparcamiento) {
     const n=gltf.nodes[i], matriz=n.matrix?new Matrix4().fromArray(n.matrix).premultiply(padre):padre;
+    if(Number.isInteger(n.extras?.turnosDeAutos)){
+      const paño=new Group();
+      paño.userData=n.extras;
+      grupo.add(paño);
+      grupo=paño;
+    }
     if(n.mesh!=null) {
       if(n.name?.startsWith('Troncos_observados'))matricesTroncos.set(n,matriz);
       const {min,max}=posiciones(n);
       cajas.set(n,new Box3(new Vector3(...min),new Vector3(...max)).applyMatrix4(matriz));
+      if(n.name==='Tope_cajon'||n.name==='Cajón'||n.extras?.reservaDeCajon){
+        if(!geometrias.has(n.mesh)){
+          const g=new BufferGeometry();
+          for(const nombre of ['POSITION','NORMAL']){
+            const a=gltf.accessors[primitiva(n).attributes[nombre]],v=gltf.bufferViews[a.bufferView];
+            assert.ok(a.componentType===5126&&a.type==='VEC3'&&(v.byteStride??12)===12);
+            const inicio=bin.byteOffset+(v.byteOffset||0)+(a.byteOffset||0);
+            g.setAttribute(nombre.toLowerCase(),new BufferAttribute(new Float32Array(bin.buffer,inicio,3*a.count),3));
+          }
+          geometrias.set(n.mesh,g);
+        }
+        const pieza=new Mesh(geometrias.get(n.mesh));
+        pieza.name=n.name;
+        pieza.userData=n.extras||{};
+        pieza.matrixAutoUpdate=false;
+        pieza.matrix.copy(matriz);
+        grupo.add(pieza);
+      }
     }
-    for(const j of n.children||[]) recoger(j,matriz);
+    for(const j of n.children||[]) recoger(j,matriz,grupo);
   }
   for(const i of gltf.scenes[0].nodes) recoger(i,new Matrix4());
   // En ambos GLB los cuatro paños de H comparten el material de Plaza COSEI.
@@ -509,13 +539,13 @@ for (const {gltf,bin} of [marked, plain]) {
     }
     assert.equal(filas.size,10,'Dos filas laterales y ocho a los lados de los cuatro jardines de K');
     const hileras=[...filas.values()].sort((a,b)=>centro(a[0]).x-centro(b[0]).x);
+    assert.deepEqual(hileras.map(fila=>fila.length),[15,15,14,14,14,14,13,13,12,11],'Cambió el reparto de plazas de K');
     for(const [i,fila] of hileras.entries()){
       fila.sort((a,b)=>centro(a).z-centro(b).z);
       const lado=i%2?-1:1;
       assert.ok(fila.length>1&&fila.every(n=>lado*n.matrix[8]>0),'Hilera sin frente al pasillo de K');
       if(i===0||i===9){
         const borde=i===0?963.1:1172.7;
-        assert.equal(fila.length,i===0?15:11);
         assert.ok(Math.abs(centro(fila[0]).x-X(borde)-lado*.73*Math.cos(22*Math.PI/180))<.01);
         assert.ok(centro(fila[0]).z<Z(i===0?258:282)&&centro(fila.at(-1)).z>Z(334)&&
           fila.every((n,j)=>!j||centro(n).z-centro(fila[j-1]).z<3),
@@ -564,25 +594,57 @@ for (const {gltf,bin} of [marked, plain]) {
       }
     }
   }
-  const piezasH=[6,2].flatMap(lote=>porNombre('Trazado_en_metros_parking_'+lote).children
-    .map(i=>gltf.nodes[i]).filter(n=>lote===6||(!enK(n)&&cajas.get(n)?.max.z<(215-390)*s)));
+  const enFrenteH=p=>p.x>(740-895)*s&&p.x<(945.5-895)*s&&p.z<(240-390)*s;
+  const piezasH=porNombre('Trazado_en_metros_parking_6').children.map(i=>gltf.nodes[i])
+    .concat(piezasHP.filter(n=>enFrenteH(cajas.get(n).getCenter(new Vector3()))));
   const topesH=piezasH.filter(n=>n.name==='Tope_cajon');
   assert.equal(porNombre('Estacionamiento_editable_parking_6').extras.turnosDeAutos,18);
-  assert.equal(topesH.length,28);
+  assert.equal(porNombre('Estacionamiento_editable_parking_2').extras.turnosDeAutos,94);
+  assert.equal(topesH.length,40);
+  assert.equal(piezasH.filter(n=>n.name==='Cajón').length,50);
   assert.equal(piezasH.filter(n=>n.name==='Aleta_amarilla_isleta_H').length,10);
   assert.ok(topesH.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)),
     'Los topes de H deben mantener la diagonal de D');
+  const visor=crearVida({scene:new Scene()});
+  visor.estacionar(aparcamiento);
+  const carrocerias=visor.autos.getObjectByName('Autos_carroceria'),cochesH=new Set();
+  for(let i=0;i<carrocerias.count;i++){
+    const matriz=new Matrix4();
+    carrocerias.getMatrixAt(i,matriz);
+    const centro=new Vector3().setFromMatrixPosition(matriz);
+    if(enFrenteH(centro))cochesH.add({centro,eje:new Vector3().setFromMatrixColumn(matriz,2).normalize()});
+  }
+  assert.equal(cochesH.size,40,'El visor debe llenar los cuarenta cajones de H y HP');
   const isletasH=piezasH.filter(n=>n.name==='Camellon_estacionamiento').map(n=>cajas.get(n));
   assert.equal(isletasH.length,5);
+  const centroH=n=>cajas.get(n).getCenter(new Vector3());
+  const pasoH=2.30/Math.cos(22*Math.PI/180);
   for(const [i,p] of isletasH.entries()){
     const x=p.getCenter(new Vector3()).x;
     assert.ok(coincide(p.max.x-p.min.x,2.12) && coincide(p.max.z,((i?214.8:211.82)-390)*s));
     assert.ok(coincide(x,([764,804.6,845.2,884.4,925][i]-895)*s));
-    for(const lado of [-1,1])assert.equal(topesH.filter(n=>{
-      const dx=cajas.get(n).getCenter(new Vector3()).x-x;
-      return Math.abs(dx)<2 && Math.sign(dx)===lado;
-    }).length,i===4?2:3);
+    for(const lado of [-1,1]){
+      const cara=topesH.filter(n=>{
+        const dx=centroH(n).x-x;
+        return Math.abs(dx)<2&&Math.sign(dx)===lado;
+      }).sort((a,b)=>centroH(a).z-centroH(b).z);
+      assert.equal(cara.length,4,'Faltan cajones en la isleta '+(i+1)+' de H y HP');
+      assert.ok(cara.every((n,j)=>!j||coincide(centroH(n).z-centroH(cara[j-1]).z,pasoH)),
+        'La separación perpendicular entre cajones de H y HP debe medir 2,30 m');
+      for(const n of cara){
+        const tope=centroH(n);
+        const eje=new Vector3(n.matrix[8],0,n.matrix[10]).normalize();
+        assert.ok(lado*eje.x>0&&n.extras?.ocupacionRelativa*.68>=1);
+        // El visor separa el centro de cada coche de su tope 2,25 ± 0,25 m.
+        const coche=[...cochesH].find(c=>{
+          const d=c.centro.clone().sub(tope),avance=d.dot(eje);
+          return avance>=1.999&&avance<=2.501&&Math.abs(d.x*eje.z-d.z*eje.x)<.001&&c.eje.dot(eje)>.99999;
+        });
+        assert.ok(cochesH.delete(coche),'Falta un coche alineado con su tope en la isleta '+(i+1)+' de H y HP');
+      }
+    }
   }
+  assert.equal(cochesH.size,0);
 }
 assert.equal(plain.gltf.nodes.some(x=>x.name==='Marca_copyright_modelo'||x.name?.startsWith('Copyright_integrado_')),false);
 if(data.showCopyright!==false){

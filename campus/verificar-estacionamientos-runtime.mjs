@@ -313,7 +313,7 @@ for(const transformed of [false,true]){
  const borde=via.children.filter(n=>n.name==='Guarnicion_amarilla_administrativos');
  const plumas=via.children.filter(n=>n.name==='Pluma_vehicular_Egresados');
  assert.equal(plumas.length,2);
- assert.equal(borde.length,11,'Dos retornos de la pluma, seis paños de la barda y el cierre de tres piezas en W.');
+ assert.equal(borde.length,12,'Dos retornos de la pluma, siete paños de la barda y el cierre de tres piezas en W.');
  const cabina=via.getObjectByName('Techo_caseta_Egresados'),puesto=loteD.getObjectByName('Techo_caseta_Isleta_D');
  const punto=puesto.getWorldPosition(new THREE.Vector3());
  assert(Math.abs(punto.x-X(391.45))<.01&&Math.abs(punto.z-Z(175.1))<.01,'Falta la vigilancia de la isleta central.');
@@ -388,6 +388,21 @@ for(const transformed of [false,true]){
   });
  }
  const enH=nombre=>piezasH.filter(m=>m.name===nombre);
+ // Las tres islas entre la caseta y H pertenecen al paño de D.
+ // Comprobar los autos de cada cara sin contar los del cordón exterior.
+ const visibles=autosEn(world,.68);
+ const entreEH=isletas.filter(m=>m.getWorldPosition(new THREE.Vector3()).x>X(594));
+ assert.equal(entreEH.length,4);
+ for(const [i,isla] of entreEH.entries()){
+  const x=isla.getWorldPosition(new THREE.Vector3()).x;
+  for(const lado of [-1,1]){
+   const mismaCara=px=>Math.sign(px-x)===lado&&Math.abs(px-x)<6;
+   const plazas=inclinados.filter(t=>mismaCara(t.getWorldPosition(new THREE.Vector3()).x));
+   assert.equal(plazas.length,i===0?5:4);
+   const autos=visibles.filter(m=>mismaCara(m[12])&&m[14]>Z(163)&&m[14]<Z(208));
+   assert.equal(autos.length,plazas.length,'Cada cara entre E y H debe verse completa.');
+  }
+ }
  const isletasH=enH('Camellon_estacionamiento'),aletasH=enH('Aleta_amarilla_isleta_H'),topesH=enH('Tope_cajon');
  assert.equal(h.userData.turnosDeAutos,18,'Las altas de H conservan la secuencia de W.');
  const antesDeH=world.clone(),loteAnteriorH=antesDeH.getObjectByName(h.name);
@@ -397,9 +412,9 @@ for(const transformed of [false,true]){
  const fueraDeH=m=>m[12]<X(740)||m[12]>X(901)||m[14]<Z(180.5)||m[14]>Z(215);
  assert.deepEqual(actuales.filter(fueraDeH),autosEn(antesDeH).filter(fueraDeH),'H no debe redistribuir los demás autos.');
  const cantidad=transformed?4:5;
- assert.equal(stallsByLot.parking_6,24);
+ assert.equal(stallsByLot.parking_6,32);
  if(!transformed){
-  // Las cuatro plazas de la quinta isleta de H también pertenecen a
+  // Las ocho plazas de la quinta isleta de H también pertenecen a
   // parking_2. El resto se reparte en dos bandas a ambos lados de la vía.
   const posicion=m=>m.getWorldPosition(new THREE.Vector3());
   const topes=hp.getObjectsByProperty('name','Tope_cajon').filter(m=>posicion(m).x>X(945));
@@ -503,7 +518,7 @@ for(const transformed of [false,true]){
  assert.equal(aletasH.length,2*cantidad);
  assert.equal(enH('Árbol_tronco').length,2*cantidad);
  assert.equal(enH('Flecha_pasillo_H').length,cantidad);
- assert.equal(enH('Cajón').length,transformed?32:38);
+ assert.equal(enH('Cajón').length,cantidad*10);
  const anguloH=22*Math.PI/180;
  for(const [i,m] of isletasH.entries()){
   assert.equal(m.scale.x,isletas[0].scale.x);
@@ -514,7 +529,7 @@ for(const transformed of [false,true]){
   assert.equal(enH('Árbol_tronco').filter(a=>!clearance.subtractObstacles(projectedHull(a),[base],.001).length).length,2);
   for(const lado of [-1,1]){
    const fila=topesH.filter(t=>t.parent===m.parent&&Math.abs(t.position.x-m.position.x)<2&&Math.sign(t.position.x-m.position.x)===lado);
-   assert.equal(fila.length,i===4?2:3);
+   assert.equal(fila.length,4,'Cada cara de las cinco isletas de H debe recibir cuatro autos.');
    assert(fila.every(t=>Math.abs(t.rotation.y-lado*Math.PI/2-(i%2?1:-1)*anguloH)<1e-6));
   }
  }
@@ -529,8 +544,11 @@ for(const transformed of [false,true]){
  }
  // Incluso con el 100 % de las plazas ocupadas, el volumen real de cada
  // carrocería debe quedar en el paño de H sin subir al camellón ni a sus puntas.
- const autosH=actuales.filter(m=>m[12]>X(740)&&m[12]<X(944)&&m[14]>Z(180.5)&&m[14]<Z(215));
- assert.equal(autosH.length,transformed?24:28);
+ const enIsletasH=m=>m[12]>X(740)&&m[12]<X(944)&&m[14]>Z(180.5)&&m[14]<Z(215);
+ const autosH=actuales.filter(enIsletasH);
+ assert.equal(autosH.length,cantidad*8);
+ const visiblesH=visibles.filter(enIsletasH);
+ assert.deepEqual(visiblesH,autosH,'La vista inicial debe mostrar los cuatro autos de cada lado de H.');
  const huellasH=[];
  for(const m of autosH){
   const p=clearance.rectanglePolygon(m[12],m[14],Math.hypot(m[0],m[2]),Math.hypot(m[8],m[10]),Math.atan2(m[8],m[10]));

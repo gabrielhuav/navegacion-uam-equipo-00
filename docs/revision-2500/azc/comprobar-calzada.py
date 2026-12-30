@@ -36,18 +36,18 @@ def corredor():
     # El estrechamiento comienza después de Villa Miau. Medir la anchura
     # perpendicular al eje en los dos extremos de cada sección y transición.
     frente = [seccion for seccion in tramos if 805 <= seccion[0] <= 1168]
-    assert [x for x, _, _ in frente] == [805, 851, 965, 1138, 1168]
-    assert frente[2:] == [[965, 176.1, 189.95], [1138, 189.35, 204], [1168, 199.75, 215.75]]
+    assert frente == [[805, 165.19, 181.19], [851, 165.25, 179.1], [940.5, 168.05, 182.55],
+                      [965, 175.45, 189.95], [1138, 189.35, 204], [1168, 199.75, 215.75]]
     for (x, a, b), (u, c, d) in zip(frente, frente[1:]):
         pendiente = (c+d-a-b)/(2*(u-x))
         anchos = [ancho*S/(1+pendiente**2)**.5 for ancho in (b-a, d-c)]
         assert min(anchos) >= 6, ("Colector insuficiente frente a H, HP o K", x, u, anchos)
-        # La transición en 1138 se ensancha para doblar hacia W. Medir
-        # allí sobre el último tramo, cuya pendiente es más pronunciada.
-        if x == 851:
-            assert max(anchos) < 6.2, ("Falta la sección estrecha de HP", x, u, anchos)
-        if x in (965, 1138):
-            assert anchos[0] < 6.2, ("Falta la sección estrecha de K", x, u, anchos)
+        # En el quiebre de HP la sección oblicua conserva 6,15 m libres.
+        # La vía se abre de nuevo junto a las isletas cortas de K.
+        if x in (851, 940.5, 965):
+            assert max(anchos) < 6.5, ("Colector demasiado ancho", x, u, anchos)
+        if x in (851, 940.5, 1138):
+            assert anchos[0] < 6.2, ("Falta la sección estrecha de HP o K", x, u, anchos)
     eje = LineString([metros(x, (a+b)/2) for x, a, b in tramos])
     # Referencia aproximada de Gabriel en la maqueta. No es una medición de campo.
     rojo = LineString([metros(x, z) for x, z in
@@ -72,7 +72,7 @@ def comprobar_borde_glb(archivo):
         cabecera = f.read(20)
         g = json.loads(f.read(int.from_bytes(cabecera[12:16], "little")))
     partes = [n for n in g["nodes"] if n.get("name", "").startswith(BORDE)]
-    assert len(partes) == 11, (archivo.name, "Piezas de guarnición", len(partes))
+    assert len(partes) == 12, (archivo.name, "Piezas de guarnición", len(partes))
     linea_w = [n for n in g["nodes"] if n.get("name") == "Linea_amarilla_W"]
     assert len(linea_w) == 1 and linea_w[0]["extras"]["pintura"] is True
     for n in partes:
@@ -165,6 +165,10 @@ def comprobar():
     for m, p in piezas:
         if m["nombre"].startswith(obstaculos):
             assert not interior.intersects(p), ("Ocupación de calzada", m["nombre"], croquis(p))
+    # Comprobar también la tangencia al borde exterior tras el quiebre de HP.
+    frente_h = via.intersection(box(*metros(740, 150), *metros(965, 190)))
+    margen_h = frente_h.distance(grupo("Árbol_tronco", "Palmera_tronco", "Troncos_observados"))
+    assert margen_h > 0, "Un tronco toca el colector de H o HP"
     # No contar como borde los encuentros entre mallas con origen distinto.
     paso_w = 2*min(centro_w.distance(grupo(*obstaculos)),
                    centro_w.distance(firme.buffer(.001).boundary)-.001)
@@ -173,7 +177,8 @@ def comprobar():
     # guarnición. No se presupone pintura en cruces o pasos peatonales.
     marcas = [p.centroid for m, p in piezas if m["nombre"] == "Linea_carril_vial"
               and eje.distance(p.centroid) < .1]
-    for a, b in [(246, 740), (740, 965), (965, 1138), (1138, 1168), (1168, 1298), (1298, 1460)]:
+    for a, b in [(246, 740), (740, 851), (851, 940.5), (940.5, 965),
+                 (965, 1138), (1138, 1168), (1168, 1298), (1298, 1460)]:
         assert any(metros(a, 0)[0] < p.x < metros(b, 0)[0] for p in marcas), ("Falta eje", a, b)
 
     comprobar_acceso_e(firme, piezas, obstaculos)
@@ -187,11 +192,13 @@ def comprobar():
     paños = [p for p in bordes if p.bounds[2]-p.bounds[0] > 10]
     retornos = [p for p in bordes if p not in paños]
     largo = unary_union(paños)
-    assert len(paños) == 6 and largo.geom_type == "Polygon" and not largo.interiors
+    assert len(paños) == 7 and largo.geom_type == "Polygon" and not largo.interiors
     # El separador amarillo acompaña a V3 tres píxeles de croquis hacia
     # las baterías. Comprobar también el cambio de pendiente en el GLB.
-    borde_k = LineString([metros(965, 192.95), metros(1138, 207), metros(1168, 218.75)])
-    assert largo.buffer(.001).covers(borde_k), "La guarnición de K no sigue la sección de V3"
+    borde_h_k = LineString([metros(740, 178), metros(805, 184.19), metros(851, 182.1),
+                            metros(940.5, 185.55), metros(965, 192.95), metros(1138, 207),
+                            metros(1168, 218.75)])
+    assert largo.buffer(.001).covers(borde_h_k), "La guarnición de H, HP y K no sigue la sección de V3"
     izq, der = largo.bounds[0], largo.bounds[2]
     assert der - izq > 570 * S
     assert sum(abs(p.centroid.x - izq) < 3 for p in retornos) == 2
@@ -240,6 +247,7 @@ def comprobar():
     estacionados = sum(paño.covers(p) for m, p in piezas if m["nombre"] == "Autos_carroceria")
     assert 0 < estacionados <= len(topes)
     print("Ambos GLB · Calzada, ramal R–W y enlace al colector de Puerta 2 comprobados")
+    print("H y HP · Distancia mínima entre el colector y los troncos (m)", round(margen_h, 3))
     print("Administrativos · Sin paso de 0,60 m al cerrar las plumas de E · Paso de 1,88 m al abrir")
     print("K · Cinco pasillos de 4,60 m conectados al acceso de E")
     print("Separación mínima auto–guarnición (m)", round(autos.distance(borde), 3))
