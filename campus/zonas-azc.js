@@ -2,7 +2,7 @@
 export const zonasAzc = [
   {"id": "01", "title": "Puerta 2 · pórtico de San Pablo", "target": [66, 4.15, 222], "offset": [-10, 0.9, 5.8], "focus": "Zona50_01_Canto_del_portico_Puerta_2"},
   {"id": "02", "title": "Puerta 2 · caseta", "target": [74.7, 0.8, 226.5], "offset": [-3.6, 2.1, 3.4], "focus": "Zona50_02_Despiece_de_caseta_Puerta_2"},
-  {"id": "03", "title": "Puerta 2 · andador entre estacionamientos", "target": [177.351, 0.365, 229.769], "offset": [-4.0, 10.0, 1.8], "focus": "Zona50_03_Solado_peatonal_entre_panos"},
+  {"id": "03", "title": "Puerta 2 · andador entre estacionamientos", "target": [177.351, 0.365, 240], "offset": [-4.0, 10.0, 1.8], "focus": "Zona50_03_Solado_peatonal_entre_panos"},
   {"id": "04", "title": "Puerta 4 · frente y apoyo", "target": [66, 1.7, 480], "offset": [-8, 1.7, -4.8], "focus": "Zona50_04_Cara_exterior_P1"},
   {"id": "05", "title": "Puerta 5 · torre de tres ranuras", "target": [66, 3.05, 580.5], "offset": [-8.2, 1.1, 2.7], "focus": "Zona50_05_Cara_exterior_P2"},
   {"id": "06", "title": "CICTE · ventanales de obra", "target": [207.2, 2.27, 341.8], "offset": [1.8, 1.6, -12], "focus": "Zona50_06_Huecos_de_la_fachada_CICTE"},

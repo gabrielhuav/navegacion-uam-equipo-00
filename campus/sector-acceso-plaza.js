@@ -172,9 +172,11 @@ function cercaDelEje(x,z,puntos,margen) {
 // Dejar las raíces fuera de los pasos y las franjas de seto, también con
 // árboles de la vista en vivo. Las copas altas sí pueden dar sombra.
 export function reservarAndadoresCDE(x,z) {
+  // Enlaces con el vestíbulo de D y la fachada de E en n35 y n36.
+  if (x>=396&&x<=564&&Math.abs(z-321)<4.6) return true;
+  if (x>=555&&x<=684&&Math.abs(z-365)<4.6) return true;
   if (x<278||x>569||z<232||z>434) return false;
   if (x>550&&x<568&&z<416) return true;
-  if (x>=537&&x<=545&&z<=367) return true;
   if (tabiqueCD.some(([a,b,c,d])=>x>=a-1&&x<=c+1&&z>b-1&&z<d+1)) return true;
   return x>342&&x<441&&z>319&&cercaDelEje(x,z,senderoCD,7.7);
 }
@@ -205,13 +207,13 @@ export function construirAndadoresCDE({THREE,world,box,slab,material,farolGlobo,
   }
   const puntos=senderoCD.map(([x,z])=>[X(x),Z(z)]);
   andador('Sendero_jardin_C_D',puntos,2.35,'#bdb4a4');
-  // La senda de n28 a n36 sigue al costado. La nueva cruza E por debajo
-  // de los pisos altos y desemboca en el claro existente del jardín de E.
+  // Un solo andador desde el claro de los cajones hasta Plaza Roja. La
+  // loseta usa la misma fase UV en metros que la plaza, incluso bajo E.
   const paso=[[X(llegadaE.eje),Z(233)],[X(llegadaE.eje),Z(246)],[-149.04,Z(270)],[-149.04,Z(302)],
     [ejePasoE,Z(355)],[ejePasoE,Z(416)]];
   andador('Andador_Plaza_Roja_bajo_E_al_estacionamiento',paso,llegadaE.ancho,'#c8c5b5');
-  slab(grupo,[538,239,544,368],'#c1baa8',.219,.25,'Andador_lateral_n28_n36');
-  slab(grupo,[544,362,556.5,368],'#c1baa8',.219,.25,'Encuentro_n36_con_andador_E');
+  const huellaE=contornoDeAndador(paso,llegadaE.ancho).map(([x,z])=>({x,z}));
+  piso(THREE,grupo,'Tabique_rojo_bajo_E',[huellaE],.362,ladrillo.material);
 
   // El video muestra setos recortados discontinuos y faroles rojos con
   // globo opalino. Sus distancias y cantidades son aproximadas.
@@ -387,7 +389,10 @@ export function construirPorticoV1({THREE,world,gate,box,slab,material,X,Z,S}) {
   grupo.add(torre);
   box(grupo,'Jamba_norte_San_Pablo',x,2.26,z+margen+.42,1.50,4.06,.84,hormigon);
   box(grupo,'Dintel_concreto_San_Pablo',x,4.96,z,2.15,1.17,2*margen+1.14,hormigon);
-  grupo.userData.encuentrosReja = [[x, z-margen-1.0], [x, z+margen+.42]];
+  // El andador a D y E cruza la reja por su propio claro junto a la jamba.
+  const finPeatonal=Z(gate.y+24.2);
+  box(grupo,'Poste_paso_peatonal_San_Pablo',x,1.48,finPeatonal,.18,2.42,.18,cementoOscuro);
+  grupo.userData.encuentrosReja = [[x, z-margen-1.0], [x, finPeatonal]];
   const mitadPx = (margen-.09)/S();
   const bordePredio = 60;
   slab(grupo,[bordePredio,gate.y-mitadPx,gate.x+2,gate.y+mitadPx],'#b8b4a7',.128,.10,'Atrio_de_acceso_San_Pablo');

@@ -1,5 +1,5 @@
 const trazos = [
-  { puerta: 'V1', nodos: ['n125', 'n126', 'n127', 'n128', 'n129', 'n24'], ancho: 2.1 },
+  { puerta: 'V1', nodos: ['n125', 'n126', 'n127', 'n128', 'n129', 'n24'], ancho: 2.7 },
   { puerta: 'P1', nodos: ['n1', 'n2', 'n3'], ancho: 2.7 },
   { puerta: 'P2', nodos: ['n7', 'n8', 'n9'], ancho: 3.15 },
   { puerta: 'P3', nodos: ['n93', 'n22'], ancho: 3.25 },
@@ -39,16 +39,15 @@ function cortarEnLimite(contorno, eje, valor, lado) {
   });
 }
 
-function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
-  const nodos = ['n3', 'n4', 'n5'];
-  const nodosLlegada = ['n5', 'n27'];
-  if (![...nodos, ...nodosLlegada].every(id => porId.has(id))) return;
+function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
+  const nodos = ['n3', 'n4'];
+  if (!nodos.every(id => porId.has(id))) return;
   const punto = id => {
     const {x, z} = porId.get(id);
     return [x, z];
   };
-  // La cubierta sigue el eje recto del andador. Deja libres sus dos encuentros.
-  const [inicio, fin] = ['n3', 'n5'].map(punto);
+  // La lámina solo sigue el eje de la salida a San Pablo, antes del giro hacia B.
+  const [inicio, fin] = nodos.map(punto);
   const longitud = Math.hypot(fin[0] - inicio[0], fin[1] - inicio[1]);
   if (longitud <= .6) return;
   const ux = (fin[0] - inicio[0]) / longitud, uz = (fin[1] - inicio[1]) / longitud;
@@ -62,19 +61,17 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
   // Rectángulo azul de Gabriel, 30 dic 2026. En el aéreo de 3900 × 1600
   // la selección llega a u=289 (X=-332.2 m), a 26.42 m del primer alero.
   // El ancho y la pendiente siguen el andador y la azotea de B queda libre.
-  const largoTecho = longitud - 2 * retiro;
-  const largoTerracota = Math.min(largoTecho, 26.42);
+  const largoTerracota = Math.min(longitud - 2 * retiro, 26.42);
   const cubierta = new THREE.Group();
   cubierta.name = 'Andador_techado_Puerta_4_Edificio_B';
   cubierta.userData = {
     reference: referenciaCubiertaB, approximate: true, acceso: 'P1', edificio: 'B',
     nodos, anchoPaso, anchoCubierta, largoTerracota,
-    detalle: 'Láminas terracota en el tramo hacia Av. San Pablo y continuación gris hasta el giro a B. Perfil y medidas aproximados.'
+    detalle: 'Láminas terracota en la salida a Av. San Pablo. El giro queda a cielo abierto hasta la galería de B.'
   };
   grupo.add(cubierta);
 
-  // Cada sección transversal conecta los dos aleros. Los pliegues son
-  // parte del mismo paño y terminan a ras de la sección gris contigua.
+  // Cada sección transversal conecta los dos aleros del mismo paño.
   const contorno = contornoDeAndador(eje, anchoCubierta);
   const [x0, z0] = contorno[0], [x3, z3] = contorno[3];
   function seccion(avance, relieve = 0) {
@@ -104,12 +101,8 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
     secciones.push(seccion((i + .31) * paso), seccion((i + .42) * paso, .032),
       seccion((i + .58) * paso, .032), seccion((i + .69) * paso));
   }
-  const union = seccion(largoTerracota);
-  secciones.push(union);
+  secciones.push(seccion(largoTerracota));
   paño('B_laminas_terracota_salida_San_Pablo', '#9b5245', secciones);
-  if (largoTerracota < largoTecho) {
-    paño('B_cubierta_ligera_del_andador_Puerta_4', '#b7c0bf', [union, seccion(largoTecho)]);
-  }
 
   const numPaños = cubierta.children.length;
   const geometriaBarra = new THREE.BoxGeometry(1, 1, 1);
@@ -125,7 +118,7 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
     return pieza;
   }
   const [x, z] = eje[0];
-  for (let avance = 2.8; avance < largoTecho - 2.8; avance += 5.4) {
+  for (let avance = 2.8; avance < largoTerracota - .1; avance += 5.4) {
     const cx = x + avance * ux, cz = z + avance * uz;
     const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
       .075, .12, anchoCubierta);
@@ -139,9 +132,27 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
     }
   }
 
-  const llegada = contornoDeAndador(nodosLlegada.map(punto), anchoPaso);
-  const piso = meshPoly(grupo, llegada.map(aCroquis), suelo, '#c1bcad', 'Andador_enrasado_de_llegada_al_B');
-  piso.userData = { approximate: true, nodos: nodosLlegada, ancho: anchoPaso, referencia: referenciaCubiertaB };
+  // Conservar el ensanche de la salida y el encuentro con el andador de A.
+  // Tras n4 el pavimento gira para entrar por el extremo poniente de la PB.
+  const b = data.buildings.find(edificio => edificio.id === 'B');
+  if (!b) return;
+  const [cx, cz] = porId.has('n134') ? aCroquis(punto('n134')) : [172, 474];
+  const escala = data.metersPerPixel;
+  const oeste = b.rects[0][0] + (b.offsetX || 0) / escala;
+  const norte = b.rects[0][1] + (b.offsetZ || 0) / escala;
+  const llegada = [[78,451], [164,451], [164,447], [181,447],
+    [cx+9,cz-4], [oeste,norte], [oeste,norte+8], [cx-8,cz+4], [164,468], [78,468]];
+  const forma = new THREE.Shape(llegada.map(([x,z]) => new THREE.Vector2((x-895)*escala, (390-z)*escala)));
+  const espesor = .25;
+  const piso = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {depth: espesor, bevelEnabled: false}),
+    new THREE.MeshStandardMaterial({color: '#d5cbb1', roughness: .88}));
+  piso.name = 'Andador_enrasado_de_llegada_al_B';
+  piso.rotation.x = -Math.PI / 2;
+  piso.position.y = suelo - espesor;
+  piso.receiveShadow = true;
+  piso.userData = { approximate: true, nodos: [...nodos, 'n134'], ancho: anchoPaso,
+    referencia: referenciaCubiertaB, disposeMaterial: true };
+  grupo.add(piso);
 }
 
 export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos, acabadoVehicular }) {
@@ -225,7 +236,7 @@ export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, v
     }
   }
 
-  construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis});
+  construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis});
 
   // Puerta 7 está documentada para circulación vehicular. Su entrada enlaza
   // la abertura del cierre con el carril interior junto a R.

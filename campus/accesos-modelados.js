@@ -2,7 +2,12 @@
 // No desplaza nodos, no añade destinos y no certifica accesibilidad.
 const ENTRADAS = [
   { edificio: 'Edificio_B', nombre: 'Antepecho_balcon_nivel_0', aristas: [['n27', 'n5']] },
-  { edificio: 'Edificio_C', nombre: 'Antepecho_balcon_nivel_0', aristas: [['n51', 'n52']] },
+  // El cruce bajo E divide la antigua arista n51–n52. Abrir el mismo
+  // umbral en las dos fachadas y en el seto, también con rutas anteriores.
+  ...['Antepecho_balcon_nivel_0','Seto_perimetral_C','Ventana_lateral_nivel_0'].map(nombre=>({
+    edificio:'Edificio_C', nombre, aristas:[['n51','n135'],['n51','n52']],
+  })),
+  { edificio:'Edificio_E', nombre:'Ventana_lateral_nivel_0', aristas:[['n51','n135'],['n51','n52']] },
   { edificio: 'Edificio_D', nombre: 'Antepecho_balcon_nivel_0', aristas: [['n33', 'n34']] },
   { edificio: 'Edificio_E', nombre: 'Antepecho_balcon_nivel_0', aristas: [['n52', 'n71'], ['n53', 'n73']] },
   { edificio: 'Edificio_F', nombre: 'Antepecho_balcon_nivel_0', aristas: [['n87', 'n12']] },

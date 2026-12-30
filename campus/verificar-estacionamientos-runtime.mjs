@@ -156,6 +156,27 @@ for(const transformed of [false,true]){
   node.traverse(mesh=>{if(mesh.name==='Tope_cajon')stallsByLot[id]++;});
  }
  assert.equal(stallsByLot.parking_5,0,'La garganta entre paños no es una batería.');
+ const loteA=editables.get('parking_0').node, piezasA=[];
+ loteA.traverse(o=>{if(o.isMesh)piezasA.push(o);});
+ const enA=nombre=>piezasA.filter(m=>m.name===nombre);
+ assert.equal(loteA.userData.turnosDeAutos,transformed?38:43);
+ if(!transformed){
+  const topes=enA('Tope_cajon'),oblicuos=topes.filter(m=>Math.abs(Math.sin(m.rotation.y)*Math.cos(m.rotation.y))>.25);
+  assert.equal(oblicuos.length,54);
+  assert.equal(topes.length-oblicuos.length,60);
+  assert.equal(topes.filter(m=>m.userData.ocupacionRelativa===.55).length,40);
+  assert.equal(topes.filter(m=>m.userData.ocupacionRelativa===.70).length,20);
+  assert.equal(enA('Cajón').length,126);
+  assert.equal(enA('Luminaria_estacionamiento').length,1);
+  const isletas=enA('Camellon_estacionamiento'),troncos=enA('Árbol_tronco');
+  assert.equal(isletas.length,4);
+  assert.equal(troncos.length,16);
+  for(const i of isletas){
+   const base=projectedHull(i);
+   assert.equal(troncos.filter(m=>!clearance.subtractObstacles(projectedHull(m),[base],.001).length).length,4);
+   assert(![...topes,...enA('Cajón')].some(m=>intersectionArea(base,projectedHull(m))>.001));
+  }
+ }
  const loteD=editables.get('parking_1').node, piezasD=new Map();
  loteD.traverse(m=>{
   if(!m.isMesh)return;
@@ -168,11 +189,17 @@ for(const transformed of [false,true]){
  const bardaD=loteD.getObjectByName('Cordon_barda_D');
  const externos=piezas('Tope_cajon').filter(m=>m.parent===bardaD);
  assert.equal(externos.length,34,'Falta el cordón frente a la barda de D.');
+ assert(externos.every(m=>m.userData.ladoAuto===1));
+ assert(!bardaD.children.some(m=>['Cajón','Linea_cabecera_bateria'].includes(m.name)),'La barda de alumnos queda sin rayas.');
  assert(Math.abs(bardaD.rotation.y+Math.atan2(47,494))<1e-6,'El cordón debe seguir la pendiente del lindero.');
  assert(externos.every((m,i)=>m.scale.z>m.scale.x&&m.position.z===0&&
   (!i||Math.abs(m.position.x-externos[i-1].position.x-6.1)<1e-6)),'Mantener el eje y la separación de los autos de barda.');
  const cordon=piezas('Tope_cajon').filter(m=>!inclinados.includes(m)&&m.parent!==bardaD);
- assert.equal(cordon.length,34,'La llegada desde E sustituye un solo cajón de la fila de D.');
+ assert.equal(cordon.length,23,'El paso de E y los once módulos de administrativos deben quedar libres.');
+ const naranja=clearance.rectanglePolygon(X(662),Z(228),156*S(),14*S());
+ for(const nombre of ['Tope_cajon','Cajón','Linea_cabecera_bateria']){
+  assert(!piezas(nombre).some(m=>intersectionArea(projectedHull(m),naranja)>.001),nombre+' invade la franja de administrativos.');
+ }
  const pasoE=piezas('Paso_peatonal_E');
  assert.equal(pasoE.length,1);
  const paso=pasoE[0],centroPaso=paso.getWorldPosition(new THREE.Vector3()),huellaPaso=projectedHull(paso);
@@ -180,13 +207,23 @@ for(const transformed of [false,true]){
   Math.abs(centroPaso.z+paso.scale.z/2-Z(233))<.001&&paso.scale.x>=3,
   'El paso libre de tres metros debe llegar hasta la acera de E.');
  assert(!clearance.subtractObstacles(huellaPaso,masks.paved,.002).length);
- // Volver a ocupar sólo la plaza retirada en una copia. La misma semilla
+ // Volver a ocupar las plazas retiradas en una copia. La misma semilla
  // debe conservar orientación, posición y dimensiones del resto de autos.
  const anterior=world.clone(),losa=anterior.getObjectByName('Paso_peatonal_E');
  const vecino=cordon.find(m=>m.position.x>paso.position.x);
  losa.name='Tope_cajon';losa.userData={};losa.position.copy(vecino.position);losa.position.x-=6.1;
  losa.scale.copy(vecino.scale);
  box(losa.parent,'Cajón',losa.position.x+2.37,.325,losa.position.z+1.275,5.9,.032,.2);
+ const fila=losa.parent.children,ultimo=fila.find(m=>m.userData.reservaDeCajon===11);
+ assert(ultimo&&ultimo.name==='Tope_cajon');
+ delete ultimo.userData.reservaDeCajon;
+ const inicio=fila.indexOf(ultimo);
+ for(let i=1;i<=11;i++){
+  const x=ultimo.position.x+i*6.1;
+  box(losa.parent,'Cajón',x+2.37,.325,ultimo.position.z+1.275,5.9,.032,.2);
+  box(losa.parent,'Tope_cajon',x,.356,ultimo.position.z,.23,.1,1.4);
+  fila.splice(inicio+i,0,fila.pop());
+ }
  const vida=crearVida({scene:new THREE.Scene()});
  function autosEn(mundo){
   vida.estacionar(mundo,1);
@@ -194,9 +231,18 @@ for(const transformed of [false,true]){
   return Array.from({length:autos.count},(_,i)=>{autos.getMatrixAt(i,m);return m.toArray();});
  }
  const actuales=autosEn(world),previos=autosEn(anterior);
- assert.equal(previos.length,actuales.length+1);
- assert.deepEqual(actuales,previos.filter(m=>Math.abs(m[12]-centroPaso.x)>2||Math.abs(m[14]-centroPaso.z)>1),
-  'La salida de E no debe redistribuir los demás vehículos del campus.');
+ assert.equal(previos.length,actuales.length+12);
+ const retirado=m=>Math.abs(m[14]-centroPaso.z)<=1&&(Math.abs(m[12]-centroPaso.x)<=2||m[12]>=X(584)&&m[12]<=X(740));
+ assert.deepEqual(actuales,previos.filter(m=>!retirado(m)),'Los recortes de D no deben redistribuir los demás autos.');
+ // Un paño con más o menos topes que antes debe dejar a los demás en
+ // la misma posición de la secuencia. Simular sus turnos previos sin coches.
+ const referencia=world.clone(),lotePrevio=referencia.getObjectByName(loteA.name);
+ lotePrevio.clear();
+ delete lotePrevio.userData.turnosDeAutos;
+ for(let i=0;i<(transformed?38:43);i++)box(lotePrevio,'Tope_cajon',-100,0,i,.23,.1,1.4);
+ const fueraDeA=m=>m[12]>X(300);
+ assert.deepEqual(actuales.filter(fueraDeA),autosEn(referencia).filter(fueraDeA),
+  'La nueva distribución de A no debe cambiar los autos de D, H, HP ni W.');
  assert(cordon.every((m,i)=>m.scale.z>m.scale.x&&m.rotation.y===0&&
   Math.abs(m.position.z-cordon[0].position.z)<1e-6&&
   (!i||Math.abs(m.position.x-cordon[i-1].position.x-(m.position.x>paso.position.x&&
@@ -220,12 +266,12 @@ for(const transformed of [false,true]){
  assert.equal(borde.length,4);
  const cabina=via.getObjectByName('Techo_caseta_Egresados'),puesto=loteD.getObjectByName('Techo_caseta_Isleta_D');
  const punto=puesto.getWorldPosition(new THREE.Vector3());
- assert(Math.abs(punto.x-X(434.6))<1.2&&Math.abs(punto.z-Z(177.6))<.01,'Falta la vigilancia de la isleta central.');
+ assert(Math.abs(punto.x-X(391.45))<.01&&Math.abs(punto.z-Z(175.1))<.01,'Falta la vigilancia de la isleta central.');
  assert(isletas.some(i=>!clearance.subtractObstacles(projectedHull(puesto),[projectedHull(i)],.001).length),
   'El alero de vigilancia debe quedar sobre su isleta.');
- const limite=borde.filter(n=>Math.abs(n.position.x-X(635.18))<.1);
+ const limite=borde.filter(n=>Math.abs(n.position.x-X(594.55))<.1);
  assert.equal(limite.length,2,'La guarnición debe prolongar la isleta de D por ambos extremos.');
- assert(Math.abs(cabina.position.x-X(635.18))<.1&&Math.abs(cabina.position.z-Z(206.6)-1.4)<.01);
+ assert(Math.abs(cabina.position.x-X(594.55))<.1&&Math.abs(cabina.position.z-Z(206.6)-1.4)<.01);
  assert(plumas.every(n=>Math.abs(n.position.x-cabina.position.x)<.001),'Las plumas se trasladan con la caseta.');
  for(const m of [puesto,cabina,...plumas,...borde]){
   const huella=projectedHull(m);

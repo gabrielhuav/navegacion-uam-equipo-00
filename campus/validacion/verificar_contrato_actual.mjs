@@ -225,29 +225,37 @@ for (const {gltf} of [marked, plain]) {
   const fin = {x:((entrada.x0+entrada.x1)/2-895)*data.metersPerPixel,z:(entrada.z1-390)*data.metersPerPixel};
   assert.ok(pointInside(fin,acceso6.extras.huellaXZ.map(enModelo)),'El andador debe enlazar con Puerta 6');
   const andadorB = gltf.nodes.find(nodo => nodo.name === 'Andador_techado_Puerta_4_Edificio_B');
-  assert.deepEqual(andadorB?.extras.nodos, ['n3', 'n4', 'n5']);
+  assert.deepEqual(andadorB?.extras.nodos, ['n3', 'n4']);
   const piezasB = andadorB.children.map(indice => gltf.nodes[indice]);
   const primitiva = nodo => gltf.meshes[nodo.mesh].primitives[0];
   const posiciones = nodo => gltf.accessors[primitiva(nodo).attributes.POSITION];
   const lamina = posiciones(piezasB.find(n => n.name === 'B_laminas_terracota_salida_San_Pablo'));
-  const {min,max,count} = posiciones(piezasB.find(n => n.name === 'B_cubierta_ligera_del_andador_Puerta_4'));
-  assert.ok(!gltf.nodes.some(n=>n.name==='Remate_terracota_cubierta_B'));
-  assert.equal(count,6,'Conservar el paño recto después de la lámina');
-  assert.ok(lamina.count>6 && lamina.max[1]>max[1] && coincide(lamina.max[0],min[0]));
-  assert.ok(coincide(lamina.min[2],min[2]) && coincide(lamina.max[2],max[2]));
+  assert.ok(!gltf.nodes.some(n=>['Remate_terracota_cubierta_B','B_cubierta_ligera_del_andador_Puerta_4'].includes(n.name)));
+  assert.equal(piezasB.filter(n=>n.name==='B_poste_lateral_del_andador').length,10);
+  assert.equal(piezasB.filter(n=>n.name==='B_perfil_transversal_de_cubierta').length,5);
+  assert.ok(lamina.count>6);
   assert.ok(Math.abs(lamina.min[0] - routeNodes.get('n3').x - .30) < .001);
   assert.ok(Math.abs(lamina.max[0]+332.2)<.05,'La lámina termina en el tramo de salida a San Pablo');
-  assert.ok(Math.abs(max[0] - routeNodes.get('n5').x + .30) < .001);
-  assert.ok(max[2] < routeNodes.get('n27').z - 3, 'La cubierta deja libre la llegada a la fachada de B');
+  assert.ok(lamina.max[2] < routeNodes.get('n27').z - 3, 'La cubierta deja libre la llegada a la fachada de B');
   const llegadaB = gltf.nodes.find(nodo => nodo.name === 'Andador_enrasado_de_llegada_al_B');
-  assert.deepEqual(llegadaB?.extras.nodos, ['n5', 'n27']);
+  assert.deepEqual(llegadaB?.extras.nodos, ['n3', 'n4', 'n134']);
 
   const porNombre = nombre => gltf.nodes.find(n => n.name === nombre);
+  assert.deepEqual(porNombre('B_galeria_de_planta_baja')?.extras.nodos,['n134','n5','n6','n27']);
+  assert.ok(!porNombre('Andador_lateral_n28_n36')&&!porNombre('Encuentro_n36_con_andador_E'));
+  assert.equal(primitiva(porNombre('Tabique_rojo_bajo_E')).material,primitiva(porNombre('Panos_loseta_artesanal_Plaza_Roja')).material);
+  for (const camino of [['n4','n134','n5','n6'],['n28','n35','n36','n135','n72']]){
+    for(let i=1;i<camino.length;i++)assert.ok(links.get(camino[i-1]).includes(camino[i]));
+  }
+  assert.equal(gltf.nodes.filter(n=>n.name==='Cruce_peatonal_frente_A').length,14);
+  assert.equal(gltf.nodes.filter(n=>n.name==='Sentido_calzada_Puerta_2').length,2);
   const tabique=porNombre('Tabique_rojo_frente_D_y_costado_C');
   assert.equal(primitiva(tabique).material,primitiva(porNombre('Panos_loseta_artesanal_Plaza_Roja')).material);
   const cd=porNombre('Sendero_jardin_C_D').extras;
   assert.ok(cd.ancho>2 && cd.ejeXZ.length>=3 && gltf.nodes.filter(n=>n.name==='Farol_rojo_sendero_CD').length>=4);
   const s=data.metersPerPixel;
+  for (const id of ['n125','n126','n127','n128','n129','n24','n28','n29'])
+    assert.ok(Math.abs(routeNodes.get(id).z-(240-390)*s)<.001,'Banqueta recta de Puerta 2 hacia D y E');
   assert.ok(coincide(cd.ejeXZ[0][1],(rect('C')[1]-390)*s) && coincide(cd.ejeXZ.at(-1)[0],(rect('C')[0]-895)*s));
   assert.ok(coincide(posiciones(tabique).min[2],(rect('D')[3]-390)*s));
   const e=porNombre('Andador_Plaza_Roja_bajo_E_al_estacionamiento').extras;
@@ -283,7 +291,7 @@ for (const {gltf} of [marked, plain]) {
     assert.ok(obstacles(data).filter(o=>o.id==='E').every(o=>!segmentCuts({x:xe+dx,z:libre.min.z},
       {x:xe+dx,z:libre.max.z},o.poly)),'El paso de E también debe quedar libre en el cálculo de obstáculos');
   }
-  for(const [id,x,z] of [['Isleta_D',432,177.6],['Egresados',635.18,209.76]]) {
+  for(const [id,x,z] of [['Isleta_D',391.45,175.1],['Egresados',594.55,209.76]]) {
     const centro=cajas.get(porNombre('Techo_caseta_'+id)).getCenter(new Vector3());
     assert.ok(Math.hypot(centro.x-(x-895)*s,centro.z-(z-390)*s)<.10,'Ubicación de caseta '+id);
   }

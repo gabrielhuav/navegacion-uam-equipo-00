@@ -66,6 +66,31 @@ print("Distancia mínima al eje peatonal", round(ocupados.distance(unir(ejes)), 
 print("Tramos con más de 1 cm sobre firme", sum(e.intersection(firme).length > .01 for e in ejes))
 
 
+def comprobar_isletas_a():
+    piezas = por_lote["parking_0"]
+    isletas = [p for n, p in piezas if n == "Camellon_estacionamiento"]
+    fustes = [p for n, p in piezas if n == "Árbol_tronco"]
+    topes = [p for n, p in piezas if n == "Tope_cajon"]
+    marcas = [p for n, p in piezas if n == "Cajón"]
+    assert len(isletas) == 4 and len(fustes) == 16 and len(marcas) == 126
+    assert sum(n == "Luminaria_estacionamiento" for n, _ in piezas) == 1
+    for isleta in isletas:
+        assert sum(isleta.covers(f) for f in fustes) == 4
+        assert all(isleta.disjoint(p) for p in topes + marcas)
+    s = configuracion["metersPerPixel"]
+    asfalto = unir([p for n, p in piezas if n == "Asfalto"])
+    coches = [p for p in autos if asfalto.covers(p.centroid)]
+    def por_fila(lista):
+        return Counter("isletas" if p.centroid.y < (200-390)*s else
+                       "San Pablo" if p.centroid.x < (175-895)*s else "D" for p in lista)
+    assert por_fila(topes) == {"isletas": 54, "San Pablo": 40, "D": 20}
+    assert por_fila(coches) == {"isletas": 39, "San Pablo": 16, "D": 9}
+    print("A · topes y vehículos por fila", dict(por_fila(topes)), dict(por_fila(coches)))
+
+
+comprobar_isletas_a()
+
+
 def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
     """Comparar las dos filas en su marco local, con el eje X a lo largo de los cajones."""
     fila = sorted((p for n, p in piezas if n == "Tope_cajon"), key=lambda p: p.centroid.x)
@@ -85,7 +110,14 @@ def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
     # porque cada una también cierra un cajón vecino de la misma fila.
     libres = [p for n, p in piezas if n == "Paso_peatonal_E"]
     assert len(libres) == (1 if lado == "andador" else 0)
-    assert len(rayas) == len(fila) == len(extremos) - 1 - len(libres)
+    if lado == "barda":
+        # El cordón junto al jardín se ocupa sin pintura. Verificar cada
+        # posición respecto al tope y el paso hasta el siguiente auto.
+        assert not rayas and not extremos
+        extremos = [p.centroid.x - .68 for p in fila]
+        extremos.append(extremos[-1] + 6.10)
+    else:
+        assert len(rayas) == len(fila) == len(extremos) - 1 - len(libres)
     assert np.allclose(np.diff(extremos), 6.1, atol=.001)
     indices = list(range(len(extremos)-1))
     for paso in libres:
@@ -98,12 +130,13 @@ def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
         libre = np.searchsorted(extremos, x) - 1
         assert libre in indices and u < extremos[libre+1]
         indices.remove(libre)
-    for i, p, marca in zip(indices, fila, rayas):
+    for ordinal, (i, p) in enumerate(zip(indices, fila, strict=True)):
         x, z, u, v = p.bounds
         assert abs(u-x-.23) < .001 and abs(v-z-1.4) < .001
-        raya = marca.centroid
-        assert abs(raya.x - (extremos[i] + extremos[i+1]) / 2) < .001
-        assert abs(2 * (raya.y - eje) - sentido * 2.55) < .001
+        if rayas:
+            raya = rayas[ordinal].centroid
+            assert abs(raya.x - (extremos[i] + extremos[i+1]) / 2) < .001
+            assert abs(2 * (raya.y - eje) - sentido * 2.55) < .001
         assert extremos[i] < x < u < extremos[i+1]
     usados = set()
     for p in coches:
@@ -120,11 +153,13 @@ def comprobar_filas_d(piezas, isletas):
     lote = unir([p for n, p in piezas if n == "Asfalto"])
     coches = [p for p in autos if lote.covers(p.centroid)]
     andador = [(n, p) for n, p in piezas if p.centroid.y > limite]
-    comprobar_cordon_d("andador", andador, [p for p in coches if p.centroid.y > limite], 34, 1)
+    comprobar_cordon_d("andador", andador, [p for p in coches if p.centroid.y > limite], 23, 1)
+    escala = configuracion["metersPerPixel"]
+    naranja = box((584-895)*escala, (221-390)*escala, (740-895)*escala, (235-390)*escala)
+    assert naranja.disjoint(unir([ocupados, grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria")]))
 
     # Tramo del plano de edición entre x=246 y 740. El lado exterior de
     # la calzada sube de z=112 a 159. Deshacer sólo ese giro para medir.
-    escala = configuracion["metersPerPixel"]
     origen = ((246-895)*escala, (112-390)*escala)
     angulo = -np.arctan2(47, 494)
 
@@ -158,8 +193,8 @@ def comprobar_pasillos_d():
     cabina = grupo("Techo_caseta_Egresados")
     plumas = por_nombre["Pluma_vehicular_Egresados"]
     assert len(plumas) == 2 and any(p.covers(puesto) for p in isletas)
-    assert abs(puesto.centroid.x - (434.6-895)*escala) < 1.2 and abs(puesto.centroid.y - (177.6-390)*escala) < .001
-    assert abs(cabina.centroid.x - (635.18-895)*escala) < .001
+    assert abs(puesto.centroid.x - (391.45-895)*escala) < .01 and abs(puesto.centroid.y - (175.1-390)*escala) < .001
+    assert abs(cabina.centroid.x - (594.55-895)*escala) < .001
     assert abs(cabina.centroid.y - (206.6-390)*escala - 1.4) < .001
     assert all(abs(p.centroid.x-cabina.centroid.x) < .001 for p in plumas)
     control = unir([puesto, cabina, *plumas])

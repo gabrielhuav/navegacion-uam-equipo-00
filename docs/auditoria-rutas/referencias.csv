@@ -1,14 +1,14 @@
 unidad,referencia,nombre,zona,distancia_antes_m,distancia_despues_m,evidencia
-Azcapotzalco,AZC-001,"Puerta 2, pórtico",C1,2.66,2.66,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-001
-Azcapotzalco,AZC-002,"Puerta 2, caseta",C1,4.65,4.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-002
-Azcapotzalco,AZC-003,"Puerta 2, estacionamientos",C1,2.37,2.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-003
+Azcapotzalco,AZC-001,"Puerta 2, pórtico",C1,2.66,7.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-001
+Azcapotzalco,AZC-002,"Puerta 2, caseta",C1,4.65,5.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-002
+Azcapotzalco,AZC-003,"Puerta 2, estacionamientos",C1,2.37,4.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-003
 Azcapotzalco,AZC-004,Puerta 4,G1,0.89,0.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-004
 Azcapotzalco,AZC-005,Puerta 5,I1,2.88,2.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-005
 Azcapotzalco,AZC-006,"CICTE, planta baja",E1,15.6,15.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-006
 Azcapotzalco,AZC-007,"CICTE, azotea",E2,25.39,25.39,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-007
-Azcapotzalco,AZC-008,"B, galería",G3,5.98,5.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-008
+Azcapotzalco,AZC-008,"B, galería",G3,5.98,0.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-008
 Azcapotzalco,AZC-009,"Jardín B–D, sendero curvo",E3,12.76,12.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-009
-Azcapotzalco,AZC-010,"Jardín B–D, mesas",F2,14.62,14.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-010
+Azcapotzalco,AZC-010,"Jardín B–D, mesas",F2,14.62,21.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-010
 Azcapotzalco,AZC-011,"D, llegada",D3,13.29,13.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-011
 Azcapotzalco,AZC-012,"C, corredor cultural",F3,0.66,0.66,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-012
 Azcapotzalco,AZC-013,"E, galería",F4,0.8,0.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-013
@@ -49,7 +49,7 @@ Azcapotzalco,AZC-047,Multicanchas,G10,1.55,1.55,https://gabrielhuav.github.io/na
 Azcapotzalco,AZC-048,Campo natural,H9,11.96,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-048
 Azcapotzalco,AZC-049,Ferrocarriles y Puerta 7,C10,54.11,54.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-049
 Azcapotzalco,AZC-050,Fútbol 7 y gradas,J10,73.11,73.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-050
-Azcapotzalco,AZC-051,Jardín de Habitaciones de Luz,H2,21.79,21.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-051
+Azcapotzalco,AZC-051,Jardín de Habitaciones de Luz,H2,21.79,20.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-051
 Azcapotzalco,AZC-052,Jardín de Dos Soluciones,H1,17.28,17.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-052
 Azcapotzalco,AZC-053,Jardín de Posgrados,C3,6.65,6.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-053
 Azcapotzalco,AZC-054,"Auditorio Incalli, platea",,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-054
@@ -94,7 +94,7 @@ Azcapotzalco,AZC-092,Andador entre campos deportivos,G10,3.32,3.32,https://gabri
 Azcapotzalco,AZC-093,Área de mesas del borde deportivo,H9,11.96,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-093
 Azcapotzalco,AZC-094,Barda de Eje 5 frente a T,J6,10.19,10.19,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-094
 Azcapotzalco,AZC-095,Vano vehicular de San Pablo V2,I1,8.42,8.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-095
-Azcapotzalco,AZC-096,Bicicletero cubierto de B,G3,5.98,5.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-096
+Azcapotzalco,AZC-096,Bicicletero cubierto de B,G3,5.98,0.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-096
 Azcapotzalco,AZC-097,Aparcamiento frente a las fachadas curvas,D7,15.51,15.51,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-097
 Azcapotzalco,AZC-098,Estacionamiento poniente del jardín H–HP,C5,6.65,6.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-098
 Azcapotzalco,AZC-099,Núcleo de escalera acristalado de F,H4,15.13,15.13,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-099

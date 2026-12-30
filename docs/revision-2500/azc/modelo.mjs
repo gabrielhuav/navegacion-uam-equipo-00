@@ -36,13 +36,19 @@ function analizar(archivo) {
     return new THREE.BufferAttribute(new Float32Array(b.buffer, b.byteOffset + p, 3 * a.count), 3);
   }
   const mundo = new THREE.Group(), piezas = [];
-  function visitar(indice, padre, lote = null, seleccionado = false, bardaD = false) {
+  function visitar(indice, padre, lote = null, seleccionado = false, bardaD = false, grupo = mundo) {
     const n = gltf.nodes[indice], nombre = n.name || '';
     const m = padre.clone();
     assert(!n.translation && !n.rotation && !n.scale);
     if (n.matrix) m.multiply(new THREE.Matrix4().fromArray(n.matrix));
     const match = nombre.match(/^Estacionamiento_editable_(parking_\d+)$/);
     if (match) lote = match[1];
+    if (Number.isInteger(n.extras?.turnosDeAutos)) {
+      const paño = new THREE.Group();
+      paño.userData.turnosDeAutos = n.extras.turnosDeAutos;
+      grupo.add(paño);
+      grupo = paño;
+    }
     bardaD ||= nombre === 'Cordon_barda_D';
     seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' || nombre === 'Jardin_barda_D' ||
       /^W_(volumen_bajo_escalonado|rampa_servicio_norte|muro_ala_portico|cuerpo_concreto_gris)$/.test(nombre) ||
@@ -71,11 +77,11 @@ function analizar(archivo) {
           o.userData = n.extras ?? {};
           o.matrixAutoUpdate = false;
           o.matrix.copy(m);
-          mundo.add(o);
+          grupo.add(o);
         }
       }
     }
-    for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado, bardaD);
+    for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado, bardaD, grupo);
   }
   for (const n of gltf.scenes[gltf.scene].nodes) visitar(n, new THREE.Matrix4());
   const vida = crearVida({scene: new THREE.Scene()});

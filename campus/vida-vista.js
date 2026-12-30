@@ -236,20 +236,35 @@ export function crearVida({scene, vestir = null}) {
     vaciar(autos); cuenta.autos = 0;
     if (!mundo) return [];
     mundo.updateMatrixWorld(true);
-    const topes = [], lineas = [], rayas = [];
+    const topes = [], lineas = [], rayas = [], nuevos = [], yaContados = new Set();
+    const esTope = o => o.isMesh && /^Tope_cajon(?:_\d+)?$/.test(o.name);
     const ex = new THREE.Vector3(), ez = new THREE.Vector3(), u = new THREE.Vector3(), t = new THREE.Vector3();
     mundo.traverse(o => {
+      // Un paño redistribuido conserva sus turnos en la secuencia original.
+      // Los lugares añadidos reciben sus coches después de los demás paños.
+      const turnos = o.userData?.turnosDeAutos;
+      if (Number.isInteger(turnos) && turnos >= 0) {
+        const fila = [];
+        o.traverse(m => {
+          if (esTope(m)) { fila.push(m); yaContados.add(m); }
+        });
+        for (let i = 0; i < turnos; i++) topes.push(fila[i] ?? null);
+        nuevos.push(...fila.slice(turnos));
+      }
       if (!o.isMesh) return;
-      // Una plaza sustituida por un paso peatonal conserva sólo su turno
-      // en la secuencia aleatoria, sin mover los vehículos posteriores.
-      if (o.userData?.reservaDeCajon) topes.push(null);
-      else if (/^Tope_cajon(?:_\d+)?$/.test(o.name)) topes.push(o);
+      if (esTope(o) && !yaContados.has(o)) topes.push(o);
       else if (/^Cajón(?:_\d+)?$/.test(o.name)) {
         leerCaja(o, t, ex, ez);
         lineas.push(t.clone());
         rayas.push(o);
       }
+      // Los huecos del paso de E y del extremo de la fila en cordón no
+      // necesitan topes ficticios para conservar la secuencia de autos.
+      const reserva = o.userData?.reservaDeCajon;
+      if (reserva === true) topes.push(null);
+      else if (Number.isInteger(reserva)) for (let i = 0; i < reserva; i++) topes.push(null);
     });
+    topes.push(...nuevos);
     // Unidades cuyos cajones sólo son rayas (sin tope): un auto entre cada par de rayas vecinas.
     if (!topes.length && rayas.length) return autosEn(entreRayas(rayas, ocupacion), {altura, admiteAuto});
     const celdas = new Map(), clave = (x, z) => Math.round(x / 5) + ',' + Math.round(z / 5);
@@ -265,8 +280,12 @@ export function crearVida({scene, vestir = null}) {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const l of celdas.get((cx + i) + ',' + (cz + j)) || []) {
         const d = (l.x - t.x) ** 2 + (l.z - t.z) ** 2; if (d < dist) { dist = d; cerca = l; }
       }
-      if (!cerca || a[0] > ocupacion) continue;
-      const lado = Math.sign((cerca.x - t.x) * u.x + (cerca.z - t.z) * u.z) || 1;
+      // Algunas filas de A tienen menor ocupación. El ensayo con todas
+      // las plazas ocupadas sigue incluyendo cada tope del modelo.
+      const factor = ocupacion < 1 ? (tope.userData?.ocupacionRelativa ?? 1) : 1;
+      const ladoFijo = tope.userData?.ladoAuto;
+      if ((!cerca && !ladoFijo) || a[0] > ocupacion * factor) continue;
+      const lado = ladoFijo || Math.sign((cerca.x - t.x) * u.x + (cerca.z - t.z) * u.z) || 1;
       lista.push({x: t.x + u.x * lado * 2.25, z: t.z + u.z * lado * 2.25, giro: Math.atan2(u.x * lado, u.z * lado), a});
     }
     const mBajo = new THREE.InstancedMesh(caja, matBajo, lista.length), mCarro = new THREE.InstancedMesh(caja, matCarro, lista.length), mCabina = new THREE.InstancedMesh(caja, matCabina, lista.length);

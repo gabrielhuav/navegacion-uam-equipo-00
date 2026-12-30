@@ -10,9 +10,11 @@ const materiales = {
 // Vistas aéreas de Google Maps y Esri registradas al croquis. El tramo curvo
 // termina antes de que el sendero desaparezca bajo las copas.
 const curvaVisible = [[432,365],[427,361],[419,356],[413,352],[408,347],[405,342],[405,335]];
+// Dos circuitos de maniobra entre la acera de Puerta 2 y el frente de A.
+// Dejar libre la senda longitudinal de B entre px 164 y 181.
 const pañosPuerta2 = [
-  [[86,233],[157,231],[165,237],[165,291],[91,295],[86,289]],
-  [[178,233],[269,233],[270,303],[263,309],[184,309],[178,303]],
+  [[80,243],[164,243],[164,330],[80,330]],
+  [[181,243],[224,243],[224,330],[181,330]],
 ];
 // Bordes exactos de los trece segmentos genéricos centrados entre 336 y 432.
 
@@ -147,9 +149,8 @@ function detallesPuerta2(ctx,gate) {
     ventanilla.rotation.y = a;
   }
   // San Pablo, julio de 2026. Las rayas llegan al vado delante del portón.
-  // Las cinco primeras se cruzan con el andador a .351.
   for (let i=0; i<10; i++) {
-    const altura = i < 5 ? .359 : .312;
+    const altura = .312;
     caja(g,'Franja_vado_Puerta_2',-.68,altura,-2.77+i*.54,2.10,.012,.28,i%2?blanco:amarillo);
   }
 }
@@ -168,7 +169,7 @@ function estacionamientoPuerta2(ctx,data) {
   };
   const limite = rect(area).map(transformar);
   const recortar = p => intersectConvex(intersectConvex(p.map(transformar),limite),predio);
-  const reserva = recortar(rect([78,226,272,314]));
+  const reserva = recortar(rect([78,232,224,330]));
   if (reserva.length<3) return;
   root.userData.reservasArbolado.push(reserva);
   root.userData.reservaTrazadoPuerta2 = reserva;
@@ -270,11 +271,13 @@ function senderoJardin(ctx,data) {
   detallarJardinBD(ctx,data,tramos);
   const b = data.buildings.find(b => b.id==='B');
   if (b) {
-    const [x0,z0,x1] = b.rects[0];
+    const [,z0,x1] = b.rects[0];
     const adaptar = polygon => polygon.map(p => ({x:p.x+(b.offsetX||0),z:p.z+(b.offsetZ||0)}));
-    const banda = adaptar(rect([x0+(x1-x0)*.23,z0-6.2,x1-9,z0-.25]));
+    // El paso longitudinal ya ocupa la PB de B. Dejar al exterior solo
+    // el encuentro con el jardín, entre los últimos pilares junto a C.
+    const banda = adaptar(rect([x1-12,z0-6.2,x1-2,z0]));
     const terraza = subtractObstacles(intersectConvex(banda,predio),huellas);
-    superficie(g,'Franja_pavimentada_jardin_B',terraza,.317,materiales.hormigonClaro);
+    superficie(g,'Franja_pavimentada_jardin_B',terraza,.307,materiales.hormigonClaro);
     root.userData.reservasArbolado.push(...terraza);
   }
 }

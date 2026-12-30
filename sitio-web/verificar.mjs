@@ -215,11 +215,17 @@ try {
         await verificarRecorrido(path.join(salida, 'paquete-ios', 'visor3d'), paquete, 'modelo_sin_marca.glb');
       }
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
-      // La galería de J, la nave de L y el ala de T delimitan el nuevo andador.
-      for (const [destino, longitud, minutos] of [['T','945.44',14], ['J','837.28',12], ['L','918.78',13]]) {
+      // El cruce bajo E evita rodear la plaza. Al ir a B se entra en la galería.
+      for (const [destino, longitud, minutos] of [['T','621.02',9], ['J','549.86',8], ['L','594.36',9],
+        ['PLAZA_ROJA','361.55',6], ['B','230.51',4]]) {
         const a = nodo('ACCESO_PUERTA_2'), b = nodo(destino);
         for (const ruta of [rutaMasCorta(red, a, b), rutaMasCorta(red, b, a)]) {
           assert.deepEqual([ruta.metros.toFixed(2), ruta.minutos], [longitud, minutos], destino);
+          const ids = ruta.nodos.map(n=>n.id);
+          if (ids[0] !== a) ids.reverse();
+          assert.deepEqual(ids.slice(0,5), ['n125','n126','n127','n128','n129']);
+          if (destino==='B') assert.deepEqual(ids.slice(5), ['n25','n4','n134','n5','n27']);
+          else assert.deepEqual(ids.slice(5,10), ['n24','n28','n35','n36','n135']);
         }
       }
       assert.ok(rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('I')).escaleras);
