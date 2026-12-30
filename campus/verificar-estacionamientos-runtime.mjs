@@ -14,6 +14,9 @@ const net=JSON.parse(fs.readFileSync(new URL('./rutas.json',import.meta.url),'ut
 const accessSource=fs.readFileSync(new URL('./detalles-maps-accesos.js',import.meta.url),'utf8')
  .replace(/from '(route-data|site-clearance)'/g,(_,name)=>'from '+JSON.stringify(new URL('./'+name+'.js',import.meta.url).href));
 const {crearDetallesMapsAccesos}=await import('data:text/javascript;base64,'+Buffer.from(accessSource).toString('base64'));
+const vidaSource=fs.readFileSync(new URL('./vida-vista.js',import.meta.url),'utf8')
+ .replace("from 'three'","from '"+new URL('./vendor/three.module.js',import.meta.url).href+"'");
+const {crearVida}=await import('data:text/javascript;base64,'+Buffer.from(vidaSource).toString('base64'));
 const register=source.slice(source.indexOf('function registerEditable('),source.indexOf('// Las reservas son visuales'));
 const parking=source.slice(source.indexOf('let parkingObstaclesCache=null;'),source.indexOf('function editSnapshot()'));
 const factory=new Function('THREE','rectanglePolygon','segmentPolygon','convexHull','polygonArea','polygonsOverlap','subtractObstacles','intersectConvex','data','world','editables','buildingGroups','routeEditor','BASE_ROUTES','S','X','Z','box','material','cylinder','parcelasVerdesHHP','trazadosHHP','andadorHHP','jardinesAcademicos','andadorAcademico','camionesA','motosA','bateriasFrenteW',register+parking+'\nreturn {parkingArea,vialidadEstacionamientos,parkingObstacles,registerEditable,frenteW};');
@@ -169,10 +172,35 @@ for(const transformed of [false,true]){
  assert(externos.every((m,i)=>m.scale.z>m.scale.x&&m.position.z===0&&
   (!i||Math.abs(m.position.x-externos[i-1].position.x-6.1)<1e-6)),'Mantener el eje y la separación de los autos de barda.');
  const cordon=piezas('Tope_cajon').filter(m=>!inclinados.includes(m)&&m.parent!==bardaD);
- assert.equal(cordon.length,35,'D debe tener una sola fila longitudinal junto a la fachada.');
+ assert.equal(cordon.length,34,'La llegada desde E sustituye un solo cajón de la fila de D.');
+ const pasoE=piezas('Paso_peatonal_E');
+ assert.equal(pasoE.length,1);
+ const paso=pasoE[0],centroPaso=paso.getWorldPosition(new THREE.Vector3()),huellaPaso=projectedHull(paso);
+ assert(paso.userData.reservaDeCajon&&Math.abs(centroPaso.x-X(559.5))<.001&&
+  Math.abs(centroPaso.z+paso.scale.z/2-Z(233))<.001&&paso.scale.x>=3,
+  'El paso libre de tres metros debe llegar hasta la acera de E.');
+ assert(!clearance.subtractObstacles(huellaPaso,masks.paved,.002).length);
+ // Volver a ocupar sólo la plaza retirada en una copia. La misma semilla
+ // debe conservar orientación, posición y dimensiones del resto de autos.
+ const anterior=world.clone(),losa=anterior.getObjectByName('Paso_peatonal_E');
+ const vecino=cordon.find(m=>m.position.x>paso.position.x);
+ losa.name='Tope_cajon';losa.userData={};losa.position.copy(vecino.position);losa.position.x-=6.1;
+ losa.scale.copy(vecino.scale);
+ box(losa.parent,'Cajón',losa.position.x+2.37,.325,losa.position.z+1.275,5.9,.032,.2);
+ const vida=crearVida({scene:new THREE.Scene()});
+ function autosEn(mundo){
+  vida.estacionar(mundo,1);
+  const autos=vida.autos.getObjectByName('Autos_carroceria'),m=new THREE.Matrix4();
+  return Array.from({length:autos.count},(_,i)=>{autos.getMatrixAt(i,m);return m.toArray();});
+ }
+ const actuales=autosEn(world),previos=autosEn(anterior);
+ assert.equal(previos.length,actuales.length+1);
+ assert.deepEqual(actuales,previos.filter(m=>Math.abs(m[12]-centroPaso.x)>2||Math.abs(m[14]-centroPaso.z)>1),
+  'La salida de E no debe redistribuir los demás vehículos del campus.');
  assert(cordon.every((m,i)=>m.scale.z>m.scale.x&&m.rotation.y===0&&
   Math.abs(m.position.z-cordon[0].position.z)<1e-6&&
-  (!i||Math.abs(m.position.x-cordon[i-1].position.x-6.1)<1e-6)),
+  (!i||Math.abs(m.position.x-cordon[i-1].position.x-(m.position.x>paso.position.x&&
+   cordon[i-1].position.x<paso.position.x?12.2:6.1))<1e-6)),
   'Los topes de la fila de D deben orientar los autos en paralelo al andador.');
  assert(isletas.length>=10&&flechas.length>=10&&inclinados.length>=120,'D debe conservar las baterías diagonales, isletas y pasillos transversales.');
  assert(isletas.every((m,i)=>!i||isletas[i-1].scale.z>m.scale.z),'La profundidad de las isletas debe seguir la calzada oblicua.');
@@ -182,6 +210,27 @@ for(const transformed of [false,true]){
  const giros=flechas.map((m,i)=>Math.sign(senales[i*2].position.z-m.position.z));
  assert(giros.every((s,i)=>s&&(!i||giros[i-1]===-s)),'Las flechas de las calles vecinas deben alternar.');
  const pintados=[...piezas('Cajón'),...piezas('Tope_cajon')].map(projectedHull);
+ const noOcupar=[...pintados,...['Guarnicion_estacionamiento','Linea_cabecera_bateria','Árbol_tronco',
+  'Poste_luz_estacionamiento'].flatMap(nombre=>piezas(nombre).map(projectedHull))];
+ assert(!noOcupar.some(p=>intersectionArea(huellaPaso,p)>.001),'La salida de E debe quedar abierta.');
+ const via=world.getObjectByName('Vialidad_y_accesos_estacionamiento');
+ const borde=via.children.filter(n=>n.name==='Guarnicion_amarilla_administrativos');
+ const plumas=via.children.filter(n=>n.name==='Pluma_vehicular_Egresados');
+ assert.equal(plumas.length,2);
+ assert.equal(borde.length,4);
+ const cabina=via.getObjectByName('Techo_caseta_Egresados'),puesto=loteD.getObjectByName('Techo_caseta_Isleta_D');
+ const punto=puesto.getWorldPosition(new THREE.Vector3());
+ assert(Math.abs(punto.x-X(434.6))<1.2&&Math.abs(punto.z-Z(177.6))<.01,'Falta la vigilancia de la isleta central.');
+ assert(isletas.some(i=>!clearance.subtractObstacles(projectedHull(puesto),[projectedHull(i)],.001).length),
+  'El alero de vigilancia debe quedar sobre su isleta.');
+ const limite=borde.filter(n=>Math.abs(n.position.x-X(635.18))<.1);
+ assert.equal(limite.length,2,'La guarnición debe prolongar la isleta de D por ambos extremos.');
+ assert(Math.abs(cabina.position.x-X(635.18))<.1&&Math.abs(cabina.position.z-Z(206.6)-1.4)<.01);
+ assert(plumas.every(n=>Math.abs(n.position.x-cabina.position.x)<.001),'Las plumas se trasladan con la caseta.');
+ for(const m of [puesto,cabina,...plumas,...borde]){
+  const huella=projectedHull(m);
+  assert(!noOcupar.some(p=>intersectionArea(huella,p)>.001),m.name+' invade una plaza, un árbol o una luminaria.');
+ }
  const jardin=world.getObjectByName('Jardin_barda_D');
  const [inicioBarda,finBarda]=data.site;
  const anguloBarda=Math.atan2(finBarda[1]-inicioBarda[1],finBarda[0]-inicioBarda[0]);

@@ -91,6 +91,70 @@ export function crearDetallesMapsCorredorCultural(THREE,data,net=BASE_ROUTES) {
   return group;
 }
 
+// Llegada desde C del video de Gabriel (1:13–1:22). El ancho y el número
+// de peldaños son aproximados. El descanso termina dentro de D.
+export function detallarVestibuloD({THREE,part,w,h,d,box,centro}) {
+  const ancho=7.4, fondo=4.65, piso=.362, techo=3.03, cajaEscalera=3.95;
+  const x0=centro-ancho/2, x1=centro+ancho/2;
+  if (x0<=-w/2+.5 || x1>=w/2-.5 || d<=fondo || h<=cajaEscalera) return null;
+  const concreto='#d3d0bd';
+  // La cara opuesta y las dos alas conservan la huella. El hueco alto
+  // detrás del dintel deja altura libre al llegar al descanso.
+  box(part,'Cuerpo de concreto',0,h/2,-fondo/2,w,h,d-fondo,concreto);
+  for (const [a,b] of [[-w/2,x0],[x1,w/2]]) {
+    box(part,'D_lateral_del_vestibulo',(a+b)/2,h/2,(d-fondo)/2,b-a,h,fondo,concreto);
+  }
+  const g=new THREE.Group();
+  g.name='D_vestibulo_hacia_C';
+  g.userData={approximate:true,reference:'Video de la senda C–D, 1:13–1:22'};
+  g.position.set(centro,0,d/2);
+  part.add(g);
+  const gris='#abaea9', rojo='#ae302f', oscuro='#303938';
+  box(g,'D_cuerpo_sobre_escalera',0,(cajaEscalera+h)/2,-fondo/2,ancho,h-cajaEscalera,fondo,concreto);
+  box(g,'D_losa_de_acceso',0,techo+.135,-.38,ancho,.27,1.30,gris);
+  box(g,'D_muro_sobre_acceso',0,(techo+.27+cajaEscalera)/2,-.515,ancho,cajaEscalera-techo-.27,1.03,concreto);
+  box(g,'D_piso_del_vestibulo',0,piso/2,-fondo/2,ancho,piso,fondo,'#b9b2a4');
+  box(g,'D_fondo_del_descanso',0,(piso+cajaEscalera)/2,-fondo+.035,ancho,cajaEscalera-piso,.07,'#747874');
+
+  const eje=-1.24, n=8, huella=.31, alzada=.156, inicio=-.86, fin=inicio-n*huella;
+  for (let i=0;i<n;i++) {
+    const alto=(i+1)*alzada, frente=inicio-i*huella;
+    box(g,'D_escalon',eje,piso+alto/2,frente-huella/2,2.28,alto,huella,'#8c8981');
+    box(g,'D_canto_del_peldano',eje,piso+alto-.019,frente+.008,2.29,.038,.028,'#dddbcf');
+  }
+  box(g,'D_descanso',eje,piso+n*alzada/2,(fin-fondo)/2,2.28,n*alzada,fondo+fin,gris);
+  for (const x of [eje-1.05,eje+1.05]) {
+    for (const i of [0,3,7]) {
+      box(g,'D_apoyo_del_pasamanos',x,piso+(i+1)*alzada+.45,inicio-(i+.5)*huella,.05,.9,.05,oscuro);
+    }
+    const pasamanos=box(g,'D_pasamanos',x,piso+.9+(n+1)*alzada/2,(inicio+fin)/2,
+      .065,.065,n*Math.hypot(huella,alzada),oscuro);
+    pasamanos.rotation.x=Math.atan2(alzada,huella);
+  }
+
+  // Muro al lado derecho de la escalera con dos batientes y zócalo de tabique.
+  const puerta=1.88, frente=-1.15;
+  box(g,'D_muro_del_vano',puerta,(piso+cajaEscalera)/2,frente-.11,3.64,cajaEscalera-piso,.22,'#c7bfae');
+  for (const lado of [-1,1]) {
+    const x=puerta+lado*.465;
+    box(g,'D_batiente_rojo',x,piso+1.11,frente+.038,.92,2.22,.076,rojo);
+    box(g,'D_vidrio_del_batiente',x,piso+1.54,frente+.081,.70,1.05,.018,'#364546');
+    box(g,'D_tirador',puerta+lado*.108,piso+1.01,frente+.113,.032,.36,.068,'#d0c7ad');
+    box(g,'D_jamba_roja',puerta+lado*.978,piso+1.16,frente+.065,.096,2.32,.13,'#872324');
+    for (let fila=0;fila<7;fila++) {
+      const largo=.794;
+      const juntas=fila%2?[0,.20,.60,largo]:[0,.40,largo];
+      for (let j=1;j<juntas.length;j++) {
+        const a=juntas[j-1], b=juntas[j];
+        box(g,'D_tabique_del_zocalo',puerta+lado*(1.026+(a+b)/2),piso+.057+fila*.114,
+          frente+.022,b-a-.009,.105,.044,(fila+j)%3?'#9e543e':'#aa6147');
+      }
+    }
+  }
+  box(g,'D_marco_rojo',puerta,piso+2.27,frente+.065,1.86,.10,.13,'#872324');
+  return {x0,x1};
+}
+
 // Vanos existentes de E. Luz, instalaciones y plafón quedan al interior del
 // corredor abierto; el friso cae desde arriba y deja visible el vano.
 export function detallarGaleriaCulturalE({part,w,d,box,data}) {

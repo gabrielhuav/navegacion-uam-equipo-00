@@ -62,12 +62,13 @@ function analizar(archivo) {
         const p = pieza(nombre, lote, pos, m);
         if (bardaD) p.fila = 'barda_D';
         if (p.puntos.length) piezas.push(p);
-        if (nombre === 'Cajón' || nombre === 'Tope_cajon') {
+        if (nombre === 'Cajón' || nombre === 'Tope_cajon' || n.extras?.reservaDeCajon) {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', pos);
           g.setAttribute('normal', atributo(prim.attributes.NORMAL));
           const o = new THREE.Mesh(g);
           o.name = nombre;
+          o.userData = n.extras ?? {};
           o.matrixAutoUpdate = false;
           o.matrix.copy(m);
           mundo.add(o);

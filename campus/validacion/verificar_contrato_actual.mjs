@@ -13,7 +13,8 @@ const data=JSON.parse(await read('campus_editado.json'));
 const geo=JSON.parse(await read('georreferencia.json'));
 const net=JSON.parse(await read('rutas.json'));
 const {ORIGINAL}=await import(pathToFileURL(path.join(campus,'model-data.js')).href);
-const {routeIssues,modelToGeo,pointInside,segmentCuts}=await import(pathToFileURL(path.join(campus,'route-space.js')).href);
+const {routeIssues,modelToGeo,pointInside,segmentCuts,ejePasoE,obstacles}=await import(pathToFileURL(path.join(campus,'route-space.js')).href);
+const {Box3,Matrix4,Vector3}=await import(pathToFileURL(path.join(campus,'vendor/three.module.js')).href);
 const {BASE_ROUTES,ROUTE_GEO}=await import(pathToFileURL(path.join(campus,'route-data.js')).href);
 const {zonasAzc}=await import(pathToFileURL(path.join(campus,'zonas-azc.js')).href);
 const parseGlb=async name=>{
@@ -225,15 +226,67 @@ for (const {gltf} of [marked, plain]) {
   assert.ok(pointInside(fin,acceso6.extras.huellaXZ.map(enModelo)),'El andador debe enlazar con Puerta 6');
   const andadorB = gltf.nodes.find(nodo => nodo.name === 'Andador_techado_Puerta_4_Edificio_B');
   assert.deepEqual(andadorB?.extras.nodos, ['n3', 'n4', 'n5']);
-  const techo = andadorB.children.map(indice => gltf.nodes[indice])
-    .find(nodo => nodo.name === 'B_cubierta_ligera_del_andador_Puerta_4');
-  const {min, max, count} = gltf.accessors[gltf.meshes[techo.mesh].primitives[0].attributes.POSITION];
-  assert.equal(count, 6, 'El techo del andador debe formar un solo paño recto');
-  assert.ok(Math.abs(min[0] - routeNodes.get('n3').x - .30) < .001);
+  const piezasB = andadorB.children.map(indice => gltf.nodes[indice]);
+  const primitiva = nodo => gltf.meshes[nodo.mesh].primitives[0];
+  const posiciones = nodo => gltf.accessors[primitiva(nodo).attributes.POSITION];
+  const lamina = posiciones(piezasB.find(n => n.name === 'B_laminas_terracota_salida_San_Pablo'));
+  const {min,max,count} = posiciones(piezasB.find(n => n.name === 'B_cubierta_ligera_del_andador_Puerta_4'));
+  assert.ok(!gltf.nodes.some(n=>n.name==='Remate_terracota_cubierta_B'));
+  assert.equal(count,6,'Conservar el paño recto después de la lámina');
+  assert.ok(lamina.count>6 && lamina.max[1]>max[1] && coincide(lamina.max[0],min[0]));
+  assert.ok(coincide(lamina.min[2],min[2]) && coincide(lamina.max[2],max[2]));
+  assert.ok(Math.abs(lamina.min[0] - routeNodes.get('n3').x - .30) < .001);
+  assert.ok(Math.abs(lamina.max[0]+332.2)<.05,'La lámina termina en el tramo de salida a San Pablo');
   assert.ok(Math.abs(max[0] - routeNodes.get('n5').x + .30) < .001);
   assert.ok(max[2] < routeNodes.get('n27').z - 3, 'La cubierta deja libre la llegada a la fachada de B');
   const llegadaB = gltf.nodes.find(nodo => nodo.name === 'Andador_enrasado_de_llegada_al_B');
   assert.deepEqual(llegadaB?.extras.nodos, ['n5', 'n27']);
+
+  const porNombre = nombre => gltf.nodes.find(n => n.name === nombre);
+  const tabique=porNombre('Tabique_rojo_frente_D_y_costado_C');
+  assert.equal(primitiva(tabique).material,primitiva(porNombre('Panos_loseta_artesanal_Plaza_Roja')).material);
+  const cd=porNombre('Sendero_jardin_C_D').extras;
+  assert.ok(cd.ancho>2 && cd.ejeXZ.length>=3 && gltf.nodes.filter(n=>n.name==='Farol_rojo_sendero_CD').length>=4);
+  const s=data.metersPerPixel;
+  assert.ok(coincide(cd.ejeXZ[0][1],(rect('C')[1]-390)*s) && coincide(cd.ejeXZ.at(-1)[0],(rect('C')[0]-895)*s));
+  assert.ok(coincide(posiciones(tabique).min[2],(rect('D')[3]-390)*s));
+  const e=porNombre('Andador_Plaza_Roja_bajo_E_al_estacionamiento').extras;
+  const [xe,ze]=e.ejeXZ.at(-1);
+  assert.ok(coincide(xe,ejePasoE) && coincide(ze,(data.plazas.find(p=>p.name==='Plaza Roja').rect[1]-390)*s));
+  assert.ok(coincide(e.ancho,3) && porNombre('Paso_peatonal_E').extras.reservaDeCajon);
+  // Comprobar el paso libre real, incluidos aparatos de fachada y pilares.
+  // Las cajas de los hijos del volumen de E tienen su origen en el edificio.
+  const cajas=new Map();
+  function recoger(i,padre) {
+    const n=gltf.nodes[i], matriz=n.matrix?new Matrix4().fromArray(n.matrix).premultiply(padre):padre;
+    if(n.mesh!=null) {
+      const {min,max}=posiciones(n);
+      cajas.set(n,new Box3(new Vector3(...min),new Vector3(...max)).applyMatrix4(matriz));
+    }
+    for(const j of n.children||[]) recoger(j,matriz);
+  }
+  for(const i of gltf.scenes[0].nodes) recoger(i,new Matrix4());
+  const paso=cajas.get(porNombre('Paso_peatonal_E'));
+  assert.ok(coincide(paso.max.z,e.ejeXZ[0][1]) && coincide(paso.min.x+1.5,e.ejeXZ[0][0]));
+  const accesoD=cajas.get(porNombre('D_piso_del_vestibulo'));
+  assert.ok(coincide(accesoD.max.z,posiciones(tabique).min[2]) && coincide(accesoD.max.y,posiciones(tabique).max[1]));
+  assert.ok(coincide(accesoD.getCenter(new Vector3()).x,cd.ejeXZ[0][0]));
+  assert.ok(porNombre('D_escalon') && porNombre('D_pasamanos') && porNombre('D_batiente_rojo'));
+  const libre=new Box3(new Vector3(xe-1.49,.38,(rect('E')[1]-390)*s-.25),
+    new Vector3(xe+1.49,2.65,(rect('E')[3]-390)*s+.25));
+  function comprobarVano(n) {
+    if (cajas.has(n)) assert.ok(!libre.intersectsBox(cajas.get(n)),'Paso de E bloqueado por '+n.name);
+    for(const i of n.children||[]) comprobarVano(gltf.nodes[i]);
+  }
+  comprobarVano(porNombre('Edificio_E'));
+  for(const dx of [-1.49,0,1.49]) {
+    assert.ok(obstacles(data).filter(o=>o.id==='E').every(o=>!segmentCuts({x:xe+dx,z:libre.min.z},
+      {x:xe+dx,z:libre.max.z},o.poly)),'El paso de E también debe quedar libre en el cálculo de obstáculos');
+  }
+  for(const [id,x,z] of [['Isleta_D',432,177.6],['Egresados',635.18,209.76]]) {
+    const centro=cajas.get(porNombre('Techo_caseta_'+id)).getCenter(new Vector3());
+    assert.ok(Math.hypot(centro.x-(x-895)*s,centro.z-(z-390)*s)<.10,'Ubicación de caseta '+id);
+  }
 }
 assert.equal(plain.gltf.nodes.some(x=>x.name==='Marca_copyright_modelo'||x.name?.startsWith('Copyright_integrado_')),false);
 if(data.showCopyright!==false){

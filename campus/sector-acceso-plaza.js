@@ -153,6 +153,91 @@ export function construirPlazaRoja({THREE,world,rect,box,material,X,Z,S,data,net
   return plaza;
 }
 
+// Ejes del dibujo de Gabriel en píxeles del croquis. Se suaviza el quiebre
+// del jardín y se remata a escuadra contra las fachadas, sin invadirlas.
+const senderoCD = [[351,326],[351,329],[362.9,367.7],[364.6,371.5],[367.5,374.4],
+  [423.5,423.2],[426,424.9],[428.5,425.4],[433,425.4]];
+const tabiqueCD = [[280,316,491,326],[477,326,491,350.6],[480.4,350.6,491,378]];
+const videoCD = 'https://www.youtube.com/watch?v=rU-4eFuBX2g&t=36s';
+
+function cercaDelEje(x,z,puntos,margen) {
+  for (let i=1;i<puntos.length;i++) {
+    const [u,v]=puntos[i-1], dx=puntos[i][0]-u, dz=puntos[i][1]-v;
+    const t=Math.min(1,Math.max(0,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+    if (Math.hypot(x-u-t*dx,z-v-t*dz)<margen) return true;
+  }
+  return false;
+}
+
+// Dejar las raíces fuera de los pasos y las franjas de seto, también con
+// árboles de la vista en vivo. Las copas altas sí pueden dar sombra.
+export function reservarAndadoresCDE(x,z) {
+  if (x<278||x>569||z<232||z>434) return false;
+  if (x>550&&x<568&&z<416) return true;
+  if (x>=537&&x<=545&&z<=367) return true;
+  if (tabiqueCD.some(([a,b,c,d])=>x>=a-1&&x<=c+1&&z>b-1&&z<d+1)) return true;
+  return x>342&&x<441&&z>319&&cercaDelEje(x,z,senderoCD,7.7);
+}
+
+export function construirAndadoresCDE({THREE,world,box,slab,material,farolGlobo,X,Z,contornoDeAndador,ejePasoE,llegadaE}) {
+  const grupo=new THREE.Group();
+  grupo.name='Andadores_del_jardin_CD_y_Plaza_Roja_E';
+  grupo.userData={approximate:true,reference:'Croquis de Gabriel y recorrido de 0:36 a 1:22',video:videoCD};
+  world.add(grupo);
+  // Compartir con Plaza Roja tanto el despiece como el origen de las juntas.
+  const loseta=world.getObjectByName('Panos_loseta_artesanal_Plaza_Roja')?.material;
+  const paños=tabiqueCD.map(r=>recorteRect(r,X,Z));
+  const ladrillo=piso(THREE,grupo,'Tabique_rojo_frente_D_y_costado_C',paños,.362,loseta||losetaRoja(THREE));
+  if (!loseta) ladrillo.userData.disposeMaterial=true;
+  for (const r of tabiqueCD) slab(grupo,r,'#92574c',.226,.26,'Base_tabique_C_D');
+
+  // Volumen continuo hasta el terreno, con los cantos cerrados en los giros.
+  function andador(nombre,eje,ancho,color) {
+    const huella=contornoDeAndador(eje,ancho);
+    const forma=new THREE.Shape(huella.map(([x,z])=>new THREE.Vector2(x,-z)));
+    const malla=new THREE.Mesh(new THREE.ExtrudeGeometry(forma,{depth:.27,bevelEnabled:false}),material(color));
+    malla.rotation.x=-Math.PI/2;
+    malla.position.y=.086;
+    malla.name=nombre;
+    malla.userData={ejeXZ:eje,ancho};
+    malla.receiveShadow=true;
+    grupo.add(malla);
+  }
+  const puntos=senderoCD.map(([x,z])=>[X(x),Z(z)]);
+  andador('Sendero_jardin_C_D',puntos,2.35,'#bdb4a4');
+  // La senda de n28 a n36 sigue al costado. La nueva cruza E por debajo
+  // de los pisos altos y desemboca en el claro existente del jardín de E.
+  const paso=[[X(llegadaE.eje),Z(233)],[X(llegadaE.eje),Z(246)],[-149.04,Z(270)],[-149.04,Z(302)],
+    [ejePasoE,Z(355)],[ejePasoE,Z(416)]];
+  andador('Andador_Plaza_Roja_bajo_E_al_estacionamiento',paso,llegadaE.ancho,'#c8c5b5');
+  slab(grupo,[538,239,544,368],'#c1baa8',.219,.25,'Andador_lateral_n28_n36');
+  slab(grupo,[544,362,556.5,368],'#c1baa8',.219,.25,'Encuentro_n36_con_andador_E');
+
+  // El video muestra setos recortados discontinuos y faroles rojos con
+  // globo opalino. Sus distancias y cantidades son aproximadas.
+  const curva=new THREE.CurvePath();
+  for(let i=1;i<puntos.length;i++) curva.add(new THREE.LineCurve(
+    new THREE.Vector2(...puntos[i-1]),new THREE.Vector2(...puntos[i])));
+  const largo=curva.getLength();
+  const paralelo=(metros,lado,distancia)=>{
+    const t=metros/largo, p=curva.getPoint(t), v=curva.getTangent(t);
+    return [p.x-lado*distancia*v.y,p.y+lado*distancia*v.x];
+  };
+  for (const [lado,inicio,fin] of [[1,1.3,9.8],[-1,11.4,17.5],[1,22.8,30.4],
+    [-1,25.8,34.2],[1,34,39.6],[-1,42.1,50.4],[1,48.7,53.2]]) {
+    const [x,z]=paralelo(inicio,lado,1.64), [u,v]=paralelo(fin,lado,1.64);
+    for (const [nombre,y,w,h,color] of [['Seto_sendero_CD',.515,.64,.83,'#496735'],
+      ['Copa_seto_sendero_CD',.967,.59,.08,'#769143']]) {
+      const seto=box(grupo,nombre,(x+u)/2,y,(z+v)/2,w,h,Math.hypot(u-x,v-z),color);
+      seto.rotation.y=Math.atan2(u-x,v-z);
+    }
+  }
+  for (const m of [3.2,14,24.5,35.5,46.5,54.5]) for (const lado of [-1,1]) {
+    const [x,z]=paralelo(m,lado,2.19);
+    farolGlobo(grupo,'sendero_CD',x,.10,z,0,videoCD);
+  }
+}
+
 // El grano y las juntas pertenecen al solado, sin geometría por encima del paso.
 function pavimentoGaleriaF(THREE) {
   const lado = 128, piezas = 4;

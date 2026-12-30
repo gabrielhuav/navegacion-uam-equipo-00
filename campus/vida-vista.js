@@ -240,7 +240,10 @@ export function crearVida({scene, vestir = null}) {
     const ex = new THREE.Vector3(), ez = new THREE.Vector3(), u = new THREE.Vector3(), t = new THREE.Vector3();
     mundo.traverse(o => {
       if (!o.isMesh) return;
-      if (/^Tope_cajon(?:_\d+)?$/.test(o.name)) topes.push(o);
+      // Una plaza sustituida por un paso peatonal conserva sólo su turno
+      // en la secuencia aleatoria, sin mover los vehículos posteriores.
+      if (o.userData?.reservaDeCajon) topes.push(null);
+      else if (/^Tope_cajon(?:_\d+)?$/.test(o.name)) topes.push(o);
       else if (/^Cajón(?:_\d+)?$/.test(o.name)) {
         leerCaja(o, t, ex, ez);
         lineas.push(t.clone());
@@ -253,6 +256,8 @@ export function crearVida({scene, vestir = null}) {
     for (const l of lineas) { const k = clave(l.x, l.z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(l); }
     const azar = azarDe(1151055), lista = [];
     for (const tope of topes) {
+      const a = [azar(), azar(), azar(), azar()];
+      if (!tope) continue;
       leerCaja(tope, t, ex, ez);
       u.copy(ex.lengthSq() < ez.lengthSq() ? ex : ez).normalize();           // el lado corto del tope apunta al fondo del cajón
       let cerca = null, dist = 16;
@@ -260,7 +265,6 @@ export function crearVida({scene, vestir = null}) {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const l of celdas.get((cx + i) + ',' + (cz + j)) || []) {
         const d = (l.x - t.x) ** 2 + (l.z - t.z) ** 2; if (d < dist) { dist = d; cerca = l; }
       }
-      const a = [azar(), azar(), azar(), azar()];
       if (!cerca || a[0] > ocupacion) continue;
       const lado = Math.sign((cerca.x - t.x) * u.x + (cerca.z - t.z) * u.z) || 1;
       lista.push({x: t.x + u.x * lado * 2.25, z: t.z + u.z * lado * 2.25, giro: Math.atan2(u.x * lado, u.z * lado), a});

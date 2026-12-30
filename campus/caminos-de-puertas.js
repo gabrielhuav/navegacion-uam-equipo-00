@@ -7,7 +7,7 @@ const trazos = [
 
 const referenciaCubiertaB = 'https://congresointernacionaldequimica.azc.uam.mx/extra/documentos/libro_resumenes_2018.pdf#page=38';
 
-function contornoDeAndador(eje, ancho) {
+export function contornoDeAndador(eje, ancho) {
   const mitad = ancho / 2;
   const normales = eje.slice(1).map(([x, z], i) => {
     const dx = x - eje[i][0], dz = z - eje[i][1];
@@ -59,30 +59,59 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
   const anchoCubierta = 3.35;
   const aleroBajo = 3.12, aleroAlto = 3.32;
   const suelo = .307;
+  // Rectángulo azul de Gabriel, 30 dic 2026. En el aéreo de 3900 × 1600
+  // la selección llega a u=289 (X=-332.2 m), a 26.42 m del primer alero.
+  // El ancho y la pendiente siguen el andador y la azotea de B queda libre.
+  const largoTecho = longitud - 2 * retiro;
+  const largoTerracota = Math.min(largoTecho, 26.42);
   const cubierta = new THREE.Group();
   cubierta.name = 'Andador_techado_Puerta_4_Edificio_B';
   cubierta.userData = {
     reference: referenciaCubiertaB, approximate: true, acceso: 'P1', edificio: 'B',
-    nodos, anchoPaso, anchoCubierta,
-    detalle: 'Cubierta exenta sobre el tramo recto. Acabado tipo lámina, estructura y cotas aproximados.'
+    nodos, anchoPaso, anchoCubierta, largoTerracota,
+    detalle: 'Láminas terracota en el tramo hacia Av. San Pablo y continuación gris hasta el giro a B. Perfil y medidas aproximados.'
   };
   grupo.add(cubierta);
 
+  // Cada sección transversal conecta los dos aleros. Los pliegues son
+  // parte del mismo paño y terminan a ras de la sección gris contigua.
   const contorno = contornoDeAndador(eje, anchoCubierta);
-  const [[x0, z0], [x1, z1], [x2, z2], [x3, z3]] = contorno;
-  const posiciones = [x0, aleroBajo, z0, x3, aleroAlto, z3, x1, aleroBajo, z1,
-    x3, aleroAlto, z3, x2, aleroAlto, z2, x1, aleroBajo, z1];
-  const lamina = new THREE.BufferGeometry();
-  lamina.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
-  lamina.computeVertexNormals();
-  const techo = new THREE.Mesh(lamina,
-    new THREE.MeshStandardMaterial({color: '#b7c0bf', roughness: .67, side: THREE.DoubleSide}));
-  techo.name = 'B_cubierta_ligera_del_andador_Puerta_4';
-  techo.castShadow = true;
-  techo.receiveShadow = true;
-  techo.userData.disposeMaterial = true;
-  cubierta.add(techo);
+  const [x0, z0] = contorno[0], [x3, z3] = contorno[3];
+  function seccion(avance, relieve = 0) {
+    const dx = ux * avance, dz = uz * avance;
+    return [[x0 + dx, aleroBajo + relieve, z0 + dz], [x3 + dx, aleroAlto + relieve, z3 + dz]];
+  }
+  function paño(nombre, color, secciones) {
+    const posiciones = [];
+    for (let i = 1; i < secciones.length; i++) {
+      const [a, b] = secciones[i - 1], [c, d] = secciones[i];
+      posiciones.push(...a, ...b, ...c, ...b, ...d, ...c);
+    }
+    const lamina = new THREE.BufferGeometry();
+    lamina.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
+    lamina.computeVertexNormals();
+    const techo = new THREE.Mesh(lamina,
+      new THREE.MeshStandardMaterial({color, roughness: .67, side: THREE.DoubleSide}));
+    techo.name = nombre;
+    techo.castShadow = techo.receiveShadow = true;
+    techo.userData.disposeMaterial = true;
+    cubierta.add(techo);
+  }
+  const pliegues = Math.max(1, Math.round(largoTerracota / .33));
+  const paso = largoTerracota / pliegues;
+  const secciones = [seccion(0)];
+  for (let i = 0; i < pliegues; i++) {
+    secciones.push(seccion((i + .31) * paso), seccion((i + .42) * paso, .032),
+      seccion((i + .58) * paso, .032), seccion((i + .69) * paso));
+  }
+  const union = seccion(largoTerracota);
+  secciones.push(union);
+  paño('B_laminas_terracota_salida_San_Pablo', '#9b5245', secciones);
+  if (largoTerracota < largoTecho) {
+    paño('B_cubierta_ligera_del_andador_Puerta_4', '#b7c0bf', [union, seccion(largoTecho)]);
+  }
 
+  const numPaños = cubierta.children.length;
   const geometriaBarra = new THREE.BoxGeometry(1, 1, 1);
   const acero = new THREE.MeshStandardMaterial({color: '#747b74', roughness: .79});
   function barra(nombre, x, y, z, largo, alto, fondo) {
@@ -91,12 +120,12 @@ function construirCubiertaPuerta4({THREE, grupo, porId, meshPoly, aCroquis}) {
     pieza.position.set(x, y, z);
     pieza.scale.set(largo, alto, fondo);
     pieza.castShadow = true;
-    if (cubierta.children.length === 1) pieza.userData.disposeMaterial = true;
+    if (cubierta.children.length === numPaños) pieza.userData.disposeMaterial = true;
     cubierta.add(pieza);
     return pieza;
   }
   const [x, z] = eje[0];
-  for (let avance = 2.8; avance < longitud - 2 * retiro - 2.8; avance += 5.4) {
+  for (let avance = 2.8; avance < largoTecho - 2.8; avance += 5.4) {
     const cx = x + avance * ux, cz = z + avance * uz;
     const perfil = barra('B_perfil_transversal_de_cubierta', cx, (aleroAlto + aleroBajo) / 2 - .07, cz,
       .075, .12, anchoCubierta);

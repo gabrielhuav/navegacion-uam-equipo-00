@@ -81,12 +81,27 @@ def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
     extremos = sorted(p.centroid.x for n, p in piezas if n == "Linea_cabecera_bateria")
     rayas = sorted((p for n, p in piezas if n == "Cajón"),
                    key=lambda p: p.centroid.x)
-    assert len(rayas) == len(fila) == len(extremos) - 1
+    # La acera de E sustituye una plaza. Se conservan las dos cabeceras
+    # porque cada una también cierra un cajón vecino de la misma fila.
+    libres = [p for n, p in piezas if n == "Paso_peatonal_E"]
+    assert len(libres) == (1 if lado == "andador" else 0)
+    assert len(rayas) == len(fila) == len(extremos) - 1 - len(libres)
     assert np.allclose(np.diff(extremos), 6.1, atol=.001)
-    for i, p in enumerate(fila):
+    indices = list(range(len(extremos)-1))
+    for paso in libres:
+        x, z, u, v = paso.bounds
+        escala = configuracion["metersPerPixel"]
+        assert abs(paso.centroid.x - (559.5-895)*escala) < .001 and abs(v - (233-390)*escala) < .001
+        assert u - x >= 2.999 and v - z >= 3.449 and firme.buffer(.001).covers(paso)
+        assert paso.intersection(borde).area < .0001  # los extremos de la guarnición tocan la losa
+        assert paso.disjoint(unir([ocupados, grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria")]))
+        libre = np.searchsorted(extremos, x) - 1
+        assert libre in indices and u < extremos[libre+1]
+        indices.remove(libre)
+    for i, p, marca in zip(indices, fila, rayas):
         x, z, u, v = p.bounds
         assert abs(u-x-.23) < .001 and abs(v-z-1.4) < .001
-        raya = rayas[i].centroid
+        raya = marca.centroid
         assert abs(raya.x - (extremos[i] + extremos[i+1]) / 2) < .001
         assert abs(2 * (raya.y - eje) - sentido * 2.55) < .001
         assert extremos[i] < x < u < extremos[i+1]
@@ -95,7 +110,7 @@ def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
         x, z, u, v = p.bounds
         assert u - x > v - z, ("Auto perpendicular al cordón de D", lado)
         i = np.searchsorted(extremos, x) - 1
-        assert 0 <= i < len(fila) and i not in usados and u < extremos[i+1]
+        assert i in indices and i not in usados and u < extremos[i+1]
         usados.add(i)
     print("Cordón en D", lado, len(fila), "topes y", len(coches), "autos paralelos")
 
@@ -105,7 +120,7 @@ def comprobar_filas_d(piezas, isletas):
     lote = unir([p for n, p in piezas if n == "Asfalto"])
     coches = [p for p in autos if lote.covers(p.centroid)]
     andador = [(n, p) for n, p in piezas if p.centroid.y > limite]
-    comprobar_cordon_d("andador", andador, [p for p in coches if p.centroid.y > limite], 35, 1)
+    comprobar_cordon_d("andador", andador, [p for p in coches if p.centroid.y > limite], 34, 1)
 
     # Tramo del plano de edición entre x=246 y 740. El lado exterior de
     # la calzada sube de z=112 a 159. Deshacer sólo ese giro para medir.
@@ -138,6 +153,17 @@ def comprobar_pasillos_d():
                      key=lambda p: p.centroid.x)
     assert len(isletas) >= 2
     comprobar_filas_d(piezas, isletas)
+    escala = configuracion["metersPerPixel"]
+    puesto = grupo("Techo_caseta_Isleta_D")
+    cabina = grupo("Techo_caseta_Egresados")
+    plumas = por_nombre["Pluma_vehicular_Egresados"]
+    assert len(plumas) == 2 and any(p.covers(puesto) for p in isletas)
+    assert abs(puesto.centroid.x - (434.6-895)*escala) < 1.2 and abs(puesto.centroid.y - (177.6-390)*escala) < .001
+    assert abs(cabina.centroid.x - (635.18-895)*escala) < .001
+    assert abs(cabina.centroid.y - (206.6-390)*escala - 1.4) < .001
+    assert all(abs(p.centroid.x-cabina.centroid.x) < .001 for p in plumas)
+    control = unir([puesto, cabina, *plumas])
+    assert control.disjoint(unir([ocupados, troncos, grupo("Tope_cajon", "Poste_luz_estacionamiento", "Cajón")]))
     rayas = unir([p for n, p in piezas if n == "Cajón"])
     aletas = grupo("Aleta_amarilla_isleta_D")
     assert ocupados.disjoint(unir([rayas, aletas, grupo("Flecha_pasillo_D", "Flecha_punta_D")]))
@@ -365,7 +391,7 @@ def diagrama():
     paneles = [
         ("01   Motos y camiones frente a A", (47, 242, 150, 345)),
         ("02   Puerta 2 y los dos paños", (32, 40, 217, 228)),
-        ("03   Jardín de D y caseta de Egresados", (430, 46, 790, 230)),
+        ("03   Casetas de D y paso al edificio E", (338, 46, 728, 230)),
         ("04   Puerta 5 y autobuses UAM", (29, 439, 329, 561)),
         ("05   parking_4 sin cajones", (315, 451, 568, 569)),
         ("06   Franjas frente a K", (814, 109, 1008, 270)),
@@ -373,7 +399,7 @@ def diagrama():
     estilos = [
         (firme, "#405463"), (borde, "#97a9b0"), (administrativos, "#ffdc35"),
         (grupo("Camellon_estacionamiento", "Cesped_barda_D"), "#97b487"),
-        (grupo("Borde_jardin_barda_D"), "#bfb9a5"),
+        (grupo("Borde_jardin_barda_D", "Paso_peatonal_E"), "#bfb9a5"),
         (grupo("Cajón", "Linea_cabecera_bateria", "Cajon_moto"), "#ffffff"),
         (grupo("Bahia_"), "#ffd15b"), (grupo("Caseta_vigilancia", "Pluma_vehicular"), "#eb8754"),
         (grupo("Autos_carroceria"), "#93b6ce"), (grupo("Especiales_carroceria"), "#ffcc5d"),

@@ -16,6 +16,15 @@ export function gPassage(depth){
  const step=(depth-2)/7,z0=-depth/2+1+3*step,z1=-depth/2+1+4*step;
  return {step,z0,z1,zCenter:(z0+z1)/2};
 }
+// Paso transversal de E entre Plaza Roja y el estacionamiento. El croquis de
+// Gabriel fija el eje en la maqueta original. El vano se mueve con el edificio.
+export const ejePasoE=-148.60;
+export function ePassage(centerX,width){
+ const x=ejePasoE-centerX,half=3.12/2;
+ // La ventana de PB se retranquea medio metro en cada extremo.
+ if(Math.abs(x)+half>=width/2-.5)return null;
+ return {x0:x-half,x1:x+half};
+}
 export function obstacles(data){
  const s=data.metersPerPixel,out=[];
  for(const b of data.buildings)for(const [i,r]of b.rects.entries()){
@@ -23,8 +32,10 @@ export function obstacles(data){
   const gallery=b.openGallery||b.galleryParts?.includes(i),gap=gallery?Math.min(2.8,d*.32):0,yaw=b.diamond?(b.facadeYaw??Math.PI/4):0;
   const ranges=[[-d/2,d/2-gap]];
   if(b.id==='G'){const {z0,z1}=gPassage(d);ranges.splice(0,1,[-d/2,z0],[z1,d/2]);}
-  for(const [start,end]of ranges){
-   const poly=[[-w/2,start],[w/2,start],[w/2,end],[-w/2,end]].map(([x,z])=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)}));
+  const pasoE=gallery&&b.id==='E'&&i===0&&ePassage(cx-(b.offsetX||0),w);
+  const columnas=pasoE?[[-w/2,pasoE.x0],[pasoE.x1,w/2]]:[[-w/2,w/2]];
+  for(const [start,end]of ranges)for(const [left,right]of columnas){
+   const poly=[[left,start],[right,start],[right,end],[left,end]].map(([x,z])=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)}));
    out.push({id:b.id,poly});
   }
  }
