@@ -1,5 +1,21 @@
 # Red peatonal de Azcapotzalco · PB
 
+## San Pablo y paso bajo E · 30 de diciembre de 2026
+
+La red conectada tiene 135 nodos, 144 tramos, 113 destinos y 4 522,10 m de longitud total. El acceso peatonal de Puerta 2 sigue el eje de la banqueta hasta D y E. El portón vehicular se mantiene en V1. El giro `n134` lleva a la galería de B y `n135` conecta la entrada de E y el paso transversal de tabique con Plaza Roja. Estos dos nodos dividen tramos existentes y conservan todos los identificadores anteriores.
+
+| Recorrido desde Puerta 2 | Metros del modelo | Minutos estimados |
+| --- | ---: | ---: |
+| B por la galería | 230,51 | 4 |
+| Plaza Roja bajo E | 361,55 | 6 |
+| J | 549,86 | 8 |
+| L | 594,36 | 9 |
+| T | 621,02 | 9 |
+
+El [verificador web](../sitio-web/verificar.mjs) comprueba estos cinco recorridos en ambos sentidos y el aviso de escaleras para la biblioteca. El nuevo enlace transversal por E queda sin accesibilidad confirmada. Sigue pendiente la comprobación en sitio de ancho, pendientes, horario y condiciones de los cruces.
+
+Al editar usa [rutas.json](rutas.json) y ejecuta desde la raíz `node campus/build.mjs`, `node verificar-rutas.mjs`, `node auditar-rutas.mjs --escribir`, `node auditar-rutas.mjs` y `node sitio-web/verificar.mjs`. Comprueba los dos GLB con `node campus/validacion/verificar_contrato_actual.mjs campus`. Los apartados siguientes son históricos.
+
 ## Ajuste de T, L y J del 28 de diciembre de 2026
 
 Las nuevas huellas dejan libre el patio de T. Se desplazaron `n77`, `n78`, `n79`, `n80` y `n82` y se recalcularon siete distancias. La red sigue conectada con 133 nodos, 140 tramos, 113 destinos y 4 467,60 m. Desde Puerta 2, en ambos sentidos, los controles dan 945,44 m a T (14 min), 918,78 m a L (13 min) y 837,28 m a J (12 min).

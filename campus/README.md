@@ -1,21 +1,27 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Entrada y estacionamiento de San Pablo · 30 de diciembre de 2026
+
+En **Sectores del campus → Puerta 2 · Llegada desde San Pablo** se ven las flechas opuestas, la banqueta recta y los dos cruces que dan a los circuitos frente a A. Las cuatro isletas nuevas tienen 16 árboles y 54 espacios diagonales. Al otro lado del andador hay 60 posiciones frente a A. Son cifras de la maqueta. La capa de ocupación muestra 64 autos en el conjunto de A.
+
+En D se mantienen 148 plazas diagonales y 34 posiciones en cordón junto al jardín de la barda. En esta fila los coches se orientan por los topes sin pintar cajones. Junto al andador quedan 23 posiciones. Las dos casetas se movieron una isleta hacia San Pablo y se retiraron 11 plazas de profesores en el tramo indicado. [Cotejo con XYZ](../README%20for%20IAS/README.md#cómo-situar-una-zona-de-azcapotzalco-con-xyz) · [Rutas y pruebas](RUTAS.md)
+
 ## Jardín de C y D y paso de Plaza Roja al estacionamiento · 30 de diciembre de 2026
 
-En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=afa2485) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
+En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=4592e38) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
 
 - [Pavimentos y setos](sector-acceso-plaza.js) y [vestíbulo de D](detalles-maps-corredor-cultural.js). La posición sigue el croquis de Gabriel y el mobiliario interpreta el [video de 0:36 a 1:22](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=36s).
-- [Cubierta de Puerta 4](caminos-de-puertas.js). Solo el extremo hacia Av. San Pablo lleva la lámina terracota. Se mantuvieron los 34 postes y 17 perfiles.
+- [Cubierta de Puerta 4](caminos-de-puertas.js). Solo el extremo hacia Av. San Pablo lleva la lámina terracota. Se conservan sus 10 postes y 5 perfiles. La cubierta gris se retiró y el pasillo entra en la planta baja de B.
 - [Casetas y entrada de E](../docs/revision-2500/azc/estacionamientos.svg). La isleta central alberga un puesto independiente. La prolongación de la guarnición amarilla lleva a la caseta de administrativos con sus dos plumas.
-- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. Se conservan las rutas calculadas mientras se confirman los cruces y la foto pendiente de E.
+- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. El único paso al estacionamiento atraviesa E por la planta baja y continúa el tabique de Plaza Roja.
 
 ## Andadores de Puerta 6 · 30 de diciembre de 2026
 
-En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=afa2485) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
+En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=4592e38) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
 
 ## Recorrido virtual y jardín de D · 29 de diciembre de 2026
 
-En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=afa2485) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=4592e38) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
 
 En la maqueta toca la fachada o la etiqueta de C, D, E, F, G, I, J, L, R o W para entrar. En un corte del editor o una parada interior pulsa **Caminar**. El [visor del paseo](paseo-visor.js) y Android usan los mismos [pasillos y alturas](paseos-interiores.js), independientes del grafo de navegación. Si ajustas los pasillos, sincroniza las salas antes de generar la web y los paquetes móviles.
 
@@ -27,7 +33,7 @@ En **Sectores del campus → H · palmera en el arriate del patio** se ve el rem
 
 ## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
 
-En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. De esos 35 se conservan 34 desde que se liberó el paso hacia E. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
+En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. Al liberar el paso de E quedaron 34. Tras despejar el frente de profesores quedan 23. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
 
 En el centro se mantienen los 148 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y ocho luminarias redistribuidas. Las isletas faltaban en `4346aaa`. Se contrastaron en Edge con M008–M011 y las vistas de calle de CyADtv. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas. Al cambiar el número de topes puede variar la distribución simulada de los coches en otros cajones.
 

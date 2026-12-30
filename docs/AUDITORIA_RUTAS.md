@@ -1,8 +1,8 @@
-# Rutas peatonales de las cinco unidades · 28 de diciembre de 2026
+# Rutas peatonales de las cinco unidades · 30 de diciembre de 2026
 
 [Comparador interactivo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [500 zonas en CSV](auditoria-rutas/zonas.csv) · [500 referencias visuales en CSV](auditoria-rutas/referencias.csv) · [Datos del visor](auditoria-rutas/datos.json)
 
-El punto de partida es [`b8be20d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e), fuente de iOS 0.6.1 (21) del 24 de diciembre. Entonces solo Azcapotzalco tenía un grafo peatonal. Esta revisión conecta **207 destinos mediante 11,353.15 m de tramos**. El total de destinos incluye salones que comparten acceso. Los nuevos recorridos se basan en los planos, los modelos y las fuentes de cada unidad. Falta recorrerlos a pie.
+El punto de partida es [`b8be20d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e), fuente de iOS 0.6.1 (21) del 24 de diciembre. Entonces solo Azcapotzalco tenía un grafo peatonal. Esta revisión conecta **207 destinos mediante 11,407.65 m de tramos**. El total de destinos incluye salones que comparten acceso. Los nuevos recorridos se basan en los planos, los modelos y las fuentes de cada unidad. Falta recorrerlos a pie.
 
 ## Antes y después
 
@@ -10,14 +10,14 @@ Cada fila enlaza la documentación de las fuentes, las decisiones y los accesos 
 
 | Unidad | Destinos antes → después | Metros antes → después | Nodos | Tramos | Zonas con cambio | Zonas con tramo | Zonas con edificio sin tramo propio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Azcapotzalco](../campus/RUTAS.md) | 109 → 113 | 4,274.28 → 4,467.60 | 133 | 140 | 10 | 64 | 9 |
+| [Azcapotzalco](../campus/RUTAS.md) | 109 → 113 | 4,274.28 → 4,522.10 | 135 | 144 | 17 | 64 | 9 |
 | [Cuajimalpa](../campus-cuajimalpa/RUTAS.md) | 0 → 10 | 0 → 655.34 | 53 | 54 | 37 | 37 | 17 |
 | [Iztapalapa](../campus-iztapalapa/RUTAS.md) | 0 → 25 | 0 → 1,977.05 | 116 | 124 | 28 | 28 | 17 |
 | [Lerma](../campus-lerma/RUTAS.md) | 0 → 22 | 0 → 1,820.27 | 91 | 101 | 19 | 19 | 6 |
 | [Xochimilco](../campus-xochimilco/RUTAS.md) | 0 → 37 | 0 → 2,432.89 | 163 | 169 | 45 | 45 | 28 |
-| **Total** | **109 → 207** | **4,274.28 → 11,353.15** | **556** | **588** | **139** | **193** | **77** |
+| **Total** | **109 → 207** | **4,274.28 → 11,407.65** | **558** | **592** | **146** | **193** | **77** |
 
-De las 500 zonas revisadas, **139 cambiaron en longitud de red o destinos**. Las 77 celdas con edificio y sin tramo merecen contraste en campo. Una huella puede abarcar varias zonas y tener la entrada en otra. También hay campos deportivos, patios y reservas sin camino señalado. Conservar una celda sin trazo evita sugerir pasos por espacios sin evidencia.
+De las 500 zonas revisadas, **146 cambiaron en longitud de red o destinos**. Las 77 celdas con edificio y sin tramo merecen contraste en campo. Una huella puede abarcar varias zonas y tener la entrada en otra. También hay campos deportivos, patios y reservas sin camino señalado. Conservar una celda sin trazo evita sugerir pasos por espacios sin evidencia.
 
 ## Cinco recorridos de control
 
@@ -25,7 +25,7 @@ Abre una unidad en [Mapas](https://gabrielhuav.github.io/navegacion-uam-equipo-0
 
 | Unidad | Origen → destino | Longitud del modelo | Pantalla |
 | --- | --- | ---: | ---: |
-| Azcapotzalco | Puerta 2 → Edificio T | 945.44 m | 945 m · 14 min |
+| Azcapotzalco | Puerta 2 → Edificio T | 621.02 m | 621 m · 9 min |
 | Cuajimalpa | Vasco de Quiroga → Torre III | 172.75 m | 172 m · 3 min |
 | Iztapalapa | Caseta 4 → M · Cafetería | 181.22 m | 181 m · 3 min |
 | Lerma | Las Garzas → B2 | 204.40 m | 204 m · 3 min |
@@ -33,7 +33,7 @@ Abre una unidad en [Mapas](https://gabrielhuav.github.io/navegacion-uam-equipo-0
 
 ### Qué comprobar en la visita
 
-- **Azcapotzalco**. Se ajustaron cinco nodos alrededor de J, L y el patio de T. La red incorpora las plazas de ajedrez de HO y HP, La piel del mar y la jardinera entre W, P y R. Verifica los puntos de llegada en el andador. Se conservan las puertas existentes y las referencias interiores. Para el Edificio T queda pendiente repetir el reconocimiento frente a la fachada.
+- **Azcapotzalco**. El paso bajo E conecta la banqueta de Puerta 2 con Plaza Roja y la galería de E. La entrada de B pasa por su planta baja. Se ajustaron cinco nodos alrededor de J, L y el patio de T. La red incorpora las plazas de ajedrez de HO y HP, La piel del mar y la jardinera entre W, P y R. Verifica los puntos de llegada en el andador. Se conservan las puertas existentes y las referencias interiores. Para el Edificio T queda pendiente repetir el reconocimiento frente a la fachada.
 - **Cuajimalpa**. Confirma el cruce vehicular junto a Vasco de Quiroga y la escalera hacia la cancha de básquetbol. La ruta hacia la cancha señala la escalera.
 - **Iztapalapa**. Confirma los accesos de Caseta 4, NAO y Caseta 6 y sus horarios. Documenta cómo llegar a W antes de prolongar la red al sur.
 - **Lerma**. Confirma la llegada exterior a B2 por el paso frente a B3 y la continuidad hacia C, D y E. La red actual deja estos tres últimos fuera.

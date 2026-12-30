@@ -4,6 +4,10 @@
 
 La [guía para IAs de Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/README%20for%20IAS/README.md) y su [método de construcción](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/contexto-compartido/campus/METODO_CONSTRUCCION.md) orientan esta revisión. Aplicamos la segunda pasada de detalle, la distinción entre forma y tono y la trazabilidad de cada vista. Conservamos los ID, la malla, los recursos y los procesos de publicación propios de UAM.
 
+## De Google Maps a las coordenadas locales
+
+Sigue el [procedimiento con ocho referencias de Azcapotzalco](../README%20for%20IAS/README.md#cómo-situar-una-zona-de-azcapotzalco-con-xyz). Empieza por la capa Mapa y verifica los sentidos de paso. Registra latitud, longitud y zoom. Proyecta el punto con [ubicar-azc.mjs](ubicar-azc.mjs) y compara X/Z con tres elementos del modelo. Asigna Y según el piso de la pieza exportada. Cierra el cotejo en Satélite y comprueba una referencia independiente. En las áreas cubiertas manda la evidencia a nivel de calle y la confirmación de quien conoce el sitio.
+
 ## Contraste con recorridos filmados
 
 1. Anota enlace, minuto, dirección de la mirada y una referencia fija que se pueda localizar en la maqueta. Comprueba en los fotogramas anteriores y siguientes si un objeto está en la misma planta, tras un vidrio o en otra fachada. Conserva por separado lo que confirmó Gabriel y lo que se estimó.
