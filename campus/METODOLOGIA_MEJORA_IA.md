@@ -6,6 +6,8 @@ La [guía para IAs de Salones IPN](https://github.com/gabrielhuav/Salones-IPN/bl
 
 ## De Google Maps a las coordenadas locales
 
+**30 de diciembre de 2026.** Sigue el [barrido en dos capas](../README%20for%20IAS/README.md#cómo-repetir-las-dos-pasadas-completas) y consulta [las observaciones](../docs/revision-2500/azc/encuadres-xyz.csv). Cada una de las [500 filas del cruce XYZ](../docs/revision-2500/azc/zonas-xyz.csv) conserva la lista completa de encuadres en ambas capas. Reproduce la unión de superficies con `py -3.12 -X utf8 -B docs/revision-2500/azc/cotejo_xyz.py`. Usa `--avance` al registrar cada capa y `--escribir` cuando cambien las observaciones de campo o encuadres. La revisión anterior de Street View mantiene sus propios estados.
+
 Sigue el [procedimiento con ocho referencias de Azcapotzalco](../README%20for%20IAS/README.md#cómo-situar-una-zona-de-azcapotzalco-con-xyz). Empieza por la capa Mapa y verifica los sentidos de paso. Registra latitud, longitud y zoom. Proyecta el punto con [ubicar-azc.mjs](ubicar-azc.mjs) y compara X/Z con tres elementos del modelo. Asigna Y según el piso de la pieza exportada. Cierra el cotejo en Satélite y comprueba una referencia independiente. En las áreas cubiertas manda la evidencia a nivel de calle y la confirmación de quien conoce el sitio.
 
 ## Contraste con recorridos filmados

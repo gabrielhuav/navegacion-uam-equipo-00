@@ -2,7 +2,7 @@
 
 [Comparador interactivo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [500 zonas en CSV](auditoria-rutas/zonas.csv) · [500 referencias visuales en CSV](auditoria-rutas/referencias.csv) · [Datos del visor](auditoria-rutas/datos.json)
 
-El punto de partida es [`b8be20d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e), fuente de iOS 0.6.1 (21) del 24 de diciembre. Entonces solo Azcapotzalco tenía un grafo peatonal. Esta revisión conecta **207 destinos mediante 11,407.65 m de tramos**. El total de destinos incluye salones que comparten acceso. Los nuevos recorridos se basan en los planos, los modelos y las fuentes de cada unidad. Falta recorrerlos a pie.
+El punto de partida es [`b8be20d`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e), fuente de iOS 0.6.1 (21) del 24 de diciembre. Entonces solo Azcapotzalco tenía un grafo peatonal. Esta revisión conecta **207 destinos mediante 11,397.27 m de tramos**. El total de destinos incluye salones que comparten acceso. Los nuevos recorridos se basan en los planos, los modelos y las fuentes de cada unidad. Falta recorrerlos a pie.
 
 ## Antes y después
 
@@ -10,14 +10,14 @@ Cada fila enlaza la documentación de las fuentes, las decisiones y los accesos 
 
 | Unidad | Destinos antes → después | Metros antes → después | Nodos | Tramos | Zonas con cambio | Zonas con tramo | Zonas con edificio sin tramo propio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Azcapotzalco](../campus/RUTAS.md) | 109 → 113 | 4,274.28 → 4,522.10 | 135 | 144 | 17 | 64 | 9 |
+| [Azcapotzalco](../campus/RUTAS.md) | 109 → 113 | 4,274.28 → 4,511.72 | 136 | 145 | 19 | 64 | 9 |
 | [Cuajimalpa](../campus-cuajimalpa/RUTAS.md) | 0 → 10 | 0 → 655.34 | 53 | 54 | 37 | 37 | 17 |
 | [Iztapalapa](../campus-iztapalapa/RUTAS.md) | 0 → 25 | 0 → 1,977.05 | 116 | 124 | 28 | 28 | 17 |
 | [Lerma](../campus-lerma/RUTAS.md) | 0 → 22 | 0 → 1,820.27 | 91 | 101 | 19 | 19 | 6 |
 | [Xochimilco](../campus-xochimilco/RUTAS.md) | 0 → 37 | 0 → 2,432.89 | 163 | 169 | 45 | 45 | 28 |
-| **Total** | **109 → 207** | **4,274.28 → 11,407.65** | **558** | **592** | **146** | **193** | **77** |
+| **Total** | **109 → 207** | **4,274.28 → 11,397.27** | **559** | **593** | **148** | **193** | **77** |
 
-De las 500 zonas revisadas, **146 cambiaron en longitud de red o destinos**. Las 77 celdas con edificio y sin tramo merecen contraste en campo. Una huella puede abarcar varias zonas y tener la entrada en otra. También hay campos deportivos, patios y reservas sin camino señalado. Conservar una celda sin trazo evita sugerir pasos por espacios sin evidencia.
+De las 500 zonas revisadas, **148 cambiaron en longitud de red o destinos**. Las 77 celdas con edificio y sin tramo merecen contraste en campo. Una huella puede abarcar varias zonas y tener la entrada en otra. También hay campos deportivos, patios y reservas sin camino señalado. Conservar una celda sin trazo evita sugerir pasos por espacios sin evidencia.
 
 ## Cinco recorridos de control
 

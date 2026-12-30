@@ -2,11 +2,11 @@
 
 ## San Pablo y paso bajo E · 30 de diciembre de 2026
 
-La red conectada tiene 135 nodos, 144 tramos, 113 destinos y 4 522,10 m de longitud total. El acceso peatonal de Puerta 2 sigue el eje de la banqueta hasta D y E. El portón vehicular se mantiene en V1. El giro `n134` lleva a la galería de B y `n135` conecta la entrada de E y el paso transversal de tabique con Plaza Roja. Estos dos nodos dividen tramos existentes y conservan todos los identificadores anteriores.
+La red conectada tiene 136 nodos, 145 tramos, 113 destinos y 4 511,72 m de longitud total. El acceso peatonal de Puerta 2 sigue el eje de la banqueta hasta D y E. El portón vehicular se mantiene en V1. El giro `n134` lleva a la galería de B y `n135` conecta la entrada de E y el paso transversal con Plaza Roja. Bajo la cubierta, el adoquín da paso al terrazo. En San Pablo, `n4` alinea la llegada de Puerta 4 con B y `n136` divide el tramo entre `n8` y `n9` para conectar el paso de Puerta 5. Siguen presentes todos los identificadores anteriores. La ruta a B mide 120,80 m desde Puerta 4 y 162,23 m desde Puerta 5. Entre ambas puertas mide 137,97 m.
 
 | Recorrido desde Puerta 2 | Metros del modelo | Minutos estimados |
 | --- | ---: | ---: |
-| B por la galería | 230,51 | 4 |
+| B por la galería | 230,52 | 4 |
 | Plaza Roja bajo E | 361,55 | 6 |
 | J | 549,86 | 8 |
 | L | 594,36 | 9 |

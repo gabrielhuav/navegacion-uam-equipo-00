@@ -1,5 +1,11 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Villa Miau, paso de E y HO · 30 de diciembre de 2026
+
+Desde **Sectores del campus** abre **Villa Miau y camino a Plaza Roja**. Los siete encuadres se pueden abrir desde un enlace. Las opciones de recorrido y paseo mantienen su prioridad. [Gatos junto a la barda](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=villa-miau) · [Pasillo hacia B](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=paso-san-pablo) · [Caseta y doble sentido](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=caseta-eh) · [Hacia E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=pasillo-e) · [Bajo E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=bajo-e) · [Al estacionamiento](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=regreso-e) · [HO](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197&sector=ho-desde-h)
+
+Usa la [memoria de decisiones](../MEMORIA_COMPARTIDA_CAMPUS.md#30-de-diciembre-de-2026--villa-miau-ho-y-las-500-zonas-en-dos-capas) y el [registro XYZ](../docs/revision-2500/azc/zonas-xyz.csv) para repetir el cotejo por zona. El visor web incluye las cámaras. La geometría se comparte a través de los GLB. Desde la raíz ejecuta `node campus/validacion/verificar_villa_miau.mjs` y `node campus/validacion/verificar_contrato_actual.mjs campus`.
+
 ## Entrada y estacionamiento de San Pablo · 30 de diciembre de 2026
 
 En **Sectores del campus → Puerta 2 · Llegada desde San Pablo** se ven las flechas opuestas, la banqueta recta y los dos cruces que dan a los circuitos frente a A. Las cuatro isletas nuevas tienen 16 árboles y 54 espacios diagonales. Al otro lado del andador hay 60 posiciones frente a A. Son cifras de la maqueta. La capa de ocupación muestra 64 autos en el conjunto de A.
@@ -8,20 +14,20 @@ En D se mantienen 148 plazas diagonales y 34 posiciones en cordón junto al jard
 
 ## Jardín de C y D y paso de Plaza Roja al estacionamiento · 30 de diciembre de 2026
 
-En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=4592e38) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
+En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
 
 - [Pavimentos y setos](sector-acceso-plaza.js) y [vestíbulo de D](detalles-maps-corredor-cultural.js). La posición sigue el croquis de Gabriel y el mobiliario interpreta el [video de 0:36 a 1:22](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=36s).
 - [Cubierta de Puerta 4](caminos-de-puertas.js). Solo el extremo hacia Av. San Pablo lleva la lámina terracota. Se conservan sus 10 postes y 5 perfiles. La cubierta gris se retiró y el pasillo entra en la planta baja de B.
-- [Casetas y entrada de E](../docs/revision-2500/azc/estacionamientos.svg). La isleta central alberga un puesto independiente. La prolongación de la guarnición amarilla lleva a la caseta de administrativos con sus dos plumas.
-- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. El único paso al estacionamiento atraviesa E por la planta baja y continúa el tabique de Plaza Roja.
+- [Casetas y entrada de E](../docs/revision-2500/azc/estacionamientos.svg). La isleta central alberga un puesto independiente. Las dos plumas llegan a la caseta del lado de la acera.
+- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. El único paso al estacionamiento cruza la planta baja de E. Se distingue el adoquín del exterior, el terrazo bajo la cubierta y el tabique a la salida a Plaza Roja.
 
 ## Andadores de Puerta 6 · 30 de diciembre de 2026
 
-En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=4592e38) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
+En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=b234197) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
 
 ## Recorrido virtual y jardín de D · 29 de diciembre de 2026
 
-En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=4592e38) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=b234197) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
 
 En la maqueta toca la fachada o la etiqueta de C, D, E, F, G, I, J, L, R o W para entrar. En un corte del editor o una parada interior pulsa **Caminar**. El [visor del paseo](paseo-visor.js) y Android usan los mismos [pasillos y alturas](paseos-interiores.js), independientes del grafo de navegación. Si ajustas los pasillos, sincroniza las salas antes de generar la web y los paquetes móviles.
 
