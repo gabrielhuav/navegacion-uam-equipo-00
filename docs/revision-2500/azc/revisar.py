@@ -133,8 +133,8 @@ def comprobar_calzada_h():
     isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"), key=lambda p: p.centroid.x)
     topes = [p for n, p in piezas if n == "Tope_cajon"]
     coches = [p for p in autos if verde.covers(p)]
-    # Los turnos adicionales de K preceden a los del frente de H y HP.
-    assert len(coches) == 15
+    # Las diez filas de K se simulan antes que la quinta isleta de H.
+    assert len(coches) == 16, ("Autos frente a H y HP", len(coches))
     assert unir(coches).disjoint(grupo("Aleta_amarilla_isleta_H"))
     for i, isleta in enumerate(isletas):
         x, z, u, v = isleta.bounds
@@ -198,6 +198,77 @@ def comprobar_calzada_h():
 
 
 comprobar_calzada_h()
+
+
+def comprobar_coches_k():
+    """Asigna los autos simulados a las dos caras de cada pasillo y al cordón."""
+    s = configuracion["metersPerPixel"]
+    # La última isla de H comparte el paño. La vía interior separa en K
+    # las baterías cortas de las dos laterales y las ocho filas interiores.
+    limite_x, limite_z = (945.5-895)*s, (240-390)*s
+    piezas = por_lote["parking_2"]
+    asfalto = unir([p for n, p in piezas if n == "Asfalto"]).buffer(.001)
+    topes = [p for n, p in piezas if n == "Tope_cajon" and p.centroid.x > limite_x]
+    cortas, largas, cordon = defaultdict(list), defaultdict(list), []
+    for i, p in enumerate(topes):
+        if p.envelope.area - p.area < .001:
+            cordon.append(i)
+        else:
+            filas = cortas if p.centroid.y < limite_z else largas
+            filas[round(p.centroid.x, 3)].append(i)
+    assert sum(n == "Camellon_estacionamiento" and p.centroid.x > limite_x for n, p in piezas) == 6
+    assert [len(cortas[x]) for x in sorted(cortas)] == [4]*10 + [2]
+    assert len(largas) == 10 and len(cordon) == 13, ("Filas largas y cajones en cordón de K", len(largas), len(cordon))
+    centros = np.array([(p.centroid.x, p.centroid.y) for p in topes])
+    ocupacion = {}
+    for m in modelo["vehiculos"]:
+        if m["nombre"] != "Autos_carroceria":
+            continue
+        p = Polygon(m["puntos"])
+        if p.centroid.x < limite_x or not asfalto.covers(p.centroid):
+            continue
+        # vida-vista.js desplaza el centro de cada auto entre 2 y 2,5 m
+        # a lo largo de su eje. El tope debe ser único incluso entre filas
+        # muy próximas y con coches de distinta longitud.
+        dx, dz = m["frente"]
+        frente = np.array([dx, dz])/np.hypot(dx, dz)
+        delta = [p.centroid.x, p.centroid.y] - centros
+        avance = delta @ frente
+        lateral = delta @ [-frente[1], frente[0]]
+        candidatos = np.flatnonzero((1.999 < avance) & (avance < 2.501) & (abs(lateral) < .001))
+        assert len(candidatos) == 1 and asfalto.covers(p), ("Auto sin cajón o firme de K", zona(p))
+        i = candidatos[0]
+        assert i not in ocupacion, ("Dos autos en el mismo cajón de K", zona(p))
+        ocupacion[i] = np.sign(dx)
+        angulo = np.degrees(np.arctan2(abs(dz), abs(dx)))
+        assert abs(angulo - (0 if i in cordon else 22)) < .01, ("Orientación de auto en K", zona(p))
+    for filas, signo in ((cortas, -1), (largas, 1)):
+        for x, indices in sorted(filas.items()):
+            sentidos = {ocupacion[i] for i in indices if i in ocupacion}
+            assert sentidos == {signo}, ("Fila vacía o auto invertido en K", x)
+            signo *= -1
+    # El visor llena ambas laterales, las seis isletas cortas y el cordón.
+    # En las ocho filas de las cuatro islas interiores la ocupación varía.
+    for x in (min(largas), max(largas)):
+        separacion = np.diff(np.sort(centros[largas[x], 1]))
+        assert len(separacion) and np.allclose(separacion, 2.62/np.cos(np.radians(22)), atol=.001)
+        assert all(i in ocupacion for i in largas[x]), ("Hueco en la fila lateral de K", x)
+    assert all(i in ocupacion for fila in cortas.values() for i in fila)
+    assert np.ptp(centros[cordon, 1]) < .001 and min(centros[cordon, 1]) > (346-390)*s
+    huecos = np.sort(np.diff(np.sort(centros[cordon, 0])))
+    assert np.allclose(huecos, [6.1]*10 + [12.2]*2, atol=.001), "Faltan las dos aberturas del cordón de K"
+    assert all(ocupacion.get(i) == 1 for i in cordon), "Cordón de K incompleto o con autos invertidos"
+    for x in (1024.5, 1111.3):
+        # Del extremo de las cebras al andador se pasa entre dos coches.
+        eje = (x-895)*s
+        paso = box(eje-.90, (352-390)*s, eje+.90, (365-390)*s)
+        assert paso.disjoint(ocupados) and all(paso.disjoint(topes[i]) for i in cordon), (
+            "Cordón de K sobre paso peatonal", x)
+    print("K · Topes por fila larga", [len(largas[x]) for x in sorted(largas)],
+          "· Autos en cordón", len(cordon), "· Total de autos en K", len(ocupacion))
+
+
+comprobar_coches_k()
 
 
 def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):

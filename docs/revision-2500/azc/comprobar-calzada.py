@@ -94,8 +94,19 @@ def comprobar_acceso_e(firme, piezas, obstaculos):
     ocupacion = unary_union([p for m, p in piezas if m["nombre"].startswith(obstaculos)
                              and not m["nombre"].startswith(brazos + ("Cajón", "Linea_cabecera_bateria"))])
     asfalto = firme.buffer(.001)  # Juntas de exportación, sin rellenar ningún vano.
-    interior = MultiPoint([metros(x, z) for x, z in
-                           [(600, 216.2), (823, 222.4), (985, 300), (1136, 248), (1166, 317)]])
+    # Las cuatro islas largas dejan cinco pasillos. La misma componente
+    # del firme debe alcanzar cada pasillo de extremo a extremo desde E.
+    centros = (981.1, 1024.5, 1067.9, 1111.3, 1154.7)
+    pasillos = [LineString([metros(x, 270), metros(x, 346)]) for x in centros]
+    for a, b in zip(centros, centros[1:]):
+        # El jardín debe recortar el firme y mantener separadas las dos
+        # hileras interiores. Un parche de césped sobre asfalto no basta.
+        jardin = box(*metros(a, 270), *metros(b, 344)).difference(asfalto)
+        assert jardin.geom_type == "Polygon" and jardin.buffer(.001).covers(
+            LineString([metros((a+b)/2, z) for z in (270, 344)])), ("Isla incompleta en K", a, b)
+    transversal = LineString([metros(centros[0], 352), metros(centros[-1], 352)])
+    interior = unary_union([Point(metros(600, 216.2)), Point(metros(823, 222.4)),
+                            Point(metros(1136, 248)), *pasillos, transversal])
     exterior = MultiPoint([metros(x, z) for x, z in
                            [(580, 216.2), (700, 160), (1000, 185), (1180, 239), (1297, 240)]])
     paso = LineString([metros(580, 216.2), metros(600, 216.2)])
@@ -115,7 +126,10 @@ def comprobar_acceso_e(firme, piezas, obstaculos):
     assert dentro.covers(interior), "Administrativos desconectado entre E, H y K"
     assert fuera.covers(exterior), "Falta continuidad exterior de E a la barda o a W"
     assert dentro.disjoint(fuera), "Con las plumas cerradas hay un acceso alternativo de 60 cm"
-    abierto = asfalto.difference(ocupacion).buffer(-.94)
+    disponible = asfalto.difference(ocupacion)
+    for eje in pasillos:
+        assert disponible.covers(eje.buffer(2.30, cap_style=2)), ("Pasillo de K menor de 4,60 m", croquis(eje))
+    abierto = disponible.buffer(-.94)
     entrada = componente(abierto, 823, 222.4)
     assert entrada.covers(paso), "Falta el paso de 1,88 m por las plumas de E abiertas"
     assert entrada.covers(interior) and entrada.covers(exterior), "Falta acceso de E a H, K o la vía exterior"
@@ -227,6 +241,7 @@ def comprobar():
     assert 0 < estacionados <= len(topes)
     print("Ambos GLB · Calzada, ramal R–W y enlace al colector de Puerta 2 comprobados")
     print("Administrativos · Sin paso de 0,60 m al cerrar las plumas de E · Paso de 1,88 m al abrir")
+    print("K · Cinco pasillos de 4,60 m conectados al acceso de E")
     print("Separación mínima auto–guarnición (m)", round(autos.distance(borde), 3))
     print("W · Área pavimentada (m²)", round(paño.area, 1), "· Topes de maqueta", len(topes),
           "· Autos simulados", estacionados)

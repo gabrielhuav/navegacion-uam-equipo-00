@@ -44,12 +44,19 @@ BAJA = "P3_ventana_baja_campo"
 TORRE = "Torre_iluminacion_canchas"
 MURO_Q = "Q_muro_gris_campo"
 MARQUESINA_Q = "Q_marquesina_translucida"
-ISLETAS = {f"Cesped_camellon_H_HP_{j}" for j in (1, 2, 3)}
+ISLETAS = {f"Cesped_camellon_H_HP_{j}" for j in (1, 2, 3, 4)}
 NUEVAS = {BORDE: 8, SENAL: 3, RAYA: 30, PASO: 1, TABIQUE: 2, MARCO: 4, ALTA: 14, BAJA: 3,
           "P3_bajante_campo": 1, "P3_respiradero_campo": 1, TORRE: 4, MURO_Q: 1, MARQUESINA_Q: 1}
 # --hp usa la planta actual. La revisión histórica conserva la isleta
 # partida en cuatro laterales y la losa que en aquel momento la atravesaba.
-HP_ACTUAL = {CABECERA: 6, BORDE: 6, SENAL: 3, RAYA: 30}
+HP_ACTUAL = {CABECERA: 8, BORDE: 8, SENAL: 3, RAYA: 30}
+ANDADORES = {"HP": (957.5, 242.75, 962.5, 372.1), "W": (1174, 255.75, 1177.05, 372.1)}
+PASILLOS_K = [981.1, 1024.5, 1067.9, 1111.3, 1154.7]
+
+
+def ejes_cruces_k(escala):
+    """Centros de los dos huecos del cordón, a tres módulos del centro de la fila."""
+    return [(PASILLOS_K[2]-895)*escala + i*6.1 for i in (-3, 3)]
 
 
 def anterior(nombre, revision=BASE):
@@ -79,6 +86,13 @@ def detalles(archivo, red, datos, historico=False, solo_hp=False):
         nombre = nodo.get("name", "")
         en_p3 |= nombre == "P3_volumen_0"
         m = padre @ local_matrix(nodo)
+        if solo_hp and nombre in ("Superficie", "Andador_lateral_W"):
+            # HP ya cuenta con un tramo de paths. Identificarlo por planta
+            # para no contar como acera las demás superficies del campus.
+            a, b = mesh_bounds(gltf, nodo, m)
+            if nombre == "Andador_lateral_W" or abs((a[0]+b[0])/2-(960-895)*datos["metersPerPixel"]) < .001:
+                clave = "W" if nombre == "Andador_lateral_W" else "HP"
+                plantas[clave].extend(Polygon(t) for t in top_triangles(gltf, binario, nodo, m, b[1]))
         if nombre in (LOSA, "Andador_Posgrados_concreto", "Andador_losas_H_HP"):
             alto = mesh_bounds(gltf, nodo, m)[1][1]
             losas.extend(top_triangles(gltf, binario, nodo, m, alto))
@@ -125,9 +139,12 @@ def detalles(archivo, red, datos, historico=False, solo_hp=False):
     for raiz in gltf["scenes"][gltf.get("scene", 0)]["nodes"]:
         visitar(raiz, np.eye(4))
     assert {k: len(v) for k, v in piezas.items()} == cuentas, (archivo, "Reexportar GLB")
-    assert isletas == {1: 2, 2: 2, 3: 2}
+    assert isletas == {i: 2 for i in range(1, 5 if solo_hp else 4)}
     if solo_hp:
         assert PASO not in plantas, "Queda la losa que cortaba la isleta central"
+        s = datos["metersPerPixel"]
+        esperado = [[eje+i*.37, (352-390)*s] for eje in ejes_cruces_k(s) for i in range(-7, 8)]
+        np.testing.assert_allclose(np.mean(piezas[RAYA], axis=1)[:, [0, 2]], esperado, atol=.001)
         return piezas, {k: unir(v) for k, v in plantas.items()}
     for i, (_, amarillo, blanco) in enumerate(sorted(franjas)):
         assert (amarillo, blanco) == (i % 2 == 0, i % 2 == 1), ("Color del vado", i)
@@ -204,7 +221,7 @@ def comprobar_p3(datos, piezas, laterales):
 
 def comprobar_hp(red, plantas, modelo, escala=None):
     por_nombre = defaultdict(list)
-    topes, rayas, cortas, rayas_cortas = [], [], [], []
+    topes, rayas, cortas, rayas_cortas, cordon, marcas_cordon = [], [], [], [], [], []
     for p in modelo["piezas"] + modelo["vehiculos"]:
         poligono = Polygon(p["puntos"])
         por_nombre[p["nombre"]].append(poligono)
@@ -213,11 +230,17 @@ def comprobar_hp(red, plantas, modelo, escala=None):
         if escala:
             if poligono.centroid.x < (945.5-895)*escala:
                 continue  # La última isleta de H comparte el paño de HP.
+            if poligono.centroid.y >= (355-390)*escala:
+                if p["nombre"] == "Tope_cajon":
+                    cordon.append(poligono)
+                else:
+                    marcas_cordon.append(poligono)
+                continue
             if p["nombre"] == "Tope_cajon" and poligono.centroid.y < (240-390)*escala:
                 cortas.append(poligono)
                 continue
             if p["nombre"] == "Cajón" and poligono.centroid.y <= (245-390)*escala:
-                # Las dos plazas del remate comparten X con la séptima fila.
+                # Las dos plazas del remate comparten X con las filas largas.
                 rayas_cortas.append(poligono)
                 continue
         if p["nombre"] == "Tope_cajon":
@@ -238,13 +261,16 @@ def comprobar_hp(red, plantas, modelo, escala=None):
         # Las dos cabeceras y los dos laterales forman un anillo por isla.
         # Absorber únicamente la tolerancia de los vértices Float32 del GLB.
         anillos = unir([plantas[CABECERA], plantas[BORDE]]).buffer(.0001)
-        assert anillos.geom_type == "MultiPolygon" and len(anillos.geoms) == 3
+        assert anillos.geom_type == "MultiPolygon" and len(anillos.geoms) == 4
         assert all(len(p.interiors) == 1 for p in anillos.geoms), "Hay una guarnición de HP abierta"
         cesped = sorted(plantas["cesped"].geoms, key=lambda p: p.centroid.x)
-        assert len(cesped) == 3
-        for isla, z in zip(cesped, [260, 247, 259], strict=True):
-            assert abs(isla.bounds[1]-(z-390)*escala) < .001
-            assert sum(isla.covers(t) for t in por_nombre["Árbol_tronco"]) == 5
+        assert len(cesped) == 4
+        for i, isla in enumerate(cesped):
+            assert abs(isla.centroid.x-(1002.8+43.4*i-895)*escala) < .5
+            assert sum(isla.covers(p.representative_point()) for p in anillos.geoms) == 1
+            arboles = [t for t in por_nombre["Árbol_tronco"] if isla.covers(t)]
+            assert len(arboles) == 5, ("Árboles fuera de la isleta de K", isla.bounds)
+            assert abs(unir(arboles).area-sum(t.area for t in arboles)) < .0001, "Troncos superpuestos"
         zona = box((1070-895)*escala, (235.5-390)*escala, (1088-895)*escala, (244.5-390)*escala)
         asfaltos = [p for p in modelo["piezas"] if p["nombre"] == "Asfalto" and p["lado"] == "parking_2"]
         plano = unir([Polygon(p["puntos"]) for p in asfaltos if max(abs(p[k]-.306) for k in ("min", "max")) < .0001])
@@ -257,32 +283,52 @@ def comprobar_hp(red, plantas, modelo, escala=None):
     assert plantas[RAYA].difference(grupo("Asfalto")).area < .0001
     assert plantas[RAYA].distance(ejes) > 1.6
     troncos = grupo("Árbol_tronco", "Palmera_tronco", "Troncos_observados")
-    assert sum(plantas["cesped"].covers(t) for t in por_nombre["Árbol_tronco"]) == 15
+    assert sum(plantas["cesped"].covers(t) for t in por_nombre["Árbol_tronco"]) == (20 if escala else 15)
     ocupados = grupo("Autos_", "Especiales_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon")
     protegido = unir([fijo, plantas[RAYA], zona if escala else plantas[PASO]])
-    assert protegido.intersection(unir([troncos, ocupados])).area < .0001
-    assert troncos.intersection(unir(topes+cortas)).area < .0001
+    assert protegido.intersection(unir([troncos, ocupados])).area < .0001, "Obstáculo en los bordes o pasos de K"
+    assert troncos.intersection(unir(topes+cortas+cordon)).area < .0001
     filas = Counter(round(p.centroid.x, 2) for p in topes)
     if escala:
+        assert plantas["cesped"].intersection(grupo("Troncos_observados")).area < .0001, "Árbol ambiental sobre una isleta"
         caras = Counter(round(p.centroid.x, 2) for p in cortas)
         assert [caras[x] for x in sorted(caras)] == [4]*10+[2], ("Isletas cortas de K", caras)
         assert (1155-895)*escala < max(caras) < (1161-895)*escala, "La última pareja abre a la izquierda"
         remate = [p for p in rayas_cortas if p.centroid.x > (1140-895)*escala]
         entre_pasos = box((1140-895)*escala, (222-390)*escala, (1161-895)*escala, (238-390)*escala)
         assert len(remate) == 3 and entre_pasos.covers(unir(remate)), "Rayas del remate fuera de su cara o sobre el paso"
-        assert len(filas) == 8 and min(filas.values()) > 1, filas
-        septima, muro = sorted(filas)[-2:]
-        assert filas[septima] == 12 and (1149-895)*escala < septima < (1153-895)*escala
-        # La octava fila se interrumpe en la rampa de W. Tanto la pintura
-        # como las carrocerías deben dejar libres el acceso y el retorno.
-        tramos = [box((1166-895)*escala, (z1-390)*escala, (1182.5-895)*escala, (z2-390)*escala)
-                  for z1, z2 in [(282, 305), (315, 335)]]
-        for tramo in tramos:
-            assert sum(tramo.covers(p) for p in topes) >= 2, ("Falta la pareja junto a W", tramo)
-        permitida = unir(tramos)
-        assert all(permitida.covers(p) for p in topes if round(p.centroid.x, 2) == muro)
+        assert len(filas) == 10 and min(filas.values()) > 1, filas
+        assert len(cordon) == len(marcas_cordon) == 13
+        assert all(abs(p.centroid.y-((365-390)*escala-2.075)) < .001 for p in cordon)
+        assert plano.buffer(.001).covers(unir(topes+cordon+rayas+marcas_cordon)), "Cajón de K fuera del asfalto"
+        enlaces = [p for p in modelo["piezas"] if p["nombre"] == "Enlace_cebra_andador_K"]
+        assert len(enlaces) == 2 and all(abs(p["max"]-.305) < .001 for p in enlaces)
+        bajadas = unir([Polygon(p["puntos"]) for p in enlaces])
+        obstaculos = unir([troncos, ocupados, plantas["cesped"], grupo("Guarnicion_estacionamiento")])
+        for eje in ejes_cruces_k(escala):
+            paso_cordon = box(eje-1.5, (352-390)*escala, eje+1.5, (364-390)*escala)
+            assert paso_cordon.disjoint(ocupados), ("Cordón cerrado frente al paso peatonal", eje)
+            # Cotejar los 2,20 m libres hasta la banqueta, incluida la
+            # apertura del bordillo y los fustes del arbolado ambiental.
+            bajada = box(eje-1.1, (365-390)*escala, eje+1.1, (372.1-390)*escala)
+            assert bajadas.buffer(.001).covers(bajada), ("Falta la bajada al andador de K", eje)
+            cruce = box(eje-1.099, (352-390)*escala, eje+1.099, (372.1-390)*escala)
+            assert cruce.disjoint(obstaculos), ("Bordillo, árbol o vehículo en cruce de K", eje)
+            assert unir([plano, bajadas]).buffer(.001).covers(cruce), ("Paso sin pavimento en K", eje)
+        for nombre, extremos in ANDADORES.items():
+            acera = box(*((np.array(extremos)-[895,390,895,390])*escala))
+            assert plantas[nombre].buffer(.001).covers(acera), ("Andador interrumpido", nombre)
+            assert acera.intersection(unir([troncos, ocupados, fijo])).area < .0001, ("Andador ocupado", nombre)
+        # La franja completa importa, también donde el visor deja cajones vacíos.
+        for i, x in enumerate(PASILLOS_K):
+            eje = (x-895)*escala
+            assert sorted(filas)[2*i] < eje < sorted(filas)[2*i+1]
+            carril = box(eje-2.3, (270-390)*escala, eje+2.3, (346-390)*escala)
+            assert plano.buffer(.001).covers(carril), ("Hueco de pavimento en K", x)
+            assert carril.intersection(obstaculos).area < .0001, ("Pasillo de K ocupado", x)
         print("K, cajones por cara de isleta corta", [caras[x] for x in sorted(caras)])
-        for piezas, angulo in [(topes+cortas, 68), (rayas+rayas_cortas, 22)]:
+        print("K, plazas en cordón", len(cordon), "y cinco pasillos libres de 4,60 m")
+        for piezas, angulo in [(topes+cortas, 68), (rayas+rayas_cortas, 22), (cordon, 90), (marcas_cordon, 0)]:
             for p in piezas:
                 lados = np.diff(p.exterior.coords, axis=0)
                 dx, dz = np.abs(lados[np.linalg.norm(lados, axis=1).argmax()])
@@ -300,16 +346,7 @@ def comprobar_hp(red, plantas, modelo, escala=None):
             hileras[cercana].append(p)
         franjas = [unir(hileras[x]) for x in sorted(filas)]
         distancias = [a.distance(b) for a, b in zip(franjas[::2], franjas[1::2])]
-        assert all(d >= 5.4 for d in distancias[:3]), (nombre, distancias)
-        if escala:
-            assert not franjas[-1].is_empty and not franjas[-2].is_empty, ("Fila vacía junto a W", nombre)
-            assert permitida.covers(franjas[-1]), ("Acceso o vuelta de W", nombre, franjas[-1].bounds)
-            assert plano.buffer(.0001).covers(franjas[-1]), ("Fuera del firme de K", nombre)
-            # Los salientes más próximos al carril pueden quedar en distintas
-            # cotas Z. El paso recto debe mantenerse en toda su longitud.
-            paso_recto = franjas[-1].bounds[0] - franjas[-2].bounds[2]
-            assert paso_recto > 3.5, ("Pasillo de un sentido junto a W", nombre, paso_recto)
-            print("W, paso recto entre", nombre, round(paso_recto, 3), "m")
+        assert all(d >= (4.6 if escala else 5.4) for d in distancias), (nombre, distancias)
         print("HP, distancias mínimas en metros entre", nombre, len(superficies), np.round(distancias, 2))
 
 
@@ -446,7 +483,7 @@ def comprobar_hp_actual():
         referencia = plantas
     modelo = json.loads(subprocess.check_output(["node", str(Path(__file__).with_name("modelo.mjs"))]))
     comprobar_hp(red, referencia, modelo, datos["metersPerPixel"])
-    print("Ambos GLB · tres bordes continuos de HP, quince árboles y asfalto enrasado")
+    print("Ambos GLB · cuatro jardines con guarnición continua, veinte árboles y asfalto enrasado")
 
 
 if __name__ == "__main__":

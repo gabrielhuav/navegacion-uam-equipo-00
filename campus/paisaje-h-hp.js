@@ -7,17 +7,22 @@ const anchoAndadorH = 2;
 const bordeCalzada = 233;
 const franjaHHP = [[740,bordeCalzada],[960,bordeCalzada],[960,andadorHHP[1]],
   [745,andadorHHP[1]],[742,238.14],[740,238.14]];
+// Croquis HP–K–W de Gabriel. Cada pasillo tiene dos hileras opuestas.
+// Sus bordes fijan también el eje del jardín compartido con el siguiente.
+const pasoK = 43.4, semianchoK = 18, finFilasK = 346;
+const pasillosK = [245.5,247,250,254,259].map((z,i)=>[981.1+i*pasoK,z,finFilasK]);
+const cordonK = {centro:pasillosK[2][0],cruces:[-3,3],extremo:7};
+const jardinesK = pasillosK.slice(1).map(([x,z])=>[x-pasoK/2,z+1,finFilasK-1]);
+const filasK = pasillosK.flatMap(([x,z,fin],i)=>{
+  const sentido = i%2 ? 1 : -1;
+  // La última hilera comienza después del separador, del lado de K.
+  return [[x-semianchoK,1,sentido,z,fin],
+    [x+semianchoK,-1,sentido,i===pasillosK.length-1?270:z,fin]];
+});
 export const parcelasVerdesHHP = [
   [[753,andadorHHP[3]],[753,278],[893,278],[893,328.4],[908,328.4],
    [927.5,309],[941,322.5],[957.5,322.5],[957.5,andadorHHP[3]]],
-  [[1007,262],[1017,260],[1020,273],[1018,309],[1020,333],[1016,352],
-   [1006,351],[1005,325],[1005,280]],
-  // Las dos cabeceras cortas acompañan el giro de la calzada. Los
-  // quince árboles conservan su posición dentro de las tres isletas.
-  [[1071,247],[1085,248],[1086,269],[1088,292],[1086,318],
-   [1083,336],[1072,332],[1070,306],[1071,271]],
-  [[1138,259],[1147,260],[1149,267],[1148,301],[1149,322],[1146,345],
-   [1138,345],[1137,326],[1137,291],[1137,266]],
+  ...jardinesK.map(([x,a,b])=>[[x-3,a],[x+3,a],[x+3,b],[x-3,b]]),
   franjaHHP,
 ];
 
@@ -36,19 +41,10 @@ export const trazadosHHP = {
       carriles:[[945.5],[985.5],[1024.5],[1063.5],[1102.5],null],
       remate:{inicio:222.12,ancho:2.30},
     },
-    // Borde de la fila, lado abierto, inclinación longitudinal y límites.
-    // Las tres parejas dejan libres las cebras. La séptima fila se
-    // apoya en la última isleta larga y mira hacia la pared de W.
-    filasK: [[965.2,1,-1,245.5,352],[1003.7,-1,-1,245.5,352],
-      [1022.9,1,1,251,352],[1064,-1,1,251,352],
-      [1094,1,-1,254,349],[1135,-1,-1,259.8,349],[1149.3,1,1,265,348]],
-    // Dos tramos de fachada entre la vuelta, el acceso y la rampa de W.
-    // El firme termina antes del pórtico (x=1182,49).
-    muroW: {
-      borde:1182,fin:1182.35,tramos:[[282.5,304.7],[315,334]],
-      // Eje en z, ancho en metros, extremo en x y altura de encuentro.
-      accesos:[[276.24,3,1182.49,.32],[309.68,2.4,1177.07,.18]],
-    },
+    filasK, pasillosK, cordonK, anchoPaso:4.6,
+    // Tras la fila de W se puede ir de la rampa a la puerta sin salir al carril.
+    andadorW:[1174,255.75,1177.05,372.1],
+    accesosW:[[276.24,3,1182.49,.32],[309.68,2.4,1177.07,.18]],
     // SV025–034 y M005, M122. Baterías enfrentadas entre los cordones
     // arbolados. La boca del pasillo central se abre en diagonal hacia H.
     filas: [[971,1,249,345],[998,-1,251,345],[1028,1,258,345],
@@ -73,11 +69,11 @@ export const trazadosHHP = {
 // SV024 y SV026 miran desde HP hacia los extremos de fila frente a K.
 // M119 no confirma demarcación junto a W. Las franjas no atribuyen
 // prioridad de paso ni crean un cruce en la red.
-function pintarPasosHP({draw,site,X,Z,r,subtractObstacles}) {
+function pintarPasosHP({draw,site,X,Z,r,subtractObstacles,ejes}) {
   const x0 = X((r[0]+r[2])/2), z0 = Z((r[1]+r[3])/2);
-  const z = Z(357.8)-z0, ancho = .42, largo = 2.75;
-  for (const eje of [1043.5,1114.5]) {
-    const franjas = Array.from({length:15},(_,i)=>X(eje)-x0+(i-7)*.79);
+  const z = Z(352)-z0, ancho = .21, largo = 2.75;
+  for (const eje of ejes) {
+    const franjas = Array.from({length:15},(_,i)=>eje-x0+(i-7)*.37);
     // Si una edición de un edificio o andador recorta el pavimento,
     // retirar el paso completo para que no queden rayas sueltas.
     if (franjas.some(x=>!draw.clear(x,z,ancho,largo,[...site.hard,...site.pedestrian]) ||
@@ -95,9 +91,20 @@ const arboles = [
   [767,254,1.0],[787,260,1.25],[808,254,1.18,[797,254]],[823,254,1.18,[852,252]],[847,263,1.0,[852,264]],
   [868,254,1.32],[884,259,1.15],[901,249,1.45],[922,251,1.24],[940,258,1.12],
   [944,279,1.18],[943,305,1.30],[921,306,1.06],[892,288,.93,[906,288]],
-  [1012,268,1.1],[1011,287,1.35],[1013,307,1.12],[1013,325,1.39],[1013,342,1.12],
-  [1078,253,1.25],[1079,273,1.08],[1081,290,1.4],[1078,313,1.3],[1077,328,1.1],
-  [1142,262,1.22],[1143,281,1.38],[1142,303,1.22],[1144,323,1.35],[1143,337,1.18],
+  // Mantener las claves de los quince árboles editables. Los otros cinco
+  // forman parte del paisaje fijo, como los de las isletas cortas.
+  ...jardinesK.flatMap(([x,a,b],i)=>{
+    const semillas = [
+      [[1012,268,1.1],[1011,287,1.35],[1013,307,1.12],[1013,325,1.39],[1013,342,1.12]],
+      [[1078,253,1.25],[1079,273,1.08],[1081,290,1.4],[1078,313,1.3],[1077,328,1.1]],
+      [],
+      [[1142,262,1.22],[1143,281,1.38],[1142,303,1.22],[1144,323,1.35],[1143,337,1.18]],
+    ][i];
+    return Array.from({length:5},(_,j)=>{
+      const z = a+7+j*(b-a-14)/4;
+      return semillas[j] ? [...semillas[j],[x,z]] : [x,z,j%2?1.24:1.12,null,true];
+    });
+  }),
   [903,226,1.2,[903,265]], // Conservar el árbol editable en el jardín, fuera del giro H–HP.
 ];
 
@@ -229,8 +236,8 @@ function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
   }
   // El paso n30–n31 queda ya fuera del césped. Ambos laterales de cada
   // isleta unen sus cabeceras sin cortes ni losas sobre el asfalto.
-  for (const i of [1,2,3]) {
-    const j = 5;
+  for (let i=1;i<=jardinesK.length;i++) {
+    const j = 2;
     const vertices = parcelasVerdesHHP[i].map(([x,z])=>new THREE.Vector2(X(x),Z(z)));
     const n = vertices.length;
     const normales = vertices.map((a,k)=>{
@@ -260,7 +267,7 @@ function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
     }
   }
   // Postes discretos en tierra entre los troncos. Sin rótulos ni flechas de sentido.
-  for (const [x,z] of [[1011,347],[1013,263.8],[1076,317]]) {
+  for (const [x,z] of [[jardinesK[0][0],328],[jardinesK[0][0],266],[jardinesK[1][0],307]]) {
     box(grupo,'Poste_rojo_isleta_HP',X(x),base+1.08,Z(z),.105,2.16,.105,'#b32e32');
   }
 }
@@ -305,7 +312,7 @@ export function construirPaisajeHHP(ctx) {
   pavimentosDeH(ctx,group);
 
   const sueloVerde = .27;
-  const colores = ['#789851','#6c8751','#759155','#6c8950'];
+  const colores = ['#789851','#6c8751','#759155','#6c8950','#759155'];
   for (const [i, puntos] of parcelasVerdesHHP.entries()) {
     if (puntos===franjaHHP) meshPoly(group,puntos,sueloVerde,colores[0],'Cesped_borde_andador_H_HP');
     else meshPoly(group,puntos,sueloVerde,colores[i],i===0?'Cesped_continuo_H_HP':'Cesped_camellon_H_HP_'+i);
@@ -343,8 +350,8 @@ export function construirPaisajeHHP(ctx) {
     }
   }
 
-  for (const [index,[px,pz,porte,nuevaPosicion]] of arboles.entries()) {
-    const id='tree_'+px+'_'+pz;
+  for (const [index,[px,pz,porte,nuevaPosicion,fijo]] of arboles.entries()) {
+    const id=fijo?null:'tree_'+px+'_'+pz;
     const [x,z]=nuevaPosicion&&!ctx.data.elementEdits?.[id]?nuevaPosicion:[px,pz];
     const radio = (.72 + .16 * (index%4))/S();
     const alcorque = Array.from({length:9},(_,i)=>{

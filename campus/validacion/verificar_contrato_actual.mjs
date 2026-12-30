@@ -461,12 +461,24 @@ for (const {gltf,bin} of [marked, plain]) {
   }
   // La quinta batería de H comparte paño y cotas de Z con las cortas
   // de K. Separarlas por X a la mitad del primer pasillo entre ambas.
-  const piezasHP=porNombre('Trazado_en_metros_parking_2').children.map(i=>gltf.nodes[i]);
+  const piezasHP=[];
+  function recogerHP(n){
+    if(n.mesh!=null)piezasHP.push(n);
+    for(const i of n.children||[])recogerHP(gltf.nodes[i]);
+  }
+  recogerHP(porNombre('Trazado_en_metros_parking_2'));
   const enK=n=>cajas.get(n)?.getCenter(new Vector3()).x>(945.5-895)*s;
   {
-    const topesK=piezasHP.filter(n=>n.name==='Tope_cajon'&&enK(n));
     const centro=n=>cajas.get(n).getCenter(new Vector3());
     const X=x=>(x-895)*s,Z=z=>(z-390)*s;
+    const topes=piezasHP.filter(n=>n.name==='Tope_cajon'&&enK(n));
+    const topesK=topes.filter(n=>centro(n).z<Z(355));
+    const cordon=topes.filter(n=>centro(n).z>=Z(355)).sort((a,b)=>centro(a).x-centro(b).x);
+    assert.ok(cordon.length===13&&cordon.every((n,i)=>{
+      const p=cajas.get(n);
+      return n.extras?.ladoAuto===1&&coincide(centro(n).z,Z(365)-2.075)&&p.max.x-p.min.x<.3&&p.max.z-p.min.z>1&&
+        (!i||centro(n).x-centro(cordon[i-1]).x>5);
+    }),'El cordón de K debe quedar al sur, paralelo a la fachada y separado de las diagonales');
     assert.ok(topesK.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)));
     // Contar por cara del camellón. Una suma global ocultaría un lado
     // incompleto o un tope duplicado en la isleta de al lado.
@@ -495,29 +507,62 @@ for (const {gltf,bin} of [marked, plain]) {
       if(!filas.has(x))filas.set(x,[]);
       filas.get(x).push(n);
     }
-    assert.equal(filas.size,8,'Siete hileras de K y una parcial junto al muro de W');
+    assert.equal(filas.size,10,'Dos filas laterales y ocho a los lados de los cuatro jardines de K');
     const hileras=[...filas.values()].sort((a,b)=>centro(a[0]).x-centro(b[0]).x);
-    assert.ok(hileras.every(fila=>fila.length>1));
-    const [exterior,muro]=hileras.slice(-2);
-    assert.equal(exterior.length,12);
-    assert.ok(exterior.every(n=>centro(n).x>X(1149)&&centro(n).x<X(1153)&&centro(n).z>Z(260)&&
-      n.matrix[8]>0&&n.matrix[10]>0),'La séptima fila de K mantiene su posición y sentido');
-    const rampa=cajas.get(porNombre('W_rampa_acceso_portico'));
-    const portico=cajas.get(porNombre('W_piso_portico_acceso'));
-    const rayasW=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).z>Z(245)&&centro(n).x>X(1149));
-    const juntoAW=rayasW.filter(n=>centro(n).x>X(1166));
-    assert.ok(muro.every(n=>centro(n).x>X(1178)&&n.matrix[8]<0),'La fila parcial abre hacia K');
-    for(const n of [...muro,...juntoAW]){
-      const p=cajas.get(n);
-      assert.ok(p.max.x<portico.min.x&&p.min.z>Z(282)&&p.max.z<Z(335)&&
-        (p.max.z<rampa.min.z||p.min.z>rampa.max.z),'Cajón en el acceso, la rampa o la vuelta de W');
+    for(const [i,fila] of hileras.entries()){
+      fila.sort((a,b)=>centro(a).z-centro(b).z);
+      const lado=i%2?-1:1;
+      assert.ok(fila.length>1&&fila.every(n=>lado*n.matrix[8]>0),'Hilera sin frente al pasillo de K');
+      if(i===0||i===9){
+        const borde=i===0?963.1:1172.7;
+        assert.equal(fila.length,i===0?15:11);
+        assert.ok(Math.abs(centro(fila[0]).x-X(borde)-lado*.73*Math.cos(22*Math.PI/180))<.01);
+        assert.ok(centro(fila[0]).z<Z(i===0?258:282)&&centro(fila.at(-1)).z>Z(334)&&
+          fila.every((n,j)=>!j||centro(n).z-centro(fila[j-1]).z<3),
+          'Fila lateral interrumpida en '+(i===0?'HP':'W'));
+      }
     }
-    assert.ok(muro.filter(n=>centro(n).z<rampa.min.z).length>=2&&muro.filter(n=>centro(n).z>rampa.max.z).length>=2,
-      'Falta la pareja de cajones a un lado de la rampa de W');
-    const septima=rayasW.filter(n=>centro(n).x<X(1166));
-    assert.ok(septima.length&&juntoAW.length&&
-      Math.min(...juntoAW.map(n=>cajas.get(n).min.x))-Math.max(...septima.map(n=>cajas.get(n).max.x))>3.50,
-      'Falta espacio de circulación entre las franjas de K y el muro de W');
+    const jardines=gltf.nodes.filter(n=>/^Cesped_camellon_H_HP_\d+$/.test(n.name))
+      .sort((a,b)=>centro(a).x-centro(b).x);
+    const troncos=gltf.nodes.filter(n=>n.name==='Árbol_tronco');
+    assert.equal(jardines.length,4);
+    for(const [i,jardin] of jardines.entries()){
+      const p=cajas.get(jardin);
+      assert.ok(Math.abs(centro(jardin).x-X(1002.8+43.4*i))<.5);
+      assert.ok(centro(hileras[2*i+1][0]).x<p.min.x&&centro(hileras[2*i+2][0]).x>p.max.x);
+      assert.equal(troncos.filter(n=>{
+        const t=centro(n);
+        return p.min.x<t.x&&t.x<p.max.x&&p.min.z<t.z&&t.z<p.max.z;
+      }).length,5,'Faltan árboles en el jardín de K '+(i+1));
+    }
+    const idsArboles=new Set(gltf.nodes.map(n=>n.extras?.editableId));
+    assert.equal(gltf.nodes.filter(n=>n.name==='Árbol_isleta_HP'&&!n.extras?.editableId).length,5);
+    for(const id of ['1012_268','1011_287','1013_307','1013_325','1013_342','1078_253','1079_273','1081_290',
+      '1078_313','1077_328','1142_262','1143_281','1142_303','1144_323','1143_337']){
+      assert.ok(idsArboles.has('tree_'+id),'Se perdió la referencia editable del árbol '+id);
+    }
+    // HP conserva el pavimento de paths. Sólo W necesita un andador nuevo.
+    const aceraHP=gltf.nodes.filter(n=>n.name==='Superficie'&&coincide(centro(n).x,X(960))&&
+      coincide(cajas.get(n).min.z,Z(242.75))&&coincide(cajas.get(n).max.z,Z(372.1)));
+    assert.equal(aceraHP.length,1);
+    assert.ok(!porNombre('Andador_lateral_HP'));
+    const andadorW=porNombre('Andador_lateral_W');
+    const pasosW=piezasHP.filter(n=>n.name==='Encuentro_portico_W').sort((a,b)=>centro(a).z-centro(b).z);
+    assert.equal(pasosW.length,2);
+    for(const [i,n] of pasosW.entries()){
+      const p=cajas.get(n),destino=cajas.get(porNombre(i?'W_rampa_acceso_portico':'W_piso_portico_acceso'));
+      assert.ok(p.min.x<=cajas.get(andadorW).max.x+.001&&p.max.x>=destino.min.x-.001&&
+        p.max.z-p.min.z>=2.39&&coincide(centro(n).z,Z(i?309.68:276.24)),'Falta conexión de W con su andador');
+    }
+    for(const n of [aceraHP[0],andadorW]){
+      const p=cajas.get(n);
+      assert.ok(p.max.z-p.min.z>40&&p.max.x-p.min.x>1.3);
+      for(const plaza of piezasHP.filter(pieza=>['Cajón','Tope_cajon'].includes(pieza.name))){
+        const q=cajas.get(plaza);
+        assert.ok(p.min.x>=q.max.x||p.max.x<=q.min.x||p.min.z>=q.max.z||p.max.z<=q.min.z,
+          'Cajones sobre la acera de '+(n===aceraHP[0]?'HP':'W'));
+      }
+    }
   }
   const piezasH=[6,2].flatMap(lote=>porNombre('Trazado_en_metros_parking_'+lote).children
     .map(i=>gltf.nodes[i]).filter(n=>lote===6||(!enK(n)&&cajas.get(n)?.max.z<(215-390)*s)));
