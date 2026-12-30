@@ -286,6 +286,7 @@ private final class RecursosCampus3D: NSObject, WKURLSchemeHandler {
         "/visor3d/alumbrado.mjs": "text/javascript",
         "/visor3d/panel-recorrido.mjs": "text/javascript",
         "/visor3d/recorrido-visor.mjs": "text/javascript",
+        "/visor3d/paseo-visor.mjs": "text/javascript",
         "/visor3d/metrobus.mjs": "text/javascript",
         "/visor3d/peatones-corredor.mjs": "text/javascript",
         "/visor3d/plumas-visor.mjs": "text/javascript",

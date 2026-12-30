@@ -14,12 +14,14 @@ internal data class ParadaRecorrido(
     val id: String, val titulo: String, val detalle: String,
     val inicio: Long, val fin: Long, // nanosegundos desde el comienzo
     val desde: CamaraRecorrido, val hasta: CamaraRecorrido,
+    val entrada: EntradaInterior? = null,
 )
 
 internal fun leerParadas(json: String): List<ParadaRecorrido> {
     val datos = JSONObject(json)
     require(datos.get("version") == 1)
     val paradas = datos.getJSONArray("paradas")
+    val etiquetas = datos.optJSONObject("etiquetas")
     require(paradas.length() > 0)
     val ids = mutableSetOf<String>()
     var fin = 0L
@@ -44,7 +46,8 @@ internal fun leerParadas(json: String): List<ParadaRecorrido> {
         require(segundos.isFinite() && segundos > 0)
         fin += (segundos * 1e9).roundToLong()
         require(fin > inicio)
-        ParadaRecorrido(id, texto("titulo"), texto("detalle"), inicio, fin, camara("desde"), camara("hasta"))
+        ParadaRecorrido(id, texto("titulo"), texto("detalle"), inicio, fin, camara("desde"), camara("hasta"),
+            leerEntrada(p, interior, etiquetas))
     }
 }
 

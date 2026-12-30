@@ -326,6 +326,28 @@ function porticoDeW(THREE, group, caja, barra) {
   // desde el andador. Son contexto del corte, ajeno al arbolado del GLB exterior.
   const copa = new THREE.IcosahedronGeometry(1, 1);
   const tronco = new THREE.CylinderGeometry(.14, .26, 7.2, 10);
+  // Fondo esquemático al girar desde el umbral de W. El andador y las
+  // masas verdes contextualizan el acceso sin enlazar con el mapa exterior.
+  caja('#b8b5ab', 0, -.173, 23.13, 18, .21, 3.8);
+  caja('#809166', 0, -.28, 9, 34, .24, 32);
+  caja('#cadbd7', 0, 5.5, 24.92, 36, 13, .19);
+  caja('#cadbd7', -13.9, 5.5, 9, .19, 13, 32);
+  caja('#cadbd7', 17.88, 5.5, 9, .19, 13, 32);
+  caja('#87976d', 14.88, 1.21, 23.41, 6.12, 2.62, .55);
+  for (const lado of [-1,1]) caja('#bdd0c7', lado*13, 4, -7, 10, 9, .1);
+  for (let i=0;i<9;i++) {
+    const xt = -11.08+i*2.78, zt = 23.61+.38*Math.sin(i);
+    pieza('W_tronco_sobre_el_andador', tronco, '#716c5b', xt, 3.5, zt);
+    pieza('W_copas_al_otro_lado', copa, i%2 ? '#668054' : '#788f53', xt, 5.2+i%3, zt)
+      .scale.set(2.65,2.48,1.78);
+    pieza('W_seto_al_otro_lado', copa, '#67834f', xt, .31, zt+.13)
+      .scale.set(2.74,.8+.21*(i%2),1.02);
+  }
+  for (const z of [5.73,10.7,14.54,18.24]) {
+    pieza('W_tronco_lateral', tronco, '#716c5b', -10, 3.5, z);
+    pieza('W_copas_laterales', copa, '#738a53', -10, 4.83, z).scale.set(2.42,2.35,2.94);
+    pieza('W_setos_laterales', copa, '#67834f', -10,.26,z).scale.set(1.28,1.1,2.41);
+  }
   // RV 10:55–11:01. Al costado del pórtico se ve césped, arbolado
   // y una fachada clara de dos ventanas corridas. Solo fondo del corte.
   caja('#79945a', 11.52, -.183, 5.08, 12.54, .19, 20.2);
@@ -459,7 +481,7 @@ function porticoDeW(THREE, group, caja, barra) {
 }
 
 // El mapa y la UAM identifican el gimnasio de duela en R. La cubierta se muestra en corte.
-export function crearInteriorR(THREE) {
+export function crearInteriorR(THREE, {recorrido = false} = {}) {
   const {group, caja, barra, marcarPiso, colocarMallas} = prepararCorte(THREE, 'Interior_R_Gimnasio_duela', 'Coordinación General Académica UAM-A, foto de la cancha de duela; Expo Deportiva UAM-A; fotos comunitarias del gimnasio');
   const duela = ['#bd9255', '#c89d5c', '#cca463', '#c49b61', '#d3ab68', '#cda16b'];
   const rojo = '#a3333c', gris = '#848d8e', muro = '#e2e0d6', azul = '#36a4ce', ocre = '#c99c46';
@@ -578,6 +600,28 @@ export function crearInteriorR(THREE) {
 
   // Perfiles triangulados visibles en las fotos; se omite el cierre frontal para ver la cancha.
   const yTirante = 7.45, yAlero = 8.48, yCumbrera = 9.74;
+  if (recorrido) {
+    // Prolongar los faldones por encima de las cerchas y los muros
+    // alrededor de las gradas. Se conserva el corte abierto en el editor.
+    const pendiente = Math.atan2(yCumbrera-yAlero,10.6);
+    for (const lado of [-1,1]) {
+      const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),lado*pendiente);
+      caja('#dfdcd2',0,(yCumbrera+yAlero)/2+.17,.35+lado*5.3,33.2,.16,10.6/Math.cos(pendiente),giro);
+      const inicio = lado < 0 ? 7.4 : -3.3;
+      caja(lado < 0 ? ocre : muro, lado*xBorde, 3.78, (13.8+inicio)/2, .19, 7.56, 13.8-inicio);
+      caja(gris, lado*xBorde, 7.95, 1.76, .19, .78, 24.26);
+      for (let j=0;j<10;j++) {
+        const z=.35+lado*(j+.5)*1.06;
+        const alto = yCumbrera-(j+.5)*(yCumbrera-yAlero)/10-8.34+.24;
+        for (const x of [-xBorde,xBorde]) caja(muro,x,8.34+alto/2,z,.19,alto,1.06);
+      }
+    }
+    caja(muro,0,8.17,zFondo,33,.89,.20);
+    caja(muro,0,4.25,13.8,33,8.5,.2);
+    caja('#dbd9cf',0,8.53,12.34,33.2,.19,2.91);
+    caja('#b2b1a8',0,5.27,13.65,32.8,.42,.17);
+    for(const x of [-13,-8.2,-3.15,0,3.15,8.2,13]) caja(gris,x,4.2,13.57,.21,8.4,.32);
+  }
   for (const x of [-16.2, -10.8, -5.4, 0, 5.4, 10.8, 16.2]) {
     caja(rojo, x, yTirante / 2, zFondo + .37, .28, yTirante, .34);
     caja(rojo, x, yTirante, .35, .14, .19, 21.2);

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {tomasInteriores, desplazamientoSala} from './interiores-recorrido.js';
 import {crearRecorrido, fovRecorrido} from './recorrido-visor.js';
+import {crearCaminante, paseoValido} from './paseo-visor.js';
 import {Box3, Matrix4, Ray, Vector3} from './vendor/three.module.js';
 
 const leer = async archivo => (await readFile(new URL(archivo, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
@@ -198,6 +199,49 @@ test('Los movimientos de cámara no atraviesan la geometría de '+archivo, async
   assert.ok(mallas > 0);
 });
 
+test('Entradas de los diez edificios y paseos en ambos sentidos por las trece salas', async () => {
+  const {paradas, etiquetas} = await datos();
+  assert.equal(paradas.length, 31);
+  assert.equal(crearRecorrido(await datos()).duracion, 290);
+  const mapa = {
+    C: ['escalerasC','incalli','libreria','galeriaDelTiempo'], D: ['docenciaD'], E: ['puenteG'],
+    F: ['microelectronicaF'], G: ['redes'], I: ['biblioteca'], J: ['cafeteria'],
+    L: ['cyad'], R: ['gimnasioR'], W: ['atrioW'],
+  };
+  assert.deepEqual(Object.keys(etiquetas).sort(), Object.keys(mapa));
+  for (const [id, salas] of Object.entries(mapa)) {
+    assert.deepEqual(paradas.filter(p => p.edificio === id).map(p => p.interior), salas);
+    assert.ok(etiquetas[id].length === 3 && etiquetas[id].every(Number.isFinite));
+  }
+  for (const p of paradas) {
+    if (!p.interior) { assert.equal(p.paseo, undefined); continue; }
+    assert.ok(paseoValido(p.paseo), p.id);
+    assert.deepEqual(crearCaminante(p.paseo).camara.slice(0,3), p.paseo.inicio.slice(0,3));
+    for (const s of p.paseo.tramos) for (const [a,b] of [[0,3],[3,0]]) {
+      const [x,y,z] = s.slice(a,a+3), [tx,ty,tz] = s.slice(b,b+3);
+      const c = crearCaminante({...p.paseo, inicio:[x,y,z,tx,tz]});
+      c.mover(Math.hypot(tx-x,tz-z), 0);
+      const [fx,fy,fz] = c.camara;
+      assert.ok(Math.hypot(fx-tx,fy-ty,fz-tz) < .01, p.id+' '+s);
+    }
+  }
+});
+
+test('Los pasos y desplazamientos laterales respetan paredes delgadas y desniveles', () => {
+  const tramos = [[0,1.6,0,0,1.6,-5,.492],[1,1.6,0,1,1.6,-5,.492],[0,4.8,0,0,4.8,-8,2]];
+  const c = crearCaminante({inicio:[0,1.6,0,0,-1],tramos});
+  c.mover(0, 3);
+  assert.ok(Math.abs(c.camara[0] - .492) < .0001);
+  c.mover(12, 0);
+  assert.ok(c.camara[2] >= -5.493 && c.camara[2] < -5);
+  assert.equal(c.camara[1], 1.6);
+  const pos = c.camara.slice(0,3);
+  c.girar(3, Math.PI);
+  assert.deepEqual(c.camara.slice(0,3), pos);
+  assert.ok(c.camara[4] > 1.6 && c.camara[4] < 2.6);
+  assert.throws(() => crearCaminante({inicio:[0,2,0,0,-1],tramos}), TypeError);
+});
+
 test('El visor portátil lleva el mismo reproductor, los datos completos y la marca', async () => {
   const html = await leer('Visor_UAM_autonomo.html');
   const imports = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
@@ -205,6 +249,7 @@ test('El visor portátil lleva el mismo reproductor, los datos completos y la ma
   assert.ok(incrustado && imports['recorrido-visor'], 'Reconstruye el visor con node campus/build.mjs');
   assert.deepEqual(JSON.parse(incrustado[1]), await datos());
   assert.equal(Buffer.from(imports['recorrido-visor'].split(',')[1], 'base64').toString(), await leer('recorrido-visor.js'));
+  assert.equal(Buffer.from(imports['paseo-visor'].split(',')[1], 'base64').toString(), await leer('paseo-visor.js'));
   assert.ok(html.includes(await leer('app.js')), 'Falta actualizar app.js en el visor portátil');
   assert.ok(html.includes('<div id="watermark">copyright @gabrielhuav</div>'));
 });

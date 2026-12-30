@@ -105,7 +105,7 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
   // Desde el puente se ve en fuga la continuación de H. Completar doce
   // módulos solo para la cámara a pie, sin cambiar la longitud del corte
   // de inspección ni atribuir esta medida al edificio real.
-  const modulosExtra = recorrido ? 12 : 0;
+  const modulosExtra = recorrido ? 11 : 0;
   const prolongacion = modulosExtra * 1.18;
   for (const [centro, largo] of [[4.49, 11.31], [-13.38 - prolongacion / 2, 7.13 + prolongacion]]) {
     caja('G_pretil_hacia_el_jardin', gris, [1.76, .55, centro], [.24, 1.1, largo]);
@@ -163,6 +163,16 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
   }
 
   if (recorrido) {
+    // Fondo del jardín y del corredor de origen al mirar hacia E.
+    caja('E_luz_entre_arboles', '#c8dada', [15.91, 2, -10.72], [.15, 11, 43.52]);
+    for (const z of [10.54,-32.14]) {
+      caja('E_horizonte_entre_arboles', '#bbcebe', [5, 2, z], [22, 11, .1]);
+    }
+    caja('E_fondo_en_semisombra', '#a9b2a7', [0, 1.53, 10.19], [3.74, 3.08, .12]);
+    caja('E_viga_sobre_el_fondo', '#c4c5bc', [0, 2.87, 10.10], [3.74, .36, .18]);
+    for (const x of [-1.6,-.54,.54,1.6]) {
+      caja('E_perfil_de_fondo', '#767f78', [x, 1.37, 10.11], [.061, 2.74, .075]);
+    }
     caja('E_jardin_bajo_el_paso', '#718455', [9, -3.36, -9.24], [14, .18, 39.4]);
     caja('E_andador_entre_arboles', '#c6ba9e', [7.6, -3.25, -9.24], [1.84, .08, 39.4]);
     // Segunda línea de follaje y claros entre troncos visibles en 5:14–5:21.
@@ -176,6 +186,7 @@ export function crearInteriorPuenteG(THREE, {recorrido = false} = {}) {
     // Fachada clara y vanos horizontales vistos a la izquierda del paso
     // alto. Lado, ritmo y altura se interpretan desde el propio puente.
     caja('G_cuerpo_claro_tras_el_puente', '#dad9ce', [-6.35, 1.64, -7.49], [.32, 9.48, 22.16]);
+    caja('E_fondo_de_la_fachada', '#d7d7cb', [-6.35, 1.64, 7.1], [.32, 9.48, 7.02]);
     caja('G_retorno_del_cuerpo_claro', '#c7c9be', [-4, 1.64, -18.39], [4.42, 9.48, .36]);
     for (const y of [-1.46, 1.64, 4.74]) {
       caja('G_vuelo_sobre_ventanales', '#c7c8be', [-5.94, y + .78, -7.49], [.52, .18, 22.1]);

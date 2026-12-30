@@ -191,7 +191,7 @@ export function detallarVistasPoniente(id, THREE, modelo) {
   return modelo;
 }
 
-export function crearInteriorDocenciaD(THREE) {
+export function crearInteriorDocenciaD(THREE, {recorrido = false} = {}) {
   const group = new THREE.Group();
   group.name = 'Interior_D_Nucleo_de_docencia';
   group.userData = {
@@ -234,13 +234,40 @@ export function crearInteriorDocenciaD(THREE) {
   for (const z of [.33,.95,2.71,4.35]) {
     caja('Cartel_de_investigacion_D',2.178,1.69,z,.028,.60,.372,'#c2a68b');
   }
+  if (recorrido) {
+    // Cierres sólo para la vista a pie. La circulación se detiene antes
+    // del extremo del corte. No se asignan aulas tras los vidrios.
+    caja('Plafon_continuo_D',0,2.925,0,4.72,.16,11.44,panel);
+    caja('Fondo_claro_D',0,1.46,-5.65,4.72,2.92,.15,claro);
+    caja('Muro_tras_asientos_D',-2.22,1.46,-3.51,.18,2.92,4.32,claro);
+    caja('Continuacion_del_muro_D',2.28,1.42,4.955,.17,2.84,1.43,claro);
+    caja('Sombra_al_extremo_del_pasillo_D',0,1.46,5.65,4.72,2.92,.15,'#b7bdb5');
+    for (const z of [-5.54,5.54]) caja('Rodapie_D',0,.091,z,4.55,.18,.069,'#9e9d92');
+    caja('Fondo_tras_el_pretil_D',-7.09,2.03,1.91,.18,9.42,14.58,'#d9e5e0');
+    for (const z of [-1.39,5.65]) {
+      caja('Luz_del_patio_D',-4.63,2.03,z,4.91,9.42,.13,'#d2e1dc');
+    }
+    caja('Trabe_sobre_el_pretil_D',-2.22,2.76,2.08,.22,.32,7.07,'#beb9aa');
+    const copa = new THREE.IcosahedronGeometry(1,1);
+    const hoja = new THREE.MeshStandardMaterial({color:'#7f9566',roughness:.95});
+    for (const z of [-.6,1.56,4.25,6.02]) {
+      caja('Tronco_en_perspectiva_D',-4.48,.24,z,.17,4.8,.21,'#7b715c');
+      for (const i of [-1,0,1]) {
+        const rama = new THREE.Mesh(copa,hoja);
+        rama.name = 'Copa_tras_antepecho_D';
+        rama.position.set(-4.48+i*.63,2.21+Math.cos(z+i),z+i*.75);
+        rama.scale.set(1.18,1.52,1.28);
+        group.add(rama);
+      }
+    }
+  }
   return {group,target:[.05,1.27,-.35], camera:[-7.3,6.1,9.8],etiquetas:[
     {texto:'Núcleo de Docencia · Edificio D, piso 1',posicion:[0,2.67,-1.236]},
     {texto:'Cancelería y corredor hacia las salas',posicion:[1.5,1.96,2.3]},
   ]};
 }
 
-export function crearInteriorMicroelectronicaF(THREE) {
+export function crearInteriorMicroelectronicaF(THREE, {recorrido = false} = {}) {
   const group = new THREE.Group();
   group.name = 'Interior_F302_Microelectronica';
   group.userData = {
@@ -292,6 +319,23 @@ export function crearInteriorMicroelectronicaF(THREE) {
   for (const x of [-2.7,2.35]) {
     caja('Canalizacion_visible_F302',x,2.99,-1.21,.11,.075,5.32,'#7d8178');
     for (const z of [-2.90,.02]) caja('Luminaria_de_laboratorio_F302',x,2.92,z,1.38,.064,.243,'#fff3d9');
+  }
+  if (recorrido) {
+    caja('Plafon_continuo_de_laboratorio_F302',0,3.15,0,9.95,.16,8.68,'#dbdad1');
+    caja('Muro_tras_bancos_F302',0,1.57,4.27,9.95,3.14,.14,pared);
+    caja('Zoclo_tras_bancos_F302',0,.13,4.18,9.79,.26,.057,'#ada99e');
+    caja('Retorno_del_muro_F302',4.85,1.56,3.36,.105,3.12,1.82,'#d9d9d2');
+    caja('Fondo_tras_cristales_F302',-5.08,1.9,0,.12,2.4,8.74,'#cadcde');
+    for (const lado of [-1,1]) {
+      caja('Remate_lateral_de_ventanal_F302',-4.91,1.8,lado*3.98,.14,1.74,.6,pared);
+      caja('Marco_horizontal_F302',-4.81,1.82+lado*.79,0,.12,.065,7.4,metal);
+    }
+    for (const x of [-2.7,2.35]) {
+      caja('Conducto_sobre_bancos_F302',x,2.99,2.79,.11,.075,2.68,'#7d8178');
+      caja('Luz_sobre_bancos_F302',x,2.92,2.46,1.38,.064,.243,'#fff3d9');
+    }
+    for (let x=-4.1;x<=4.1;x+=.82) caja('Junta_del_pavimento_F302',x,.002,0,.011,.004,8.41,'#a6a799');
+    for (let z=-3.28;z<=3.3;z+=.82) caja('Junta_transversal_F302',0,.002,z,9.7,.004,.011,'#a6a799');
   }
   return {group,target:[0,1.15,-.22],camera:[10.6,8.2,12.4],etiquetas:[
     {texto:'Laboratorio de Microelectrónica · F-302, piso 3',posicion:[0,3.11,-3.9]},

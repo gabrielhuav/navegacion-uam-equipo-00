@@ -14,7 +14,7 @@ sed -e "s|from 'three';|from './vendor/three.module.js';|" \
     -e "s|from 'peatones-corredor';|from './peatones-corredor.mjs';|" \
     -e "s|from 'accesos-simulados-azc';|from './accesos-simulados-azc.mjs';|" \
     "$campus/metrobus-azc.js" > "$destino/metrobus.mjs"
-for modulo in peatones-corredor plumas-visor vida-vista vehiculos-estacionados-azc accesos-simulados-azc recorrido-visor; do
+for modulo in peatones-corredor plumas-visor vida-vista vehiculos-estacionados-azc accesos-simulados-azc recorrido-visor paseo-visor; do
     sed "s|from 'three';|from './vendor/three.module.js';|" "$campus/$modulo.js" > "$destino/$modulo.mjs"
 done
 

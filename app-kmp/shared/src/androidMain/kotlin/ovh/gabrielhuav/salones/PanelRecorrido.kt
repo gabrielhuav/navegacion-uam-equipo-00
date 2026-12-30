@@ -44,7 +44,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun PanelRecorrido(reproductor: ReproductorRecorrido, salir: () -> Unit) {
+internal fun PanelRecorrido(
+    reproductor: ReproductorRecorrido, salir: () -> Unit, visorListo: Boolean, caminar: (ParadaRecorrido) -> Unit,
+) {
     Canvas(Modifier.fillMaxSize()) {
         val fundido = reproductor.fundido()
         if (fundido > 0) drawRect(Color.Black, alpha = fundido)
@@ -55,7 +57,8 @@ internal fun PanelRecorrido(reproductor: ReproductorRecorrido, salir: () -> Unit
     val fondo = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .96f)
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
         val apaisado = maxHeight < 480.dp && maxWidth >= 540.dp
-        val compacto = maxWidth < 270.dp * LocalDensity.current.fontScale
+        val permitePaseo = parada.entrada != null
+        val compacto = maxWidth < (if (permitePaseo) 382.dp else 270.dp) * LocalDensity.current.fontScale
         val numero = "Parada ${indice + 1} de ${reproductor.paradas.size}"
         Surface(
             Modifier.align(Alignment.TopCenter).padding(top = 8.dp).widthIn(max = 480.dp).fillMaxWidth(),
@@ -84,10 +87,19 @@ internal fun PanelRecorrido(reproductor: ReproductorRecorrido, salir: () -> Unit
                         }
                     }
                 }
-                Text(
-                    "${reloj(segundos)} / ${reloj(reproductor.duracion / 1_000_000_000)}",
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                if (!compacto || !permitePaseo) {
+                    Text(
+                        "${reloj(segundos)} / ${reloj(reproductor.duracion / 1_000_000_000)}",
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                if (permitePaseo) {
+                    Button(
+                        onClick = { reproductor.pausar(); caminar(parada) },
+                        enabled = visorListo,
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                    ) { Text("Caminar") }
+                }
                 TextButton(onClick = salir) { Text("Salir") }
             }
         }

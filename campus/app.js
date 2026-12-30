@@ -2,6 +2,7 @@ import {BORDE_EJE_5, bordeExteriorEje5, ENCUADRES_METROBUS_AZC} from 'metrobus-a
 import {crearMetrobusVisor} from 'metrobus-visor';
 import {crearRecorrido,fovRecorrido} from 'recorrido-visor';
 import {crearInterioresRecorrido} from 'interiores-recorrido';
+import {crearPanelPaseo} from 'paseo-visor';
 import {detallarRecorridoAzc} from 'detalles-recorrido-azc';
 import {crearLluvia} from 'lluvia-visor';
 import {crearAlumbrado} from 'alumbrado';
@@ -83,6 +84,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#edf1ed');renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 mount.prepend(renderer.domElement);
+renderer.domElement.tabIndex=-1;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog('#edf1ed',700,2900);
 const hemi=new THREE.HemisphereLight('#fff6e6','#4b6750',2.3);scene.add(hemi);
 // El campus es estático: las sombras se calculan sólo cuando cambia algo (ver renderViewport), así que el mapa puede ser fino.
@@ -91,6 +93,8 @@ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 const perspective=new THREE.PerspectiveCamera(42,1,1,3000), ortho=new THREE.OrthographicCamera(-460,460,270,-270,1,2500);let camera=perspective;
 const camaraRecorrido=new THREE.PerspectiveCamera(54,1,.1,3000);
 let recorrido=null,vistaAnterior=null;
+const salasPorEdificio=new Map(),paradasPorSala=new Map();
+const camaraPaseo=new THREE.PerspectiveCamera(68,1,.04,55);
 const interiorScene=new THREE.Scene();
 interiorScene.background=new THREE.Color('#f0eee8');
 const hemiInterior=new THREE.HemisphereLight('#fff8ed','#666c72',2.2);
@@ -140,7 +144,24 @@ const X=px=>(px-895)*S(),Z=py=>(py-390)*S();
 function slab(parent,r,color,y=.18,height=.25,name='Superficie'){return box(parent,name,X((r[0]+r[2])/2),y,Z((r[1]+r[3])/2),(r[2]-r[0])*S(),height,(r[3]-r[1])*S(),color);}
 function meshPoly(parent,points,y,color,name){const shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(X(p[0]),-Z(p[1])):shape.moveTo(X(p[0]),-Z(p[1])));shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material(color));mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;mesh.name=name;parent.add(mesh);return mesh;}
 function line(parent,points,color='#eeeee0',width=.22,y=.5){for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],dx=b[0]-a[0],dz=b[1]-a[1];let o=box(parent,'Línea', (a[0]+b[0])/2,y,(a[1]+b[1])/2,width,.04,Math.hypot(dx,dz),color);o.rotation.y=Math.atan2(dx,dz);}}
-function label(text,x,y,z,cls=''){const el=document.createElement('div');el.className='label '+cls;el.textContent=text;labelLayer.append(el);labels.push({el,p:new THREE.Vector3(x,y,z)});}
+function label(text,x,y,z,cls='',edificio){
+ const el=document.createElement('div');
+ el.className='label '+cls;el.textContent=text;labelLayer.append(el);
+ labels.push({el,p:new THREE.Vector3(x,y,z),edificio});
+ if(edificio)activarEtiqueta(el,edificio);
+}
+function activarEtiqueta(el,id){
+ if(!salasPorEdificio.has(id))return;
+ el.classList.add('con-sala');
+ el.setAttribute('role','button');
+ el.tabIndex=0;
+ el.title='Ver interiores de '+el.textContent;
+ el.setAttribute('aria-label',el.title);
+ el.onclick=()=>seleccionarEdificio(id,el);
+ el.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}
+ };
+}
 function pavilion(parent,b,w,d,h){
  const story=data.storeyHeight,r=w*.46,depthScale=d/w*.72;
  parent.userData={facadeFacing:'parking',facadeYaw:b.facadeYaw,pavilion:true,curvedFacade:true,upperLevel:3,roofMaterial:'Translúcido aproximado; material real no confirmado'};
@@ -1218,7 +1239,7 @@ function building(b){const g=new THREE.Group();g.name='Edificio_'+b.id;g.userDat
  }
  const rs=b.rects;const cx=rs.reduce((s,r)=>s+(r[0]+r[2])/2,0)/rs.length,cy=rs.reduce((s,r)=>s+(r[1]+r[3])/2,0)/rs.length;
  const hitos={A:'A · CICTE',I:'I · Biblioteca',Q:'Q · Gimnasio de pesas'};
- label(hitos[b.id]||b.id,X(cx)+(b.offsetX||0),h+4,Z(cy)+(b.offsetZ||0));
+ label(hitos[b.id]||b.id,X(cx)+(b.offsetX||0),h+4,Z(cy)+(b.offsetZ||0),'',b.id);
  return g;
 }
 function bridge(spec){
@@ -1653,13 +1674,29 @@ function generate(){
 }
 // Las piezas agrupadas en lotes viven en otra capa: el rayo de selección debe seguir encontrándolas.
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();raycaster.layers.enable(CAPA_PIEZAS);let down;
-renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+const admiteSeleccion=()=>!editMode&&!$('editRoutes').checked&&!activeInterior&&!recorrido?.activo&&!panelPaseo.activo&&!isSaving;
+function seleccionarEdificio(id,origen){
+ if(!admiteSeleccion())return;
+ selectBuilding(id);
+ panelPaseo.ofrecer(salasPorEdificio.get(id)||[],origen);
+}
+renderer.domElement.addEventListener('pointerdown',e=>{
+ down=e.isPrimary&&e.button===0&&admiteSeleccion()?e:null;
+});
+renderer.domElement.addEventListener('pointercancel',()=>{down=null;});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(down&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>6)down=null;
+});
 renderer.domElement.addEventListener('pointerup',e=>{
- if(editMode||activeInterior||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+ const inicio=down;down=null;
+ if(!inicio||inicio.pointerId!==e.pointerId||!admiteSeleccion()||Math.hypot(e.clientX-inicio.clientX,e.clientY-inicio.clientY)>6)return;
+ panelPaseo.ocultar();
  canvasRay(e);
- if(e.button===0&&!$('editRoutes').checked&&metrobus.tocarAutobus(raycaster))return;
+ if(metrobus.tocarAutobus(raycaster))return;
  const hits=raycaster.intersectObjects([...buildingGroups.values()],true);
- if(hits.length){let o=hits[0].object;while(o.parent&&o.userData.id===undefined)o=o.parent;selectBuilding(o.userData.id);}
+ let o=hits[0]?.object;
+ while(o&&buildingGroups.get(o.userData.id)!==o)o=o.parent;
+ if(o)seleccionarEdificio(o.userData.id,renderer.domElement);
 });
 let highlight;
 function selectBuilding(id){selected=id||'';$('building').value=selected;if(highlight){scene.remove(highlight);highlight.geometry.dispose();highlight.material.dispose();highlight=null;}
@@ -1670,12 +1707,21 @@ function selectBuilding(id){selected=id||'';$('building').value=selected;if(high
  highlight=new THREE.BoxHelper(buildingGroups.get(b.id),'#ffb02e');scene.add(highlight);
 }
 for(const b of data.buildings){const option=document.createElement('option');option.value=b.id;option.textContent=b.name||'Edificio '+b.id;$('building').append(option);}
-$('building').onchange=e=>selectBuilding(e.target.value);
+$('building').onchange=e=>{
+ if(admiteSeleccion())seleccionarEdificio(e.target.value,e.target);
+ else selectBuilding(e.target.value);
+};
 $('apply').onclick=()=>{const b=data.buildings.find(b=>b.id===selected);if(!b)return;const n=Number($('floors').value),ox=Number($('offsetX').value),oz=Number($('offsetZ').value);if(!Number.isInteger(n)||n<1||n>8||![ox,oz].every(Number.isFinite)){message('Introduce niveles entre 1 y 8 y desplazamientos válidos.');return;}rememberEdit();b.floors=n;delete b.height;b.offsetX=ox;b.offsetZ=oz;generate();updateSaveState();message('Edificio actualizado. Guarda datos y GLB para conservar el cambio.');};
 function dimensionarVisor(){
  const w=mount.clientWidth,h=mount.clientHeight;
  renderer.setSize(w,h);
  efectos.resize(w,h,renderer.getPixelRatio());
+ if(panelPaseo.activo){
+  camaraPaseo.aspect=w/h;
+  camaraPaseo.fov=THREE.MathUtils.clamp(68/Math.sqrt(w/h),62,86);
+  camaraPaseo.updateProjectionMatrix();
+  return;
+ }
  if(recorrido?.activo){
   camaraRecorrido.aspect=w/h;
   camaraRecorrido.fov=fovRecorrido(w/h);
@@ -1692,10 +1738,47 @@ function dimensionarVisor(){
 }
 function resize(){
  dimensionarVisor();
- if(recorrido?.activo)return;
+ if(recorrido?.activo||panelPaseo.activo)return;
  if(activeInterior){fitInterior();return;}
  const corpusCamera=[['p4patio','P4_patio_cubierto_estudio'],['p4acero','P4_conexiones_acero_corpus'],['p2invernadero','P2_invernadero_lateral']].find(([id])=>$(id)?.classList.contains('active'));if(!topMode&&focusMode&&corpusCamera){const node=world.getObjectByName(corpusCamera[1]);if(node){world.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(node).getSize(new THREE.Vector3()),angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect)),distance=corpusCamera[0]!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}else if(!topMode&&focusMode&&$('serpentina').classList.contains('active')){const distance=Math.max(34,7/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&focusMode&&$('tdetail').classList.contains('active')){const distance=Math.max(48,20/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&!focusMode){const distance=Math.max(850,420/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}
 window.addEventListener('resize',resize);
+
+// Una cámara independiente permite volver incluso al corte del editor sin
+// reajustar la órbita, los límites de zoom ni el tiempo de la visita guiada.
+let antesDeCaminar;
+const panelPaseo=crearPanelPaseo({
+ contenedor:mount,lienzo:renderer.domElement,
+ entrar(parada){
+  if(isSaving||dragEdit)return false;
+  prepararSalas();
+  if(!salasDeVisita[parada.interior])return false;
+  antesDeCaminar={camera,habilitado:controls.enabled,activeInterior,salaVisible};
+  if(recorrido?.activo){recorrido.pausar();$('recorrido').hidden=true;}
+  controls.enabled=false;
+  activeInterior=null;
+  camera=camaraPaseo;
+  for(const [id,sala] of Object.entries(salasDeVisita))sala.visible=id===parada.interior;
+  document.body.classList.add('en-recorrido');
+  dimensionarVisor();
+ },
+ camara(pose){
+  camaraPaseo.position.fromArray(pose);
+  camaraPaseo.lookAt(pose[3],pose[4],pose[5]);
+ },
+ salir(){
+  camera=antesDeCaminar.camera;
+  activeInterior=antesDeCaminar.activeInterior;
+  controls.enabled=antesDeCaminar.habilitado;
+  for(const [id,sala] of Object.entries(salasDeVisita))sala.visible=id===antesDeCaminar.salaVisible;
+  antesDeCaminar=null;
+  if(recorrido?.activo){$('recorrido').hidden=false;mostrarFotograma();}
+  else document.body.classList.remove('en-recorrido');
+  dimensionarVisor();
+ }
+});
+$('interiorCaminar').onclick=e=>panelPaseo.iniciar(paradasPorSala.get($('interior').value),e.currentTarget);
+$('recorridoExplorar').onclick=e=>panelPaseo.iniciar(recorrido.parada,e.currentTarget);
+$('editRoutes').addEventListener('change',()=>panelPaseo.ocultar());
 
 // Las tomas nunca se aplican a la cámara de órbita: al volver se conservan
 // posición, zoom, orientación del plano e incluso el interior que estaba abierto.
@@ -1710,9 +1793,16 @@ async function prepararRecorrido(){
   recorrido=crearRecorrido(datos);
   const lista=$('recorridoIndice');
   for(const [i,parada] of datos.paradas.entries()){
+   if(parada.interior&&parada.paseo){
+    if(!salasPorEdificio.has(parada.edificio))salasPorEdificio.set(parada.edificio,[]);
+    salasPorEdificio.get(parada.edificio).push(parada);
+    paradasPorSala.set(parada.interior,parada);
+   }
    const opcion=new Option((i+1)+' · '+(parada.interior?'Interior · ':'')+parada.titulo,parada.id);
    lista.add(opcion);
   }
+  for(const {el,edificio} of labels)if(edificio)activarEtiqueta(el,edificio);
+  $('interiorCaminar').hidden=!paradasPorSala.has($('interior').value);
   // Mantener la selección estable si el tiempo cruza el fin de una toma
   // mientras se está buscando una parada en el menú del navegador.
   lista.onpointerdown=()=>recorrido.pausar();
@@ -1722,7 +1812,10 @@ async function prepararRecorrido(){
   boton.disabled=false;
   // Un enlace a una toma abre la maqueta en pausa para poder inspeccionarla.
   // Un ID desconocido deja disponibles la vista manual y el paseo normal.
-  const solicitada=new URLSearchParams(location.search).get('parada');
+  const params=new URLSearchParams(location.search);
+  const explorar=datos.paradas.find(p=>p.id===params.get('explorar')&&p.paseo);
+  if(explorar&&panelPaseo.iniciar(explorar))return;
+  const solicitada=params.get('parada');
   const indice=datos.paradas.findIndex(p=>p.id===solicitada);
   if(indice>=0){iniciarRecorrido();irAParada(indice);}
  }catch(error){
@@ -1737,7 +1830,8 @@ function irAParada(indice){
  mostrarFotograma();
 }
 function iniciarRecorrido(){
- if(!recorrido||recorrido.activo||isSaving||dragEdit)return;
+ if(!recorrido||recorrido.activo||isSaving||dragEdit||panelPaseo.activo)return;
+ panelPaseo.ocultar();
  const ocultos=[grid,highlight,editHelper,drawPreview,routeEditor.group].filter(n=>n?.visible);
  vistaAnterior={camera,activeInterior,objetivo:controls.target.clone(),habilitado:controls.enabled,ocultos,cordon:coloresCordonD.size>0};
  for(const n of ocultos)n.visible=false;
@@ -1794,6 +1888,7 @@ function mostrarFotograma(ms){
   $('recorridoNumero').textContent=terminado?'Fin del recorrido':'Parada '+(indice+1)+' de '+cantidad;
   $('recorridoIndice').selectedIndex=indice;
   $('recorridoInterior').hidden=!parada.interior;
+  $('recorridoExplorar').hidden=!parada.paseo;
   $('recorridoTitulo').textContent=parada.titulo;
   $('recorridoDetalle').textContent=parada.detalle;
   $('recorridoAnterior').disabled=indice===0;
@@ -1821,17 +1916,24 @@ $('recorridoPausa').onclick=()=>recorrido.alternar();
 $('recorridoAnterior').onclick=()=>recorrido.saltar(-1);
 $('recorridoSiguiente').onclick=()=>recorrido.saltar(1);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&recorrido?.activo){recorrido.pausar();mostrarControlesRecorrido(true);mostrarFotograma();}
+ if(document.hidden&&recorrido?.activo&&!panelPaseo.activo){recorrido.pausar();mostrarControlesRecorrido(true);mostrarFotograma();}
 });
 document.addEventListener('keydown',e=>{
- if(!recorrido?.activo||e.ctrlKey||e.metaKey||e.altKey||e.target===$('recorridoIndice'))return;
+ if(!recorrido?.activo||panelPaseo.activo||e.ctrlKey||e.metaKey||e.altKey||e.target===$('recorridoIndice'))return;
  if(e.key==='Escape')salirRecorrido();
  else if(e.key==='ArrowLeft')recorrido.saltar(-1);
  else if(e.key==='ArrowRight')recorrido.saltar(1);
  else return;
  e.preventDefault();
 });
-$('expand').onclick=()=>{const panel=document.querySelector('aside');panel.hidden=!panel.hidden;mount.style.left=panel.hidden?'0px':'';$('expand').textContent=panel.hidden?'Mostrar controles':'Ampliar vista';resize();};
+function mostrarPanel(visible){
+ document.querySelector('aside').hidden=!visible;
+ mount.style.left=visible?'':'0px';
+ $('expand').textContent=visible?'Ampliar vista':'Mostrar controles';
+ $('expand').setAttribute('aria-expanded',String(visible));
+}
+$('expand').onclick=()=>{mostrarPanel(document.querySelector('aside').hidden);resize();};
+if(matchMedia('(max-width:600px)').matches)mostrarPanel(false);
 // Misma transformación de norte que Campus.kt; no escala la geometría ni aplica dos veces la calibración.
 function campusNorth(geo){
  if(!geo)return null;
@@ -1968,6 +2070,8 @@ async function exportarSalas(){
  await save(new Blob([resultado],{type:'model/gltf-binary'}),'interiores','interiores-azc.glb');
 }
 function openInterior(id){
+ panelPaseo.ocultar();
+ $('interiorCaminar').hidden=!paradasPorSala.has(id);
  salirRecorrido();
  const enclosure=interiores[id];
  if(!enclosure){view('approved');return;}
@@ -1997,6 +2101,7 @@ function openInterior(id){
  resize();
 }
 function view(mode){
+ panelPaseo.ocultar();
  salirRecorrido();
  restaurarCordonD();
  if(mode==='cordonD')destacarCordonD();
@@ -2069,7 +2174,7 @@ $('personas').onchange=()=>{if(gente)gente.grupo.visible=$('personas').checked;r
 function message(text){$('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>$('status').textContent='',6500);}
 let firmaSol=NaN;
 function renderViewport(){
- if(recorrido?.activo&&salaVisible){renderer.render(visitaInterior,camera);return;}
+ if(panelPaseo.activo||(recorrido?.activo&&salaVisible)){renderer.render(visitaInterior,camera);return;}
  if(activeInterior){renderer.shadowMap.needsUpdate=true;renderer.render(interiorScene,camera);firmaSol=NaN;return;}
  // El rótulo de esquina sigue visible en las cámaras de detalle. Los archivos del campus se exportan con su marca completa.
  const mark=focusMode||recorrido?.activo?world?.children.find(node=>node.name==='Marca_copyright_modelo'):null;
@@ -2748,6 +2853,7 @@ function showObjectFields(){
 function chooseEditable(id){editSelected=id||'';const e=editables.get(id);if(e&&$('editFilter').value!=='all'&&$('editFilter').value!==e.kind)$('editFilter').value='all';refreshEditor();}
 function resetDraw(){drawStart=null;if(drawPreview){scene.remove(drawPreview);drawPreview.geometry.dispose();drawPreview.material.dispose();drawPreview=null;}}
 function setEditing(value){
+ panelPaseo.ocultar();
  editMode=value;resetDraw();controls.autoRotate=false;$('spin').classList.remove('active');controls.enabled=true;$('sceneEditor').hidden=!value;$('toggleEdit').textContent=value?'Cerrar modo edición':'Activar modo edición';$('toggleEdit').setAttribute('aria-expanded',String(value));mount.classList.toggle('editing',value);refreshEditor();
  if(value)message('Selecciona y arrastra un elemento. Los cambios se conservan con Guardar cambios.');
 }
@@ -3062,6 +3168,7 @@ const v=new THREE.Vector3(),scaleA=new THREE.Vector3(),scaleB=new THREE.Vector3(
 const scaleBar=mount.querySelector('.scale');
 function animate(tiempo=performance.now()){
  requestAnimationFrame(animate);
+ if(panelPaseo.activo){panelPaseo.actualizar(tiempo);renderViewport();return;}
  if(recorrido?.activo)mostrarFotograma(tiempo);
  else controls.update();
  alumbrado.enfocar(controls.target);

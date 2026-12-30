@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.view.TextureView
 import android.view.View
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.material3.CircularProgressIndicator
@@ -130,14 +132,14 @@ private class Visor(val modelo: MotorCampus, val camara: Manipulator, val arriba
     fun proyectar(puntos: List<Pair<Double, Double>>, ancho: Int, alto: Int): List<Offset> =
         proyectarNodos(puntos.map { (x, z) -> PuntoEntorno(x, 0.0, z) }, ancho, alto).filterNotNull()
 
-    fun proyectarNodos(puntos: List<PuntoEntorno>, ancho: Int, alto: Int): List<Offset?> {
+    fun proyectarNodos(puntos: List<PuntoEntorno>, ancho: Int, alto: Int, realce: Double = .004): List<Offset?> {
         val caja = modelo.asset.boundingBox
         val c = caja.center
         val escala = 1.0 / maxOf(caja.halfExtent[0], caja.halfExtent[1], caja.halfExtent[2])
         modelo.camera.getViewMatrix(vista)
         modelo.camera.getProjectionMatrix(proyeccion)
         return puntos.map { (x, y, z) ->
-            val m = doubleArrayOf((x - c[0]) * escala, (y - c[1]) * escala + 0.004, (z - c[2]) * escala - 4.0, 1.0)
+            val m = doubleArrayOf((x - c[0]) * escala, (y - c[1]) * escala + realce, (z - c[2]) * escala - 4.0, 1.0)
             val v = multiplicar(vista, m)
             val p = multiplicar(proyeccion, v)
             if (p[3] <= 1e-6) null
@@ -206,13 +208,29 @@ actual fun Campus3D(
         val salas = if (recursos.interiores == null) emptySet() else visor?.modelo?.salasDisponibles
         if (salas == null) recursos.paradas else recursos.paradas?.conSalas(salas)?.ifEmpty { null }
     }
+    var paseo by remember(recursos) { mutableStateOf<Caminata?>(null) }
+    var edificio by remember(visor) { mutableStateOf<String?>(null) }
+    var rotulos by remember(recursos) { mutableStateOf<List<RotuloEdificio>>(emptyList()) }
+    val entradas = remember(paradas, visor) {
+        if (visor == null) emptyMap() else paradas.orEmpty().entradasPorEdificio()
+    }
+    val anclas = remember(entradas) {
+        entradas.mapNotNull { (id, salas) -> salas.first().entrada?.etiqueta?.let { id to it } }
+    }
     LaunchedEffect(visible, fallo, paradas) {
         // Permitir abrir el panel durante la preparación de la GPU, sin consumir la primera toma.
         recorrido?.disponible = visible && paradas != null && !fallo
-        if (fallo || !visible || paradas == null) recorrido?.activo = false
+        if (fallo || !visible || paradas == null || paseo?.parada?.let { it !in paradas } == true) {
+            recorrido?.activo = false
+            paseo = null
+            edificio = null
+        }
     }
-    val reproductor = remember(recorrido?.activo, paradas) {
-        if (recorrido?.activo != true || paradas == null) null
+    // Al caminar desde la maqueta solo se ocultan los controles exteriores. Al entrar
+    // desde una toma se mantiene el reproductor pausado en su fotograma de origen.
+    val conGuia = recorrido?.activo == true && paseo?.desdeRecorrido != false
+    val reproductor = remember(conGuia, paradas) {
+        if (!conGuia || paradas == null) null
         else ReproductorRecorrido(paradas).apply {
             // Con la reducción de movimiento se puede avanzar parada a parada o pulsar Reproducir.
             val animar = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled()
@@ -220,13 +238,19 @@ actual fun Campus3D(
             if (!animar) pausar()
         }
     }
-    val enRecorrido = rememberUpdatedState(reproductor != null)
+    val caminata = paseo
+    val manual = reproductor == null && caminata == null
+    val enRecorrido = rememberUpdatedState(!manual)
+    val abrirEdificio = rememberUpdatedState<(String) -> Unit> { id ->
+        if (visible && manual && !fallo && id in entradas) edificio = id
+    }
     var primerPlano by remember { mutableStateOf(false) }
-    LifecycleResumeEffect(reproductor) {
+    LifecycleResumeEffect(reproductor, caminata) {
         primerPlano = true
         onPauseOrDispose {
             primerPlano = false
             reproductor?.pausar()
+            caminata?.detener()
         }
     }
     val entorno = recursos.entorno
@@ -239,11 +263,12 @@ actual fun Campus3D(
     var trazo by remember { mutableStateOf<List<Offset>>(emptyList()) }
     var tamano by remember { mutableStateOf(IntSize.Zero) }
     val densidad = LocalDensity.current.density
+    val escalaActual = rememberUpdatedState(densidad)
     val inclinacionActual = rememberUpdatedState(inclinada)
     val enModelo = ruta?.enModelo.orEmpty()
     val enModeloActual = rememberUpdatedState(enModelo) // el ciclo de dibujo es de antes y debe ver la ruta nueva
     LaunchedEffect(ruta, inclinada, tamano, visor) {
-        if (reproductor == null) aplicar { it.pedirEncuadre() }
+        if (manual) aplicar { it.pedirEncuadre() }
     }
     val color = MaterialTheme.colorScheme.primary
     Box(modifier) {
@@ -287,12 +312,40 @@ actual fun Campus3D(
                                 if (texturaActiva === textura) {
                                     visor = nuevo
                                     val gestos = GestureDetector(superficie, arriba)
+                                    val umbral = ViewConfiguration.get(contexto).scaledTouchSlop
+                                    var inicio: Offset? = null
+                                    var gesto = 0L
                                     // El detector lee la altura de la vista. La interfaz solo
                                     // comparte el controlador de cámara, nunca espera a la GPU.
                                     superficie.setOnTouchListener { _, evento ->
-                                        if (enRecorrido.value) return@setOnTouchListener true
+                                        if (enRecorrido.value) {
+                                            inicio = null
+                                            return@setOnTouchListener true
+                                        }
                                         synchronized(arriba) { gestos.onTouchEvent(evento) }
-                                        cola3D.post { if (actual === nuevo) nuevo.avisarCambio() }
+                                        val punto = Offset(evento.x, evento.y)
+                                        when (evento.actionMasked) {
+                                            MotionEvent.ACTION_DOWN -> { inicio = punto; gesto++ }
+                                            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> inicio = null
+                                        }
+                                        if (inicio?.let { (it - punto).getDistance() > umbral } == true) inicio = null
+                                        val elegir = evento.actionMasked == MotionEvent.ACTION_UP && inicio != null &&
+                                            evento.eventTime - evento.downTime < ViewConfiguration.getLongPressTimeout() &&
+                                            sede == Unidad.AZCAPOTZALCO && nuevo.modelo.salasDisponibles.isNotEmpty()
+                                        val letra = if (elegir) rotulos.tocado(punto, escalaActual.value) else null
+                                        if (letra != null) abrirEdificio.value(letra)
+                                        val solicitud = gesto
+                                        cola3D.post seleccion@{
+                                            if (actual !== nuevo) return@seleccion
+                                            nuevo.avisarCambio()
+                                            if (elegir && letra == null) {
+                                                nuevo.modelo.identificarEdificio(punto.x.toInt(), punto.y.toInt()) { id ->
+                                                    if (id != null) superficie.post {
+                                                        if (visor === nuevo && solicitud == gesto) abrirEdificio.value(id)
+                                                    }
+                                                }
+                                            }
+                                        }
                                         true
                                     }
                                 }
@@ -315,6 +368,7 @@ actual fun Campus3D(
                         superficie.setOnTouchListener(null)
                         texturaActiva = null
                         visor = null
+                        rotulos = emptyList()
                         cola3D.post {
                             try {
                                 actual?.modelo?.cerrar()
@@ -341,7 +395,7 @@ actual fun Campus3D(
     } else if (visible && esperandoCuadro) {
         CircularProgressIndicator(Modifier.align(Alignment.Center))
     }
-    if (visible && reproductor == null && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
+    if (visible && manual && (autobuses.isNotEmpty() || noche && focos.isNotEmpty())) {
         Canvas(Modifier.fillMaxSize()) {
             if (noche) focos.forEach { (posicion, radio) ->
                 if (radio > 0f) {
@@ -367,7 +421,7 @@ actual fun Campus3D(
             }
         }
     }
-    if (visible && reproductor == null && enModelo.size >= 2 && trazo.size >= 2) {
+    if (visible && manual && enModelo.size >= 2 && trazo.size >= 2) {
         Canvas(Modifier.fillMaxSize()) {
             val camino = Path().apply { moveTo(trazo[0].x, trazo[0].y); trazo.drop(1).forEach { lineTo(it.x, it.y) } }
             drawPath(camino, Color.White, style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -378,10 +432,34 @@ actual fun Campus3D(
             drawCircle(color, 7.dp.toPx(), trazo.last())
         }
     }
-    if (visible && reproductor != null) {
+    if (visible && manual && !esperandoCuadro && !fallo && entradas.isNotEmpty()) {
+        RotulosInteriores(rotulos, abrirEdificio.value)
+        edificio?.let { id ->
+            entradas[id]?.let { salas ->
+                ElegirInterior(id, salas, entrar = {
+                    edificio = null
+                    paseo = Caminata(it, desdeRecorrido = false)
+                    recorrido?.activo = true
+                }, cerrar = { edificio = null })
+            }
+        }
+    }
+    if (visible && caminata != null) {
+        val salir = {
+            caminata.detener()
+            if (!caminata.desdeRecorrido) recorrido?.activo = false
+            paseo = null
+        }
+        BackHandler(onBack = salir)
+        PanelPaseo(caminata, salir)
+    } else if (visible && reproductor != null) {
         val salir = { recorrido?.activo = false }
         BackHandler(onBack = salir)
-        PanelRecorrido(reproductor, salir)
+        PanelRecorrido(reproductor, salir, visor != null && !esperandoCuadro) { parada ->
+            if (parada.entrada?.sala in visor?.modelo?.salasDisponibles.orEmpty()) {
+                paseo = Caminata(parada, desdeRecorrido = true)
+            }
+        }
     }
     }
     // De día o de noche: el sol y la luz ambiental bajan y se vuelven azulados.
@@ -409,20 +487,31 @@ actual fun Campus3D(
         }
     }
     // Compose cancela la espera del siguiente cuadro al salir, cambiar de visor u ocultar el 3D.
-    LaunchedEffect(visible, visor, densidad, reproductor, primerPlano) {
+    LaunchedEffect(visible, visor, densidad, reproductor, caminata, primerPlano, anclas) {
         if (!visible || !primerPlano) return@LaunchedEffect
         val v = visor ?: return@LaunchedEffect
         aplicar {
-            it.modelo.usarRecorrido(reproductor != null)
+            it.modelo.usarRecorrido(!manual)
             it.avisarCambio()
         }
         var ultimoDibujado = -1L
+        var ultimaCaminata: CamaraRecorrido? = null
         var demoVisto = demo.value
         var inicioDemo: Long? = null
         var ultimaConsulta = 0L
         var vehiculos: List<MetrobusAndroid.Autobus> = emptyList()
         while (isActive) {
             val tiempo = withFrameNanos { it }
+            if (caminata != null) {
+                val toma = caminata.camara(tiempo)
+                withContext(hilo3D) {
+                    if (!v.modelo.engine.isValid) return@withContext
+                    if (toma != ultimaCaminata || v.necesitaDibujo()) {
+                        if (v.dibujar(tiempo, toma)) ultimaCaminata = toma
+                    }
+                }
+                continue
+            }
             if (reproductor != null) {
                 // La interfaz lleva el reloj. Solo se envía una toma a la vez al hilo de Filament.
                 if (!esperandoCuadro) reproductor.actualizar(tiempo)
@@ -457,6 +546,10 @@ actual fun Campus3D(
                         v.noBajarDelSuelo()
                     }
                     if (!v.dibujar(tiempo)) return@withContext
+                    if (anclas.isNotEmpty()) {
+                        val posiciones = v.proyectarNodos(anclas.map { it.second }, tamano.width, tamano.height, realce = 0.0)
+                        rotulos = colocarRotulos(anclas.map { it.first }.zip(posiciones), tamano, densidad)
+                    }
                     trazo = if (puntos.size >= 2) v.proyectar(puntos, tamano.width, tamano.height) else emptyList()
                     autobuses = vehiculos.mapNotNull { vehiculo ->
                         val (a, b) = v.proyectarNodos(

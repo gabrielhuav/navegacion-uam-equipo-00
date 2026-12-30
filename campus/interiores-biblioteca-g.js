@@ -141,6 +141,16 @@ export function crearInteriorL(THREE, {recorrido = false} = {}) {
   // El giro de la cámara deja ver el costado opuesto del patio. Se abre
   // en la axonométrica para mantener visibles los bancos de trabajo.
   caja('#d9d6cd',9.89,2.95,0,.18,5.90,15.74);
+  caja('#dbd7ca',0,2.95,7.81,20,5.9,.16);
+  caja('#75756b',0,3.02,7.39,19.6,.27,.74);
+  for(let i=0;i<8;i++){
+   const x=-8.49+i*2.42;
+   caja(colores[(i+3)%6],x,3.72,7.04,2.39,1.16,.104);
+   caja(colores[i%6],x-.34,3.74,6.98,1.28,.49,.022);
+   caja('#718e8b',x,1.53,7.68,2.36,2.47,.08);
+   caja(crema,x-1.19,1.53,7.61,.055,2.49,.06);
+   for(let j=0;j<6;j++)caja('#b7cac3',x,.52+j*.167,7.62,2.32,.043,.045);
+  }
   caja('#626459',9.03,3.04,.3,1.66,.36,14.88);
   caja('#636261',8.35,2.78,.3,.30,.18,14.88);
   for(let i=0;i<7;i++){
@@ -495,7 +505,7 @@ export function crearInteriorBiblioteca(THREE, {recorrido = false} = {}) {
 }
 
 // Aula G302-A, piso 3. Referencias: galería oficial de Electrónica y corpus web 000359–000362.
-export function crearInteriorG302(THREE) {
+export function crearInteriorG302(THREE, {recorrido = false} = {}) {
  const {group, caja, colocarMallas} = prepararEscena(THREE, 'Interior_G302_A_Aula_de_Redes');
  const pared = '#e4e3d9', metal = '#303639', cubierta = '#292e33', patas = '#dddcd1';
  pisoBaldosas(caja, 11.8, 10.4, '#cbc6b8', '#b4afa1', .98);
@@ -526,6 +536,25 @@ export function crearInteriorG302(THREE) {
  caja('#f3f0e8', 5.78, 1.10, 0, .14, .08, 9.79);
  caja('#f3f0e8', 5.78, 2.86, 0, .14, .08, 9.79);
  caja('#eeeeea', 5.78, 1.98, 4.86, .082, 1.82, .075);
+ if (recorrido) {
+  // Continuidad del bloque claro, de la instalación superior y del
+  // zoclo, donde el corte del editor retira el lateral y el testero.
+  caja('#e8e6dd', 0, 3.48, 0, 11.8, .14, 10.4);
+  caja(pared, -5.82, 1.71, 0, .16, 3.42, 10.4);
+  caja(pared, 0, 1.71, 5.12, 11.8, 3.42, .16);
+  caja('#bbb9b0', 0, .095, 5.02, 11.80, .19, .06);
+  caja('#bbb9b0', -5.72, .095, 0, .06, .19, 10.4);
+  caja('#c3d4d2', 5.92, 1.98, 0, .06, 1.84, 10.4);
+  for (const z of [-4.99,4.99]) caja(pared, 5.82, 1.98, z, .16, 1.84, .22);
+  for (let y = .24; y < 3.37; y += .26) {
+   caja('#d2d0c4', 0, y, 5.035, 11.78, .012, .015);
+   caja('#d2d0c4', -5.735, y, 0, .015, .012, 10.36);
+  }
+  for (const x of [-3.15, 2.46]) {
+   caja('#b7b6ad', x, 3.30, 2.8, .15, .058, 4.5);
+   caja('#fff4d8', x, 3.22, 2.55, .19, .09, 2.25);
+  }
+ }
  for (const x of [-3.15, 2.46]) {
   caja('#b7b6ad', x, 3.30, -2.30, .15, .058, 5.70);
   caja('#fff4d8', x, 3.22, -2.55, .19, .09, 2.25);

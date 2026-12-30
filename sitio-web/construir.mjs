@@ -97,7 +97,7 @@ async function copiarVisorIOS(salida) {
     await copiarTexto(path.join(fuente, nombre), path.join(visor, nombre));
   }
   await copiarModulo(path.join(raiz, 'campus', 'metrobus-azc.js'), path.join(visor, 'metrobus.mjs'), './vendor/three.module.js');
-  for (const modulo of ['peatones-corredor', 'plumas-visor', 'vida-vista', 'vehiculos-estacionados-azc', 'accesos-simulados-azc', 'recorrido-visor']) {
+  for (const modulo of ['peatones-corredor', 'plumas-visor', 'vida-vista', 'vehiculos-estacionados-azc', 'accesos-simulados-azc', 'recorrido-visor', 'paseo-visor']) {
     await copiarModulo(path.join(raiz, 'campus', modulo + '.js'),
       path.join(visor, modulo + '.mjs'), './vendor/three.module.js');
   }

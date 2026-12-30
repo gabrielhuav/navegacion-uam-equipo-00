@@ -298,6 +298,15 @@ export function crearInteriorCafeteria(THREE, {recorrido = false} = {}) {
     box('Paño de cierre de la toma', '#e7e3d9', 5.71, 1.94, 6.71, 9.24, 3.9, .14);
     box('Zócalo del cierre de la toma', '#c5bcaa', 5.71, .098, 6.63, 9.24, .194, .042);
     box('Remate del techo de la toma', '#ebe7dc', 4.87, 3.91, 6.57, 7.55, .16, .27);
+    // Continuación del paño al girar hacia la parte retirada del corte.
+    box('Cierre del comedor', '#e7e3d9', -3.76, 1.94, 6.71, 9.7, 3.9, .14);
+    box('Zócalo del comedor', '#c5bcaa', -3.76, .098, 6.63, 9.7, .194, .042);
+    box('Remate del techo del comedor', '#ebe7dc', -3.76, 3.91, 6.57, 9.7, .16, .27);
+    box('Retorno del muro lateral', '#c3ad94', -8.6, 1.75, 6.02, .22, 3.5, 1.34);
+    box('Canto del muro lateral', '#c3ad94', -8.6, 3.72, 0, .22, .44, 13.54);
+    for (const x of [-7.75,-3.37,3.13,7.75]) {
+      box('Pilastra en el cierre del comedor', '#ddd9cc', x, 1.93, 6.57, .34, 3.86, .17);
+    }
     box('Zócalo claro bajo las ventanas de barra', concrete, 8.48, .39, 0, .144, .78, 13.54);
     box('Dintel de la barra', '#d0caba', 8.48, 3.48, 0, .144, .89, 13.54);
     box('Techo al fondo de la barra', '#ebe7dc', 9.45, 3.91, 0, 1.72, .16, 13.54);

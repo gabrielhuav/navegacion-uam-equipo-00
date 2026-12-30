@@ -136,6 +136,18 @@ export function crearInteriorEscalerasC(THREE, {recorrido = false} = {}) {
     // queda abierto y el cancel alto continúa sobre el muro de la derecha.
     caja(escalera, 'C_techo_del_tramo_de_escalera', plafon, 0, yTecho + .07, 2.93, 3.68, .14, 5.84);
     caja(escalera, 'C_viga_del_lado_del_jardin', '#c8c6b9', xJardin, yTecho - .056, 2.93, .15, .205, 5.84);
+    // Al volver la vista, prolongar el descanso inferior y los montantes.
+    caja(escalera, 'C_remate_tras_la_escalera', '#d0c9ba', 0, yTecho/2, 5.85, 3.75, yTecho, .12);
+    caja(escalera, 'C_lateral_del_descanso', claro, -1.76, .59, 5.07, .20, 1.18, 1.59);
+    caja(escalera, 'C_cancel_de_arranque', '#93a69f', xCancel, yTecho/2, 5.07, .09, yTecho, 1.59);
+    caja(escalera, 'C_muro_detras_del_cancel', '#b4bdb3', 2.46, yTecho/2, 2.93, .09, yTecho, 5.85);
+    caja(escalera, 'C_friso_del_cancel', panelRojo, xCancel-.05, .56, 5.07, .06, 1.12, 1.59);
+    for (const x of [-1.1,0,1.1]) {
+      caja(escalera, 'C_vidrio_del_remate', '#a2b5af', x, 2.27, 5.77, 1.08, 2.47, .06);
+      caja(escalera, 'C_marco_del_remate', marco, x-.55, 2.27, 5.74, .048, 2.50, .067);
+    }
+    caja(escalera, 'C_friso_de_arranque', panelRojo, 0, .51, 5.76, 3.33, 1.02, .08);
+    caja(escalera, 'C_jardin_tras_el_descanso', '#88a482', -5.93, 2.79, 5.85, 8.22, 5.59, .11);
     for (const x of [xJardin, xCancel]) {
       caja(escalera, 'C_montante_del_descanso', '#bcbcb0', x, alto + 1.37, -.061, .16, 2.74, .14);
     }

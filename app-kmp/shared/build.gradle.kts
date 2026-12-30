@@ -62,7 +62,8 @@ kotlin {
 // El test de integración lee las fuentes del campus incluso sin empaquetar el APK.
 tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("..") {
-        include("campus*/rutas.json", "campus*/georreferencia.json", "campus/recorrido-azc.json", "campus/interiores-azc.glb")
+        include("campus*/rutas.json", "campus*/georreferencia.json", "campus/recorrido-azc.json",
+            "campus/interiores-azc.glb", "campus/UAM_Azcapotzalco*.glb")
     })
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

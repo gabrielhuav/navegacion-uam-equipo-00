@@ -27,9 +27,37 @@ export const tomasInteriores = {
     desde: [-1.15, 1.63, 20.90, .81, 3.44, 11.84],
     hasta: [-2.03, 1.63, 16.61, 1.56, 2.28, 11.24],
   },
+  incalli: {
+    desde: [6.88, 3.29, 5.04, -.46, 2.32, -6.42],
+    hasta: [6.88, 2.03, -1.64, -1.26, 2.29, -7.55],
+  },
+  libreria: {
+    desde: [.63, 1.59, 3.30, -.27, 1.53, -3.75],
+    hasta: [.63, 1.59, -1.32, 3.16, 1.20, -3.04],
+  },
+  galeriaDelTiempo: {
+    desde: [3.69, 1.61, 3.34, -2.98, 1.67, -3.22],
+    hasta: [-1.71, 1.61, -.69, -5.25, 1.68, -2.60],
+  },
+  docenciaD: {
+    desde: [-.57, 1.60, 4.76, .48, 1.72, -2.44],
+    hasta: [.17, 1.60, -1.94, -1.23, 1.19, -4.74],
+  },
+  microelectronicaF: {
+    desde: [-.22, 1.57, 3.77, -.84, 1.30, -3.72],
+    hasta: [-.22, 1.57, -.51, 2.58, 1.18, -2.59],
+  },
+  redes: {
+    desde: [4.16, 1.61, 4.08, -.84, 1.25, -1.22],
+    hasta: [4.16, 1.61, -1.73, .48, 1.80, -4.84],
+  },
+  gimnasioR: {
+    desde: [-11.83, 1.63, 5.92, 5.71, 2.56, -.32],
+    hasta: [-2.34, 1.63, 3.35, 11.34, 2.92, 1.21],
+  },
 };
 
-// La separación evita solapes entre los seis cortes del archivo independiente.
+// La separación evita solapes entre los cortes del archivo independiente.
 // No corresponde a distancias reales entre edificios.
 export const desplazamientoSala = id => Object.keys(tomasInteriores).indexOf(id) * 64;
 
@@ -110,6 +138,7 @@ export function crearInterioresRecorrido(THREE, interiores, detallarInterior) {
   for (const id of Object.keys(tomasInteriores)) {
     const modelo = interiores[id].crear(THREE, {recorrido: true});
     detallarInterior(id, modelo);
+    modelo.prepararRecorrido?.();
     salas[id] = agruparSala(THREE, id, modelo.group);
     salas[id].position.x = desplazamientoSala(id);
   }

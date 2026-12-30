@@ -63,6 +63,9 @@ internal class MotorCampus(
     private val modelos = AssetLoader(engine, materiales, entidades)
     private val recursos = ResourceLoader(engine, true)
     val asset = checkNotNull(modelos.createAsset(datos))
+    private val edificios = if (sede == Unidad.AZCAPOTZALCO) {
+        asset.getEntitiesByPrefix("Edificio_").associateWith { asset.getName(it).removePrefix("Edificio_") }
+    } else emptyMap()
     private val centro = asset.boundingBox.center
     private val escala = 1f / asset.boundingBox.halfExtent.max()
     private var enRecorrido = false
@@ -160,6 +163,28 @@ internal class MotorCampus(
     }
     val salasDisponibles = interiores?.salas?.keys.orEmpty()
     private var salaActual: String? = null
+
+    /** Filament resuelve el píxel visible en el siguiente cuadro, incluso en la vista
+     * inclinada. Una fachada oculta detrás de otra nunca se selecciona por su huella. */
+    fun identificarEdificio(x: Int, y: Int, respuesta: (String?) -> Unit) {
+        val marco = view.viewport
+        if (enRecorrido || x !in 0 until marco.width || y !in 0 until marco.height) return
+        view.pick(x, marco.height - 1 - y, cola3D) { resultado ->
+            if (!engine.isValid || enRecorrido) return@pick
+            val tm = engine.transformManager
+            var id = resultado.renderable
+            while (id != 0) {
+                val edificio = edificios[id]
+                if (edificio != null) {
+                    respuesta(edificio)
+                    return@pick
+                }
+                val nodo = tm.getInstance(id)
+                id = if (nodo == 0) 0 else tm.getParent(nodo)
+            }
+            respuesta(null)
+        }
+    }
 
     fun medir(ancho: Int, alto: Int) {
         if (ancho <= 0 || alto <= 0) return

@@ -131,17 +131,21 @@ try {
     assert.ok(app.includes("if(copyrightLocked())$('copyrightToggle')?.closest('label')?.remove();else $('copyrightToggle').onchange="), donde + 'la casilla no se retira al publicar');
     const lecturas = app.match(/data\.showCopyright(?!\s*=[^=])/g) || [];
     assert.equal(lecturas.length, 1, donde + 'showCopyright sólo debe leerse dentro de copyrightEnabled');
-    // El único parámetro permitido selecciona por ID una toma del guion de Azcapotzalco.
+    // Los dos enlaces admitidos eligen una toma del guion por ID. Para
+    // explorar se exige además que la toma ofrezca un paseo transitable.
     let sinEnlace = app;
     if (slug === 'azcapotzalco') {
       const enlace = [
-        "const solicitada=new URLSearchParams(location.search).get('parada');",
+        "const params=new URLSearchParams(location.search);",
+        "const explorar=datos.paradas.find(p=>p.id===params.get('explorar')&&p.paseo);",
+        "if(explorar&&panelPaseo.iniciar(explorar))return;",
+        "const solicitada=params.get('parada');",
         "const indice=datos.paradas.findIndex(p=>p.id===solicitada);",
         "if(indice>=0){iniciarRecorrido();irAParada(indice);}",
       ].join('\n  ');
       assert.ok(app.includes(enlace), 'El enlace debe comprobar el ID antes de abrir la toma');
       sinEnlace = app.replace(enlace, '');
-      assert.doesNotMatch(sinEnlace, /\bsolicitada\b/, 'El parámetro de la parada no puede cambiar otros ajustes');
+      assert.doesNotMatch(sinEnlace, /\b(?:solicitada|params|explorar)\b/, 'Los enlaces no pueden cambiar otros ajustes');
     }
     assert.doesNotMatch(sinEnlace, /location\.(search|hash|href)|URLSearchParams|searchParams|localStorage|sessionStorage|document\.cookie/, donde + 'el visor lee la URL o el almacenamiento del navegador');
 
@@ -199,7 +203,17 @@ try {
       assert.ok(!vistaIOS.includes('id="redExterior"'));
     }
     if (slug === 'azcapotzalco') {
+      const swift = await leer(appIOS, 'iosApp', 'Campus3DIOS.swift');
+      const copiar = await leer(appIOS, 'visor3d', 'copiar-visor.sh');
+      for (const nombre of ['recorrido-visor', 'paseo-visor']) {
+        assert.ok(swift.includes(`"/visor3d/${nombre}.mjs": "text/javascript"`), nombre + ' no está permitido en WKWebView');
+        assert.ok(copiar.includes(nombre), nombre + ' no se copia a iOS');
+        assert.equal(await leer(salida, 'ios', 'visor', nombre + '.mjs'), await leer(raiz, 'campus', nombre + '.js'));
+      }
       await verificarRecorrido(path.join(salida, 'ios', 'visor'), ios);
+      if (puedeEmpaquetar) {
+        await verificarRecorrido(path.join(salida, 'paquete-ios', 'visor3d'), paquete, 'modelo_sin_marca.glb');
+      }
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       // La galería de J, la nave de L y el ala de T delimitan el nuevo andador.
       for (const [destino, longitud, minutos] of [['T','945.44',14], ['J','837.28',12], ['L','918.78',13]]) {
@@ -227,7 +241,7 @@ try {
     }
   }
   if (puedeEmpaquetar) {
-    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'panel-recorrido.mjs', 'recorrido-visor.mjs', 'metrobus.mjs', 'peatones-corredor.mjs', 'plumas-visor.mjs', 'vida-vista.mjs', 'vehiculos-estacionados-azc.mjs', 'accesos-simulados-azc.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
+    for (const archivo of ['visor.mjs', 'alumbrado.mjs', 'panel-recorrido.mjs', 'recorrido-visor.mjs', 'paseo-visor.mjs', 'metrobus.mjs', 'peatones-corredor.mjs', 'plumas-visor.mjs', 'vida-vista.mjs', 'vehiculos-estacionados-azc.mjs', 'accesos-simulados-azc.mjs', 'vendor/three.module.js', 'vendor/OrbitControls.js',
       'vendor/loaders/GLTFLoader.js', 'vendor/utils/BufferGeometryUtils.js']) {
       assert.equal(await leer(salida, 'ios', 'visor', archivo), await leer(salida, 'paquete-ios', 'visor3d', archivo),
         archivo + ' difiere del visor iOS');
