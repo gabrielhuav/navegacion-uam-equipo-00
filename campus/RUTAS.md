@@ -2,17 +2,22 @@
 
 ## San Pablo y paso bajo E · 30 de diciembre de 2026
 
-La red conectada tiene 136 nodos, 145 tramos, 113 destinos y 4 511,72 m de longitud total. El acceso peatonal de Puerta 2 sigue el eje de la banqueta hasta D y E. El portón vehicular se mantiene en V1. El giro `n134` lleva a la galería de B y `n135` conecta la entrada de E y el paso transversal con Plaza Roja. Bajo la cubierta, el adoquín da paso al terrazo. En San Pablo, `n4` alinea la llegada de Puerta 4 con B y `n136` divide el tramo entre `n8` y `n9` para conectar el paso de Puerta 5. Siguen presentes todos los identificadores anteriores. La ruta a B mide 120,80 m desde Puerta 4 y 162,23 m desde Puerta 5. Entre ambas puertas mide 137,97 m.
+La red tiene **138 nodos, 146 tramos y 113 destinos** en un componente. Los tramos suman 4 368,15 m. La banqueta de Puerta 2 pasa frente a A y sigue hacia D y E. El acceso de B desde Puerta 4 llega recto al testero por `n4–n134` y gira dentro del vestíbulo hacia `n25`. Desde la misma galería se llega al exterior de A por `n26`. Se conserva el enlace `n4–n136` hacia Puerta 5.
+
+**Puerta 2 a B.** El croquis descarta el atajo `n129–n25` junto a las motos. Sin otro cruce confirmado, la red calcula un rodeo por E y Plaza Roja. Desde Puerta 4 hasta B hay 119,14 m y desde Puerta 5 hay 163,51 m. Hasta la obra de A son 81,52 m y 125,89 m respectivamente. Son distancias sobre la red de la maqueta.
+
+**Frente de H.** El andador se une a la explanada por `n40–n41–n137`. La salida al estacionamiento bordea la base de Serpentina II y llega a `n138`, sobre el tramo de `n29` a `n30`. La red conserva el acceso a HP por `n30–n42`. El trazo anterior `n41–n42` atravesaba el jardín. Las dimensiones de las aberturas de planta baja hacia HO y HP son aproximadas.
 
 | Recorrido desde Puerta 2 | Metros del modelo | Minutos estimados |
 | --- | ---: | ---: |
-| B por la galería | 230,52 | 4 |
+| B por la galería | 945,60 | 14 |
+| A por el jardín | 907,98 | 13 |
 | Plaza Roja bajo E | 361,55 | 6 |
 | J | 549,86 | 8 |
 | L | 594,36 | 9 |
 | T | 621,02 | 9 |
 
-El [verificador web](../sitio-web/verificar.mjs) comprueba estos cinco recorridos en ambos sentidos y el aviso de escaleras para la biblioteca. El nuevo enlace transversal por E queda sin accesibilidad confirmada. Sigue pendiente la comprobación en sitio de ancho, pendientes, horario y condiciones de los cruces.
+El [verificador web](../sitio-web/verificar.mjs) comprueba estos seis recorridos en ambos sentidos y el aviso de escaleras para la biblioteca. El nuevo enlace transversal por E queda sin accesibilidad confirmada. Sigue pendiente la comprobación en sitio de ancho, pendientes, horario y condiciones de los cruces.
 
 Al editar usa [rutas.json](rutas.json) y ejecuta desde la raíz `node campus/build.mjs`, `node verificar-rutas.mjs`, `node auditar-rutas.mjs --escribir`, `node auditar-rutas.mjs` y `node sitio-web/verificar.mjs`. Comprueba los dos GLB con `node campus/validacion/verificar_contrato_actual.mjs campus`. Los apartados siguientes son históricos.
 
