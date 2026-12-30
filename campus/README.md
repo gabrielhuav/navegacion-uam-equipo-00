@@ -1,8 +1,12 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Andadores de Puerta 6 · 30 de diciembre de 2026
+
+En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=efd581d) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
+
 ## Recorrido virtual y jardín de D · 29 de diciembre de 2026
 
-En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=bfb1ccf) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=efd581d) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
 
 En la maqueta toca la fachada o la etiqueta de C, D, E, F, G, I, J, L, R o W para entrar. En un corte del editor o una parada interior pulsa **Caminar**. El [visor del paseo](paseo-visor.js) y Android usan los mismos [pasillos y alturas](paseos-interiores.js), independientes del grafo de navegación. Si ajustas los pasillos, sincroniza las salas antes de generar la web y los paquetes móviles.
 
