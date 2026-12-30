@@ -31,15 +31,22 @@ export const trazadosHHP = {
     // Continuación de las isletas de H frente a K. La última termina
     // antes del paso n31–n48. Todas se abren hacia el carril interior.
     frenteK: {
-      sector:'K', desfase:1, isletas:[966,1012,1078,1121], finIsletas:[215.5,222.4,230.7,235.7],
-      carriles:[[945.5],[989],[1045],[1099.5]],
+      sector:'K', desfase:1, isletas:[966,1006.5,1047,1087.5], finIsletas:[224,228,232,236],
+      carriles:[[945.5],[986.25],[1026.75],[1067.25]],
     },
     // Borde de la fila, lado abierto, inclinación longitudinal y límites.
-    // Las tres parejas dejan libres las cebras. Del lado de W sólo se
-    // aparca en una cara, con todos los autos en el mismo sentido.
+    // Las tres parejas dejan libres las cebras. La séptima fila se
+    // apoya en la última isleta larga y mira hacia la pared de W.
     filasK: [[965.2,1,-1,245.5,352],[1003.7,-1,-1,245.5,352],
       [1022.9,1,1,251,352],[1064,-1,1,251,352],
-      [1094,1,-1,254,349],[1135,-1,-1,259.8,349],[1150,1,1,265,348]],
+      [1094,1,-1,254,349],[1135,-1,-1,259.8,349],[1149.3,1,1,265,348]],
+    // Dos tramos de fachada entre la vuelta, el acceso y la rampa de W.
+    // El firme termina antes del pórtico (x=1182,49).
+    muroW: {
+      borde:1182,fin:1182.35,tramos:[[282.5,304.7],[315,334]],
+      // Eje en z, ancho en metros, extremo en x y altura de encuentro.
+      accesos:[[276.24,3,1182.49,.32],[309.68,2.4,1177.07,.18]],
+    },
     // SV025–034 y M005, M122. Baterías enfrentadas entre los cordones
     // arbolados. La boca del pasillo central se abre en diagonal hacia H.
     filas: [[971,1,249,345],[998,-1,251,345],[1028,1,258,345],

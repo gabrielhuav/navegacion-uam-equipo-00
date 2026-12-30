@@ -401,13 +401,13 @@ for(const transformed of [false,true]){
   assert.equal(islas.length,4,'Faltan isletas cortas entre HP y W.');
   const porLado=islas.map((m,i)=>{
    const x=posicion(m).x;
-   assert(Math.abs(x-X([966,1012,1078,1121][i]))<.01,'Falta alinear las isletas cortas de K.');
+   assert(Math.abs(x-X([966,1006.5,1047,1087.5][i]))<.01,'Falta alinear las isletas cortas de K.');
    return [-1,1].map(lado=>cortas.filter(t=>{
     const dx=lado*(posicion(t).x-x);
     return dx>0&&dx<2;
    }).length);
   });
-  assert(porLado.flat().every(n=>n===2),'Faltan plazas a un lado de una isleta corta de K.');
+  assert(porLado.flat().every(n=>n===4),'Faltan plazas a un lado de una isleta corta de K.');
   assert.equal(cortas.length,porLado.flat().reduce((a,b)=>a+b,0));
   const filas=new Map();
   for(const t of largas){
@@ -415,10 +415,23 @@ for(const transformed of [false,true]){
    filas.set(x,(filas.get(x)||0)+1);
   }
   const reparto=[...filas.entries()].sort(([xa],[xb])=>xa-xb);
-  assert(reparto.length===7&&reparto.every(([,n])=>n>1),'Deben quedar siete filas de cajones hacia K.');
-  const azul=largas.filter(t=>posicion(t).x>X(1149));
-  assert.equal(azul.length,reparto.at(-1)[1],'Junto a W solo hay una fila.');
-  assert(azul.every(t=>posicion(t).z>Z(260)),'La última fila debe dejar libre el retorno.');
+  assert(reparto.length===8&&reparto.every(([,n])=>n>1),'Faltan filas de cajones hacia K o W.');
+  const azul=largas.filter(t=>posicion(t).x>X(1149)&&posicion(t).x<X(1162));
+  assert.equal(azul.length,12,'Debe conservarse la fila de la última isleta larga.');
+  assert(azul.every(t=>posicion(t).z>Z(260)),'La última isleta debe dejar libre el retorno.');
+  const muro=largas.filter(t=>posicion(t).x>X(1174));
+  assert.equal(muro.length,4);
+  for(const [a,b] of [[282.5,304.7],[315,334]]){
+   assert.equal(muro.filter(t=>posicion(t).z>Z(a)&&posicion(t).z<Z(b)).length,2,'Se esperan dos parejas separadas por la rampa de W.');
+  }
+  const accesos=hp.getObjectsByProperty('name','Encuentro_portico_W').map(projectedHull);
+  assert.equal(accesos.length,2);
+  for(const z of [276.24,309.68]){
+   const paso=zonaH(1173,z-2.4,1176.9,z+2.4);
+   assert(!clearance.subtractObstacles(paso,[...accesos,...masks.paved],.001).length,'Acceso a W interrumpido.');
+   assert(!hp.getObjectsByProperty('name','Guarnicion_estacionamiento').some(m=>intersectionArea(projectedHull(m),paso)>.001),
+    'Bordillo frente al pórtico o la rampa de W.');
+  }
   const angulo=22*Math.PI/180;
   for(const t of topes){
    // El lado largo del tope es perpendicular al eje de la carrocería.
@@ -427,10 +440,11 @@ for(const transformed of [false,true]){
   }
   // autosEn genera las matrices reales con ocupación total. Vincular cada
   // coche a un único tope por su alineación y la separación de 2 a 2,5 m.
-  const autos=actuales.filter(m=>m[12]>X(945)&&m[12]<X(1174)&&m[14]>Z(185)&&m[14]<Z(365));
+  const autos=actuales.filter(m=>m[12]>X(945)&&m[12]<X(1182)&&(m[12]<X(1174)||m[14]>Z(265))&&m[14]>Z(185)&&m[14]<Z(365));
   assert.equal(autos.length,topes.length,'Faltan autos en las isletas o filas de K.');
   const pendientes=new Set(topes),sentidos=new Set();
-  const barreras=[...masks.roads,...masks.pedestrian,...borde.map(projectedHull)];
+  let orillaIsleta=-Infinity,orillaMuro=Infinity;
+  const barreras=[...masks.roads,...masks.pedestrian,...borde.map(projectedHull),...accesos];
   for(const [x,inicio,fin] of trazadosHHP.parking_2.carriles){
    barreras.push(clearance.rectanglePolygon(X(x),Z((inicio+fin)/2),5.4,(fin-inicio)*S()));
   }
@@ -448,11 +462,17 @@ for(const transformed of [false,true]){
    pendientes.delete(tope);
    if(azul.includes(tope))sentidos.add(Math.sign(ux)+','+Math.sign(uz));
    const p=clearance.rectanglePolygon(m[12],m[14],Math.hypot(m[0],m[2]),largo,Math.atan2(ux,uz));
+   if(azul.includes(tope))orillaIsleta=Math.max(orillaIsleta,...p.map(q=>q.x));
+   if(muro.includes(tope)){
+    orillaMuro=Math.min(orillaMuro,...p.map(q=>q.x));
+    assert([[282.5,304.7],[315,334]].some(([a,b])=>p.every(q=>q.z>=Z(a)&&q.z<=Z(b))),'El auto invade una apertura del muro de W.');
+   }
    assert(!clearance.subtractObstacles(p,masks.paved,.001).length,'Coche fuera del asfalto en K.');
    assert(!barreras.some(b=>intersectionArea(b,p)>.001),'Coche de K en conflicto en '+m[12]+', '+m[14]);
    barreras.push(p);
   }
   assert.equal(sentidos.size,1,'La fila junto a W debe tener un único sentido.');
+  assert(orillaMuro-orillaIsleta>=3.5,'Menos de 3,50 m libres entre las filas de W.');
  }
  assert.equal(isletasH.length,cantidad);
  assert.equal(aletasH.length,2*cantidad);
@@ -493,13 +513,14 @@ for(const transformed of [false,true]){
   assert(![...limitesH,...masks.roads,...huellasH,...enH('Cajón').map(projectedHull)].some(l=>intersectionArea(l,p)>.001),'Auto en conflicto en H');
   huellasH.push(p);
  }
- const ejes=[[615,218.6],[636,221],[760,221],[783,222.4],[943,222.4],[951,222.6],[959,223],
-  [977,225],[991,228],[1020,231.95],[1084,239.45],[1105,242],[1136,248],[1153,251],[1159,252]];
- const calzadas=ejes.slice(1).map(([x,z],i)=>clearance.segmentPolygon({x:X(ejes[i][0]),z:Z(ejes[i][1])},{x:X(x),z:Z(z)},i<3?7:6.2));
+ const ejes=[[615,218.6],[636,221],[760,221],[783,222.4],[943,222.4],[949,228.5],[961.5,228.85],
+  [966,232],[1006,236],[1047,239],[1087,242.5],[1121,246.5],[1136,248],[1153,251],[1159,252]];
+ const calzadas=ejes.slice(1).map(([x,z],i)=>clearance.segmentPolygon({x:X(ejes[i][0]),z:Z(ejes[i][1])},{x:X(x),z:Z(z)},i<3?7:i===3?6.2:3.5));
  // Comprobar también el exterior de cada curva al girar el paño en el editor.
  const retorno=clearance.segmentPolygon({x:X(1141),z:Z(249)},{x:X(1159),z:Z(252)},8);
  for(const [x,z] of ejes.slice(3,-1)){
-  const giro=Array.from({length:24},(_,i)=>({x:X(x)+3.1*Math.cos(i*Math.PI/12),z:Z(z)+3.1*Math.sin(i*Math.PI/12)}));
+  const radio=x<=943?3.1:1.75;
+  const giro=Array.from({length:24},(_,i)=>({x:X(x)+radio*Math.cos(i*Math.PI/12),z:Z(z)+radio*Math.sin(i*Math.PI/12)}));
   // El último tramo mide menos de un semiancho y termina con un borde recto.
   calzadas.push(x===1153?clearance.intersectConvex(giro,retorno):giro);
  }
@@ -514,21 +535,22 @@ for(const transformed of [false,true]){
  const rayasVia=via.children.filter(m=>m.name==='Eje_calzada_administrativos');
  assert.equal(flechasVia.length,6);
  assert.equal(puntasVia.length,12);
- assert(rayasVia.length>=15&&rayasVia.some(m=>m.position.x>X(1120)),'El eje discontinuo debe llegar al lado de W.');
- for(const m of [...flechasVia,...puntasVia,...rayasVia].filter(m=>m.position.x>X(978))){
+ assert(rayasVia.length>=15&&rayasVia.some(m=>m.position.x>X(900))&&rayasVia.every(m=>m.position.x<X(943)),
+  'El eje de doble sentido debe terminar en H antes de las cuatro isletas cortas.');
+ for(const m of [...flechasVia,...puntasVia,...rayasVia].filter(m=>m.position.x>X(945))){
   const p=projectedHull(m);
   assert(!clearance.subtractObstacles(p,calzadas,.001).length,'Pintura fuera de la calzada de K.');
   assert(!masks.pedestrian.some(q=>intersectionArea(p,q)>.001),'La pintura corta el cruce a nivel n30–n31.');
  }
- // El par de flechas de K apunta a extremos opuestos en carriles distintos.
- const deK=flechasVia.filter(m=>m.position.x>X(1020)&&m.position.x<X(1084));
+ // El sentido de la calzada interior queda inequívoco a ambos lados del cruce.
+ const deK=flechasVia.filter(m=>m.position.x>X(945));
  assert.equal(deK.length,2);
- for(const sentido of [-1,1]){
-  const m=deK.find(m=>sentido*(m.position.z-Z(231.95)-(m.position.x-X(1020))*7.5/64)>0);
-  assert(m&&Math.abs(m.rotation.y+Math.atan2(7.5,64))<.001);
+ for(const x of [978,1126]){
+  const m=deK.find(m=>Math.abs(m.position.x-X(x))<.1);
+  assert(m,'Falta una flecha en el tramo de K.');
   const puntas=puntasVia.filter(p=>p.position.distanceTo(m.position)<1.5);
   assert.equal(puntas.length,2);
-  assert(puntas.every(p=>sentido*(p.position.x-m.position.x)>1));
+  assert(puntas.every(p=>p.position.x<m.position.x-1),'K debe ir de W hacia H.');
  }
  const piezasHP=[];
  hp.traverse(m=>{if(m.isMesh)piezasHP.push(m);});

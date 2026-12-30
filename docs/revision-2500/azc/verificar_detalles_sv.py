@@ -204,15 +204,22 @@ def comprobar_p3(datos, piezas, laterales):
 
 def comprobar_hp(red, plantas, modelo, escala=None):
     por_nombre = defaultdict(list)
-    topes, rayas = [], []
+    topes, rayas, cortas = [], [], []
     for p in modelo["piezas"] + modelo["vehiculos"]:
         poligono = Polygon(p["puntos"])
         por_nombre[p["nombre"]].append(poligono)
-        if escala and (poligono.centroid.x < (962.5-895)*escala or poligono.centroid.y < (244.5-390)*escala):
-            continue  # Las baterías cortas de la barda no son las filas largas de K.
-        if p["nombre"] == "Tope_cajon" and p["lado"] == "parking_2":
+        if p["lado"] != "parking_2" or p["nombre"] not in ("Tope_cajon", "Cajón"):
+            continue
+        if escala:
+            if poligono.centroid.x < (945.5-895)*escala:
+                continue  # La última isleta de H comparte el paño de HP.
+            if poligono.centroid.y < (240-390)*escala:
+                if p["nombre"] == "Tope_cajon":
+                    cortas.append(poligono)
+                continue
+        if p["nombre"] == "Tope_cajon":
             topes.append(poligono)
-        if p["nombre"] == "Cajón" and p["lado"] == "parking_2":
+        else:
             rayas.append(poligono)
 
     def grupo(*prefijos):
@@ -251,18 +258,31 @@ def comprobar_hp(red, plantas, modelo, escala=None):
     ocupados = grupo("Autos_", "Especiales_", "Cajón", "Linea_cabecera_bateria", "Tope_cajon")
     protegido = unir([fijo, plantas[RAYA], zona if escala else plantas[PASO]])
     assert protegido.intersection(unir([troncos, ocupados])).area < .0001
-    assert troncos.intersection(unir(topes)).area < .0001
+    assert troncos.intersection(unir(topes+cortas)).area < .0001
     filas = Counter(round(p.centroid.x, 2) for p in topes)
     if escala:
-        assert len(filas) == 7 and min(filas.values()) > 1, filas
-        for piezas, angulo in [(topes, 68), (rayas, 22)]:
+        caras = Counter(round(p.centroid.x, 2) for p in cortas)
+        assert len(caras) == 8 and set(caras.values()) == {4}, ("Isletas cortas de K", caras)
+        assert len(filas) == 8 and min(filas.values()) > 1, filas
+        septima, muro = sorted(filas)[-2:]
+        assert filas[septima] == 12 and (1149-895)*escala < septima < (1153-895)*escala
+        # La octava fila se interrumpe en la rampa de W. Tanto la pintura
+        # como las carrocerías deben dejar libres el acceso y el retorno.
+        tramos = [box((1166-895)*escala, (z1-390)*escala, (1182.5-895)*escala, (z2-390)*escala)
+                  for z1, z2 in [(282, 305), (315, 335)]]
+        for tramo in tramos:
+            assert sum(tramo.covers(p) for p in topes) >= 2, ("Falta la pareja junto a W", tramo)
+        permitida = unir(tramos)
+        assert all(permitida.covers(p) for p in topes if round(p.centroid.x, 2) == muro)
+        print("K, cajones por cara de isleta corta", [caras[x] for x in sorted(caras)])
+        for piezas, angulo in [(topes+cortas, 68), (rayas, 22)]:
             for p in piezas:
                 lados = np.diff(p.exterior.coords, axis=0)
                 dx, dz = np.abs(lados[np.linalg.norm(lados, axis=1).argmax()])
                 assert abs(np.degrees(np.arctan2(dz, dx)) - angulo) < .01, ("Diagonal de K", p.centroid)
     else:
         assert [filas[x] for x in sorted(filas)] == [16, 16, 15, 15, 16, 16], filas
-    print("HP, topes por hilera", list(filas.values()), "margen mínimo al eje", round(fijo.distance(ejes), 3))
+    print("HP, topes por hilera", [filas[x] for x in sorted(filas)], "margen mínimo al eje", round(fijo.distance(ejes), 3))
     recinto = unir(rayas).envelope
     autos = [p for p in por_nombre["Autos_carroceria"] if recinto.covers(p.centroid)]
     for nombre, superficies in (("rayas", rayas), ("carrocerías", autos)):
@@ -273,7 +293,16 @@ def comprobar_hp(red, plantas, modelo, escala=None):
             hileras[cercana].append(p)
         franjas = [unir(hileras[x]) for x in sorted(filas)]
         distancias = [a.distance(b) for a, b in zip(franjas[::2], franjas[1::2])]
-        assert all(d >= 5.4 for d in distancias), (nombre, distancias)
+        assert all(d >= 5.4 for d in distancias[:3]), (nombre, distancias)
+        if escala:
+            assert not franjas[-1].is_empty and not franjas[-2].is_empty, ("Fila vacía junto a W", nombre)
+            assert permitida.covers(franjas[-1]), ("Acceso o vuelta de W", nombre, franjas[-1].bounds)
+            assert plano.buffer(.0001).covers(franjas[-1]), ("Fuera del firme de K", nombre)
+            # Los salientes más próximos al carril pueden quedar en distintas
+            # cotas Z. El paso recto debe mantenerse en toda su longitud.
+            paso_recto = franjas[-1].bounds[0] - franjas[-2].bounds[2]
+            assert paso_recto > 3.5, ("Pasillo de un sentido junto a W", nombre, paso_recto)
+            print("W, paso recto entre", nombre, round(paso_recto, 3), "m")
         print("HP, distancias mínimas en metros entre", nombre, len(superficies), np.round(distancias, 2))
 
 

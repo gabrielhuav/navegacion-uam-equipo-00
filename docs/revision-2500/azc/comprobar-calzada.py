@@ -35,15 +35,15 @@ def corredor():
     assert all(b - a >= 12 - 1e-6 for x, a, b in tramos if x <= 1460)
     # El estrechamiento comienza después de Villa Miau. Medir la anchura
     # perpendicular al eje en los dos extremos de cada sección y transición.
-    assert [x for x, _, _ in tramos if 805 <= x <= 1040] == [805, 851, 965, 1040]
-    for (x, a, b), (u, c, d) in zip(tramos, tramos[1:]):
-        if x < 805 or u > 1040:
-            continue
+    frente = [seccion for seccion in tramos if 805 <= seccion[0] <= 1168]
+    assert [x for x, _, _ in frente] == [805, 851, 965, 1104, 1168]
+    assert frente[2:] == [[965, 176.1, 189.95], [1104, 189.25, 203.1], [1168, 199.75, 215.75]]
+    for (x, a, b), (u, c, d) in zip(frente, frente[1:]):
         pendiente = (c+d-a-b)/(2*(u-x))
         anchos = [ancho*S/(1+pendiente**2)**.5 for ancho in (b-a, d-c)]
-        assert min(anchos) >= 6, ("Colector insuficiente frente a H y HP", x, u, anchos)
-        if x == 851:
-            assert u == 965 and max(anchos) < 6.2, ("Falta la sección estrecha de HP", anchos)
+        assert min(anchos) >= 6, ("Colector insuficiente frente a H, HP o K", x, u, anchos)
+        if x in (851, 965):
+            assert max(anchos) < 6.2, ("Falta la sección estrecha de HP o K", x, u, anchos)
     eje = LineString([metros(x, (a+b)/2) for x, a, b in tramos])
     # Referencia aproximada de Gabriel en la maqueta. No es una medición de campo.
     rojo = LineString([metros(x, z) for x, z in
@@ -118,7 +118,7 @@ def comprobar():
     # guarnición. No se presupone pintura en cruces o pasos peatonales.
     marcas = [p.centroid for m, p in piezas if m["nombre"] == "Linea_carril_vial"
               and eje.distance(p.centroid) < .1]
-    for a, b in [(246, 740), (740, 1168), (1168, 1298), (1298, 1460)]:
+    for a, b in [(246, 740), (740, 965), (965, 1104), (1104, 1168), (1168, 1298), (1298, 1460)]:
         assert any(metros(a, 0)[0] < p.x < metros(b, 0)[0] for p in marcas), ("Falta eje", a, b)
 
     # Un lado longitudinal y dos retornos. El de Egresados se interrumpe
@@ -133,6 +133,10 @@ def comprobar():
     retornos = [p for p in bordes if p not in paños]
     largo = unary_union(paños)
     assert len(paños) == 6 and largo.geom_type == "Polygon" and not largo.interiors
+    # El separador amarillo acompaña a V3 tres píxeles de croquis hacia
+    # las baterías. Comprobar también el cambio de pendiente en el GLB.
+    borde_k = LineString([metros(965, 192.95), metros(1104, 206.1), metros(1168, 218.75)])
+    assert largo.buffer(.001).covers(borde_k), "La guarnición de K no sigue la sección de V3"
     izq, der = largo.bounds[0], largo.bounds[2]
     assert der - izq > 570 * S
     assert sum(abs(p.centroid.x - izq) < 3 for p in retornos) == 2

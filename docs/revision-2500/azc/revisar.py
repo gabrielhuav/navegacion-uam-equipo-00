@@ -134,7 +134,7 @@ def comprobar_calzada_h():
     topes = [p for n, p in piezas if n == "Tope_cajon"]
     coches = [p for p in autos if verde.covers(p)]
     # Los turnos adicionales de K preceden a los del frente de H y HP.
-    assert len(coches) == 16
+    assert len(coches) == 15
     assert unir(coches).disjoint(grupo("Aleta_amarilla_isleta_H"))
     for i, isleta in enumerate(isletas):
         x, z, u, v = isleta.bounds
@@ -155,34 +155,45 @@ def comprobar_calzada_h():
     # del extremo interior de las plumas y sin incluir sus brazos cerrados.
     eje = [((x-895)*s, (z-390)*s) for x, z in
            [(596, 216.37), (636, 221), (760, 221), (783, 222.4), (943, 222.4),
-            (951, 222.6), (959, 223), (977, 225), (991, 228), (1020, 231.95),
-            (1084, 239.45), (1105, 242), (1136, 248), (1153, 251), (1159, 252)]]
+            (949, 228.5), (961.5, 228.85), (966, 232), (1006, 236), (1047, 239),
+            (1087, 242.5), (1121, 246.5), (1136, 248), (1153, 251), (1159, 252)]]
+    eje_k = LineString(eje[4:])
+    # El doble sentido de H termina al llegar a K. La franja de 3,50 m
+    # incluye las esquinas exteriores en los giros de la entrada.
     paso = unir([LineString(eje[:4]).buffer(3.5, cap_style=2),
-                 LineString(eje[3:]).buffer(3.1, cap_style=2)])
+                 LineString(eje[3:5]).buffer(3.1, cap_style=2),
+                 LineString(eje[3:]).buffer(1.75, cap_style=2, join_style=2)])
     barreras = unir([ocupados, troncos, borde, obstaculos,
                      grupo("Cajón", "Tope_cajon", "Linea_cabecera_bateria", "Aleta_amarilla_isleta_",
                            "Base_pluma_", "Plinto_caseta_")])
     assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E al retorno de W"
-    # n30–n31 atraviesa a nivel la calzada de K. Comprobar los dos sentidos,
-    # dejando libre de pintura la franja peatonal de 1,8 m.
+    # n30–n31 atraviesa a nivel el carril de K. Dejar libre de pintura la
+    # franja peatonal de 1,8 m y el eje discontinuo solo en el doble sentido.
     peatonal = LineString([nodos["n30"], nodos["n31"]]).buffer(.9, cap_style=2)
-    assert paso.intersection(peatonal).area > 6.2 * 1.8
+    assert eje_k.crosses(peatonal) and paso.intersection(peatonal).area > 3.5 * 1.8
     rayas = por_nombre["Eje_calzada_administrativos"]
-    assert len(rayas) >= 15 and any(p.centroid.x > (1140-895)*s for p in rayas)
-    flechas = por_nombre["Trazo_flecha_administrativos"]
-    assert len(flechas) == 6 and len(por_nombre["Punta_flecha_administrativos"]) == 12
-    flechas_k = [p for p in flechas if p.centroid.x > (1020-895)*s]
-    assert len(flechas_k) == 2
-    for flecha in flechas_k:
-        centro = flecha.centroid
-        lado = np.sign(centro.y - (231.95-390)*s - (centro.x - (1020-895)*s)*7.5/64)
-        puntas = [p.centroid for p in por_nombre["Punta_flecha_administrativos"] if p.centroid.distance(centro) < 1.5]
-        assert len(puntas) == 2 and all(lado * (p.x - centro.x) > 1 for p in puntas)
+    assert len(rayas) >= 15 and (900-895)*s < max(p.bounds[2] for p in rayas) <= eje[4][0]
+    flechas = [p.centroid for p in por_nombre["Trazo_flecha_administrativos"]]
+    puntas = [p.centroid for p in por_nombre["Punta_flecha_administrativos"]]
+    assert len(flechas) == 6 and len(puntas) == 12
+    # El trazo central de cada flecha está desfasado 8 cm respecto a la
+    # referencia de planta. Las dos de K van centradas y apuntan hacia H.
+    for x, z, margen in [(670, 221, 1.83), (806, 222.4, 1.55), (978, None, 0), (1126, None, 0)]:
+        for sentido in (-1, 1) if margen else (-1,):
+            candidatas = [p for p in flechas if abs(p.x - (x-895)*s) < .09]
+            if margen:
+                candidatas = [p for p in candidatas if abs(p.y - (z-390)*s - sentido*margen) < .001]
+            else:
+                candidatas = [p for p in candidatas if eje_k.distance(p) < .001]
+            assert len(candidatas) == 1, ("Flecha descentrada o ausente", x, sentido)
+            centro = candidatas[0]
+            alas = [p for p in puntas if p.distance(centro) < 1.5]
+            assert len(alas) == 2 and all(sentido * (p.x - centro.x) > 1 for p in alas), ("Sentido de flecha", x)
     for nombre in ("Eje_calzada_administrativos", "Trazo_flecha_administrativos", "Punta_flecha_administrativos"):
         assert firme.buffer(.001).covers(grupo(nombre))
         assert grupo(nombre).disjoint(peatonal)
         assert all(paso.buffer(.001).covers(p) for p in por_nombre[nombre] if p.centroid.x > (977-895)*s)
-    print("Calzada E–H–HP–K · 7 m hasta H y 6,2 m hasta el retorno de W sobre firme continuo,",
+    print("Calzada E–H–HP–K · 7 m libres hasta H, 6,2 m frente a HP y un carril de 3,5 m frente a K,",
           len(topes), "cajones diagonales y", len(coches), "autos frente a H y HP")
 
 

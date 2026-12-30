@@ -463,14 +463,58 @@ for (const {gltf,bin} of [marked, plain]) {
   // de K. Separarlas por X a la mitad del primer pasillo entre ambas.
   const piezasHP=porNombre('Trazado_en_metros_parking_2').children.map(i=>gltf.nodes[i]);
   const enK=n=>cajas.get(n)?.getCenter(new Vector3()).x>(945.5-895)*s;
-  const topesK=piezasHP.filter(n=>n.name==='Tope_cajon'&&enK(n));
-  assert.equal(topesK.length,115);
-  assert.ok(topesK.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)));
-  const cortasK=topesK.filter(n=>cajas.get(n).max.z<(240-390)*s);
-  assert.equal(cortasK.length,16);
-  const filaW=topesK.filter(n=>cajas.get(n).min.x>(1149-895)*s);
-  assert.equal(filaW.length,12);
-  assert.ok(filaW.every(({matrix:m})=>m[8]>0&&m[10]>0),'La fila exterior de K mantiene un único sentido');
+  {
+    const topesK=piezasHP.filter(n=>n.name==='Tope_cajon'&&enK(n));
+    const centro=n=>cajas.get(n).getCenter(new Vector3());
+    const X=x=>(x-895)*s,Z=z=>(z-390)*s;
+    assert.ok(topesK.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)));
+    // Contar por cara del camellón. Una suma global ocultaría un lado
+    // incompleto o un tope duplicado en la isleta de al lado.
+    const islas=piezasHP.filter(n=>n.name==='Camellon_estacionamiento'&&enK(n)).sort((a,b)=>centro(a).x-centro(b).x);
+    const cortas=topesK.filter(n=>centro(n).z<Z(240));
+    assert.equal(islas.length,4);
+    assert.equal(cortas.length,32);
+    for(const [i,isla] of islas.entries()){
+      const x=centro(isla).x;
+      assert.ok(coincide(x,X(966+40.5*i))&&coincide(cajas.get(isla).max.z,Z(224+4*i)));
+      for(const lado of [-1,1]){
+        const cara=cortas.filter(n=>{
+          const dx=(centro(n).x-x)*lado;
+          return dx>0&&dx<2;
+        }).sort((a,b)=>centro(a).z-centro(b).z);
+        assert.equal(cara.length,4,'Cada isleta corta de K necesita cuatro cajones por lado');
+        assert.ok(cara.every((n,j)=>lado*n.matrix[8]>0&&(!j||centro(n).z-centro(cara[j-1]).z>2.5)));
+      }
+    }
+    const filas=new Map();
+    for(const n of topesK.filter(n=>centro(n).z>=Z(240))){
+      const x=+centro(n).x.toFixed(3);
+      if(!filas.has(x))filas.set(x,[]);
+      filas.get(x).push(n);
+    }
+    assert.equal(filas.size,8,'Siete hileras de K y una parcial junto al muro de W');
+    const hileras=[...filas.values()].sort((a,b)=>centro(a[0]).x-centro(b[0]).x);
+    assert.ok(hileras.every(fila=>fila.length>1));
+    const [exterior,muro]=hileras.slice(-2);
+    assert.equal(exterior.length,12);
+    assert.ok(exterior.every(n=>centro(n).x>X(1149)&&centro(n).x<X(1153)&&centro(n).z>Z(260)&&
+      n.matrix[8]>0&&n.matrix[10]>0),'La séptima fila de K mantiene su posición y sentido');
+    const rampa=cajas.get(porNombre('W_rampa_acceso_portico'));
+    const portico=cajas.get(porNombre('W_piso_portico_acceso'));
+    const juntoAW=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).x>X(1166));
+    assert.ok(muro.every(n=>centro(n).x>X(1178)&&n.matrix[8]<0),'La fila parcial abre hacia K');
+    for(const n of [...muro,...juntoAW]){
+      const p=cajas.get(n);
+      assert.ok(p.max.x<portico.min.x&&p.min.z>Z(282)&&p.max.z<Z(335)&&
+        (p.max.z<rampa.min.z||p.min.z>rampa.max.z),'Cajón en el acceso, la rampa o la vuelta de W');
+    }
+    assert.ok(muro.filter(n=>centro(n).z<rampa.min.z).length>=2&&muro.filter(n=>centro(n).z>rampa.max.z).length>=2,
+      'Falta la pareja de cajones a un lado de la rampa de W');
+    const septima=piezasHP.filter(n=>n.name==='Cajón'&&centro(n).x>X(1149)&&centro(n).x<X(1166));
+    assert.ok(septima.length&&juntoAW.length&&
+      Math.min(...juntoAW.map(n=>cajas.get(n).min.x))-Math.max(...septima.map(n=>cajas.get(n).max.x))>3.50,
+      'Falta espacio de circulación entre las franjas de K y el muro de W');
+  }
   const piezasH=[6,2].flatMap(lote=>porNombre('Trazado_en_metros_parking_'+lote).children
     .map(i=>gltf.nodes[i]).filter(n=>lote===6||(!enK(n)&&cajas.get(n)?.max.z<(215-390)*s)));
   const topesH=piezasH.filter(n=>n.name==='Tope_cajon');
