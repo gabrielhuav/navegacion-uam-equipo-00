@@ -158,9 +158,9 @@ function iniciarVisor() {
   let interiores;
   let mantenerEncuadre = false;
 
-  const rayoMetrobus = new Raycaster();
+  const rayoToque = new Raycaster();
   const puntoPantalla = new Vector2();
-  let toqueMetrobus;
+  let toqueModelo;
   async function prepararRecorrido(archivo, signal) {
     try {
       const url = new URL('recorrido-azc.json', new URL(archivo, document.baseURI));
@@ -191,14 +191,17 @@ function iniciarVisor() {
         }
       }
       recorrido = montarRecorrido(datos, camara, controles, modeloCanvas, pedirDibujo, activo => {
-        toqueMetrobus = null;
+        toqueModelo = null;
         // Al volver, SwiftUI y Pages hacen más pequeño el lienzo al recuperar la cabecera.
         // Ese cambio de tamaño no debe sustituir el encuadre restaurado por el de toda la ruta.
         mantenerEncuadre = !activo;
         modeloCanvas.dispatchEvent(new CustomEvent('recorrido-activo', { detail: activo }));
         window.webkit?.messageHandlers?.recorridoActivo?.postMessage(activo);
-      }, interiores);
+      }, interiores, modelo);
       recorrido.mostrar(configuracion.visible && !renderer.getContext().isContextLost());
+      // La descarga de interiores puede terminar después del primer dibujo.
+      recorrido.actualizar(undefined, ancho, alto);
+      pedirDibujo();
     } catch (error) {
       // La exploración y las rutas siguen disponibles aunque falle el recurso opcional.
       if (!signal.aborted) console.warn(error);
@@ -206,6 +209,7 @@ function iniciarVisor() {
   }
 
   function mostrarFichaMetrobus(direccion) {
+    recorrido?.ocultarOferta();
     modeloCanvas.dispatchEvent(new CustomEvent('metrobus-tocado', { detail: direccion }));
     window.webkit?.messageHandlers?.metrobusTocado?.postMessage(direccion);
   }
@@ -241,22 +245,29 @@ function iniciarVisor() {
     }
   }
   modeloCanvas.addEventListener('pointerdown', evento => {
-    toqueMetrobus = evento.isPrimary && evento.button === 0
+    toqueModelo = !recorrido?.activo && evento.isPrimary && evento.button === 0
       ? { id: evento.pointerId, x: evento.clientX, y: evento.clientY }
       : null;
   });
-  modeloCanvas.addEventListener('pointercancel', () => { toqueMetrobus = null; });
+  const esToque = evento => toqueModelo && toqueModelo.id === evento.pointerId &&
+    Math.hypot(evento.clientX - toqueModelo.x, evento.clientY - toqueModelo.y) <= 8;
+  // Si se giró la maqueta y el dedo volvió al inicio sigue siendo un arrastre.
+  modeloCanvas.addEventListener('pointermove', evento => {
+    if (toqueModelo && !esToque(evento)) toqueModelo = null;
+  });
+  modeloCanvas.addEventListener('pointercancel', () => { toqueModelo = null; });
   modeloCanvas.addEventListener('pointerup', evento => {
-    const toque = toqueMetrobus;
-    toqueMetrobus = null;
-    if (recorrido?.activo || !metrobus.capa.visible || !toque || toque.id !== evento.pointerId ||
-        Math.hypot(evento.clientX - toque.x, evento.clientY - toque.y) > 8) return;
+    const tocar = esToque(evento);
+    toqueModelo = null;
+    if (!tocar || recorrido?.activo || !puedeDibujar() || (!metrobus.capa.visible && !recorrido)) return;
     const rect = modeloCanvas.getBoundingClientRect();
     puntoPantalla.set(2 * (evento.clientX - rect.left) / rect.width - 1,
       1 - 2 * (evento.clientY - rect.top) / rect.height);
-    rayoMetrobus.setFromCamera(puntoPantalla, camara);
-    const direccion = metrobus.direccionTocada(rayoMetrobus);
+    camara.updateMatrixWorld();
+    rayoToque.setFromCamera(puntoPantalla, camara);
+    const direccion = metrobus.capa.visible && metrobus.direccionTocada(rayoToque);
     if (direccion) mostrarFichaMetrobus(direccion);
+    else recorrido?.tocar(rayoToque);
   });
 
   function ajustarLienzo() {
@@ -395,8 +406,8 @@ function iniciarVisor() {
     requestAnimationFrame(tiempo => {
       cuadroSolicitado = false;
       if (!puedeDibujar() || renderer.getContext().isContextLost()) return;
-      const enMovimiento = dibujarMetrobus(tiempo);
-      recorrido?.actualizar(tiempo);
+      const enMovimiento = !recorrido?.enInterior && dibujarMetrobus(tiempo);
+      recorrido?.actualizar(tiempo, ancho, alto);
       renderer.toneMappingExposure = configuracion.noche && !recorrido?.enInterior ? 0.85 : 1.15;
       if (recorrido?.enInterior) renderer.render(interiores, camara);
       else dibujarConPlumasV2(enMovimiento ? modelo : null, metrobus.aperturaPlumas,
