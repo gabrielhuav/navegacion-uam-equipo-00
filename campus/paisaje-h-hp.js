@@ -31,12 +31,14 @@ export const trazadosHHP = {
   },
   parking_6: {
     limites: [740,180,901,270],
-    // En H se acortan las baterías a la altura del andador y de la
-    // caseta de Egresados. Las isletas quedan entre las dos cabeceras.
-    filas: [[770,-1,214,228],[788,1,214,228],[814,-1,214,228],
-      [832,1,214,228],[858,-1,214,228],[876,1,214,228]],
-    carriles: [[755,211,230],[801,211,230],[845,211,230]],
-    isletas: [779,823,867],
+    // Croquis de Gabriel. Las seis hileras se enfrentan en la franja
+    // verde, entre la guarnición oblicua y la calzada junto al andador.
+    isletas: [768,807.3,846.6],
+    centroIsletas: 201.5,
+    get filas() {
+      return this.isletas.flatMap(x=>[[x-8.15,-1,195.4,208],[x+8.15,1,195.4,208]]);
+    },
+    carriles: [[747.5,187,212],[787.65,190,212],[826.95,192,212]],
   },
 };
 

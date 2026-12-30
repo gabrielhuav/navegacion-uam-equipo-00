@@ -85,10 +85,43 @@ def comprobar_isletas_a():
                        "San Pablo" if p.centroid.x < (175-895)*s else "D" for p in lista)
     assert por_fila(topes) == {"isletas": 54, "San Pablo": 40, "D": 20}
     assert por_fila(coches) == {"isletas": 39, "San Pablo": 16, "D": 9}
+    z = (333-390)*s - .9
+    for nombre, x0, x1, alto in [("Guarnicion_amarilla_A", (60-895)*s, (164-895)*s, .41),
+                                 ("Franja_enrasada_A", (164-895)*s, (181-895)*s+.12, .31)]:
+        pieza, = [m for m in modelo["piezas"] if m["nombre"] == nombre]
+        assert np.allclose(grupo(nombre).bounds, (x0, z-.24, x1, z+.24), atol=.001)
+        assert abs(pieza["max"] - alto) < .001 and grupo(nombre).disjoint(ocupados)
     print("A · topes y vehículos por fila", dict(por_fila(topes)), dict(por_fila(coches)))
 
 
 comprobar_isletas_a()
+
+
+def comprobar_calzada_h():
+    s = configuracion["metersPerPixel"]
+    piezas = por_lote["parking_6"]
+    verde = box((740-895)*s, (180.5-390)*s, (866-895)*s, (212-390)*s)
+    for nombre, cantidad in [("Camellon_estacionamiento", 3), ("Árbol_tronco", 6), ("Tope_cajon", 18)]:
+        huellas = [p for n, p in piezas if n == nombre]
+        assert len(huellas) == cantidad and all(verde.covers(p) for p in huellas)
+        assert all(p.disjoint(administrativos) for p in huellas)
+    assert sum(verde.covers(p) for p in autos) == 9
+    # Comprobar el ancho en el giro hacia HP y en el arranque, a partir
+    # del extremo interior de las plumas y sin incluir sus brazos cerrados.
+    eje = LineString([((x-895)*s, (z-390)*s) for x, z in
+                      [(596, 216.37), (636, 221), (860, 221), (866, 220), (872, 216),
+                       (879, 209), (884, 207), (890, 206.5), (906, 206.5)]])
+    paso = eje.buffer(3.5, cap_style=2)
+    barreras = unir([ocupados, troncos, borde, obstaculos, grupo("Cajón", "Tope_cajon", "Base_pluma_", "Plinto_caseta_")])
+    assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E a H"
+    assert len(por_nombre["Eje_calzada_administrativos"]) >= 15
+    assert len(por_nombre["Trazo_flecha_administrativos"]) == 4
+    for nombre in ("Eje_calzada_administrativos", "Trazo_flecha_administrativos", "Punta_flecha_administrativos"):
+        assert firme.buffer(.001).covers(grupo(nombre))
+    print("Calzada E–H · ancho comprobado de 7 m sobre firme continuo, 18 cajones y 9 autos en H")
+
+
+comprobar_calzada_h()
 
 
 def comprobar_cordon_d(lado, piezas, coches, cantidad, sentido):
@@ -195,7 +228,8 @@ def comprobar_pasillos_d():
     assert len(plumas) == 2 and any(p.covers(puesto) for p in isletas)
     assert abs(puesto.centroid.x - (391.45-895)*escala) < .01 and abs(puesto.centroid.y - (175.1-390)*escala) < .001
     assert abs(cabina.centroid.x - (594.55-895)*escala) < .001
-    assert abs(cabina.centroid.y - (206.6-390)*escala - 1.4) < .001
+    assert abs(cabina.centroid.y - (228.6-390)*escala) < .001
+    assert max(p.bounds[3] for p in plumas) < cabina.bounds[1] < cabina.bounds[3] < (233-390)*escala
     assert all(abs(p.centroid.x-cabina.centroid.x) < .001 for p in plumas)
     control = unir([puesto, cabina, *plumas])
     assert control.disjoint(unir([ocupados, troncos, grupo("Tope_cajon", "Poste_luz_estacionamiento", "Cajón")]))
@@ -426,13 +460,15 @@ def diagrama():
     paneles = [
         ("01   Motos y camiones frente a A", (47, 242, 150, 345)),
         ("02   Puerta 2 y los dos paños", (32, 40, 217, 228)),
-        ("03   Casetas de D y paso al edificio E", (338, 46, 728, 230)),
+        ("03   Casetas de D y calzada de E a H", (315, 39, 800, 240)),
         ("04   Puerta 5 y autobuses UAM", (29, 439, 329, 561)),
         ("05   parking_4 sin cajones", (315, 451, 568, 569)),
         ("06   Franjas frente a K", (814, 109, 1008, 270)),
     ]
     estilos = [
         (firme, "#405463"), (borde, "#97a9b0"), (administrativos, "#ffdc35"),
+        (grupo("Guarnicion_amarilla_A", "Franja_enrasada_A", "Eje_calzada_administrativos"), "#ffdc35"),
+        (grupo("Trazo_flecha_administrativos", "Punta_flecha_administrativos"), "#ffffff"),
         (grupo("Camellon_estacionamiento", "Cesped_barda_D"), "#97b487"),
         (grupo("Borde_jardin_barda_D", "Paso_peatonal_E"), "#bfb9a5"),
         (grupo("Cajón", "Linea_cabecera_bateria", "Cajon_moto"), "#ffffff"),

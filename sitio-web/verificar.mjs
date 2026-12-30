@@ -141,7 +141,9 @@ try {
         "if(explorar&&panelPaseo.iniciar(explorar))return;",
         "const solicitada=params.get('parada');",
         "const indice=datos.paradas.findIndex(p=>p.id===solicitada);",
-        "if(indice>=0){iniciarRecorrido();irAParada(indice);}",
+        "if(indice>=0){iniciarRecorrido();irAParada(indice);return;}",
+        "const toma='detalle-'+params.get('sector');",
+        "if(Object.hasOwn(encuadresDeMejoras,toma)&&encuadresDeMejoras[toma].rasante)view(toma);",
       ].join('\n  ');
       assert.ok(app.includes(enlace), 'El enlace debe comprobar el ID antes de abrir la toma');
       sinEnlace = app.replace(enlace, '');
@@ -217,15 +219,28 @@ try {
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       // El cruce bajo E evita rodear la plaza. Al ir a B se entra en la galería.
       for (const [destino, longitud, minutos] of [['T','621.02',9], ['J','549.86',8], ['L','594.36',9],
-        ['PLAZA_ROJA','361.55',6], ['B','230.51',4]]) {
+        ['PLAZA_ROJA','361.55',6], ['B','230.52',4]]) {
         const a = nodo('ACCESO_PUERTA_2'), b = nodo(destino);
         for (const ruta of [rutaMasCorta(red, a, b), rutaMasCorta(red, b, a)]) {
           assert.deepEqual([ruta.metros.toFixed(2), ruta.minutos], [longitud, minutos], destino);
           const ids = ruta.nodos.map(n=>n.id);
           if (ids[0] !== a) ids.reverse();
           assert.deepEqual(ids.slice(0,5), ['n125','n126','n127','n128','n129']);
-          if (destino==='B') assert.deepEqual(ids.slice(5), ['n25','n4','n134','n5','n27']);
+          if (destino==='B') assert.deepEqual(ids.slice(5), ['n25','n134','n5','n27']);
           else assert.deepEqual(ids.slice(5,10), ['n24','n28','n35','n36','n135']);
+        }
+      }
+      // En San Pablo los dos portones conservan su lugar. El cruce hacia
+      // Puerta 5 se toma después de las láminas, antes de la galería de B.
+      for (const [origen,destino,metros,ids] of [
+        ['ACCESO_P1','B','120.80',['n1','n2','n3','n4','n134','n5','n27']],
+        ['ACCESO_P2','B','162.23',['n7','n8','n136','n4','n134','n5','n27']],
+        ['ACCESO_P1','ACCESO_P2','137.97',['n1','n2','n3','n4','n136','n8','n7']],
+      ]) {
+        for (const [desde,hasta,camino] of [[origen,destino,ids],[destino,origen,[...ids].reverse()]]) {
+          const ruta=rutaMasCorta(red,nodo(desde),nodo(hasta));
+          assert.deepEqual(ruta.nodos.map(n=>n.id),camino);
+          assert.equal(ruta.metros.toFixed(2),metros);
         }
       }
       assert.ok(rutaMasCorta(red, nodo('ACCESO_PUERTA_2'), nodo('I')).escaleras);

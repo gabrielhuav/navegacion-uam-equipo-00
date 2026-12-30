@@ -271,7 +271,8 @@ for(const transformed of [false,true]){
   'El alero de vigilancia debe quedar sobre su isleta.');
  const limite=borde.filter(n=>Math.abs(n.position.x-X(594.55))<.1);
  assert.equal(limite.length,2,'La guarnición debe prolongar la isleta de D por ambos extremos.');
- assert(Math.abs(cabina.position.x-X(594.55))<.1&&Math.abs(cabina.position.z-Z(206.6)-1.4)<.01);
+ assert(Math.abs(cabina.position.x-X(594.55))<.1&&Math.abs(cabina.position.z-Z(228.6))<.01);
+ assert(plumas.every(n=>n.position.z+n.scale.z/2<cabina.position.z-cabina.scale.z/2),'La caseta debe quedar del lado del andador.');
  assert(plumas.every(n=>Math.abs(n.position.x-cabina.position.x)<.001),'Las plumas se trasladan con la caseta.');
  for(const m of [puesto,cabina,...plumas,...borde]){
   const huella=projectedHull(m);
@@ -305,7 +306,35 @@ for(const transformed of [false,true]){
  assert(topesW.every(m=>m.scale.x>m.scale.z&&m.rotation.y===0),'Las dos filas de W mantienen la orientación.');
  assert.equal(marcasW.length,1,'Falta la separación amarilla de W.');
  assert(marcasW[0].scale.x>49&&marcasW[0].userData.pintura,'La línea debe seguir el frente de W a ras del firme.');
- if(!transformed)assert(stallsByLot.parking_6>=4,'Conservar grupos de cajones observados frente a H y no sólo una cinta de paso.');
+ if(!transformed){
+  const guarnicion=via.getObjectByName('Guarnicion_amarilla_A'),franja=via.getObjectByName('Franja_enrasada_A');
+  for(const [m,desde,hasta] of [[guarnicion,X(60),X(164)],[franja,X(164),X(181)+.12]]){
+   const b=new THREE.Box3().setFromObject(m);
+   assert(Math.abs(b.min.x-desde)<.001&&Math.abs(b.max.x-hasta)<.001);
+   assert(Math.abs(m.position.z-Z(333)+.9)<.001&&Math.abs(m.scale.z-.48)<.001);
+   assert(Math.abs(b.max.y-(m===franja?.31:.41))<.001);
+  }
+  assert(franja.userData.pintura&&franja.userData.peatonal,'En el andador de B sólo debe quedar pintura.');
+ }
+ const h=editables.get('parking_6').node, piezasH=[];
+ h.traverse(m=>{if(m.isMesh)piezasH.push(m);});
+ assert.equal(stallsByLot.parking_6,18);
+ assert.equal(piezasH.filter(m=>m.name==='Camellon_estacionamiento').length,3);
+ assert.equal(piezasH.filter(m=>m.name==='Árbol_tronco').length,6);
+ const verde=clearance.rectanglePolygon(X(803),Z(196.25),126*S(),31.5*S());
+ for(const m of piezasH.filter(m=>['Camellon_estacionamiento','Cajón','Tope_cajon','Árbol_tronco'].includes(m.name))){
+  const p=projectedHull(m);
+  assert(!clearance.subtractObstacles(p,[verde],.001).length,m.name+' fuera de la zona verde de H');
+  assert(!borde.some(a=>intersectionArea(projectedHull(a),p)>.001),m.name+' invade la guarnición amarilla');
+ }
+ const calzada=clearance.rectanglePolygon(X(735),Z(221),240*S(),16*S());
+ assert(!clearance.subtractObstacles(calzada,masks.paved,.002).length,'La calzada de E a H debe tener firme continuo.');
+ assert.equal(via.children.filter(m=>m.name==='Trazo_flecha_administrativos').length,4);
+ assert(via.children.filter(m=>m.name==='Eje_calzada_administrativos').length>=15);
+ for(const m of [...piezasH,...via.children,...loteD.getObjectsByProperty('name','Guarnicion_estacionamiento')]){
+  if(!m.isMesh||!/^(Guarnicion_|Camellon_|Tope_|Cajón|Árbol_|Poste_|Plinto_caseta)/.test(m.name))continue;
+  assert(intersectionArea(projectedHull(m),calzada)<.001,m.name+' interrumpe la calzada interior.');
+ }
  results.push({transformed,meshes:count,stalls,stallsByLot,pavementPieces:pavement.length,landscapeChecks,
   checkedPaint,motorcycleMarkings,busMarkings,vadosV2,roadsideLamps,collisions:failures.length});
 }

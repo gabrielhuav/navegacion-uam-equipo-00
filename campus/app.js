@@ -22,7 +22,7 @@ import {agregarEntornoCorpus} from 'detalles-entorno-corpus';
 import {crearInteriorBiblioteca,crearInteriorG302,crearInteriorL} from 'interiores-biblioteca-g';
 import {crearInteriorCafeteria} from 'interior-cafeteria';
 import {crearInteriorW,crearInteriorR} from 'interiores-w-r';
-import {construirCubiertaL,detallarFachadaH,detallarVestibuloHO,construirFachadaKEstacionamiento} from 'detalles-academicos-maps';
+import {construirCubiertaL,detallarFachadaH,detallarVestibuloHO,detallarTirantesHO,construirFachadaKEstacionamiento} from 'detalles-academicos-maps';
 import {bloqueaArboladoEnAccesos,crearDetallesMapsAccesos} from 'detalles-maps-accesos';
 import {crearDetallesMapsPlazas,detallarAroSerpentina} from 'detalles-maps-plazas';
 import {crearDetallesMapsPonente} from 'detalles-maps-ponente';
@@ -31,6 +31,7 @@ import {crearInteriorEscalerasC} from 'interior-c-revision360';
 import {crearInteriorPuenteG} from 'interior-g-puente-360';
 import {construirAndadorMulticanchas,construirCanchasDeportivas,construirGradasDeportivas,construirFachadaQ,construirFachadaP3Campo,detallarAccesoDeportivo,vueltaExteriorFutbol7,superficiesDeportivas} from 'detalles-deportivos-maps';
 import {construirJardinTresGracias} from 'jardin-tres-gracias';
+import {crearVillaMiau} from 'villa-miau';
 import {parcelasVerdesHHP,andadorHHP,trazadosHHP,construirPaisajeHHP,bateriasFrenteW} from 'paisaje-h-hp';
 import {contornoPlazaEgresados,crearPlazaEgresados} from 'plaza-egresados';
 import {andadorAcademico,jardinesAcademicos,construirPaisajeAcademico,construirJardinPosgrados,excluirArboladoAmbientalPosgrados,construirJardinJK,excluirArboladoAmbientalJK} from 'paisaje-academico';
@@ -59,10 +60,10 @@ import {refinarPoniente} from 'refinar-poniente';
 import {refinarCentro} from 'refinar-centro';
 import {refinarOriente} from 'refinar-oriente';
 import {ampliarRevisionAZC} from 'ampliar-revision-azc';
-import {mejorasPorSector} from 'mejoras-por-sector';
+import {mejorasPorSector,encuadreCercano} from 'mejoras-por-sector';
 import {zonasAzc} from 'zonas-azc';
 import {construirEdificioO,construirGaleriaSTalleres,reconstruirCubiertasTalleres} from 'sector-talleres-deportes';
-import {construirPlazaRoja,construirCuerpoConGaleriaF,construirPorticoV1,construirAndadoresCDE,reservarAndadoresCDE} from 'sector-acceso-plaza';
+import {construirPlazaRoja,construirCuerpoConGaleriaF,construirPorticoV1,construirAndadoresCDE,reservarAndadoresCDE,vestibuloPlazaE} from 'sector-acceso-plaza';
 import {crearPlazasAjedrez} from 'plazas-ajedrez';
 import {construirFachadaM,construirGimnasioExteriorM} from 'recintos-deportivos';
 import {createEfectos,formatoHora} from 'efectos';
@@ -121,7 +122,9 @@ async function exportarGLB(){const capa=new THREE.Group();capa.name='Entorno_obs
 // Capas opcionales de la vista: si alguna falla, el mapa sigue funcionando sin ella.
 const capaOpcional=async(modulo,crear)=>{try{return (await import(modulo))[crear]({scene,acabado});}catch(error){console.error('Capa de vista no disponible: '+modulo,error);return null;}};
 const fachadas=await capaOpcional('fachadas-vista','crearFachadas'),gente=await capaOpcional('gente-vista','crearGente');
+let plafonE;
 const alumbrado=crearAlumbrado({scene,hemi,sun,solar:efectos,alCambiar:intensidad=>{
+ if(plafonE)plafonE.emissive.setScalar(intensidad*.86);
  const noche=intensidad>=.5;
  interiorScene.background=noche?fondoInteriorNoche:fondoInteriorDia;
  hemiInterior.color.set(noche?'#f4dab0':'#fff8ed');hemiInterior.intensity=noche?1.55:2.2;
@@ -184,13 +187,39 @@ function pavilion(parent,b,w,d,h){
  }
  for(let y=1.2;y<h;y+=.45)box(parent,'Celosia_blanca_pabellon',-w/2-.05,y,d*.18,1.15,.12,.95,'#eceee9');
  const roofBase=h+.25,rise=1.15,coverDepth=d*.97,half=w*.52;
- function beam(name,a,b,radius=.085){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),dir=bv.clone().sub(av);const mesh=new THREE.Mesh(cylinder,material('#d0ac37'));mesh.name=name;mesh.position.copy(av).add(bv).multiplyScalar(.5);mesh.scale.set(radius,dir.length(),radius);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;parent.add(mesh);}
+ function beam(name,a,b,radius=.085,color='#d0ac37'){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),dir=bv.clone().sub(av);const mesh=new THREE.Mesh(cylinder,material(color));mesh.name=name;mesh.position.copy(av).add(bv).multiplyScalar(.5);mesh.scale.set(radius,dir.length(),radius);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;parent.add(mesh);}
  for(const side of [-1,1]){
   const panel=new THREE.Mesh(cube,translucentRoof);panel.name='Cubierta_translúcida_superior';panel.position.set(side*half/2,roofBase+rise/2,0);panel.scale.set(Math.hypot(half,rise),.07,coverDepth);panel.rotation.z=-side*Math.atan2(rise,half);parent.add(panel);
   beam('Marco_amarillo_borde',[side*half,roofBase,-coverDepth/2],[side*half,roofBase,coverDepth/2]);
  }
  beam('Cumbrera_amarilla',[0,roofBase+rise,-coverDepth/2],[0,roofBase+rise,coverDepth/2]);
- for(let i=0;i<=5;i++){const z=-coverDepth/2+i*coverDepth/5;for(const side of [-1,1]){beam('Cercha_amarilla',[side*half,roofBase,z],[0,roofBase+rise,z]);beam('Diagonal_amarilla',[side*half,roofBase,z],[0,roofBase,z]);beam('Columna_amarilla',[side*half,3*story,z],[side*half,roofBase,z],.07);}}
+ const esHO=b.id==='HO',rojo='#9c2532';
+ for(let i=0;i<=5;i++){
+  const z=-coverDepth/2+i*coverDepth/5;
+  if(esHO)beam('HO_pendolon_de_cercha',[0,roofBase,z],[0,roofBase+rise,z],.04);
+  for(const side of [-1,1]){
+   const x=side*half;
+   beam('Cercha_amarilla',[x,roofBase,z],[0,roofBase+rise,z]);
+   beam('Diagonal_amarilla',[x,roofBase,z],[0,roofBase,z]);
+   if(!esHO){beam('Columna_amarilla',[x,3*story,z],[x,roofBase,z],.07);continue;}
+   // En la toma desde la plaza de HO las diagonales y las columnas son de distinto color.
+   beam('HO_columna_roja_lateral',[x,3*story,z],[x,roofBase,z],.105,rojo);
+   const nudo=j=>[x*(1-j/4),roofBase+(j%2?rise*j/4:0),z];
+   for(let j=0;j<4;j++)beam('HO_diagonal_de_cercha',nudo(j),nudo(j+1),.037);
+   if(i<5){
+    const medio=[x,roofBase-.53,z+coverDepth/10];
+    beam('HO_riostra_de_alero',[x,roofBase,z],medio,.036);
+    beam('HO_riostra_de_alero',medio,[x,roofBase,z+coverDepth/5],.036);
+   }else beam('HO_cordon_inferior_de_alero',[x,roofBase-.53,-z],[x,roofBase-.53,z],.055);
+  }
+ }
+ if(esHO){
+  for(const fraccion of [-.66,-.22,.22,.66]){
+   const x=fraccion*half,z=-coverDepth/2;
+   beam('HO_poste_rojo_sobre_pretil',[x,3*story+1.1,z],[x,roofBase,z],.136,rojo);
+   box(parent,'HO_placa_de_apoyo',x,3*story+1.16,z,.34,.08,.34,rojo);
+  }
+ }
 }
 
 function reinforceG(parent,w,d,h,floors){
@@ -1135,6 +1164,10 @@ function building(b){const g=new THREE.Group();g.name='Edificio_'+b.id;g.userDat
   }
   if(gallery){
    const dintel=pasoE?Math.min(h,data.storeyHeight-.3):h;
+   if(pasoE){
+    vestibuloPlazaE({THREE,part,box,pasoE,d,dintel,galleryWidth});
+    plafonE=part.getObjectByName('E_panel_empotrado').material;
+   }
    franja(0,'Cuerpo integrado al pasillo',dintel/2,-galleryWidth/2,w,dintel,d-galleryWidth,'#d3d0bd');
    if(h>dintel)box(part,'E_cuerpo_sobre_paso_Plaza_Roja',0,(h+dintel)/2,-galleryWidth/2,w,h-dintel,d-galleryWidth,'#d3d0bd');
    if(h>galleryTop)box(part,'Piso superior sobre galería',0,(h+galleryTop)/2,(d-galleryWidth)/2,w,h-galleryTop,galleryWidth,'#d3d0bd');
@@ -1333,6 +1366,7 @@ function integratedLink(spec){
   for(const side of [-1,1]){box(g,'Ventana_unión_piso_'+floor,side*(spec.width/2+.03),floor*data.storeyHeight+2,0,.1,1.1,Math.max(.5,length-.5),'#708587');for(let z=-length/2+.6;z<length/2;z+=1.5)box(g,'Montante_de_unión',side*(spec.width/2+.1),floor*data.storeyHeight+2,z,.1,1.1,.09,'#d7d6c6');}
  }
  box(g,'Azotea_continua_de_unión',0,height+.1,0,spec.width+.2,.25,length,'#bbbfae');
+ if(spec.id==='HO_H')detallarTirantesHO({THREE,g,buildingGroups,levels,data,box,material});
 }
 function corridor(spec){
  const stops=spec.stations.map(s=>{const b=data.buildings.find(b=>b.id===s.building);if(!b)throw Error('Falta el edificio '+s.building+' del pasillo');
@@ -1391,6 +1425,9 @@ function tree(px,py,size=1,palm=false,elevation=0){
  }
  // La copa baja del costado de E rozaba a los peatones en la curva.
  if(!edit&&px>567&&px<568&&py>324&&py<325)px=571;
+  // Conservar los ID de los dos árboles a ambos lados del nuevo camino
+  // de B a Puerta 5 y dejar libres los bordes del pavimento.
+  if(!edit&&px>150&&px<166&&py>500&&py<570)px=px<159?147:171;
  // Conservar los IDs de las palmas y despejar el techo de R. Quedan
  // en la franja entre el gimnasio principal y el de Cardio.
  if(palm&&py===248&&(px===1312||px===1335)){
@@ -1563,8 +1600,10 @@ function generate(){
  // La franja genérica de D a E se desglosa en los dos andadores de jardín.
  for(const r of data.paths){
   if(r[0]===532&&r[1]===239&&r[2]===551&&r[3]===375)continue;
-  // El acceso de San Pablo gira al poniente de B y sigue bajo el edificio.
-  if(r[0]===78&&r[1]===451&&r[2]===432&&r[3]===468)continue;
+  // Ambos suelos se trazan ahora sobre los ejes de Puerta 4 y Puerta 5.
+  // Se conservan las huellas históricas en la máscara de siembra.
+  if((r[0]===78&&r[1]===451&&r[2]===432&&r[3]===468)||
+     (r[0]===82&&r[1]===485&&r[2]===88&&r[3]===570))continue;
   slab(world,r,'#d5cbb1');
  }
  for(const p of data.plazas){
@@ -1664,6 +1703,9 @@ function generate(){
  const ajedrez=crearPlazasAjedrez({THREE,world,material,box,X,Z});
  for(const patio of ajedrez.children)label(patio.userData.title,patio.position.x,4.8,patio.position.z,'place');
  const tresGracias=construirJardinTresGracias({THREE,world,material,X,Z});
+ const villaMiau=crearVillaMiau({THREE,material,data,X,Z});
+ world.add(villaMiau);
+ label('Villa Miau',villaMiau.position.x,villaMiau.position.y+4,villaMiau.position.z,'place');
  registerEditable('sculpture_tres_gracias_HP','Las tres Gracias · HP','sculpture',tresGracias);
  if(tresGracias.parent)label('Las tres Gracias',tresGracias.position.x,4.8,tresGracias.position.z,'place');
  const pielDelMar=crearEsculturaPielDelMar({THREE,material,X,Z});
@@ -1816,9 +1858,16 @@ function dimensionarVisor(){
  ortho.updateProjectionMatrix();
 }
 function resize(){
+ const aspectoAnterior=perspective.aspect;
  dimensionarVisor();
  if(recorrido?.activo||panelPaseo.activo)return;
  if(activeInterior){fitInterior();return;}
+ // Al girar el teléfono conservar la órbita del usuario y ajustar solo el ángulo.
+ const vistaActual=encuadresDeMejoras[$('sectorDetalle').value];
+ if(vistaActual?.rasante&&aspectoAnterior!==perspective.aspect){
+  perspective.fov=encuadreCercano(vistaActual,perspective.aspect).fov;
+  perspective.updateProjectionMatrix();
+ }
  const corpusCamera=[['p4patio','P4_patio_cubierto_estudio'],['p4acero','P4_conexiones_acero_corpus'],['p2invernadero','P2_invernadero_lateral']].find(([id])=>$(id)?.classList.contains('active'));if(!topMode&&focusMode&&corpusCamera){const node=world.getObjectByName(corpusCamera[1]);if(node){world.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(node).getSize(new THREE.Vector3()),angle=Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*Math.min(1,perspective.aspect)),distance=corpusCamera[0]!=='p4acero'?12:Math.max(12,size.length()*.58/Math.sin(angle));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}else if(!topMode&&focusMode&&$('serpentina').classList.contains('active')){const distance=Math.max(34,7/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&focusMode&&$('tdetail').classList.contains('active')){const distance=Math.max(48,20/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}else if(!topMode&&!focusMode){const distance=Math.max(850,420/(Math.tan(THREE.MathUtils.degToRad(perspective.fov/2))*perspective.aspect));perspective.position.sub(controls.target).normalize().multiplyScalar(distance).add(controls.target);controls.update();}}
 window.addEventListener('resize',resize);
 
@@ -1896,7 +1945,9 @@ async function prepararRecorrido(){
   if(explorar&&panelPaseo.iniciar(explorar))return;
   const solicitada=params.get('parada');
   const indice=datos.paradas.findIndex(p=>p.id===solicitada);
-  if(indice>=0){iniciarRecorrido();irAParada(indice);}
+  if(indice>=0){iniciarRecorrido();irAParada(indice);return;}
+  const toma='detalle-'+params.get('sector');
+  if(Object.hasOwn(encuadresDeMejoras,toma)&&encuadresDeMejoras[toma].rasante)view(toma);
  }catch(error){
   $('recorridoResumen').textContent='No se pudo cargar el recorrido';
   console.error(error);
@@ -2213,7 +2264,12 @@ function view(mode){
   }else{camera.position.set(0,580,630);message('Esta escultura no está incluida en los datos cargados.');}
  }
  else if(sector||zona){
-  const {target:[x,y,z],offset}=zona||sector;
+  const toma=mejora?.rasante?encuadreCercano(mejora,perspective.aspect):zona||sector;
+  const {target:[x,y,z],offset}=toma;
+  if(mejora?.rasante){
+   controls.maxPolarAngle=THREE.MathUtils.degToRad(89.8);
+   perspective.fov=toma.fov;
+  }
   controls.target.set(X(x),y,Z(z));
   camera.position.copy(controls.target).add(new THREE.Vector3(...offset));
  }
@@ -2300,10 +2356,18 @@ const seccionesV3=[
 const frenteW=[1174,215.75,1289,255.75];
 // Segundo croquis de Gabriel, a 9 px/m. Ambas casetas se desplazan una
 // isleta (18 m) hacia San Pablo. El borde conserva la pendiente de H y HP.
-const controlD={eje:594.55,vigilancia:391.45,caseta:206.6,finCordon:584};
+const controlD={eje:594.55,vigilancia:391.45,finIsleta:206.6,finCordon:584,caseta:228.6,bases:[207.4,225]};
+// Croquis de Gabriel, recorte (49,44) a 9 px/m. El eje sube desde las
+// plumas, sigue la franja rosa y se reincorpora al pasillo de HP en H.
+const ejeAdministrativos=[[controlD.eje,216.2],[636,221],[860,221],[866,220],
+ [872,216],[879,209],[884,207],[890,206.5],[906,206.5]];
+function tramosCalzadaAdministrativos(){
+ const puntos=ejeAdministrativos.map(([x,z])=>({x:X(x),z:Z(z)}));
+ return puntos.slice(1).map((b,i)=>[puntos[i],b]);
+}
 const llegadaE={eje:559.5,ancho:3};
 function tramosAdministrativos(isleta){
- const x=X(controlD.eje),fin={x,z:Z(controlD.caseta)};
+ const x=X(controlD.eje),fin={x,z:Z(controlD.finIsleta)};
  const esquina={x,z:Z(178+(controlD.eje-740)*(218.75-178)/(1168-740))};
  const giro={x:X(1168),z:Z(218.75)};
  // El camellón ya constituye la separación física. Unir sus testas sin
@@ -2379,7 +2443,7 @@ const llegadaVehicularV2=[[[48,618],[80,618],[80,636],[48,636]]];
 // camiones foráneos hacia Puerta 4. Junto a Puerta 5, autobuses de la UAM.
 // En D, la caseta que separa el estacionamiento de trabajadores del de alumnos.
 const bahiasSinCajones={camionesA:[76,388,170.5,436],motosA:[76,333.5,170.5,388],autobusesUAM:[168.5,578.2,245,589.5],
- casetaEgresados:[controlD.eje-3.3,controlD.caseta,controlD.eje+3.3,225]};
+ casetaEgresados:[controlD.eje-3.3,controlD.finIsleta,controlD.eje+3.3,231.6]};
 const llegadaVehicularV1=[
  [[48,211],[82,211],[82,229],[48,229]],
  [[82,211],[120,204],[120,222],[82,229]],
@@ -2406,15 +2470,19 @@ function parkingObstacles(){
  const hard=[...gardens,...pavimentosPeatonales,...data.paths.map(r=>parkingWorldRect(r))],pedestrian=[],entradaV1=llegadaVehicularV1.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)}))),entradaV2=llegadaVehicularV2.map(p=>p.map(([x,z])=>({x:X(x),z:Z(z)})));
  // Nada del estacionamiento se dibuja fuera de la barda sur: parking_1 rebasaba el lindero oblicuo del predio.
  {const [a,b]=data.site,m=(b[1]-a[1])/(b[0]-a[0]),yDe=x=>a[1]+(x-a[0])*m+2;hard.push([[40,yDe(40)],[1600,yDe(1600)],[1600,40],[40,40]].map(([x,z])=>({x:X(x),z:Z(z)})));}
- // M008–M011. El pasillo junto a D discurre al pie de las baterías, no
- // a través de ellas. Dejar libres los empalmes con ambos colectores.
+ // El pasillo de D desemboca en las plumas. En H la calzada de doble
+ // sentido bordea el andador, gira al final de las tres isletas y enlaza
+ // con el tramo de HP. Todo el recorrido usa el firme de los paños.
  const pasillos=(data.driveAisles||[]).flatMap(r=>r.join(',')==='100,193,1120,211'
-  ?[[100,193,251,220.5],[251,206,735,220.5],[735,193,1120,211]]:[r]);
+  ?[[100,193,251,220.5],[251,206,740,220.5],[740,212,888,230],
+    [864,193,888,212],[888,193,1120,211]]:[r]);
  const roads=[...pasillos,...parkingRoadRects].map(r=>parkingWorldRect(r)).concat(calzadaV3(),entradaV1,entradaV2,Object.values(bahiasSinCajones).map(r=>parkingWorldRect(r)));
+ for(const [a,b] of tramosCalzadaAdministrativos())roads.push(segmentPolygon(a,b,7.1));
  // H y HP conservan los márgenes de maniobra. En D la propia isleta y
  // el margen del colector delimitan los topes en el trazado original.
  const [retorno,frente,lateral]=tramosAdministrativos();
- roads.push(segmentPolygon({x:X(740),z:Z(178)},frente[1],3.2),segmentPolygon(...lateral,3.2));
+ const enlaceH={x:X(890),z:Z(178+150*(218.75-178)/(1168-740))};
+ roads.push(segmentPolygon({x:X(740),z:Z(178)},enlaceH,2),segmentPolygon(enlaceH,frente[1],3.2),segmentPolygon(...lateral,3.2));
  // Los dos paños comparten ahora el paso de Egresados. Evitar que al
  // retirar la caseta cada uno vuelva a construir ahí su guarnición gris.
  roads.push(segmentPolygon({x:X(740),z:Z(175)},{x:X(740),z:Z(235)},3.2));
@@ -2795,7 +2863,7 @@ function parkingArea(r,id,title){
  if(trazado?.isletas&&!data.elementEdits?.[id]){
   const hoja=new THREE.DodecahedronGeometry(1);
   for(const [i,eje] of trazado.isletas.entries()){
-   const x=(eje-(r[0]+r[2])/2)*S(),z=(222-(r[1]+r[3])/2)*S();
+   const x=(eje-(r[0]+r[2])/2)*S(),z=(trazado.centroIsletas-(r[1]+r[3])/2)*S();
    const huella=draw.footprint(x,z,2.38,8.9);
    if(!draw.clear(x,z,2.38,8.9,reserved)||subtractObstacles(huella,site.paved,.002).length)continue;
    box(layout,'Camellon_estacionamiento',x,.376,z,2.38,.14,8.9,'#edc440');
@@ -2833,15 +2901,7 @@ function parkingArea(r,id,title){
   }
   flush();
  }
- if(trazado)for(const [x,dir,inicio,fin] of filasObservadas){
-  if(id==='parking_6'&&!data.elementEdits?.[id]){
-   // Volver a arrancar la modulación en cada borde del colector existente.
-   // Una sola cuadrícula atravesaba el eje y dejaba cajas aisladas a sus lados.
-   const dz=z=>(z-(r[1]+r[3])/2)*S(), margen=1.53;
-   battery(x,dir,Math.max(inicio,dz(r[1])+margen),Math.min(fin,dz(193)-margen),false);
-   battery(x,dir,Math.max(inicio,dz(211)+margen),Math.min(fin,dz(r[3])-margen),false);
-  }else battery(x,dir,inicio,fin,false);
- }
+ if(trazado)for(const [x,dir,inicio,fin] of filasObservadas)battery(x,dir,inicio,fin,false);
  else if(id==='parking_5'){/* La garganta entre paños pertenece al carril, no a otra batería. */}
  else if(id==='parking_1'){
   // Frente de D: Gabriel señaló la fila única paralela al andador.
@@ -2959,8 +3019,29 @@ function vialidadEstacionamientos(){
   for(const eje of [142,190])for(let i=-3;i<=3;i++)
    box(g,'Cruce_peatonal_frente_A',X(eje)+i*.73,.369,Z(240),.36,.012,2.45,lineCol);
  }
- // Eje continuo en planta hasta el enlace del extremo opuesto. El pasillo
- // interior de administrativos no lleva esta pintura de doble sentido.
+ // La calzada interior utiliza la misma rasante que el estacionamiento.
+ // Pintar el giro sin duplicar el firme ni cruzar el andador de E y H.
+ if(!data.elementEdits?.parking_1&&!data.elementEdits?.parking_6){
+  let siguiente=3;
+  for(const [a,b] of tramosCalzadaAdministrativos()){
+   const dx=b.x-a.x,dz=b.z-a.z,largo=Math.hypot(dx,dz);
+   for(;siguiente<largo;siguiente+=7.8){
+    const x=a.x+dx*siguiente/largo,z=a.z+dz*siguiente/largo;
+    if(!draw.clear(x,z,2.4,2.4,laneExcluded)||subtractObstacles(draw.footprint(x,z,2.4,2.4),site.paved,.002).length)continue;
+    const marca=box(g,'Eje_calzada_administrativos',x,.314,z,2.35,.012,.18,dashCol);
+    marca.rotation.y=-Math.atan2(dz,dx);
+   }
+   siguiente-=largo;
+  }
+  for(const eje of [670,806])for(const sentido of [-1,1]){
+   const x=X(eje),z=Z(221)+sentido*1.83;
+   if(!draw.clear(x,z,3.8,1.4,laneExcluded)||subtractObstacles(draw.footprint(x,z,3.8,1.4),site.paved,.002).length)continue;
+   box(g,'Trazo_flecha_administrativos',x-sentido*.08,.316,z,3.3,.014,.22,lineCol);
+   for(const lado of [-1,1])
+    box(g,'Punta_flecha_administrativos',x+sentido*1.19,.317,z+lado*.32,1.14,.014,.22,lineCol).rotation.y=sentido*lado*.66;
+  }
+ }
+ // Eje del colector exterior que sigue la barda hasta W.
  for(let x=254;x+6<=1474;x+=18){
   if(x+6>=1284&&x<=1312)continue;
   const a={x:X(x),z:Z(ejeV3(x))},b={x:X(x+6),z:Z(ejeV3(x+6))};
@@ -3019,10 +3100,10 @@ function vialidadEstacionamientos(){
   {const [x0,z0,x1,z1]=bahiasSinCajones.autobusesUAM;marco('Bahia_autobuses_UAM',X(x0)+.3,Z(z0)+.3,X(x1)-.3,Z(z1)-.3,amarillo);}
   const pluma=(id,x,zBase,sentido,largo=3.8)=>{box(g,'Base_pluma_'+id,x,.65,zBase,.35,1.1,.35,'#be5f42');box(g,'Pluma_vehicular_'+id,x,1.05,zBase+sentido*(.2+largo/2),.12,.12,largo,'#e9e6d8');
    for(const dz of [.95,1.85,2.75,3.65])box(g,'Banda_pluma_'+id,x,1.05,zBase+sentido*dz*largo/3.8,.13,.125,.26,'#aa4337');};
-  // Caseta al pie del separador. Ajustar las dos plumas al pasillo libre
-  // entre su alero y la fila en cordón, sin desplazar los autos de D.
-  const xD=X(controlD.eje),zD=Z(controlD.caseta)+1.4;
-  const base1=zD+1.6,base2=Z(bahiasSinCajones.casetaEgresados[3])-.2,largo=(base2-base1)/2-.35;
+  // Caseta junto al andador, al otro lado de las dos plumas respecto al
+  // separador amarillo. El alero queda dentro del paño, antes del bordillo.
+  const xD=X(controlD.eje),zD=Z(controlD.caseta);
+  const [base1,base2]=controlD.bases.map(z=>Z(z)),largo=(base2-base1)/2-.35;
   casetaEstacionamiento(g,'Egresados',xD,zD);
   pluma('Egresados',xD,base1,1,largo);pluma('Egresados',xD,base2,-1,largo);
   // Puerta 5 vehicular: plumas dentro del vano y hoja corrediza abierta contra el paño.
@@ -3035,6 +3116,15 @@ function vialidadEstacionamientos(){
   // La delimitación de obra pertenece a A, no se desplaza al editar parking_0.
   draw.draw('Explanada_obra_A',ax,.275,az,aw,.03,ad,'#b6b7ac',site.pedestrian);
   for(const side of [-1,1]){draw.draw('Guarnicion_obra_A',ax+side*aw/2,.33,az,.48,.16,ad,'#d8b238',physical);draw.draw('Guarnicion_obra_A',ax,.33,az+side*ad/2,aw,.16,.48,'#d8b238',physical);}
+  // Trazo amarillo de Gabriel entre los autos y las motos. Prolonga el
+  // borde de A hasta la barda. Sobre el andador de B solo queda pintura.
+  const andador=data.paths.find(([x0,z0,x1,z1])=>x0===164&&x1===181&&z0<r[1]&&z1>r[1]);
+  if(andador&&!a.offsetX&&!a.offsetZ&&!data.elementEdits?.parking_0&&!data.removedElements?.includes('parking_0')){
+   const barda=X(data.site[0][0]),inicio=X(andador[0]),fin=X(andador[2])+.12,z=az-ad/2;
+   box(g,'Guarnicion_amarilla_A',(barda+inicio)/2,.255,z,inicio-barda,.31,.48,'#d8b238');
+   const franja=box(g,'Franja_enrasada_A',(inicio+fin)/2,.3075,z,fin-inicio,.005,.48,'#d8b238');
+   franja.userData={pintura:true,peatonal:true,approximate:true};
+  }
  }
 }
 function editSnapshot(){return structuredClone(data);}
@@ -3222,10 +3312,10 @@ function mapaDeSuelo(){
   // Las cuatro isletas tienen sus propios árboles. Mantener despejados
   // tanto los giros de Puerta 2 como los dos paños ampliados frente a A.
   if(isletasPuerta2Fijas&&px>=75&&px<=224&&pz>=110&&pz<=330)return false;
-  // Reservar la salida completa a San Pablo, incluido el tramo libre de
-  // láminas y el giro hacia la planta baja de B.
-  if(px>=77&&px<=185&&pz>=450&&pz<=469)return false;
-  if(px>=163&&px<=185&&pz>=447&&pz<=470+galeriaBPx+1)return false;
+  // Despejar el umbral, la lámina y el cruce de los dos caminos hacia B.
+  if(px>=58&&px<=186&&pz>=475&&pz<=499)return false;
+  if(px>=162&&px<=186&&pz>=447&&pz<=470+galeriaBPx+1)return false;
+  if(px>=154&&px<=164&&pz>=468&&pz<=579)return false;
   if(sobreAndadorPuerta6(px,pz)||reservarAndadoresCDE(px,pz))return false;
   // Las tres isletas de HP ya tienen cinco árboles propios cada una.
   if(px>=1002&&px<=1152&&pz>=221&&pz<=355)return false;
@@ -3240,6 +3330,8 @@ function mapaDeSuelo(){
   // Dejar los huecos entre los cuatro árboles del jardín de la barda.
   if(!data.elementEdits?.parking_1&&px>=515&&px<740&&pz<=bordeSurD(px)+7.5)return false;
   if(px>=246&&px<=740&&pz<=233&&pz>=(data.elementEdits?.parking_1?127:Math.min(127,ejeV3(px)-16)))return false;
+  // Las tres isletas de H ya llevan seis árboles. El resto es calzada.
+  if(!data.elementEdits?.parking_6&&px>=740&&px<890&&pz>=180&&pz<=234)return false;
   if(px>1164&&px<1309&&pz>213&&pz<261)return false;
   if(px>736&&px<744&&pz>175&&pz<236)return false;
   // I3. Evitar el andador y las dos bandas de mobiliario junto a los cruces.
@@ -3314,6 +3406,9 @@ function vestirCampus(){
  const esVerde=mapaDeSuelo();
  // Observaciones a mano: las hileras se reparten en árboles con un vaivén fijo para que no queden en línea recta.
  const fijos=ARBOLES.map(p=>[...p]);for(const [x0,z0,x1,z1,paso,radio] of HILERAS){const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/paso)),largo=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/largo,nz=(x1-x0)/largo;for(let i=0;i<=n;i++){const d=((i*7)%3-1)*.9;fijos.push([x0+(x1-x0)*i/n+nx*d,z0+(z1-z0)*i/n+nz*d,radio*(.9+((i*5)%4)*.06)]);}}
+ // Mantener los dos troncos del andador de E detrás de los setos.
+ for(const p of fijos)if(p[1]>Z(247)&&p[1]<Z(375)&&p[0]>X(552)&&p[0]<X(566))
+  p[0]=p[0]<X(559.5)?X(548.5):X(570);
  // Tres copas estimadas junto a W. Conservar los fustes en la franja
  // entre la fachada y la nueva fila, fuera de los cajones aun vacíos.
  if(!data.elementEdits?.parking_7)for(const p of fijos){
@@ -3321,15 +3416,7 @@ function vestirCampus(){
  }
  // La hilera estimada de Posgrados cruzaba las losas. Conservarla dentro del jardín.
  for(const punto of fijos)if(punto[0]>=X(266)&&punto[0]<=X(531)&&punto[1]>=Z(235)&&punto[1]<Z(247))punto[1]=Z(248);
- // Ajustar únicamente las tres copas sobre el tramo de lámina rumbo a
- // San Pablo. El muestreo original se conserva en decímetros.
- const arbolado=ARBOLADO.slice();
- for(let i=0;i<arbolado.length;i+=3){
-  if(arbolado[i]>=-3480&&arbolado[i]<=-3378&&arbolado[i+1]>=307&&arbolado[i+1]<=314){
-   arbolado[i+1]=250;arbolado[i+2]=32;
-  }
- }
- vida.plantar(arbolado,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
+ vida.plantar(ARBOLADO,esVerde,[...autos,...delModelo],{fijos,claros:CLAROS,setos:SETOS});
  vida.arboles.visible=$('trees').checked;vida.autos.visible=$('autos').checked;
  const ctx={world,data,PLANO,X,Z,esVerde,autos,edificios:data.buildings.map(b=>({id:b.id,datos:b,rects:b.rects.map(r=>huella(b,r))}))};
  for(const capa of [fachadas,gente])try{capa?.construir(ctx);}catch(error){console.error('Capa de vista con error',error);}
@@ -3396,7 +3483,14 @@ function animate(tiempo=performance.now()){
  const w=mount.clientWidth,h=mount.clientHeight;
  routeEditor?.paint(camera,w,h,!activeInterior&&!recorrido?.activo);
  if(recorrido?.activo)return;
- for(const l of (activeInterior?interiorLabels:labels)){v.copy(l.p).project(camera);l.el.style.display=(!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent))&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';}
+ const deCerca=!activeInterior&&encuadresDeMejoras[$('sectorDetalle').value]?.rasante;
+ for(const l of (activeInterior?interiorLabels:labels)){
+  v.copy(l.p).project(camera);
+  const cercana=!deCerca||l.p.distanceToSquared(camera.position)<25*25;
+  const visible=!focusMode||!$('serpentina').classList.contains('active')||['H','Serpentina II'].includes(l.el.textContent);
+  l.el.style.display=cercana&&visible&&v.z<1&&v.z>-1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'':'none';
+  l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((-v.y+1)*h/2)+'px';
+ }
  if(activeInterior)return;
  // Medida horizontal en el suelo bajo el punto al que apunta la cámara.
  scaleA.set(controls.target.x,0,controls.target.z);

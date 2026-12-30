@@ -1,5 +1,24 @@
+// Mantener los extremos de la escena en teléfonos más estrechos que 9:16.
+export function encuadreCercano(vista,aspecto) {
+  const toma=aspecto<1 && vista.vertical || vista;
+  if(!toma.aspectoMinimo || aspecto>=toma.aspectoMinimo)return toma;
+  const tan=Math.tan(toma.fov*Math.PI/360)*toma.aspectoMinimo/Math.max(.25,aspecto);
+  return {...toma,fov:Math.min(105,Math.atan(tan)*360/Math.PI)};
+}
+
 // Cámaras fijas de las revisiones por sector.
 export const mejorasPorSector = [
+  {sector:"Villa Miau y camino a Plaza Roja",vistas:[
+    {rasante:true,id:"villa-miau",title:"Villa Miau · Jardín frente a H",target:[795.37,.64,155.73],offset:[.12,.76,3.14],fov:40,aspectoMinimo:16/9,
+      vertical:{target:[795.66,.68,155.73],offset:[.23,.72,3.61],fov:78,aspectoMinimo:9/16}},
+    {rasante:true,id:"pasillo-e",title:"Del estacionamiento al edificio E",target:[558.88,1.40,283.93],offset:[.23,.58,-14.70],fov:56},
+    {rasante:true,id:"bajo-e",title:"Bajo E · Salida a Plaza Roja",target:[559.65,1.62,405.80],offset:[0,.36,-11.75],fov:69},
+    {rasante:true,id:"regreso-e",title:"De E al estacionamiento",target:[559.57,1.05,239.93],offset:[-.46,.93,10.35],fov:58},
+    {rasante:true,id:"ho-desde-h",title:"HO · Vista desde H",target:[730,6.4,350],offset:[10.635,1.85,3.545],fov:77,
+      vertical:{target:[730,6.4,350],offset:[10.635,1.85,3.545],fov:89}},
+    {rasante:true,id:"caseta-eh",title:"E y H · Pluma y doble sentido",target:[603,1.5,222],offset:[-16.84,4.5,-2.66],fov:61},
+    {rasante:true,id:"paso-san-pablo",title:"Av. San Pablo · Pasillo hacia B",target:[168,1.75,487],offset:[-43.87,.27,0],fov:64}
+  ]},
   {sector:"Estacionamientos y llegadas",vistas:[
     {"id":"integracion-principal","title":"Estacionamientos · Vista de conjunto","target":[840,3,400],"offset":[-72,282,-325],"fov":56},
     {"id":"integracion-norte","title":"Estacionamientos · Eje norte","target":[664,4.5,271],"offset":[-96,202,-202],"fov":48},

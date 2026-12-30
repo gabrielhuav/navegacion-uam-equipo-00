@@ -1,7 +1,7 @@
 const trazos = [
   { puerta: 'V1', nodos: ['n125', 'n126', 'n127', 'n128', 'n129', 'n24'], ancho: 2.7 },
-  { puerta: 'P1', nodos: ['n1', 'n2', 'n3'], ancho: 2.7 },
-  { puerta: 'P2', nodos: ['n7', 'n8', 'n9'], ancho: 3.15 },
+  { puerta: 'P1', nodos: ['n1', 'n2'], ancho: 2.7 },
+  { puerta: 'P2', nodos: ['n7', 'n8', 'n136', 'n9'], ancho: 3.15 },
   { puerta: 'P3', nodos: ['n93', 'n22'], ancho: 3.25 },
 ];
 
@@ -58,9 +58,8 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
   const anchoCubierta = 3.35;
   const aleroBajo = 3.12, aleroAlto = 3.32;
   const suelo = .307;
-  // Rectángulo azul de Gabriel, 30 dic 2026. En el aéreo de 3900 × 1600
-  // la selección llega a u=289 (X=-332.2 m), a 26.42 m del primer alero.
-  // El ancho y la pendiente siguen el andador y la azotea de B queda libre.
+  // Se traslada el paño original de 26,42 m con sus apoyos, sin alargarlo
+  // hasta el cruce del camino de Puerta 5 ni cubrir la galería de B.
   const largoTerracota = Math.min(longitud - 2 * retiro, 26.42);
   const cubierta = new THREE.Group();
   cubierta.name = 'Andador_techado_Puerta_4_Edificio_B';
@@ -132,27 +131,54 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     }
   }
 
-  // Conservar el ensanche de la salida y el encuentro con el andador de A.
-  // Tras n4 el pavimento gira para entrar por el extremo poniente de la PB.
+  // Vista de San Pablo de 3465 × 2115, a 9 px/m. En el recorte de Gabriel
+  // (+49,+44) el eje rosa cae en la fila 486,92 del croquis, el morado en
+  // la columna 158,67. Se mantienen los dos vanos en la reja y la galería.
   const b = data.buildings.find(edificio => edificio.id === 'B');
-  if (!b) return;
-  const [cx, cz] = porId.has('n134') ? aCroquis(punto('n134')) : [172, 474];
+  if (!b || !porId.has('n2')) return;
   const escala = data.metersPerPixel;
   const oeste = b.rects[0][0] + (b.offsetX || 0) / escala;
   const norte = b.rects[0][1] + (b.offsetZ || 0) / escala;
-  const llegada = [[78,451], [164,451], [164,447], [181,447],
-    [cx+9,cz-4], [oeste,norte], [oeste,norte+8], [cx-8,cz+4], [164,468], [78,468]];
-  const forma = new THREE.Shape(llegada.map(([x,z]) => new THREE.Vector2((x-895)*escala, (390-z)*escala)));
-  const espesor = .25;
-  const piso = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {depth: espesor, bevelEnabled: false}),
-    new THREE.MeshStandardMaterial({color: '#d5cbb1', roughness: .88}));
-  piso.name = 'Andador_enrasado_de_llegada_al_B';
-  piso.rotation.x = -Math.PI / 2;
-  piso.position.y = suelo - espesor;
-  piso.receiveShadow = true;
-  piso.userData = { approximate: true, nodos: [...nodos, 'n134'], ancho: anchoPaso,
-    referencia: referenciaCubiertaB, disposeMaterial: true };
-  grupo.add(piso);
+  const [cx, cz] = porId.has('n134') ? aCroquis(punto('n134')) : [172,474];
+  const [umbral] = aCroquis(punto('n2'));
+  const [inicioX, fila] = aCroquis(inicio);
+  const [columna] = aCroquis(fin);
+  const fondo = fila + 8.5;
+  const semiancho = 3; // Los seis píxeles del ramal anterior.
+  // El ensanche entra a B por el testero oeste. Al norte solo se prolonga
+  // la senda de A, sin conservar la antigua franja transversal junto a ella.
+  const llegada = [[inicioX,fila-8.5], [columna-semiancho,fila-8.5],
+    [columna-semiancho,cz-4], [cx-8,cz-4], [164,447], [181,447],
+    [cx+9,cz-4], [oeste,norte], [oeste,norte+8], [cx+9,cz+4],
+    [cx+9,fondo], [inicioX,fondo]];
+
+  function losa(nombre, contorno, nodosPiso, ancho, desnivel) {
+    const forma = new THREE.Shape(contorno.map(([x,z]) => new THREE.Vector2((x-895)*escala, (390-z)*escala)));
+    const espesor = .25;
+    const geo = new THREE.ExtrudeGeometry(forma, {depth: espesor, bevelEnabled: false});
+    const p = geo.attributes.position;
+    // Ajustar las caras comunes a las cotas de las banquetas, sin escalón.
+    for (let i=0; i<p.count; i++) p.setZ(i,p.getZ(i)+desnivel(p.getX(i),-p.getY(i)));
+    geo.computeVertexNormals();
+    const piso = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color: '#d5cbb1', roughness: .88}));
+    piso.name = nombre;
+    piso.rotation.x = -Math.PI / 2;
+    piso.position.y = suelo - espesor;
+    piso.receiveShadow = true;
+    piso.userData = { approximate:true, nodos:nodosPiso, ancho, referencia:referenciaCubiertaB, disposeMaterial:true };
+    grupo.add(piso);
+  }
+  losa('B_ensanche_tras_Puerta_4', [[umbral,fila-8.5], [inicioX,fila-8.5], [inicioX,fondo], [umbral,fondo]],
+    ['n2','n3'], anchoPaso, x => x < inicio[0]-.01 ? .351-suelo : 0);
+  losa('Andador_enrasado_de_llegada_al_B', llegada, [...nodos,'n134'], anchoPaso,
+    (x,z) => z < (448-390)*escala ? .305-suelo : 0);
+  if (!porId.has('n136')) return;
+  const [x5,z5] = punto('n136'), anchoP5 = trazos.find(t => t.puerta === 'P2').ancho;
+  const [finalX,finalZ] = aCroquis([x5,z5-anchoP5/2]);
+  const ramal = [[columna-semiancho,fondo], [columna+semiancho,fondo],
+    [finalX+semiancho,finalZ], [finalX-semiancho,finalZ]];
+  losa('B_andador_hacia_Puerta_5', ramal, ['n4','n136'], 2*semiancho*escala,
+    (x,z) => z > z5-anchoP5 ? .351-suelo : 0);
 }
 
 export function construirCaminosDePuertas({ THREE, world, data, net, meshPoly, vanos, acabadoVehicular }) {

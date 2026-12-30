@@ -49,7 +49,7 @@ Azcapotzalco,E7,sí,K | P,0,75.66,0,1,,La piel del mar,0.5604639,0.3828967,0.649
 Azcapotzalco,E8,sí,P | W,0,71.69,0,1,,"Jardinera entre W, P y R",0.649601,0.3828967,0.7387382,0.46875
 Azcapotzalco,E9,sí,P,0,0,0,0,,,0.7387382,0.3828967,0.8278753,0.46875
 Azcapotzalco,E10,sí,,0,0,0,0,,,0.8278753,0.3828967,0.9170125,0.46875
-Azcapotzalco,F1,sí,A,29.89,29.89,0,0,,,0.025641,0.46875,0.1159251,0.5546034
+Azcapotzalco,F1,sí,A,29.89,29.9,0,0,,,0.025641,0.46875,0.1159251,0.5546034
 Azcapotzalco,F2,sí,A,0,0,0,0,,,0.1159251,0.46875,0.2062092,0.5546034
 Azcapotzalco,F3,sí,C | E,28.83,28.83,9,9,Edificio C | Auditorio Incalli Ixcahuicopa | Librería UAM Azcapotzalco | Galería del Tiempo | C · Coordinación de Lenguas Extranjeras (CELEX) | C · Coordinación de Gestión Académica | C · Rectoría de la Unidad | C · Caja de la Unidad | C · Oficina Técnica del Consejo Académico,Edificio C | Auditorio Incalli Ixcahuicopa | Librería UAM Azcapotzalco | Galería del Tiempo | C · Coordinación de Lenguas Extranjeras (CELEX) | C · Coordinación de Gestión Académica | C · Rectoría de la Unidad | C · Caja de la Unidad | C · Oficina Técnica del Consejo Académico,0.2062092,0.46875,0.2964932,0.5546034
 Azcapotzalco,F4,sí,E | G,98.82,128.78,2,2,Edificio E | E311 · Aula Audiovisual,Edificio E | E311 · Aula Audiovisual,0.2964932,0.46875,0.3867773,0.5546034
@@ -59,7 +59,7 @@ Azcapotzalco,F7,sí,K | L | P | P1,97.02,97.02,9,9,Edificio K | K-001 · Auditor
 Azcapotzalco,F8,sí,O | P | P1 | P2,113.29,113.29,26,26,"Edificio O | P · Conexión de talleres | Edificio P1 | Edificio P2 | O-103 · Laboratorio de aire (SALAIRE) | O-104 | O-105 | O-106 | Salón APRO | Salón ATER | Laboratorio eléctrico LEL01 | Laboratorio eléctrico LEL02 | Laboratorio eléctrico LEL03 | Laboratorio eléctrico LEL04 | Salón LTER A | CEMAC · Centro de Maquinado Asistido por Computadora | LABDIN · Laboratorio de Dinámica y Vibraciones | LABMET · Laboratorio de Metrología | LTER · Laboratorio de Hidráulica, Química y Termofluidos | TMEC · Taller Mecánico | Salón LTER B | CEDAC · Centro de Desarrollo Asistido por Computadora | LABMEC · Laboratorio de Mecanismos | Salón SM1 | Salón SM2 | Laboratorio de Propiedades de los Fluidos","Edificio O | P · Conexión de talleres | Edificio P1 | Edificio P2 | O-103 · Laboratorio de aire (SALAIRE) | O-104 | O-105 | O-106 | Salón APRO | Salón ATER | Laboratorio eléctrico LEL01 | Laboratorio eléctrico LEL02 | Laboratorio eléctrico LEL03 | Laboratorio eléctrico LEL04 | Salón LTER A | CEMAC · Centro de Maquinado Asistido por Computadora | LABDIN · Laboratorio de Dinámica y Vibraciones | LABMET · Laboratorio de Metrología | LTER · Laboratorio de Hidráulica, Química y Termofluidos | TMEC · Taller Mecánico | Salón LTER B | CEDAC · Centro de Desarrollo Asistido por Computadora | LABMEC · Laboratorio de Mecanismos | Salón SM1 | Salón SM2 | Laboratorio de Propiedades de los Fluidos",0.6576295,0.46875,0.7479136,0.5546034
 Azcapotzalco,F9,sí,P | P3 | P4,96.81,96.81,5,5,Edificio P3 | Edificio P4 | Caseta de Soldadura | Taller de Fundición | Laboratorio de Arenas,Edificio P3 | Edificio P4 | Caseta de Soldadura | Taller de Fundición | Laboratorio de Arenas,0.7479136,0.46875,0.8381977,0.5546034
 Azcapotzalco,F10,sí,,0,0,0,0,,,0.8381977,0.46875,0.9284818,0.5546034
-Azcapotzalco,G1,sí,B,107.52,114.75,1,1,Puerta 4 · San Pablo Xalpa (P1),Puerta 4 · San Pablo Xalpa (P1),0.025641,0.5546034,0.117072,0.6404567
+Azcapotzalco,G1,sí,B,107.52,104.37,1,1,Puerta 4 · San Pablo Xalpa (P1),Puerta 4 · San Pablo Xalpa (P1),0.025641,0.5546034,0.117072,0.6404567
 Azcapotzalco,G2,sí,B,82.93,79.55,1,1,Edificio B,Edificio B,0.117072,0.5546034,0.208503,0.6404567
 Azcapotzalco,G3,sí,B | C,18.38,18.38,0,0,,,0.208503,0.5546034,0.299934,0.6404567
 Azcapotzalco,G4,sí,G,58.99,77.36,1,1,Plaza Roja,Plaza Roja,0.299934,0.5546034,0.391365,0.6404567
@@ -69,7 +69,7 @@ Azcapotzalco,G7,sí,L | P1,29.9,29.9,0,0,,,0.5742271,0.5546034,0.6656581,0.64045
 Azcapotzalco,G8,sí,O | P1 | P2 | P4,44.37,44.37,0,0,,,0.6656581,0.5546034,0.7570891,0.6404567
 Azcapotzalco,G9,sí,P3 | P4,62.92,62.92,0,0,,,0.7570891,0.5546034,0.8485201,0.6404567
 Azcapotzalco,G10,sí,Q,48.23,48.23,1,1,Q · Gimnasio de pesas (Acondicionamiento físico),Q · Gimnasio de pesas (Acondicionamiento físico),0.8485201,0.5546034,0.9399511,0.6404567
-Azcapotzalco,H1,sí,,108.5,108.5,1,1,Puerta 5 · San Pablo Xalpa (P2),Puerta 5 · San Pablo Xalpa (P2),0.025641,0.6404567,0.118219,0.72631
+Azcapotzalco,H1,sí,,108.5,108.49,1,1,Puerta 5 · San Pablo Xalpa (P2),Puerta 5 · San Pablo Xalpa (P2),0.025641,0.6404567,0.118219,0.72631
 Azcapotzalco,H2,sí,,78.58,78.58,0,0,,,0.118219,0.6404567,0.2107969,0.72631
 Azcapotzalco,H3,sí,C | F,17.4,17.4,0,0,,,0.2107969,0.6404567,0.3033748,0.72631
 Azcapotzalco,H4,sí,F | G,91.24,91.24,0,0,,,0.3033748,0.6404567,0.3959528,0.72631

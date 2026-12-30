@@ -181,6 +181,174 @@ export function reservarAndadoresCDE(x,z) {
   return x>342&&x<441&&z>319&&cercaDelEje(x,z,senderoCD,7.7);
 }
 
+// Pares de adoquines a 90° en cuadros de 30 cm. El ancho completo del
+// andador ocupa una repetición, con el paño estrecho a la derecha hacia los autos.
+function adoquinE(THREE) {
+  const lado=512, datos=new Uint8Array(lado*lado*4);
+  for(let j=0;j<lado;j++) for(let i=0;i<lado;i++){
+    const u=(i+.5)/lado, v=(j+.5)/lado, x=u*10, z=v*10;
+    const a=Math.floor(x), b=Math.floor(z), par=(a+b)%2 ? x%1 : z%1;
+    const borde=Math.min(x%1,1-x%1,z%1,1-z%1,Math.abs(par-.5));
+    const grano=(i*31+j*71+i*j*5)%13-6;
+    const tono=(a*17+b*31+a*b*13+Math.floor(par*2)*11)%23-11;
+    const linea=Math.abs(u-2/3)<.012;
+    const base=linea ? [230,181,56] : u<.018||u>.982 ? [196,183,165] :
+      u<2/3 ? [181,135,115] : [159,99,82];
+    const luz=grano+tono+(borde<.013 ? -50 : borde<.027 ? 11 : 0);
+    const p=4*(j*lado+i);
+    for(let c=0;c<3;c++) datos[p+c]=Math.max(0,Math.min(255,base[c]+luz));
+    datos[p+3]=255;
+  }
+  return acabadoConMapa(THREE,datos,lado);
+}
+
+// Perfil podado ligeramente irregular. Los paños se cortan en los cruces
+// laterales de n35 y n36, con tres metros libres en todo el itinerario.
+function setoAndadorE(THREE,grupo,lado,desde,hasta,centro,distancia) {
+  const xyz=[], colores=[], indices=[], n=Math.ceil((hasta-desde)/.25);
+  for(let i=0;i<=n;i++){
+    const z=desde+(hasta-desde)*i/n, x=centro(z)+lado*distancia;
+    const altura=1.11+.035*Math.sin(i*7+lado)+.035*Math.cos(i*1.77);
+    const ancho=.31+.02*Math.cos(i*13+lado);
+    const perfil=[[-.26,.10],[.26,.10],[ancho,altura-.16],[.23,altura],[-.23,altura],[-ancho,altura-.16]];
+    for(const [k,[dx,y]] of perfil.entries()){
+      const f=.83+.16*Math.cos(i*1.32+k*5+lado);
+      xyz.push(x+dx,y,z);
+      colores.push(...new THREE.Color(y===.10?'#304d2a':y===altura?'#749040':'#537033').multiplyScalar(f).toArray());
+      const a=i*6+k, b=i*6+(k+1)%6;
+      if(i<n) indices.push(a,b,b+6,a,b+6,a+6);
+    }
+  }
+  for(let j=1;j<5;j++) indices.push(0,j+1,j,6*n,6*n+j,6*n+j+1);
+  const forma=new THREE.BufferGeometry();
+  forma.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+  forma.setAttribute('color',new THREE.Float32BufferAttribute(colores,3));
+  forma.setIndex(indices);
+  forma.computeVertexNormals();
+  const seto=new THREE.Mesh(forma,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98}));
+  seto.name='Seto_andador_E';
+  seto.userData.disposeMaterial=true;
+  seto.castShadow=seto.receiveShadow=true;
+  grupo.add(seto);
+}
+
+function exteriorE({THREE,grupo,box,material,farolGlobo,Z,contornoDeAndador},paso,ancho) {
+  const [inicio,zInicio]=paso[0], medio=ancho/2;
+  const centro=z=>{
+    const i=paso.findIndex((p,j)=>j>0&&p[1]>=z);
+    const [x0,z0]=paso[i-1], [x1,z1]=paso[i];
+    return x0+(x1-x0)*(z-z0)/(z1-z0);
+  };
+  // El remate pintado comparte cota y cantos con los dos pisos adyacentes.
+  const franja=(z0,z1)=>[[inicio-medio,z0],[inicio+medio,z0],[inicio+medio,z1],[inicio-medio,z1]]
+    .map(([x,z])=>({x,z}));
+  const a=Z(238.35), b=Z(242.75);
+  piso(THREE,grupo,'Llegada_andador_E',[franja(zInicio,a)],.362,material('#c8c5b5'));
+  for(let k=0;k<2;k++){
+    const tramos=Array.from({length:6},(_,i)=>franja(a+(2*i+k)*(b-a)/12,a+(2*i+k+1)*(b-a)/12));
+    piso(THREE,grupo,k?'Franja_clara_andador_E':'Franja_amarilla_andador_E',tramos,.362,material(k?'#e2d9bc':'#e1b33b'));
+  }
+  const eje=[[inicio,b],...paso.slice(1,-1),[paso.at(-1)[0],Z(378)]];
+  const p=contornoDeAndador(eje,ancho).map(([x,z])=>({x,z}));
+  const tramos=eje.slice(1).map((_,i)=>[p[i],p[i+1],p.at(-i-2),p.at(-i-1)]);
+  const adoquin=piso(THREE,grupo,'Adoquin_andador_E',tramos,.362,adoquinE(THREE));
+  adoquin.userData.disposeMaterial=true;
+  // Las UV siguen los pequeños cambios de eje para no quebrar la línea amarilla.
+  const {position,uv}=adoquin.geometry.attributes;
+  for(let i=0;i<position.count;i++) uv.setXY(i,position.getX(i)>inicio?1:0,(position.getZ(i)-b)/ancho);
+  for(const lado of [-1,1]) for(const [z0,z1] of [[248,316.4],[325.6,360.4],[369.6,375.5]])
+    setoAndadorE(THREE,grupo,lado,Z(z0),Z(z1),centro,medio+.45);
+  for(const [i,pz] of [249,263,279,296,310,330,343,355,371].entries()){
+    const z=Z(pz);
+    farolGlobo(grupo,'andador_E',centro(z)+(i%2?1:-1)*(medio+1.35),.10,z,0,'Andador exterior de E');
+  }
+  const x=inicio-medio-.43, z=Z(245.35);
+  box(grupo,'Base_bote_andador_E',x,.22,z,.70,.24,.57,'#a29d93');
+  for(const [lado,color] of [[-1,'#e5e1d4'],[1,'#bb3033']]){
+    const xc=x+lado*.16;
+    box(grupo,'Bote_andador_E',xc,.70,z,.315,.72,.42,color);
+    const tapa=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.315,16,1,false,0,Math.PI),material(color));
+    tapa.name='Tapa_bote_andador_E';
+    tapa.rotation.z=Math.PI/2;
+    tapa.position.set(xc,1.06,z);
+    grupo.add(tapa);
+    box(grupo,'Boca_bote_andador_E',xc,.98,z+.215,.25,.105,.01,'#302f2b');
+  }
+}
+
+// Foto desde el estacionamiento mirando hacia la plaza (+Z). La cartelera
+// está a mano izquierda (+X). Las medidas y el despiece son aproximaciones.
+export function vestibuloPlazaE({THREE,part,box,pasoE,d,dintel,galleryWidth}) {
+  const sala=new THREE.Group();
+  sala.name='E_vestibulo_hacia_Plaza_Roja';
+  sala.userData={approximate:true,reference:'Foto del paso cubierto hacia Plaza Roja'};
+  sala.position.set((pasoE.x0+pasoE.x1)/2,0,-d/2);
+  part.add(sala);
+  const a=(pasoE.x1-pasoE.x0)/2, fondo=d-galleryWidth, alto=dintel-.362;
+  const pieza=(...args)=>box(sala,...args);
+  // El terrazo se extiende al borde de la galería, donde vuelve a verse el exterior.
+  const lado=128, texels=new Uint8Array(lado*lado*4);
+  for(let j=0;j<lado;j++)for(let i=0;i<lado;i++){
+    const grano=(i*73+j*59+i*j*31)%43-21;
+    const c=i%64===0||j%64===0?153:193+grano;
+    texels.set([c+5,c+1,c-6,255],4*(j*lado+i));
+  }
+  const suelo=piso(THREE,sala,'E_terrazo_pasaje',[[{x:-a,z:0},{x:a,z:0},{x:a,z:d},{x:-a,z:d}]],
+    .362,acabadoConMapa(THREE,texels,lado),1.65);
+  suelo.userData.disposeMaterial=true;
+  pieza('E_plafon_pasaje',0,dintel-.022,fondo/2,2*a,.043,fondo,'#e1dcd2');
+  for(const x of [-a*.66,0,a*.66])for(let i=0;i<5;i++){
+    const z=(i+.5)*fondo/5;
+    pieza('E_cerco_luminaria',x,dintel-.056,z,.48,.028,1.04,'#a7a093');
+    pieza('E_panel_empotrado',x,dintel-.074,z,.434,.014,.996,'#fffae7');
+  }
+  for(const x of [-a+.12,a-.12])pieza('E_pilar_vestibulo',x,.362+alto/2,fondo-.16,.24,alto,.32,'#635b55');
+  // Tabique rosado con juntas a matajunta y vitrina de avisos sin datos personales.
+  const muro=pieza('E_tabique_vestibulo',a-.03,.362+alto/2,fondo/2,.06,alto,fondo,'#ceb8a9');
+  const lienzo=document.createElement('canvas');
+  lienzo.width=1024;lienzo.height=256;
+  const ctx=lienzo.getContext('2d');
+  ctx.fillStyle='#b8a598';ctx.fillRect(0,0,1024,256);
+  for(let j=0;j<16;j++)for(let i=-1;i<32;i++){
+    ctx.fillStyle=['#c9aa98','#cfb29d','#d3b5a5','#c9ac9a'][(i*i+j*7+i*j+32)%4];
+    ctx.fillRect(i*32+(j%2)*16,j*16,31,15);
+  }
+  const textura=new THREE.CanvasTexture(lienzo);
+  textura.colorSpace=THREE.SRGBColorSpace;
+  muro.material=new THREE.MeshStandardMaterial({map:textura,roughness:.91});
+  muro.userData.disposeMaterial=true;
+  pieza('E_vitrina',a-.103,1.69,fondo*.43,.08,1.23,3.16,'#574939');
+  pieza('E_corcho',a-.147,1.69,fondo*.43,.014,1.13,3.06,'#99816d');
+  for(let i=0;i<7;i++){
+    const z=fondo*.43+(i-3)*.40;
+    pieza('E_aviso',a-.159,1.71-(i%3)*.043,z,.012,.65+(i%2)*.16,.348,'#e7e1d4');
+    pieza('E_cabecera_aviso',a-.168,1.94-(i%3)*.043,z,.007,.022,.26,'#a79883');
+  }
+  // Perfil del lateral de la escalera. El hueco queda fuera de la ruta.
+  const perfil=new THREE.Shape();
+  perfil.moveTo(0,0);perfil.lineTo(0,alto);perfil.lineTo(1.8,alto);
+  perfil.lineTo(4.3,1.08);perfil.lineTo(6.5,.58);perfil.lineTo(7.4,.58);perfil.lineTo(7.4,0);
+  perfil.closePath();
+  const lateral=new THREE.Mesh(new THREE.ExtrudeGeometry(perfil,{depth:.12,bevelEnabled:false}),
+    new THREE.MeshStandardMaterial({color:'#65605a',roughness:.94}));
+  lateral.name='E_costado_escalera';lateral.rotation.y=-Math.PI/2;
+  lateral.position.set(-a+.75,.362,1.52);lateral.userData.disposeMaterial=true;sala.add(lateral);
+  for(let i=0;i<11;i++)pieza('E_peldano_lateral',-a+.36,.362+.08*(i+1),8.78-i*.31,.69,.16*(i+1),.31,'#89837b');
+  const z=fondo-1.28;
+  pieza('E_perfil_senal',0,dintel-.14,z,2*a,.042,.05,'#443e39');
+  pieza('E_senal_plaza',0,dintel-.183,z,2.50,.258,.062,'#822f32');
+  const rotulo=document.createElement('canvas');
+  rotulo.width=768;rotulo.height=84;
+  const tinta=rotulo.getContext('2d');
+  tinta.fillStyle='#822f32';tinta.fillRect(0,0,768,84);
+  tinta.fillStyle='#fff8ec';tinta.font='bold 66px sans-serif';tinta.fillText('E',18,66);
+  tinta.font='bold 45px sans-serif';tinta.fillText('Plaza Roja  ↑     Edificio F  ↗',100,58);
+  const mapa=new THREE.CanvasTexture(rotulo);mapa.colorSpace=THREE.SRGBColorSpace;
+  const senal=new THREE.Mesh(new THREE.PlaneGeometry(2.49,.253),new THREE.MeshBasicMaterial({map:mapa}));
+  senal.position.set(0,dintel-.183,z-.034);senal.rotation.y=Math.PI;
+  senal.name='E_indicador_Plaza_Roja';senal.userData.disposeMaterial=true;sala.add(senal);
+}
+
 export function construirAndadoresCDE({THREE,world,box,slab,material,farolGlobo,X,Z,contornoDeAndador,ejePasoE,llegadaE}) {
   const grupo=new THREE.Group();
   grupo.name='Andadores_del_jardin_CD_y_Plaza_Roja_E';
@@ -207,13 +375,13 @@ export function construirAndadoresCDE({THREE,world,box,slab,material,farolGlobo,
   }
   const puntos=senderoCD.map(([x,z])=>[X(x),Z(z)]);
   andador('Sendero_jardin_C_D',puntos,2.35,'#bdb4a4');
-  // Un solo andador desde el claro de los cajones hasta Plaza Roja. La
-  // loseta usa la misma fase UV en metros que la plaza, incluso bajo E.
+  // Un solo andador desde el claro de los cajones hasta Plaza Roja.
   const paso=[[X(llegadaE.eje),Z(233)],[X(llegadaE.eje),Z(246)],[-149.04,Z(270)],[-149.04,Z(302)],
     [ejePasoE,Z(355)],[ejePasoE,Z(416)]];
   andador('Andador_Plaza_Roja_bajo_E_al_estacionamiento',paso,llegadaE.ancho,'#c8c5b5');
-  const huellaE=contornoDeAndador(paso,llegadaE.ancho).map(([x,z])=>({x,z}));
-  piso(THREE,grupo,'Tabique_rojo_bajo_E',[huellaE],.362,ladrillo.material);
+  exteriorE({THREE,grupo,box,material,farolGlobo,Z,contornoDeAndador},paso,llegadaE.ancho);
+  const salida=contornoDeAndador([[ejePasoE,Z(408)],[ejePasoE,Z(416)]],llegadaE.ancho);
+  piso(THREE,grupo,'E_salida_a_la_plaza',[salida.map(([x,z])=>({x,z}))],.362,ladrillo.material);
 
   // El video muestra setos recortados discontinuos y faroles rojos con
   // globo opalino. Sus distancias y cantidades son aproximadas.

@@ -21,7 +21,9 @@ export function gPassage(depth){
 export const ejePasoE=-148.60;
 export const galeriaBPx=8;
 export function ePassage(centerX,width){
- const x=ejePasoE-centerX,half=3.12/2;
+ // El corredor de 3 m desemboca en un vestíbulo más ancho. Estimación
+ // según las tres filas de luminarias y la cartelera de la foto hacia la plaza.
+ const x=ejePasoE-centerX,half=3.15;
  // La ventana de PB se retranquea medio metro en cada extremo.
  if(Math.abs(x)+half>=width/2-.5)return null;
  return {x0:x-half,x1:x+half};

@@ -84,6 +84,10 @@ function analizar(archivo) {
     for (const hijo of n.children ?? []) visitar(hijo, m, lote, seleccionado, bardaD, grupo);
   }
   for (const n of gltf.scenes[gltf.scene].nodes) visitar(n, new THREE.Matrix4());
+  return {piezas, ...simular(mundo)};
+}
+
+function simular(mundo) {
   const vida = crearVida({scene: new THREE.Scene()});
   vida.estacionar(mundo);
   estacionarEspecialesAzc(vida);
@@ -98,10 +102,33 @@ function analizar(archivo) {
       vehiculos.push(p);
     }
   }
-  return {piezas, vehiculos, cuenta: vida.cuenta};
+  return {vehiculos, cuenta: vida.cuenta};
+}
+
+// Con --movil, reproducir también la carga de escena de iOS y Pages. El
+// importador pone sufijos a nombres repetidos y copia extras a userData.
+// Estas diferencias importan al simular los autos a partir de cada tope.
+async function comprobarVisor({vehiculos, cuenta}) {
+  const base = new URL('../../../app-kmp/iosApp/visor3d/vendor/', import.meta.url);
+  const modulo = archivo => readFileSync(new URL(archivo, base), 'utf8')
+    .replaceAll("from 'three'", "from '" + ruta('vendor/three.module.js').href + "'");
+  const urlJS = texto => 'data:text/javascript;base64,' + Buffer.from(texto).toString('base64');
+  const utils = urlJS(modulo('utils/BufferGeometryUtils.js'));
+  const fuente = modulo('loaders/GLTFLoader.js').replace('../utils/BufferGeometryUtils.js', utils);
+  const {GLTFLoader} = await import(urlJS(fuente));
+  for (const archivo of ['UAM_Azcapotzalco.glb', 'UAM_Azcapotzalco_sin_marca.glb']) {
+    const datos = readFileSync(ruta(archivo));
+    const loader = new GLTFLoader().register(() => ({
+      name: 'sinTexturas', loadTexture: () => Promise.resolve(null),
+    }));
+    const {scene} = await loader.parseAsync(datos.buffer.slice(datos.byteOffset, datos.byteOffset + datos.length), '');
+    assert.deepEqual(simular(scene), {vehiculos, cuenta}, archivo + ' difiere del simulador de vehículos del visor');
+  }
+  console.error('iOS y Pages · ' + vehiculos.length + ' piezas de vehículos coinciden en ambos GLB');
 }
 
 const modelo = analizar('UAM_Azcapotzalco.glb');
 assert.deepEqual(modelo, analizar('UAM_Azcapotzalco_sin_marca.glb'),
   'La geometría revisada o la colocación de los vehículos cambia entre variantes');
+if (process.argv.includes('--movil')) await comprobarVisor(modelo);
 console.log(JSON.stringify(modelo));
