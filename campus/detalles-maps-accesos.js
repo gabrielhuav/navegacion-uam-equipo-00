@@ -11,7 +11,7 @@ const materiales = {
 // termina antes de que el sendero desaparezca bajo las copas.
 const curvaVisible = [[432,365],[427,361],[419,356],[413,352],[408,347],[405,342],[405,335]];
 // Dos circuitos de maniobra entre la acera de Puerta 2 y el frente de A.
-// Dejar libre la senda longitudinal de B entre px 164 y 181.
+// Delimitan los cajones. El asfalto continúa entre los dos paños.
 const pañosPuerta2 = [
   [[80,243],[164,243],[164,330],[80,330]],
   [[181,243],[224,243],[224,330],[181,330]],
@@ -156,7 +156,7 @@ function detallesPuerta2(ctx,gate) {
 }
 
 function estacionamientoPuerta2(ctx,data) {
-  const {root,grupo,punto,rect,huellas,pasos,predio,superficie} = ctx;
+  const {root,punto,rect,predio} = ctx;
   if (!data.parking[0] || data.removedElements?.includes('parking_0')) return;
   const area = data.parking[0], [x0,z0,x1,z1] = area;
   const centro = punto([(x0+x1)/2,(z0+z1)/2]);
@@ -173,20 +173,9 @@ function estacionamientoPuerta2(ctx,data) {
   if (reserva.length<3) return;
   root.userData.reservasArbolado.push(reserva);
   root.userData.reservaTrazadoPuerta2 = reserva;
-  const g = grupo('Panos_estacionamiento_Puerta_2','Aéreas Google Maps y Esri, ajuste a parking_0');
-  g.userData.existingParking = 'parking_0';
-  const obstaculos = [...huellas,...pasos,...data.paths.map(rect),...(data.driveAisles||[]).map(rect)];
-  const {cesped,hormigonClaro} = materiales;
   // Los límites orientan las filas del trazado común, sin volver a
   // dibujar por encima un segundo asfalto y una segunda familia de marcas.
   root.userData.panosVehiculares = pañosPuerta2.map(pan=>recortar(pan.map(punto)));
-  const paso = recortar(rect([169,229,175,306]));
-  const losas=paso.length?subtractObstacles(paso,obstaculos):[];
-  superficie(g,'Paso_entre_panos_Puerta_2',losas,.306,hormigonClaro);
-  const jardin = recortar(rect([165.5,239,168.15,292]));
-  const verde=jardin.length?subtractObstacles(jardin,obstaculos):[];
-  superficie(g,'Franja_verde_entre_panos_Puerta_2',verde,.306,cesped);
-  root.userData.reservasAparcamiento.push(...losas,...verde);
 }
 
 function detallarJardinBD(ctx,data,andador) {

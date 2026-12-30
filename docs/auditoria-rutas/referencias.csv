@@ -4,8 +4,8 @@ Azcapotzalco,AZC-002,"Puerta 2, caseta",C1,4.65,5.98,https://gabrielhuav.github.
 Azcapotzalco,AZC-003,"Puerta 2, estacionamientos",C1,2.37,4.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-003
 Azcapotzalco,AZC-004,Puerta 4,G1,0.89,0.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-004
 Azcapotzalco,AZC-005,Puerta 5,I1,2.88,2.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-005
-Azcapotzalco,AZC-006,"CICTE, planta baja",E1,15.6,15.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-006
-Azcapotzalco,AZC-007,"CICTE, azotea",E2,25.39,25.39,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-007
+Azcapotzalco,AZC-006,"CICTE, planta baja",E1,15.6,44.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-006
+Azcapotzalco,AZC-007,"CICTE, azotea",E2,25.39,39.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-007
 Azcapotzalco,AZC-008,"B, galería",G3,5.98,0.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-008
 Azcapotzalco,AZC-009,"Jardín B–D, sendero curvo",E3,12.76,12.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-009
 Azcapotzalco,AZC-010,"Jardín B–D, mesas",F2,14.62,21.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-010
@@ -20,9 +20,9 @@ Azcapotzalco,AZC-018,"HO, ventanales curvos",E5,10.19,10.19,https://gabrielhuav.
 Azcapotzalco,AZC-019,"HO, pavimento de ajedrez",E5,2.22,2.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-019
 Azcapotzalco,AZC-020,"HO, gradas de Egresados",D5,9.31,9.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-020
 Azcapotzalco,AZC-021,"H, corredor cubierto",F5,0.88,0.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-021
-Azcapotzalco,AZC-022,"H, alcorque del patio",E5,27.92,27.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-022
+Azcapotzalco,AZC-022,"H, alcorque del patio",E5,27.92,25.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-022
 Azcapotzalco,AZC-023,"H-HP, sendero del estacionamiento",C6,0,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-023
-Azcapotzalco,AZC-024,"HP, bases de Las tres Gracias",D6,9.3,9.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-024
+Azcapotzalco,AZC-024,"HP, bases de Las tres Gracias",D6,9.3,19.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-024
 Azcapotzalco,AZC-025,"HP, asientos de ajedrez",E6,9.78,5.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-025
 Azcapotzalco,AZC-026,"I, cancel de ingreso",I5,2.82,2.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-026
 Azcapotzalco,AZC-027,"COSEI, escalinata de la terraza",G5,7.98,7.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-027
@@ -61,10 +61,10 @@ Azcapotzalco,AZC-059,Aula de Microelectrónica F302,,,,https://gabrielhuav.githu
 Azcapotzalco,AZC-060,Jardín de Primavera junto a E,G4,9.75,9.75,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-060
 Azcapotzalco,AZC-061,Aula de Redes G302-A,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-061
 Azcapotzalco,AZC-062,Paso elevado de G hacia H,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-062
-Azcapotzalco,AZC-063,Plazoleta de Serpentina II,C5,2.22,2.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-063
+Azcapotzalco,AZC-063,Plazoleta de Serpentina II,C5,2.22,4.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-063
 Azcapotzalco,AZC-064,Vestíbulo de HO,E5,7.06,7.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-064
 Azcapotzalco,AZC-065,Galerías altas de H,F5,1.33,1.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-065
-Azcapotzalco,AZC-066,Camellones arbolados H–HP,D6,1.33,1.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-066
+Azcapotzalco,AZC-066,Camellones arbolados H–HP,D6,1.33,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-066
 Azcapotzalco,AZC-067,Sala de lectura COSEI,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-067
 Azcapotzalco,AZC-068,Jardín de Universitas,D4,17.32,17.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-068
 Azcapotzalco,AZC-069,Jardín de Casa Abierta al Tiempo,D4,13.53,13.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-069

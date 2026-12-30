@@ -51,6 +51,7 @@ function analizar(archivo) {
     }
     bardaD ||= nombre === 'Cordon_barda_D';
     seleccionado ||= !!lote || nombre === 'Vialidad_y_accesos_estacionamiento' || nombre === 'Jardin_barda_D' ||
+      nombre === 'Cerca de obra' ||
       /^W_(volumen_bajo_escalonado|rampa_servicio_norte|muro_ala_portico|cuerpo_concreto_gris)$/.test(nombre) ||
       /_Puerta_2$|^Árbol_tronco$|^Palmera_tronco$|^Troncos_observados$|^Vado_vehicular|^Jardinera_W_P_R/.test(nombre);
     if (seleccionado && n.mesh != null) {

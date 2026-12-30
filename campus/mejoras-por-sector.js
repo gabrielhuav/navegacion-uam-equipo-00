@@ -17,14 +17,15 @@ export const mejorasPorSector = [
     {rasante:true,id:"ho-desde-h",title:"HO · Vista desde H",target:[730,6.4,350],offset:[10.635,1.85,3.545],fov:77,
       vertical:{target:[730,6.4,350],offset:[10.635,1.85,3.545],fov:89}},
     {rasante:true,id:"caseta-eh",title:"E y H · Pluma y doble sentido",target:[603,1.5,222],offset:[-16.84,4.5,-2.66],fov:61},
-    {rasante:true,id:"paso-san-pablo",title:"Av. San Pablo · Pasillo hacia B",target:[168,1.75,487],offset:[-43.87,.27,0],fov:64}
+    {rasante:true,id:"paso-san-pablo",title:"Av. San Pablo · Pasillo hacia B",target:[168,1.75,482],offset:[-43.87,.27,0],fov:64}
   ]},
   {sector:"Estacionamientos y llegadas",vistas:[
     {"id":"integracion-principal","title":"Estacionamientos · Vista de conjunto","target":[840,3,400],"offset":[-72,282,-325],"fov":56},
     {"id":"integracion-norte","title":"Estacionamientos · Eje norte","target":[664,4.5,271],"offset":[-96,202,-202],"fov":48},
     {"id":"integracion-puerta-2","title":"Puerta 2 · Llegada desde San Pablo","target":[105,0.65,215],"offset":[-30,21,25],"fov":52},
     {"id":"integracion-poniente","title":"Poniente · Encuentro de estacionamientos","target":[227,0.45,212],"offset":[-15,34,28],"fov":46},
-    {"id":"integracion-h-hp","title":"H y HP · Estacionamiento y andadores","target":[792,0.6,218],"offset":[-30,44,-27],"fov":48},
+    {rasante:true,id:"integracion-h-hp",title:"H y HP · Estacionamiento y andadores",target:[841,.6,247],offset:[0,72,-34],fov:54,aspectoMinimo:1.45,
+      vertical:{target:[839,.6,252],offset:[-33,94,0],fov:75,aspectoMinimo:9/16}},
     {"id":"integracion-sur","title":"Sur · Encuentro de los dos paños","target":[382,0.45,628],"offset":[-20,42,42],"fov":49},
     {"id":"integracion-w-r","title":"W y R · Paño junto a los edificios","target":[1318,0.45,352],"offset":[-26,26,-28],"fov":46},
     {"id":"integracion-puerta-7","title":"Puerta 7 · Vado y caseta","target":[1469,0.45,229],"offset":[12,19,-15],"fov":47}

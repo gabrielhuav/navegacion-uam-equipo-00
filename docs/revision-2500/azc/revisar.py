@@ -86,11 +86,19 @@ def comprobar_isletas_a():
     assert por_fila(topes) == {"isletas": 54, "San Pablo": 40, "D": 20}
     assert por_fila(coches) == {"isletas": 39, "San Pablo": 16, "D": 9}
     z = (333-390)*s - .9
-    for nombre, x0, x1, alto in [("Guarnicion_amarilla_A", (60-895)*s, (164-895)*s, .41),
-                                 ("Franja_enrasada_A", (164-895)*s, (181-895)*s+.12, .31)]:
-        pieza, = [m for m in modelo["piezas"] if m["nombre"] == nombre]
-        assert np.allclose(grupo(nombre).bounds, (x0, z-.24, x1, z+.24), atol=.001)
-        assert abs(pieza["max"] - alto) < .001 and grupo(nombre).disjoint(ocupados)
+    assert not por_nombre["Franja_enrasada_A"]
+    nombre = "Guarnicion_amarilla_A"
+    pieza, = [m for m in modelo["piezas"] if m["nombre"] == nombre]
+    assert np.allclose(grupo(nombre).bounds, ((60-895)*s, z-.24, (181-895)*s+.12, z+.24), atol=.001)
+    assert abs(pieza["max"] - .41) < .001 and grupo(nombre).disjoint(ocupados)
+    # El extremo de la cerca de obra entra 5,7 cm en la antigua franja.
+    # Comprobar su recorte real en los GLB, ausente en la maqueta simplificada.
+    cerca = grupo("Cerca de obra")
+    assert not cerca.is_empty and firme.intersection(cerca).area < .001
+    for a, b in [(243, 330), (332, 437)]:
+        tramo = box((164-895)*s, (a-390)*s, (181-895)*s, (b-390)*s)
+        assert tramo.intersection(cerca).area < .011
+        assert firme.buffer(.001).covers(tramo.difference(cerca)), "Falta firme al retirar el andador de A"
     print("A · topes y vehículos por fila", dict(por_fila(topes)), dict(por_fila(coches)))
 
 
@@ -101,24 +109,44 @@ def comprobar_calzada_h():
     s = configuracion["metersPerPixel"]
     piezas = por_lote["parking_6"]
     verde = box((740-895)*s, (180.5-390)*s, (866-895)*s, (212-390)*s)
-    for nombre, cantidad in [("Camellon_estacionamiento", 3), ("Árbol_tronco", 6), ("Tope_cajon", 18)]:
+    for nombre, cantidad in [("Camellon_estacionamiento", 3), ("Árbol_tronco", 6), ("Tope_cajon", 16),
+                             ("Aleta_amarilla_isleta_H", 6), ("Flecha_pasillo_H", 3), ("Cajón", 22)]:
         huellas = [p for n, p in piezas if n == nombre]
         assert len(huellas) == cantidad and all(verde.covers(p) for p in huellas)
         assert all(p.disjoint(administrativos) for p in huellas)
-    assert sum(verde.covers(p) for p in autos) == 9
+    isletas = sorted((p for n, p in piezas if n == "Camellon_estacionamiento"), key=lambda p: p.centroid.x)
+    topes = [p for n, p in piezas if n == "Tope_cajon"]
+    coches = [p for p in autos if verde.covers(p)]
+    assert len(coches) == 7
+    assert unir(coches).disjoint(grupo("Aleta_amarilla_isleta_H"))
+    for i, isleta in enumerate(isletas):
+        x, z, u, v = isleta.bounds
+        assert abs(u-x-2.12) < .001 and abs(v-(211.82-390)*s) < .001
+        assert not i or isletas[i-1].bounds[1] < z
+        assert sum(isleta.covers(p) for n, p in piezas if n == "Árbol_tronco") == 2
+        for lado in (-1, 1):
+            fila = [p for p in topes if 0 < lado*(p.centroid.x-isleta.centroid.x) < 2]
+            assert len(fila) == (2 if i == 2 else 3)
+    # El lado largo de cada coche sigue la diagonal de 22°; su tope es perpendicular.
+    for p in coches + topes:
+        lados = np.diff(p.exterior.coords, axis=0)
+        largo = lados[np.linalg.norm(lados, axis=1).argmax()]
+        angulo = np.degrees(np.arctan2(abs(largo[1]), abs(largo[0])))
+        assert abs(angulo - (22 if p in coches else 68)) < .01, ("Diagonal de H", zona(p))
     # Comprobar el ancho en el giro hacia HP y en el arranque, a partir
     # del extremo interior de las plumas y sin incluir sus brazos cerrados.
     eje = LineString([((x-895)*s, (z-390)*s) for x, z in
                       [(596, 216.37), (636, 221), (860, 221), (866, 220), (872, 216),
                        (879, 209), (884, 207), (890, 206.5), (906, 206.5)]])
     paso = eje.buffer(3.5, cap_style=2)
-    barreras = unir([ocupados, troncos, borde, obstaculos, grupo("Cajón", "Tope_cajon", "Base_pluma_", "Plinto_caseta_")])
+    barreras = unir([ocupados, troncos, borde, obstaculos,
+                     grupo("Cajón", "Tope_cajon", "Aleta_amarilla_isleta_", "Base_pluma_", "Plinto_caseta_")])
     assert firme.buffer(.001).covers(paso) and paso.disjoint(barreras), "Se interrumpe la calzada de E a H"
     assert len(por_nombre["Eje_calzada_administrativos"]) >= 15
     assert len(por_nombre["Trazo_flecha_administrativos"]) == 4
     for nombre in ("Eje_calzada_administrativos", "Trazo_flecha_administrativos", "Punta_flecha_administrativos"):
         assert firme.buffer(.001).covers(grupo(nombre))
-    print("Calzada E–H · ancho comprobado de 7 m sobre firme continuo, 18 cajones y 9 autos en H")
+    print("Calzada E–H · ancho comprobado de 7 m sobre firme continuo,", len(topes), "cajones diagonales y", len(coches), "autos en H")
 
 
 comprobar_calzada_h()
@@ -467,8 +495,8 @@ def diagrama():
     ]
     estilos = [
         (firme, "#405463"), (borde, "#97a9b0"), (administrativos, "#ffdc35"),
-        (grupo("Guarnicion_amarilla_A", "Franja_enrasada_A", "Eje_calzada_administrativos"), "#ffdc35"),
-        (grupo("Trazo_flecha_administrativos", "Punta_flecha_administrativos"), "#ffffff"),
+        (grupo("Guarnicion_amarilla_A", "Aleta_amarilla_isleta_", "Eje_calzada_administrativos"), "#ffdc35"),
+        (grupo("Trazo_flecha_administrativos", "Punta_flecha_administrativos", "Flecha_pasillo_", "Flecha_punta_"), "#ffffff"),
         (grupo("Camellon_estacionamiento", "Cesped_barda_D"), "#97b487"),
         (grupo("Borde_jardin_barda_D", "Paso_peatonal_E"), "#bfb9a5"),
         (grupo("Cajón", "Linea_cabecera_bateria", "Cajon_moto"), "#ffffff"),

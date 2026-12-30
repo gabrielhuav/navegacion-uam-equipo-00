@@ -20,6 +20,9 @@ export function gPassage(depth){
 // Gabriel fija el eje en la maqueta original. El vano se mueve con el edificio.
 export const ejePasoE=-148.60;
 export const galeriaBPx=8;
+// El testero oeste abre la primera crujía hasta el borde del andador.
+// El eje en la fila 482 queda a 12 px de la fachada y el ancho es 17 px.
+export const vestibuloBPx={ancho:13,fondo:12+8.5};
 export function ePassage(centerX,width){
  // El corredor de 3 m desemboca en un vestíbulo más ancho. Estimación
  // según las tres filas de luminarias y la cartelera de la foto hacia la plaza.
@@ -34,11 +37,13 @@ export function obstacles(data){
   const cx=((r[0]+r[2])/2-895)*s+(b.offsetX||0),cz=((r[1]+r[3])/2-390)*s+(b.offsetZ||0),diamond=b.diamond?Math.SQRT1_2:1,w=(r[2]-r[0])*s*diamond,d=(r[3]-r[1])*s*diamond;
   const gallery=b.openGallery||b.galleryParts?.includes(i),gap=gallery?Math.min(2.8,d*.32):0,yaw=b.diamond?(b.facadeYaw??Math.PI/4):0;
   const ranges=[[-d/2,d/2-gap]];
-  if(b.id==='B'&&i===0)ranges[0][0]+=galeriaBPx*s;
   if(b.id==='G'){const {z0,z1}=gPassage(d);ranges.splice(0,1,[-d/2,z0],[z1,d/2]);}
   const pasoE=gallery&&b.id==='E'&&i===0&&ePassage(cx-(b.offsetX||0),w);
   const columnas=pasoE?[[-w/2,pasoE.x0],[pasoE.x1,w/2]]:[[-w/2,w/2]];
-  for(const [start,end]of ranges)for(const [left,right]of columnas){
+  const cuerpos=b.id==='B'&&i===0
+   ? [[-w/2,-w/2+vestibuloBPx.ancho*s,-d/2+vestibuloBPx.fondo*s,d/2],[-w/2+vestibuloBPx.ancho*s,w/2,-d/2+galeriaBPx*s,d/2]]
+   : ranges.flatMap(([start,end])=>columnas.map(([left,right])=>[left,right,start,end]));
+  for(const [left,right,start,end]of cuerpos){
    const poly=[[left,start],[right,start],[right,end],[left,end]].map(([x,z])=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)}));
    out.push({id:b.id,poly});
   }

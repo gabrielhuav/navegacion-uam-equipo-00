@@ -1,21 +1,23 @@
 // Croquis de la franja H–HP, orientado con georreferencia.json y la vista aérea.
-// Los primeros límites siguen el jardín. Los restantes corresponden a separadores arbolados.
+// El jardín llega a las losas del andador y al costado de HP. Al otro lado
+// del andador la franja verde continúa hasta el giro, sin isla en la calzada.
+export const andadorHHP = [745,237.25,960,242.75];
+export const terracotaCOSEI = '#b87861';
+const anchoAndadorH = 2;
+const bordeCalzada = 233;
+const franjaHHP = [[740,bordeCalzada],[960,bordeCalzada],[960,andadorHHP[1]],
+  [745,andadorHHP[1]],[742,238.14],[740,238.14]];
 export const parcelasVerdesHHP = [
-  [[748,246],[752,266],[757,276],[864,276],[883,283],[891,292],[897,306],[901,315],
-   [910,320],[920,315],[931,315],[948,322],[955,319],[954,302],[954,285],[951,271],
-   [954,258],[945,245],[935,238],[921,234],[903,235],[890,237],[877,242],[858,244],
-   [840,245],[825,243],[813,234],[791,234],[777,242],[762,240],[757,241]],
+  [[753,andadorHHP[3]],[753,278],[893,278],[893,328.4],[908,328.4],
+   [927.5,309],[941,322.5],[957.5,322.5],[957.5,andadorHHP[3]]],
   [[1007,262],[1017,260],[1020,273],[1018,309],[1020,333],[1016,352],
    [1006,351],[1005,325],[1005,280]],
   [[1072,224],[1084,226],[1087,245],[1086,269],[1088,292],[1086,318],
    [1083,336],[1072,332],[1070,306],[1071,271],[1068,247]],
   [[1138,247],[1146,251],[1149,267],[1148,301],[1149,322],[1146,345],
    [1138,345],[1137,326],[1137,291],[1137,266]],
-  [[890,221],[899,216],[908,217],[915,223],[914,231],[903,232],[890,232]],
+  franjaHHP,
 ];
-
-// Andador visible en el panorama de CyADtv de junio de 2019, sobre el eje n29–n30.
-export const andadorHHP = [745,237.25,960,242.75];
 
 // Referencias en planta para orientar las baterías conservando las transformaciones del editor.
 // Cada fila indica x, lado de cabecera, z inicial y z final. Los intersticios quedan como carriles.
@@ -31,14 +33,16 @@ export const trazadosHHP = {
   },
   parking_6: {
     limites: [740,180,901,270],
-    // Croquis de Gabriel. Las seis hileras se enfrentan en la franja
-    // verde, entre la guarnición oblicua y la calzada junto al andador.
-    isletas: [768,807.3,846.6],
-    centroIsletas: 201.5,
+    // Tres ejes a casi 18 m, como en D. Los extremos del lado de la
+    // guarnición amarilla siguen su pendiente. El otro lado queda a ras
+    // del pasillo, antes de la reserva de doble sentido que inicia en 212.
+    isletas: [764,804.6,845.2],
+    inicioIsletas: 184.18, finIsletas: 211.82,
+    // Al editar el rectángulo libremente se recalculan las filas locales.
     get filas() {
       return this.isletas.flatMap(x=>[[x-8.15,-1,195.4,208],[x+8.15,1,195.4,208]]);
     },
-    carriles: [[747.5,187,212],[787.65,190,212],[826.95,192,212]],
+    carriles: [[746.5,187,212],[784.3,190,212],[824.9,192,212]],
   },
 };
 
@@ -61,15 +65,16 @@ function pintarPasosHP({draw,site,X,Z,r,subtractObstacles}) {
   }
 }
 
-// Se toma el centro visible de las copas como anclaje aproximado. Las posiciones dejan libre el andador.
+// Los puntos originales conservan el ID editable del árbol. El cuarto dato
+// reubica algunas copas en el jardín contiguo al nuevo pavimento de H.
 const arboles = [
-  [767,254,1.0],[787,260,1.25],[808,254,1.18],[823,254,1.18],[847,263,1.0],
+  [767,254,1.0],[787,260,1.25],[808,254,1.18,[797,254]],[823,254,1.18,[852,252]],[847,263,1.0,[852,264]],
   [868,254,1.32],[884,259,1.15],[901,249,1.45],[922,251,1.24],[940,258,1.12],
-  [944,279,1.18],[943,305,1.30],[921,306,1.06],[892,288,.93],
+  [944,279,1.18],[943,305,1.30],[921,306,1.06],[892,288,.93,[906,288]],
   [1012,268,1.1],[1011,287,1.35],[1013,307,1.12],[1013,325,1.39],[1013,342,1.12],
   [1078,253,1.25],[1079,273,1.08],[1081,290,1.4],[1078,313,1.3],[1077,328,1.1],
   [1142,262,1.22],[1143,281,1.38],[1142,303,1.22],[1144,323,1.35],[1143,337,1.18],
-  [903,226,1.2],
+  [903,226,1.2,[903,265]], // Conservar el árbol editable en el jardín, fuera del giro H–HP.
 ];
 
 // SV022, CyADtv, junio de 2019. La cubierta queda entre dos troncos,
@@ -151,7 +156,7 @@ function andadorSanPablo({THREE,box,slab,material,farolGlobo,X,Z,S},padre) {
       [673,681],[688,694],[701,705],[720,733],[757,771]]],
     [245.6,[[278,292],[301,313],[324,337],[350,365],[391,399],[417,422],
       [441,447],[477,486],[493,504],[564,571],[582,588],[644,649],[656,662],
-      [685,695],[719,728],[804,814]]],
+      [685,695],[719,728],[792,802]]],
   ];
   const cota = (x,z)=>z>240&&x>=270&&x<531 ? .245 : x>=748&&z>240 ? .27 : x>=745 ? .306 : .10;
   for (const [z,tramos] of setos) for (const [a,b] of tramos) {
@@ -162,7 +167,7 @@ function andadorSanPablo({THREE,box,slab,material,farolGlobo,X,Z,S},padre) {
   }
   for (const [x,z] of [[257,245.6],[319,245.6],[378,245.6],[402,233.85],[434,245.6],
     [474,245.6],[514,233.85],[574,245.6],[609,245.6],[666,235.65],[710,245.6],
-    [789,245.6],[842,245.6]]) {
+    [789,245.6],[846,245.6]]) {
     farolGlobo(borde,'I3',X(x),cota(x,z),Z(z),z<240?0:Math.PI,'CyADtv SV047, SV050–051 y SV054–056');
   }
   for (const [x,z] of [[265,245.6],[437,245.6],[510,233.85]]) {
@@ -175,8 +180,8 @@ function andadorSanPablo({THREE,box,slab,material,farolGlobo,X,Z,S},padre) {
   // SV046–047. Sólo color de pavimento. Sin pictogramas, plazas asignadas ni
   // información de accesibilidad en la red o en las fichas de los cajones.
   for (const x of [797,851]) {
-    slab(g,[x-2.7,230.45,x+2.7,233.55],'#d7b849',.310,.008,'Contorno_pintura_I3');
-    slab(g,[x-2.4,230.73,x+2.4,233.27],'#309da3',.315,.006,'Pintura_turquesa_I3');
+    slab(g,[x-2.7,bordeCalzada-3,x+2.7,bordeCalzada],'#d7b849',.310,.008,'Contorno_pintura_I3');
+    slab(g,[x-2.4,bordeCalzada-2.72,x+2.4,bordeCalzada-.28],'#309da3',.315,.006,'Pintura_turquesa_I3');
   }
 }
 
@@ -255,6 +260,35 @@ function isletasAdministrativos({THREE,box,material,X,Z},padre,base) {
   }
 }
 
+// La coordenada Z de cada enlace crece del pabellón hacia H. El paso
+// estimado junto a HO comprende también la circulación previa n39–n40.
+export function pasoBajoEnlaceH(spec,h,longitud,escala){
+  if(!['HO_H','HP_H'].includes(spec.id)||!spec.levels.includes(0))return null;
+  const oeste=spec.from==='HO',fachada=h.rects[0][oeste?0:2];
+  const fin=longitud/2-1-Math.abs(spec.toAnchor[0]-fachada)*escala;
+  const ancho=oeste?Math.max(anchoAndadorH,(fachada-746)*escala+1.1):anchoAndadorH;
+  if(fin-ancho<=-longitud/2+.25)return null;
+  return {inicio:fin-ancho,fin};
+}
+
+// Croquis de la vista a 9 px/m. El rectángulo de Serpentina II une el
+// andador I3 con el vestíbulo de H. Su piso queda debajo del aro existente.
+function pavimentosDeH({THREE,data,slab,S},padre) {
+  const h=data.buildings.find(b=>b.id==='H');
+  if(!h)return;
+  const [izquierda,frente,derecha]=h.rects[0], ancho=anchoAndadorH/S();
+  const grupo=new THREE.Group();
+  grupo.name='Andador_y_explanada_de_H';
+  grupo.userData={approximate:true,reference:'Croquis del frente de H y Serpentina II',ancho:anchoAndadorH};
+  padre.add(grupo);
+  const losa=(nombre,r)=>slab(grupo,r,terracotaCOSEI,.2125,.225,nombre);
+  const eje=(izquierda+derecha)/2;
+  losa('Explanada_de_Serpentina_II',[eje-19,andadorHHP[3],eje+19,frente-ancho]);
+  losa('Andador_frente_H',[izquierda-ancho,frente-ancho,derecha+ancho,frente]);
+  losa('Andador_costado_H_hacia_HO',[izquierda-ancho,frente,izquierda,377.5]);
+  losa('Andador_costado_H_hacia_HP',[derecha,frente,derecha+ancho,362.5]);
+}
+
 export function construirPaisajeHHP(ctx) {
   const {THREE,world,meshPoly,slab,box,tree,X,Z,S} = ctx;
   const group = new THREE.Group();
@@ -263,11 +297,13 @@ export function construirPaisajeHHP(ctx) {
   world.add(group);
   cubiertaBicicletas(ctx,group);
   andadorSanPablo(ctx,group);
+  pavimentosDeH(ctx,group);
 
   const sueloVerde = .27;
-  const colores = ['#789851','#6c8751','#759155','#6c8950','#7b9255'];
+  const colores = ['#789851','#6c8751','#759155','#6c8950'];
   for (const [i, puntos] of parcelasVerdesHHP.entries()) {
-    meshPoly(group,puntos,sueloVerde,colores[i],i===0?'Cesped_continuo_H_HP':'Cesped_camellon_H_HP_'+i);
+    if (puntos===franjaHHP) meshPoly(group,puntos,sueloVerde,colores[0],'Cesped_borde_andador_H_HP');
+    else meshPoly(group,puntos,sueloVerde,colores[i],i===0?'Cesped_continuo_H_HP':'Cesped_camellon_H_HP_'+i);
   }
 
   isletasAdministrativos(ctx,group,sueloVerde);
@@ -302,7 +338,9 @@ export function construirPaisajeHHP(ctx) {
     }
   }
 
-  for (const [index,[x,z,porte]] of arboles.entries()) {
+  for (const [index,[px,pz,porte,nuevaPosicion]] of arboles.entries()) {
+    const id='tree_'+px+'_'+pz;
+    const [x,z]=nuevaPosicion&&!ctx.data.elementEdits?.[id]?nuevaPosicion:[px,pz];
     const radio = (.72 + .16 * (index%4))/S();
     const alcorque = Array.from({length:9},(_,i)=>{
       const angulo=i*2*Math.PI/9;
@@ -310,7 +348,7 @@ export function construirPaisajeHHP(ctx) {
       return [x+Math.cos(angulo)*bordeIrregular,z+Math.sin(angulo)*bordeIrregular];
     });
     meshPoly(group,alcorque,sueloVerde+.008,'#8a7751','Tierra_bajo_copa_H_HP');
-    tree(x,z,porte,false,sueloVerde);
+    tree(x,z,porte,false,sueloVerde,id);
   }
 }
 

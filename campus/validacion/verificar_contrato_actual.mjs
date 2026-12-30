@@ -235,11 +235,11 @@ for (const {gltf,bin} of [marked, plain]) {
   assert.equal(piezasB.filter(n=>n.name==='B_poste_lateral_del_andador').length,10);
   assert.equal(piezasB.filter(n=>n.name==='B_perfil_transversal_de_cubierta').length,5);
   const inicioB=routeNodes.get('n3'), cruceB=routeNodes.get('n4'), cruce5=routeNodes.get('n136');
-  // Centros de los rectángulos rosa y morado en la vista de San Pablo,
-  // con el desplazamiento de (+49,+44) del recorte ya aplicado.
-  const zRosa=1736.5/9-150,xMorado=573.5/9-390;
-  assert.ok(Math.abs(inicioB.z-zRosa)<.2 && coincide(inicioB.z,cruceB.z));
-  assert.ok(Math.abs(cruceB.x-xMorado)<.2 && coincide(cruceB.x,cruce5.x));
+  // Desde San Pablo el portón, la lámina, el cruce y el vano de B
+  // comparten eje. La conexión a Puerta 5 mantiene su posición.
+  const ejeSanPablo=['n1','n2','n3','n4','n134'].map(id=>routeNodes.get(id));
+  assert.ok(ejeSanPablo.every((p,i)=>coincide(p.z,inicioB.z)&&(!i||ejeSanPablo[i-1].x<p.x)));
+  assert.ok(coincide(cruceB.x,(159-895)*data.metersPerPixel) && coincide(cruceB.x,cruce5.x));
   assert.equal(lamina.count,1926);
   assert.ok(coincide(lamina.min[0],inicioB.x+.30) && coincide(lamina.max[0]-lamina.min[0],26.42));
   assert.ok(coincide((lamina.min[2]+lamina.max[2])/2,inicioB.z) && coincide(lamina.max[2]-lamina.min[2],3.35));
@@ -248,13 +248,18 @@ for (const {gltf,bin} of [marked, plain]) {
   assert.deepEqual(llegadaB?.extras.nodos, ['n3', 'n4', 'n134']);
 
   const porNombre = nombre => gltf.nodes.find(n => n.name === nombre);
-  assert.deepEqual(porNombre('B_galeria_de_planta_baja')?.extras.nodos,['n134','n5','n6','n27']);
+  assert.deepEqual(porNombre('B_galeria_de_planta_baja')?.extras.nodos,['n134','n25','n5','n6','n27']);
+  assert.deepEqual(porNombre('Llegada_exterior_jardin_A')?.extras.nodos,['n25','n26']);
+  assert.ok(!porNombre('Paso_entre_panos_Puerta_2')&&!porNombre('Franja_enrasada_A')&&porNombre('Guarnicion_amarilla_A'));
   assert.deepEqual(porNombre('B_ensanche_tras_Puerta_4')?.extras.nodos,['n2','n3']);
   assert.deepEqual(porNombre('B_andador_hacia_Puerta_5')?.extras.nodos,['n4','n136']);
-  assert.ok(!links.get('n2').includes('n8') && !links.get('n25').includes('n4'));
+  assert.ok(!links.get('n2').includes('n8'));
+  assert.deepEqual([...links.get('n129')].sort(),['n128','n24']);
+  assert.deepEqual([...links.get('n25')].sort(),['n134','n26','n5']);
+  assert.deepEqual(links.get('n26'),['n25']);
   assert.ok(!porNombre('Andador_lateral_n28_n36')&&!porNombre('Encuentro_n36_con_andador_E'));
   assert.ok(!porNombre('Tabique_rojo_bajo_E'),'No duplicar el pavimento exterior de E');
-  for (const camino of [['n1','n2','n3','n4','n134','n5','n6'],['n25','n134'],['n4','n136','n8'],
+  for (const camino of [['n1','n2','n3','n4','n134','n25','n5','n6'],['n25','n26'],['n4','n136','n8'],
     ['n28','n35','n36','n135','n72']]){
     for(let i=1;i<camino.length;i++)assert.ok(links.get(camino[i-1]).includes(camino[i]));
   }
@@ -275,19 +280,89 @@ for (const {gltf,bin} of [marked, plain]) {
   assert.ok(coincide(e.ancho,3) && porNombre('Paso_peatonal_E').extras.reservaDeCajon);
   // Comprobar el paso libre real, incluidos aparatos de fachada y pilares.
   // Las cajas de los hijos del volumen de E tienen su origen en el edificio.
-  const cajas=new Map();
+  const cajas=new Map(),matricesTroncos=new Map();
   function recoger(i,padre) {
     const n=gltf.nodes[i], matriz=n.matrix?new Matrix4().fromArray(n.matrix).premultiply(padre):padre;
     if(n.mesh!=null) {
+      if(n.name?.startsWith('Troncos_observados'))matricesTroncos.set(n,matriz);
       const {min,max}=posiciones(n);
       cajas.set(n,new Box3(new Vector3(...min),new Vector3(...max)).applyMatrix4(matriz));
     }
     for(const j of n.children||[]) recoger(j,matriz);
   }
   for(const i of gltf.scenes[0].nodes) recoger(i,new Matrix4());
+  // En ambos GLB los cuatro paños de H comparten el material de Plaza COSEI.
+  {
+    const nombrePisos=['Explanada_de_Serpentina_II','Andador_frente_H','Andador_costado_H_hacia_HO','Andador_costado_H_hacia_HP'];
+    const pisos=nombrePisos.map(nombre=>cajas.get(porNombre(nombre)));
+    for(const nombre of nombrePisos)
+      assert.equal(primitiva(porNombre(nombre)).material,primitiva(porNombre('Plataforma_elevada_COSEI')).material);
+    const [plaza,frente,poniente,oriente]=pisos;
+    const losasI3=cajas.get(porNombre('Andador_losas_H_HP'));
+    const aro=cajas.get(porNombre('Serpentina_plazoleta_circular'));
+    const centro=aro.getCenter(new Vector3()),radio=(aro.max.x-aro.min.x)/2;
+    assert.ok(coincide(plaza.getCenter(new Vector3()).x,centro.x) && plaza.max.y<aro.max.y);
+    assert.ok(coincide(plaza.min.z,losasI3.max.z) && coincide(plaza.max.z,frente.min.z));
+    assert.ok(coincide(frente.max.z,(rect('H')[1]-390)*s) && coincide(frente.max.z-frente.min.z,2));
+    assert.ok(coincide(frente.min.x,poniente.min.x) && coincide(frente.max.x,oriente.max.x));
+    for(const [ala,costado] of [['HO',poniente],['HP',oriente]]){
+      assert.ok(coincide(costado.min.z,frente.max.z) && coincide(costado.max.x-costado.min.x,2));
+      const paso=new Box3(new Vector3(ala==='HO'?routeNodes.get('n40').x-1:costado.min.x+.1,.37,costado.min.z),
+        new Vector3(costado.max.x-.1,2.95,costado.max.z));
+      const enlace=porNombre('Conexion_integrada_'+ala+'_H');
+      for(const i of enlace.children){
+        const pieza=gltf.nodes[i];
+        assert.ok(!paso.intersectsBox(cajas.get(pieza)),'Paso de '+ala+' obstruido por '+pieza.name);
+      }
+      for(const nivel of [1,2]){
+        const losa=enlace.children.map(i=>gltf.nodes[i]).find(n=>n.name==='Losa_piso_'+nivel);
+        const techo=cajas.get(losa);
+        assert.ok(techo.min.x<costado.min.x && techo.max.x>costado.max.x && coincide(techo.max.y,nivel*data.storeyHeight));
+        assert.ok(techo.min.z>costado.min.z && techo.max.z<costado.max.z);
+      }
+    }
+    // El ramal sale por el costado de la escultura y empalma con el andador I3.
+    const superficies=[...pisos,losasI3,...[...cajas].filter(([n])=>n.name==='Superficie').map(([,p])=>p)]
+      .map(c=>c.clone().expandByScalar(.0001)); // Coordenadas de la red redondeadas a cuatro decimales.
+    for(const recorrido of [['n39','n40','n41','n137','n138'],['n29','n138','n30']]){
+      for(let i=1;i<recorrido.length;i++){
+        const de=recorrido[i-1],a=recorrido[i];
+        assert.ok(links.get(de).includes(a));
+        const p=routeNodes.get(de),q=routeNodes.get(a),dx=q.x-p.x,dz=q.z-p.z;
+        const largo=Math.hypot(dx,dz),pasos=Math.ceil(largo/.1);
+        for(let j=0;j<=pasos;j++)for(const lado of [-.68,0,.68]){
+          const x=p.x+dx*j/pasos-lado*dz/largo,z=p.z+dz*j/pasos+lado*dx/largo;
+          assert.ok(superficies.some(c=>c.containsPoint({x,y:.30,z})),'Falta piso entre '+de+' y '+a);
+          assert.ok(Math.hypot(x-centro.x,z-centro.z)>radio,'Ruta sobre el aro de Serpentina II');
+        }
+      }
+    }
+    assert.ok(!links.get('n41').includes('n42'),'Se conserva el atajo por el jardín');
+    const isla=new Box3().setFromCenterAndSize(new Vector3((903-895)*s,0,(226-390)*s),new Vector3(1.6,1,1.6));
+    const reservas=[...pisos,isla],punto=new Vector3();
+    for(const [n,caja] of cajas){
+      if(['Árbol_tronco','Palmera_tronco','Zapata_farol_I3','Seto_recortado_I3'].includes(n.name))
+        assert.ok(!reservas.some(c=>c.intersectsBox(caja)),n.name+' invade el pavimento de H o la calzada');
+      if(!n.name?.startsWith('Troncos_observados'))continue;
+      const p=posiciones(n),vista=gltf.bufferViews[p.bufferView];
+      for(let j=0;j<p.count;j++){
+        const o=(vista.byteOffset||0)+(p.byteOffset||0)+j*(vista.byteStride||12);
+        punto.set(bin.readFloatLE(o),bin.readFloatLE(o+4),bin.readFloatLE(o+8)).applyMatrix4(matricesTroncos.get(n));
+        punto.y=.3;
+        assert.ok(!reservas.some(c=>c.containsPoint(punto)),'Tronco observado en el pavimento de H o la calzada');
+      }
+    }
+  }
   const pisoB=cajas.get(porNombre('B_piso_galeria_PB')), llegada=cajas.get(llegadaB);
   const ramal=cajas.get(porNombre('B_andador_hacia_Puerta_5')), camino5=cajas.get(porNombre('Andador_Puerta_P2'));
-  assert.ok(coincide(llegada.max.x,pisoB.min.x) && coincide(llegada.max.y,pisoB.max.y));
+  const vestibuloB=cajas.get(porNombre('B_piso_vestibulo_PB')), llegadaA=cajas.get(porNombre('Llegada_exterior_jardin_A'));
+  assert.ok(coincide(llegada.max.x,vestibuloB.min.x) && coincide(vestibuloB.min.x,routeNodes.get('n134').x));
+  assert.equal(posiciones(llegadaB).count,36,'La llegada es rectangular, sin chaflanes');
+  assert.ok(coincide(llegada.getCenter(new Vector3()).z,inicioB.z) && coincide(llegada.max.z-llegada.min.z,17*s));
+  assert.ok(coincide(vestibuloB.max.z,llegada.max.z) && coincide(vestibuloB.min.z,pisoB.max.z));
+  assert.ok(coincide(llegadaA.max.z,pisoB.min.z) && coincide(llegadaA.getCenter(new Vector3()).x,routeNodes.get('n26').x));
+  assert.ok(llegadaA.min.z>(rect('A')[3]-390)*s && llegadaA.min.z<routeNodes.get('n26').z);
+  assert.ok([llegada,vestibuloB,llegadaA].every(c=>coincide(c.max.y,pisoB.max.y)));
   assert.ok(coincide(ramal.min.z,llegada.max.z) && coincide(ramal.max.z,camino5.min.z));
   assert.ok(coincide(ramal.min.y+.25,pisoB.max.y) && coincide(ramal.max.y,camino5.max.y));
   assert.ok(coincide(ramal.getCenter(new Vector3()).x,cruce5.x) && coincide(ramal.max.x-ramal.min.x,6*s));
@@ -297,9 +372,9 @@ for (const {gltf,bin} of [marked, plain]) {
     assert.ok(p.min.x>=lamina.min[0] && p.max.x<=lamina.max[0] && p.min.z>lamina.min[2] && p.max.z<lamina.max[2]);
     assert.ok(coincide(p.min.y,llegada.max.y) && (p.min.z>inicioB.z+1.35 || p.max.z<inicioB.z-1.35));
   }
-  const antiguos=[[110,459],[85,535]].map(([x,z])=>new Vector3((x-895)*s,.28,(z-390)*s));
+  const antiguos=[[110,459],[85,535],[172,259],[172,410],[172,445]].map(([x,z])=>new Vector3((x-895)*s,.28,(z-390)*s));
   for(const [n,caja] of cajas) if(n.name==='Superficie')
-    assert.ok(!antiguos.some(p=>caja.containsPoint(p)),'Queda pavimento genérico en el trazado anterior de B');
+    assert.ok(!antiguos.some(p=>caja.containsPoint(p)),'Queda pavimento genérico en el trazado anterior de A o B');
   const paso=cajas.get(porNombre('Paso_peatonal_E'));
   assert.ok(coincide(paso.max.z,e.ejeXZ[0][1]) && coincide(paso.min.x+1.5,e.ejeXZ[0][0]));
   const suelosE=['Llegada_andador_E','Franja_amarilla_andador_E','Franja_clara_andador_E','Adoquin_andador_E'].map(porNombre);
@@ -361,6 +436,17 @@ for (const {gltf,bin} of [marked, plain]) {
     const centro=cajas.get(porNombre('Techo_caseta_'+id)).getCenter(new Vector3());
     assert.ok(Math.hypot(centro.x-(x-895)*s,centro.z-(z-390)*s)<.10,'Ubicación de caseta '+id);
   }
+  const piezasH=porNombre('Trazado_en_metros_parking_6').children.map(i=>gltf.nodes[i]);
+  const topesH=piezasH.filter(n=>n.name==='Tope_cajon');
+  assert.equal(porNombre('Estacionamiento_editable_parking_6').extras.turnosDeAutos,18);
+  assert.equal(topesH.length,16);
+  assert.equal(piezasH.filter(n=>n.name==='Aleta_amarilla_isleta_H').length,6);
+  assert.ok(topesH.every(({matrix:m})=>coincide(Math.atan2(Math.abs(m[10]),Math.abs(m[8])),22*Math.PI/180)),
+    'Los topes de H deben mantener la diagonal de D');
+  const isletasH=piezasH.filter(n=>n.name==='Camellon_estacionamiento').map(n=>cajas.get(n));
+  assert.equal(isletasH.length,3);
+  assert.ok(isletasH.every((p,i)=>coincide(p.max.x-p.min.x,2.12)&&p.max.z<(212-390)*s&&
+    (!i||p.min.z>isletasH[i-1].min.z&&coincide(p.max.z,isletasH[i-1].max.z))));
 }
 assert.equal(plain.gltf.nodes.some(x=>x.name==='Marca_copyright_modelo'||x.name?.startsWith('Copyright_integrado_')),false);
 if(data.showCopyright!==false){

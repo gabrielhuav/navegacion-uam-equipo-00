@@ -219,23 +219,27 @@ try {
       const nodo = id => red.destinos.find(d => d.id === id).nodo;
       // El cruce bajo E evita rodear la plaza. Al ir a B se entra en la galería.
       for (const [destino, longitud, minutos] of [['T','621.02',9], ['J','549.86',8], ['L','594.36',9],
-        ['PLAZA_ROJA','361.55',6], ['B','230.52',4]]) {
+        ['PLAZA_ROJA','361.55',6], ['B','945.60',14], ['A','907.98',13]]) {
         const a = nodo('ACCESO_PUERTA_2'), b = nodo(destino);
         for (const ruta of [rutaMasCorta(red, a, b), rutaMasCorta(red, b, a)]) {
           assert.deepEqual([ruta.metros.toFixed(2), ruta.minutos], [longitud, minutos], destino);
           const ids = ruta.nodos.map(n=>n.id);
           if (ids[0] !== a) ids.reverse();
           assert.deepEqual(ids.slice(0,5), ['n125','n126','n127','n128','n129']);
-          if (destino==='B') assert.deepEqual(ids.slice(5), ['n25','n134','n5','n27']);
-          else assert.deepEqual(ids.slice(5,10), ['n24','n28','n35','n36','n135']);
+          assert.deepEqual(ids.slice(5,10), ['n24','n28','n35','n36','n135']);
+          // Sin el antiguo atajo de Puerta 2 por el estacionamiento de A.
+          if (destino==='B') assert.deepEqual(ids.slice(-6), ['n136','n4','n134','n25','n5','n27']);
+          if (destino==='A') assert.deepEqual(ids.slice(-5), ['n136','n4','n134','n25','n26']);
         }
       }
       // En San Pablo los dos portones conservan su lugar. El cruce hacia
       // Puerta 5 se toma después de las láminas, antes de la galería de B.
       for (const [origen,destino,metros,ids] of [
-        ['ACCESO_P1','B','120.80',['n1','n2','n3','n4','n134','n5','n27']],
-        ['ACCESO_P2','B','162.23',['n7','n8','n136','n4','n134','n5','n27']],
-        ['ACCESO_P1','ACCESO_P2','137.97',['n1','n2','n3','n4','n136','n8','n7']],
+        ['ACCESO_P1','B','119.14',['n1','n2','n3','n4','n134','n25','n5','n27']],
+        ['ACCESO_P2','B','163.51',['n7','n8','n136','n4','n134','n25','n5','n27']],
+        ['ACCESO_P1','A','81.52',['n1','n2','n3','n4','n134','n25','n26']],
+        ['ACCESO_P2','A','125.89',['n7','n8','n136','n4','n134','n25','n26']],
+        ['ACCESO_P1','ACCESO_P2','139.85',['n1','n2','n3','n4','n136','n8','n7']],
       ]) {
         for (const [desde,hasta,camino] of [[origen,destino,ids],[destino,origen,[...ids].reverse()]]) {
           const ruta=rutaMasCorta(red,nodo(desde),nodo(hasta));

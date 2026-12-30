@@ -46,7 +46,7 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     const {x, z} = porId.get(id);
     return [x, z];
   };
-  // La lámina solo sigue el eje de la salida a San Pablo, antes del giro hacia B.
+  // La lámina sigue la recta desde San Pablo hasta antes del cruce de Puerta 5.
   const [inicio, fin] = nodos.map(punto);
   const longitud = Math.hypot(fin[0] - inicio[0], fin[1] - inicio[1]);
   if (longitud <= .6) return;
@@ -66,7 +66,7 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
   cubierta.userData = {
     reference: referenciaCubiertaB, approximate: true, acceso: 'P1', edificio: 'B',
     nodos, anchoPaso, anchoCubierta, largoTerracota,
-    detalle: 'Láminas terracota en la salida a Av. San Pablo. El giro queda a cielo abierto hasta la galería de B.'
+    detalle: 'Láminas terracota en la salida a Av. San Pablo. El camino sigue recto al vestíbulo de B.'
   };
   grupo.add(cubierta);
 
@@ -131,28 +131,22 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     }
   }
 
-  // Vista de San Pablo de 3465 × 2115, a 9 px/m. En el recorte de Gabriel
-  // (+49,+44) el eje rosa cae en la fila 486,92 del croquis, el morado en
-  // la columna 158,67. Se mantienen los dos vanos en la reja y la galería.
+  // La corrección de Gabriel alinea el eje con el portón de San Pablo
+  // (fila 482) y conserva la columna 159 para el ramal a Puerta 5.
   const b = data.buildings.find(edificio => edificio.id === 'B');
   if (!b || !porId.has('n2')) return;
   const escala = data.metersPerPixel;
   const oeste = b.rects[0][0] + (b.offsetX || 0) / escala;
   const norte = b.rects[0][1] + (b.offsetZ || 0) / escala;
-  const [cx, cz] = porId.has('n134') ? aCroquis(punto('n134')) : [172,474];
   const [umbral] = aCroquis(punto('n2'));
   const [inicioX, fila] = aCroquis(inicio);
   const [columna] = aCroquis(fin);
   const fondo = fila + 8.5;
   const semiancho = 3; // Los seis píxeles del ramal anterior.
-  // El ensanche entra a B por el testero oeste. Al norte solo se prolonga
-  // la senda de A, sin conservar la antigua franja transversal junto a ella.
-  const llegada = [[inicioX,fila-8.5], [columna-semiancho,fila-8.5],
-    [columna-semiancho,cz-4], [cx-8,cz-4], [164,447], [181,447],
-    [cx+9,cz-4], [oeste,norte], [oeste,norte+8], [cx+9,cz+4],
-    [cx+9,fondo], [inicioX,fondo]];
+  // Ambos bordes llegan rectos al vano de B, incluso tras el empalme en T.
+  const llegada = [[inicioX,fila-8.5], [oeste,fila-8.5], [oeste,fondo], [inicioX,fondo]];
 
-  function losa(nombre, contorno, nodosPiso, ancho, desnivel) {
+  function losa(nombre, contorno, nodosPiso, ancho, desnivel, color='#d5cbb1') {
     const forma = new THREE.Shape(contorno.map(([x,z]) => new THREE.Vector2((x-895)*escala, (390-z)*escala)));
     const espesor = .25;
     const geo = new THREE.ExtrudeGeometry(forma, {depth: espesor, bevelEnabled: false});
@@ -160,7 +154,7 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
     // Ajustar las caras comunes a las cotas de las banquetas, sin escalón.
     for (let i=0; i<p.count; i++) p.setZ(i,p.getZ(i)+desnivel(p.getX(i),-p.getY(i)));
     geo.computeVertexNormals();
-    const piso = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color: '#d5cbb1', roughness: .88}));
+    const piso = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, roughness: .88}));
     piso.name = nombre;
     piso.rotation.x = -Math.PI / 2;
     piso.position.y = suelo - espesor;
@@ -170,8 +164,13 @@ function construirCubiertaPuerta4({THREE, grupo, data, porId, aCroquis}) {
   }
   losa('B_ensanche_tras_Puerta_4', [[umbral,fila-8.5], [inicioX,fila-8.5], [inicioX,fondo], [umbral,fondo]],
     ['n2','n3'], anchoPaso, x => x < inicio[0]-.01 ? .351-suelo : 0);
-  losa('Andador_enrasado_de_llegada_al_B', llegada, [...nodos,'n134'], anchoPaso,
-    (x,z) => z < (448-390)*escala ? .305-suelo : 0);
+  losa('Andador_enrasado_de_llegada_al_B', llegada, [...nodos,'n134'], anchoPaso, () => 0);
+  // Llegada exterior al tapial por el jardín entre A y B, a nivel de la galería.
+  if (porId.has('n25') && porId.has('n26')) {
+    const [xA,zA] = punto('n26'), [xB] = punto('n25');
+    const acceso = contornoDeAndador([[xA,zA-.08], [xB,(norte-390)*escala]], anchoPaso);
+    losa('Llegada_exterior_jardin_A', acceso.map(aCroquis), ['n25','n26'], anchoPaso, () => 0, '#b5a68b');
+  }
   if (!porId.has('n136')) return;
   const [x5,z5] = punto('n136'), anchoP5 = trazos.find(t => t.puerta === 'P2').ancho;
   const [finalX,finalZ] = aCroquis([x5,z5-anchoP5/2]);

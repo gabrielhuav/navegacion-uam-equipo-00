@@ -75,10 +75,25 @@ for(const transformed of [false,true]){
  });
  const walks=[andadorHHP,andadorAcademico].map(([x0,z0,x1,z1])=>clearance.rectanglePolygon(X((x0+x1)/2),Z((z0+z1)/2),(x1-x0)*S(),(z1-z0)*S()));
  const reservasAccesos=accesos.userData.reservasAparcamiento;
- assert(reservasAccesos.length>0,'Falta la reserva de los paños de Puerta 2.');
+ assert(!accesos.getObjectByName('Paso_entre_panos_Puerta_2')&&!accesos.getObjectByName('Franja_verde_entre_panos_Puerta_2'));
+ assert.equal(masks.panosPuerta2.length,2,'Conservar los paños de cajones de Puerta 2.');
  assert(masks.gardens.every(triangle=>triangle.length===3),'Los fragmentos de la reserva verde deben ser triángulos.');
  assertCoverage(masks.gardens,gardenTriangles,'La reserva verde');
- assertCoverage(masks.pavimentosPeatonales,[...walks,...reservasAccesos],'Los andadores y paños de Puerta 2');
+ // Franjas del croquis junto a la acera y HP. El antiguo islote del
+ // encuentro de los dos paños, en cambio, debe ser todo transitable.
+ const zonaH=(x,z,u,v)=>clearance.rectanglePolygon(X((x+u)/2),Z((z+v)/2),(u-x)*S(),(v-z)*S());
+ for(const franja of [zonaH(740,233,960,237.25),zonaH(827,242.75,869,246),zonaH(944,242.75,957.5,322)]){
+  assert(!clearance.subtractObstacles(franja,masks.gardens,.0001).length,'Falta césped en el borde de H o HP.');
+ }
+ if(!transformed){
+  const giro=zonaH(889,215,916,233);
+  assert(!clearance.subtractObstacles(giro,masks.paved,.001).length,'El giro de H a HP debe ser de asfalto continuo.');
+  for(const id of ['parking_6','parking_2'])editables.get(id).node.traverse(m=>{
+   if(m.isMesh&&m.name==='Guarnicion_estacionamiento')
+    assert(intersectionArea(projectedHull(m),giro)<.001,'La unión de H con HP tiene un bordillo en la calzada.');
+  });
+ }
+ assertCoverage(masks.pavimentosPeatonales,[...walks,...reservasAccesos],'Los andadores y reservas de los accesos');
  const landscapeMasks=[['garden',masks.gardens],['walkway',masks.pavimentosPeatonales]];
  let count=0,stalls=0,landscapeChecks=0,motorcycleMarkings=0,busMarkings=0,roadsideLamps=0,vadosV2=0,checkedPaint=0;
  const pavement=[];
@@ -307,25 +322,64 @@ for(const transformed of [false,true]){
  assert.equal(marcasW.length,1,'Falta la separación amarilla de W.');
  assert(marcasW[0].scale.x>49&&marcasW[0].userData.pintura,'La línea debe seguir el frente de W a ras del firme.');
  if(!transformed){
-  const guarnicion=via.getObjectByName('Guarnicion_amarilla_A'),franja=via.getObjectByName('Franja_enrasada_A');
-  for(const [m,desde,hasta] of [[guarnicion,X(60),X(164)],[franja,X(164),X(181)+.12]]){
-   const b=new THREE.Box3().setFromObject(m);
-   assert(Math.abs(b.min.x-desde)<.001&&Math.abs(b.max.x-hasta)<.001);
-   assert(Math.abs(m.position.z-Z(333)+.9)<.001&&Math.abs(m.scale.z-.48)<.001);
-   assert(Math.abs(b.max.y-(m===franja?.31:.41))<.001);
+  const guarnicion=via.getObjectByName('Guarnicion_amarilla_A');
+  const b=new THREE.Box3().setFromObject(guarnicion);
+  assert(Math.abs(b.min.x-X(60))<.001&&Math.abs(b.max.x-X(181)-.12)<.001);
+  assert(Math.abs(guarnicion.position.z-Z(333)+.9)<.001&&Math.abs(guarnicion.scale.z-.48)<.001);
+  assert(Math.abs(b.max.y-.41)<.001&&!via.getObjectByName('Franja_enrasada_A'));
+  for(const [inicio,fin] of [[243,330],[332,437]]){
+   const asfalto=clearance.rectanglePolygon(X(172.5),Z((inicio+fin)/2),17*S(),(fin-inicio)*S());
+   assert(!clearance.subtractObstacles(asfalto,masks.paved,.001).length,'Falta firme entre los paños de A desde '+inicio);
   }
-  assert(franja.userData.pintura&&franja.userData.peatonal,'En el andador de B sólo debe quedar pintura.');
  }
  const h=editables.get('parking_6').node, piezasH=[];
  h.traverse(m=>{if(m.isMesh)piezasH.push(m);});
- assert.equal(stallsByLot.parking_6,18);
- assert.equal(piezasH.filter(m=>m.name==='Camellon_estacionamiento').length,3);
- assert.equal(piezasH.filter(m=>m.name==='Árbol_tronco').length,6);
+ const enH=nombre=>piezasH.filter(m=>m.name===nombre);
+ const isletasH=enH('Camellon_estacionamiento'),aletasH=enH('Aleta_amarilla_isleta_H'),topesH=enH('Tope_cajon');
+ assert.equal(h.userData.turnosDeAutos,18,'La reducción de cajones de H conserva la secuencia de W.');
+ const antesDeH=world.clone(),loteAnteriorH=antesDeH.getObjectByName(h.name);
+ delete loteAnteriorH.userData.turnosDeAutos;
+ loteAnteriorH.clear();
+ for(let i=0;i<18;i++)box(loteAnteriorH,'Tope_cajon',0,0,0,.23,.1,1.4);
+ const fueraDeH=m=>m[12]<X(740)||m[12]>X(866)||m[14]<Z(180.5)||m[14]>Z(212);
+ assert.deepEqual(actuales.filter(fueraDeH),autosEn(antesDeH).filter(fueraDeH),'H no debe redistribuir los demás autos.');
+ assert.equal(stallsByLot.parking_6,16);
+ assert.equal(isletasH.length,3);
+ assert.equal(aletasH.length,6);
+ assert.equal(enH('Árbol_tronco').length,6);
+ assert.equal(enH('Flecha_pasillo_H').length,3);
+ assert.equal(enH('Cajón').length,22);
+ const anguloH=22*Math.PI/180;
+ for(const [i,m] of isletasH.entries()){
+  assert.equal(m.scale.x,isletas[0].scale.x);
+  if(i>0)assert(m.scale.z<isletasH[i-1].scale.z);
+  const base=projectedHull(m);
+  assert.equal(enH('Árbol_tronco').filter(a=>!clearance.subtractObstacles(projectedHull(a),[base],.001).length).length,2);
+  for(const lado of [-1,1]){
+   const fila=topesH.filter(t=>Math.abs(t.position.x-m.position.x)<2&&Math.sign(t.position.x-m.position.x)===lado);
+   assert.equal(fila.length,i===2?2:3);
+   assert(fila.every(t=>Math.abs(t.rotation.y-lado*Math.PI/2-(i%2?1:-1)*anguloH)<1e-6));
+  }
+ }
  const verde=clearance.rectanglePolygon(X(803),Z(196.25),126*S(),31.5*S());
- for(const m of piezasH.filter(m=>['Camellon_estacionamiento','Cajón','Tope_cajon','Árbol_tronco'].includes(m.name))){
+ const limitesH=[...isletasH,...aletasH].map(projectedHull);
+ for(const m of [...isletasH,...aletasH,...enH('Cajón'),...topesH,...enH('Árbol_tronco'),...enH('Flecha_pasillo_H'),...enH('Flecha_punta_H')]){
   const p=projectedHull(m);
   assert(!clearance.subtractObstacles(p,[verde],.001).length,m.name+' fuera de la zona verde de H');
   assert(!borde.some(a=>intersectionArea(projectedHull(a),p)>.001),m.name+' invade la guarnición amarilla');
+  assert(!masks.roads.some(a=>intersectionArea(a,p)>.001),m.name+' invade un carril de H');
+  if(m.name==='Cajón'||m.name==='Tope_cajon')assert(!limitesH.some(l=>intersectionArea(l,p)>.001));
+ }
+ // Incluso con el 100 % de las plazas ocupadas, el volumen real de cada
+ // carrocería debe quedar en el paño de H sin subir al camellón ni a sus puntas.
+ const autosH=actuales.filter(m=>m[12]>X(740)&&m[12]<X(866)&&m[14]>Z(180.5)&&m[14]<Z(212));
+ assert.equal(autosH.length,16);
+ const huellasH=[];
+ for(const m of autosH){
+  const p=clearance.rectanglePolygon(m[12],m[14],Math.hypot(m[0],m[2]),Math.hypot(m[8],m[10]),Math.atan2(m[8],m[10]));
+  assert(!clearance.subtractObstacles(p,[verde],.001).length);
+  assert(![...limitesH,...masks.roads,...huellasH].some(l=>intersectionArea(l,p)>.001),'Auto en conflicto en H');
+  huellasH.push(p);
  }
  const calzada=clearance.rectanglePolygon(X(735),Z(221),240*S(),16*S());
  assert(!clearance.subtractObstacles(calzada,masks.paved,.002).length,'La calzada de E a H debe tener firme continuo.');
