@@ -16,11 +16,13 @@ h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em;text-wrap:balance}
 .suave{color:var(--suave)}
 a{color:var(--enlace)}
 .unidades{list-style:none;margin:28px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.unidades a{display:block;height:100%;padding:16px 18px;border:1px solid var(--borde);border-left:6px solid var(--color);border-radius:10px;background:var(--caja);color:var(--tinta);text-decoration:none}
-.unidades a:hover{border-color:var(--color)}
-.unidades a:focus-visible{outline:3px solid var(--color);outline-offset:2px}
+.unidades li{display:flex;flex-direction:column}
+.unidades a:not(.rutas){display:block;flex:1;padding:16px 18px;border:1px solid var(--borde);border-left:6px solid var(--color);border-radius:10px;background:var(--caja);color:var(--tinta);text-decoration:none}
+.unidades a:not(.rutas):hover{border-color:var(--color)}
+.unidades a:focus-visible{outline:3px solid var(--color,var(--enlace));outline-offset:2px}
 .unidades strong{display:block;font-size:1.15rem}
 .unidades span{display:block;color:var(--suave);font-size:.92rem;line-height:1.45;margin-top:2px}
+.unidades .rutas{align-self:flex-start;padding:10px 18px;font-size:.92rem}
 footer{margin-top:2.5em;padding-top:1em;border-top:1px solid var(--borde);color:var(--suave);font-size:.9rem}
 footer p{margin:.5em 0}
 </style>
@@ -29,14 +31,14 @@ footer p{margin:.5em 0}
 <main>
 <p class="etiqueta">Salones UAM</p>
 <h1>Mapas de las cinco unidades</h1>
-<p class="suave">Elige una unidad, indica tu origen y destino y sigue el camino en 2D o 3D. Las nuevas rutas fuera de Azcapotzalco son aproximadas y requieren verificación en campo.</p>
+<p class="suave">Abre el mapa 3D de tu unidad, con tráfico, autos que se estacionan y gente a pie. En <strong>Buscar una ruta</strong> indicas tu origen y destino y sigues el camino en 2D o 3D. Las nuevas rutas fuera de Azcapotzalco son aproximadas y requieren verificación en campo.</p>
 <nav aria-label="Elegir una unidad">
 <ul class="unidades">
-<li><a href="ios/azcapotzalco/" style="--color:#CD032E"><strong>Azcapotzalco</strong><span>Edificios, jardines, estacionamientos y Metrobús.</span></a></li>
-<li><a href="ios/cuajimalpa/" style="--color:#F08200"><strong>Cuajimalpa</strong><span>Torre III, Ágora, canchas y portería.</span></a></li>
-<li><a href="ios/iztapalapa/" style="--color:#57A519"><strong>Iztapalapa</strong><span>Biblioteca, edificios de aulas y explanadas.</span></a></li>
-<li><a href="ios/lerma/" style="--color:#AD25A8"><strong>Lerma</strong><span>Conjunto F y G, aulas y Los Capulines.</span></a></li>
-<li><a href="ios/xochimilco/" style="--color:#0072CE"><strong>Xochimilco</strong><span>Jardín Edén, velaria y accesos.</span></a></li>
+<li><a href="azcapotzalco/" style="--color:#CD032E"><strong>Azcapotzalco</strong><span>Edificios, jardines, estacionamientos y Metrobús.</span></a><a class="rutas" href="ios/azcapotzalco/">Buscar una ruta en Azcapotzalco</a></li>
+<li><a href="cuajimalpa/" style="--color:#F08200"><strong>Cuajimalpa</strong><span>Torre III, Ágora, canchas y portería.</span></a><a class="rutas" href="ios/cuajimalpa/">Buscar una ruta en Cuajimalpa</a></li>
+<li><a href="iztapalapa/" style="--color:#57A519"><strong>Iztapalapa</strong><span>Biblioteca, edificios de aulas y explanadas.</span></a><a class="rutas" href="ios/iztapalapa/">Buscar una ruta en Iztapalapa</a></li>
+<li><a href="lerma/" style="--color:#AD25A8"><strong>Lerma</strong><span>Conjunto F y G, aulas y Los Capulines.</span></a><a class="rutas" href="ios/lerma/">Buscar una ruta en Lerma</a></li>
+<li><a href="xochimilco/" style="--color:#0072CE"><strong>Xochimilco</strong><span>Jardín Edén, velaria y accesos.</span></a><a class="rutas" href="ios/xochimilco/">Buscar una ruta en Xochimilco</a></li>
 </ul>
 </nav>
 <h2>Qué cambió en los mapas</h2>
