@@ -91,6 +91,8 @@ Cada visita usa un grupo de unos 180 diseños y sólo ésos se dibujan. Por eso 
 | Simulación y su dibujo | `campus/trafico-azc.js`, `campus/trafico-azc-visor.js`, `campus/flota-azc.js` | Con cambios: esperan un módulo `red-vial` con los carriles del lugar |
 | Datos de cada unidad | `campus/red-vial-azc.js`, `campus-<unidad>/red-vial.js`, `campus-<unidad>/cotas-trafico.js` | No, cada lugar traza los suyos |
 
+- Autos genéricos: el 31 de diciembre de 2026 Gabriel pidió quitarlos de todos los campus. Los cuatro modelos sencillos `u01` a `u04` (tres autos y una moto) salían en las cinco unidades, porque todas usan `campus/flota-azc.js`; ya no existen y sus claves no se reutilizan. Hoy todo sale de `carros/`. Los autobuses estacionados de Azcapotzalco siguen siendo dibujos sencillos de la maqueta.
+
 ## Revisar las 500 zonas de Azcapotzalco en Edge
 
 **Cotejo del 30 de diciembre de 2026.** Google Maps en Edge, primero Mapa y después Satélite, con el norte arriba y zoom máximo 21. Los [112 encuadres observados](../docs/revision-2500/azc/encuadres-xyz.csv) abarcan las [500 zonas en ambas capas](../docs/revision-2500/azc/zonas-xyz.csv). En cada fila de zona figuran las vistas que la cubren y la de mayor superficie en cada capa. Lee las notas de las vistas antes de concluir qué se distingue bajo árboles o cubiertas. La cuenta de Street View se mantiene aparte.

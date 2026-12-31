@@ -66,7 +66,7 @@ export function crearTraficoAzc() {
   function armarUno() { if (!cola.size) { while (porAdelantar.length && armados.has(porAdelantar.at(-1))) porAdelantar.pop(); if (porAdelantar.length) cola.add(porAdelantar.pop()); } for (const k of cola) { cola.delete(k); const [tipo, fino, parte] = k.split('|'); geometria(tipo, fino === '1', +parte); armados.add(k); return; } }
   const flota = new Map();
   function circulante(tipo, fino, parte) { const k = clave(tipo, fino, parte); let x = flota.get(k); if (!x) flota.set(k, x = instancias(geometria(tipo, fino, parte), material, 10, 'Trafico_' + k)); return x; }
-  const cajas = deCajas(), claseDe = tipo => esMoto(tipo) ? 'moto' : largoDe(tipo) > 6 ? 'pesado' : tipo === 'u03' || anchoDe(tipo) > 1.84 ? 'alta' : 'auto';
+  const cajas = deCajas(), claseDe = tipo => esMoto(tipo) ? 'moto' : largoDe(tipo) > 6 ? 'pesado' : anchoDe(tipo) > 1.84 ? 'alta' : 'auto';
   const lejanos = Object.fromEntries(Object.entries(cajas).map(([k, g]) => [k, instancias(g, material, CUPO.vehiculos * 2, 'Trafico_lejos_' + k)]));
   const {geo: gs, mat: ms} = manchas(), sombras = instancias(gs, ms, CUPO.vehiculos * 2 + CUPO.peatones, 'Trafico_sombra', grupo, false); sombras.receiveShadow = false; sombras.renderOrder = 1;
   // Faros y calaveras encendidos de noche en los vehículos que circulan.

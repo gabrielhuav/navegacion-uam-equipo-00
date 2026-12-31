@@ -10,9 +10,10 @@ const {crearSimulacion} = await import('./trafico-azc.js'), flota = await import
 
 // ── Flota ──
 const tipos = flota.todosLosTipos(), nota = fs.readFileSync(new URL('../carros/AUTOS_DE_REFERENCIA.md', aqui), 'utf8');
-assert.ok(tipos.length >= 1004, 'Deben estar los mil diseños del catálogo y los cuatro de siempre');
-for (const t of tipos) { assert.ok(flota.largoDe(t) > 1 && flota.anchoDe(t) > .4, 'Medidas de ' + t); if (!t.startsWith('u0')) assert.ok(nota.includes(t), 'Falta la nota del modelo real de ' + t); }
-for (const t of ['u01', 'u02', 'u03', 'u04']) assert.ok(new Set(Array.from({length: 400}, (_, i) => String(flota.pintura(t, i / 400)))).size >= 20, t + ' debe salir en muchos colores');
+assert.ok(tipos.length >= 1000, 'Deben estar los mil diseños del catálogo');
+assert.ok(!tipos.some(t => t.startsWith('u0')), 'Los modelos genéricos se quitaron de todas las unidades');
+for (const t of tipos) { assert.ok(flota.largoDe(t) > 1 && flota.anchoDe(t) > .4, 'Medidas de ' + t); assert.ok(nota.includes(t), 'Falta la nota del modelo real de ' + t); }
+for (let i = 0; i < 20000; i++) { const u = (i + .5) / 20000; for (const t of [flota.autoDeCampus(u), flota.motoAlAzar(u), ...['central', 'avenida', 'calle'].map(v => flota.tipoDeVia(u, v))]) assert.ok(tipos.includes(t), 'Circula un modelo que no es del catálogo: ' + t); }
 
 // ── Simulación ──
 let serie = 20261230; const azar = () => (serie = (serie * 1664525 + 1013904223) >>> 0) / 4294967296;
