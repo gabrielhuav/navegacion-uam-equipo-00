@@ -10,11 +10,11 @@
 
 | Unidad | Mapa y rutas en el navegador | Cómo se trazaron los caminos |
 | --- | --- | --- |
-| Azcapotzalco | [Abrir Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus/RUTAS.md) |
-| Cuajimalpa | [Abrir Cuajimalpa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/cuajimalpa/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-cuajimalpa/RUTAS.md) |
-| Iztapalapa | [Abrir Iztapalapa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/iztapalapa/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-iztapalapa/RUTAS.md) |
-| Lerma | [Abrir Lerma](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/lerma/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-lerma/RUTAS.md) |
-| Xochimilco | [Abrir Xochimilco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/xochimilco/) | [Red peatonal](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/campus-xochimilco/RUTAS.md) |
+| Azcapotzalco | [Abrir Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/) | [Red peatonal](campus/RUTAS.md) |
+| Cuajimalpa | [Abrir Cuajimalpa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/cuajimalpa/) | [Red peatonal](campus-cuajimalpa/RUTAS.md) |
+| Iztapalapa | [Abrir Iztapalapa](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/iztapalapa/) | [Red peatonal](campus-iztapalapa/RUTAS.md) |
+| Lerma | [Abrir Lerma](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/lerma/) | [Red peatonal](campus-lerma/RUTAS.md) |
+| Xochimilco | [Abrir Xochimilco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/xochimilco/) | [Red peatonal](campus-xochimilco/RUTAS.md) |
 
 ## Cómo llegar
 
@@ -24,7 +24,7 @@
 
 **En las tiendas**, la versión 0.6.1 incluye las cinco unidades y las rutas de Azcapotzalco. **En la web y el código en desarrollo**, ya puedes trazar rutas en las cinco unidades. Los nuevos recorridos son aproximados. Falta comprobar en campo entradas, horarios, pendientes y obstáculos.
 
-[Comparar las 500 zonas antes y después](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Descargar el CSV](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/zonas.csv) · [Método y resultados](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/AUDITORIA_RUTAS.md) · [Auditoría visual anterior](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
+[Comparar las 500 zonas antes y después](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) · [Descargar el CSV](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/zonas.csv) · [Método y resultados](docs/AUDITORIA_RUTAS.md) · [Auditoría visual anterior](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/)
 
 ## Revisión de 2,500 zonas
 
@@ -66,18 +66,18 @@ Los registros de [iOS](docs/publicacion/0.6.2/PUBLICACION.md) y [Android](docs/p
 ## Mapas y simulación
 
 - **Plano y modelo**. Las apps incluyen las maquetas y los planos locales. En iOS, MapKit proporciona el fondo en línea. El iPhone y la vista principal de GitHub Pages usan el mismo renderizador 3D. Cada versión móvil lleva la copia de los datos de su compilación.
-- **Azcapotzalco**. La vista web y el iPhone permiten ver el andador cubierto hacia B, las plazas de ajedrez de HO y HP, y la circulación frente a la universidad. Las estaciones UAM Azcapotzalco y Ferrocarriles Nacionales, los vehículos, los peatones y los vigilantes forman parte de la simulación. El Metrobús se mueve con una frecuencia configurable. [Clima, luces y tránsito](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/ENTORNO_UAM_WEB.md)
-- **Reconocimiento experimental**. En Azcapotzalco puedes confirmar una sugerencia y abrir la ruta. En iOS solo se confirma el Edificio T. La cámara procesa los cuadros localmente. [Evaluación y límites](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/entrenamiento/README.md)
+- **Azcapotzalco**. La vista web y el iPhone permiten ver el andador cubierto hacia B, las plazas de ajedrez de HO y HP, y la circulación frente a la universidad. Las estaciones UAM Azcapotzalco y Ferrocarriles Nacionales, los vehículos, los peatones y los vigilantes forman parte de la simulación. El Metrobús se mueve con una frecuencia configurable. [Clima, luces y tránsito](docs/ENTORNO_UAM_WEB.md)
+- **Reconocimiento experimental**. En Azcapotzalco puedes confirmar una sugerencia y abrir la ruta. En iOS solo se confirma el Edificio T. La cámara procesa los cuadros localmente. [Evaluación y límites](entrenamiento/README.md)
 
 ## Ejecutar la revisión de rutas
 
-La rama predeterminada `main` conserva el proyecto docente anterior. La aplicación actual y las fuentes de Pages están en [`fix/ios-campus-0.6.1-15`](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15). Usa el clon existente con los cambios locales guardados y comprueba la rama antes de compilar.
+La rama predeterminada `main` conserva el proyecto docente anterior. Hasta que se fusione el [PR 28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), la aplicación actual y las fuentes de Pages están en `revision/xyz-cuatro-unidades`. Después, en `main`. Usa el clon existente con los cambios locales guardados y comprueba la rama antes de compilar.
 
 ```bash
 git status --short --branch
 git fetch origin
-git switch fix/ios-campus-0.6.1-15
-git pull --ff-only origin fix/ios-campus-0.6.1-15
+git switch revision/xyz-cuatro-unidades
+git pull --ff-only origin revision/xyz-cuatro-unidades
 node sitio-web/verificar.mjs
 node sitio-web/construir.mjs
 python3 -m http.server 8080 --directory sitio-web/_salida --bind 127.0.0.1
@@ -91,7 +91,7 @@ Abre [localhost:8080/mapas/](http://localhost:8080/mapas/). Para editar crea una
 - **iOS**. En una Mac con Apple Silicon y Xcode 26 o posterior abre `app-kmp/iosApp/iosApp.xcodeproj`, elige `iosApp` y prueba primero en simulador.
 - **Flutter**. La referencia docente se prueba desde `app-flutter/` con `flutter pub get`, `flutter analyze` y `flutter test`.
 
-[Guía para IAs](README_PARA_IAS.md) · [App KMP](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/app-kmp/README.md) · [Flutter](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/app-flutter/README.md) · [Cómo publicar los mapas](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/sitio-web/README.md) · [Memoria del campus](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/MEMORIA_COMPARTIDA_CAMPUS.md)
+[Guía para IAs](README_PARA_IAS.md) · [App KMP](app-kmp/README.md) · [Flutter](app-flutter/README.md) · [Cómo publicar los mapas](sitio-web/README.md) · [Memoria del campus](MEMORIA_COMPARTIDA_CAMPUS.md)
 
 Los datos de ESCOM y los demás planteles del IPN se mantienen en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). El [PR #24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) documenta la separación en este repositorio.
 

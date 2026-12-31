@@ -124,9 +124,12 @@ export function crearVida({scene, vestir = null, dibujaAutos = true, celda = 0})
    * evitar: [[x, z, distancia]…] (árboles del modelo, autos…) para no encimar troncos.
    * fijos: [[x, z, radio]…] en metros, observados a mano: se plantan tal cual (sólo se omiten si chocan con `evitar`).
    * claros: [[x0, z0, x1, z1]…] donde no se plantan puntos automáticos. setos: [[x0, z0, x1, z1, ancho, alto]…].
+   * vedado(x, z, r): true donde ningún tronco puede ir (bajo azoteas, canchas) o donde una copa de radio r taparía una cancha.
+   *   Una copa que no cabe se hace más chica (como mínimo, al 42 %); un tronco vedado se omite, y si es de los fijos antes se busca el verde más próximo (4.5 m).
+   * camaras: [[x, y, z]…] ojos de las vistas fijas del visor: se omite el árbol cuya copa encerraría la cámara.
    * altura(x, z): cota del terreno en ese punto, para los campus con relieve.
    */
-  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null} = {}) {
+  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null, vedado = null, camaras = []} = {}) {
     const cota = (x, z) => altura ? altura(x, z) || 0 : 0;                                          // relieve (Cuajimalpa); 0 en los campus planos
     vaciar(arboles);
     const azar = azarDe(20261216), lista = [];
@@ -137,9 +140,22 @@ export function crearVida({scene, vestir = null, dibujaAutos = true, celda = 0})
       return false; };
     const registrar = (x, z, d) => { const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, d]); };
     const enClaro = (x, z) => claros.some(c => x >= Math.min(c[0], c[2]) && x <= Math.max(c[0], c[2]) && z >= Math.min(c[1], c[3]) && z <= Math.max(c[1], c[3]));
-    for (const [x, z, radio] of fijos) {
+    // Junto a una cancha la copa se hace más chica y, si el tronco queda pegado a ella, se aparta hasta metro y medio dentro del verde.
+    // Sólo se omite el árbol cuyo tronco cae en lugar vedado. Devuelve [x, z, radio] o null.
+    const acomodar = (x, z, r) => {
+      if (!vedado) return [x, z, r];
+      if (vedado(x, z, 0)) return null;
+      for (const k of [1, .85, .7, .55]) if (!vedado(x, z, r * k)) return [x, z, r * k];
+      if (!vedado(x, z, .45)) return [x, z, r * .42];
+      for (const d of [.7, 1.1, 1.5]) for (let k = 0; k < 8; k++) { const u = x + Math.cos(k * .785) * d, w = z + Math.sin(k * .785) * d; if (esVerde(u, w) && !vedado(u, w, .45)) return [u, w, r * .42]; }
+      return null; };
+    for (const [x0, z0, radio] of fijos) {
+      let q = acomodar(x0, z0, radio * .9);
+      if (!q) { const c = esVerde.cercano?.(x0, z0, 4.5); q = c && acomodar(c[0], c[1], radio * .9); }
+      if (!q) { azar(); azar(); azar(); azar(); continue; }   // misma serie de azar para los demás árboles
+      const [x, z, r] = q;
       if (ocupado(x, z)) continue;
-      lista.push({x, z, r: radio * .9, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
+      lista.push({x, z, r, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
     }
     for (let i = 0; i < puntos.length; i += 3) {
       let x = puntos[i] / 10, z = puntos[i + 1] / 10;
@@ -152,7 +168,12 @@ export function crearVida({scene, vestir = null, dibujaAutos = true, celda = 0})
         if (ocupado(x, z)) continue;
         const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, 3.4]);   // no encimar los que se acercan al mismo camellón
       } else if (ocupado(x, z)) continue;
-      lista.push({x, z, r, a});
+      const q = acomodar(x, z, r); if (q) lista.push({x: q[0], z: q[1], r: q[2], a});
+    }
+    // Vistas fijas: fuera el árbol cuya copa (mismas medidas que abajo) envolvería el ojo de la cámara.
+    for (let i = lista.length - 1; i >= 0 && camaras.length; i--) {
+      const t = lista[i], alto = 3.7 + t.r * .5 + t.a[0] * 2.2, y0 = cota(t.x, t.z);
+      if (camaras.some(([cx, cy, cz]) => Math.hypot(cx - t.x, cz - t.z) < t.r * 1.2 && cy > y0 + alto - .5 && cy < y0 + alto + t.r * 1.9)) lista.splice(i, 1);
     }
     const M = 5, nCopas = lista.length * M, mTroncos = new THREE.InstancedMesh(tronco, matTronco, lista.length), mCopas = new THREE.InstancedMesh(copa, matCopa, nCopas);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();

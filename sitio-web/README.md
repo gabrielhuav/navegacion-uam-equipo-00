@@ -49,6 +49,6 @@ node sitio-web/servir.mjs
 
 La vista previa queda en <http://127.0.0.1:8790/navegacion-uam-equipo-00/mapas/>, con la misma ruta base que el sitio publicado.
 
-El código de esta revisión vive en `fix/ios-campus-0.6.1-15`. Desde esa rama, comprueba que la copia de `origin/gh-pages` esté limpia y actualizada, ejecuta `node sitio-web/construir.mjs /ruta/a/la/copia/mapas` y revisa su diff. **El constructor vacía el destino**. Usa solo la subcarpeta `mapas/`.
+El código del sitio vive en `revision/xyz-cuatro-unidades` hasta que se fusione el PR 28 y después en `main`. Desde esa rama, comprueba que la copia de `origin/gh-pages` esté limpia y actualizada, ejecuta `node sitio-web/construir.mjs /ruta/a/la/copia/mapas` y revisa su diff. **El constructor vacía el destino**. Usa solo la subcarpeta `mapas/`.
 
 Cuando se integre en `main`, el flujo [`pages.yml`](../.github/workflows/pages.yml) comprueba el sitio y actualiza `mapas/` en `gh-pages`. Si cambias el `app.js` de una unidad, reconstruye antes su visor autónomo con `node build.mjs`: el comprobador falla cuando no coinciden.

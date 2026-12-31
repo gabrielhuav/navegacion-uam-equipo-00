@@ -5,7 +5,7 @@
 // campus_editado.json salen igual que antes y la app móvil no cambia.
 import * as THREE from 'three';
 import {createEfectos, formatoHora} from 'efectos';
-import {crearAcabado} from 'acabado-vista';
+import {crearAcabado, tonoAzotea} from 'acabado-vista';
 import {crearVida, crearAcumulador} from 'vida-vista';
 import {crearFusion, CAPA_PIEZAS} from 'fusion-vista';
 import {cajonesDe, cancha, mallaDeRayas} from 'estacionados-unidad';
@@ -218,7 +218,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     if (opciones.acabado !== false) {
       cuenta = acabado.aplicar(world);
       const huella = (b, p) => [X(p[0]) + (b.offsetX || 0), Z(p[1]) + (b.offsetZ || 0)];
-      acabado.azoteas(data.buildings.map(b => ({id: b.id, color: referencia.AZOTEAS?.[b.id] || b.roof,
+      acabado.azoteas(data.buildings.map(b => ({id: b.id, color: tonoAzotea(referencia.AZOTEAS?.[b.id], b.roof),
         poligonos: (b.polygons || []).map(poly => poly.map(p => huella(b, p))),
         rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
     }
@@ -282,7 +282,32 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
       const largo = Math.hypot(x1 - x0, z1 - z0) || 1, n = Math.max(1, Math.round(largo / paso)), nx = -(z1 - z0) / largo, nz = (x1 - x0) / largo;
       for (let i = 0; i <= n; i++) { const d = ((i * 7) % 3 - 1) * .9; fijos.push([x0 + (x1 - x0) * i / n + nx * d, z0 + (z1 - z0) * i / n + nz * d, radio * (.9 + ((i * 5) % 4) * .06)]); }
     }
-    vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura});
+    // Ningún tronco bajo la azotea de un edificio, bajo una cubierta ni sobre una cancha (revisión por zonas, 17 dic 2026).
+    // Lo bajo de un conjunto (patios, atrios, jardineras y setos a menos de 2.5 m) sí admite árboles.
+    const ids = new Set(data.buildings.map(b => b.id)), techos = [], deJuego = [];
+    world.updateMatrixWorld(true);
+    world.traverse(o => {
+      if (!o.isMesh) return;
+      let edificio = false; for (let n = o; n && n !== world; n = n.parent) { if (n.userData?.arbol || n.userData?.decorativo || n === vegetation) return; if (ids.has(n.userData?.id) && n.userData.floors !== undefined) edificio = true; }
+      const caja = new THREE.Box3().setFromObject(o);
+      if ((edificio && !/seto|jardinera/i.test(o.name)) || /^Cubierta/i.test(o.name)) techos.push([o, caja]);
+      else if (/^(Pasto_sintetico|Losa_concreto_cancha|Cancha_|Campo_futbol|Multicancha|Duela|Suelo_observado_(cancha|duela))/i.test(o.name) && !/murete|linea|línea|red|poste/i.test(o.name)) deJuego.push([o, caja]);
+    });
+    // Las canchas y duelas del suelo observado viven fuera de world: también cuentan como canchas.
+    suelos.updateMatrixWorld(true);
+    for (const m of suelos.children) if (/^Suelo_observado_(cancha|duela)$/i.test(m.name)) deJuego.push([m, new THREE.Box3().setFromObject(m)]);
+    const rayo = new THREE.Raycaster(); rayo.layers.enableAll(); const abajo = new THREE.Vector3(0, -1, 0), desde = new THREE.Vector3();
+    // Cada pieza se apunta en las celdas de 8 m que toca: un árbol sólo se compara con lo que tiene encima.
+    const celdasDe = lista => { const m = new Map(); for (const [o, c] of lista) for (let i = Math.floor(c.min.x / 8); i <= Math.floor(c.max.x / 8); i++) for (let k = Math.floor(c.min.z / 8); k <= Math.floor(c.max.z / 8); k++) {
+      const n = i + ',' + k; if (!m.has(n)) m.set(n, []); m.get(n).push([o, c]); } return m; };
+    const techosPorCelda = celdasDe(techos), juegoPorCelda = celdasDe(deJuego);
+    const bajo = (celdas, x, z, minimo = -Infinity) => {
+      const m = (celdas.get(Math.floor(x / 8) + ',' + Math.floor(z / 8)) || []).filter(([, c]) => c.max.y > minimo && x >= c.min.x && x <= c.max.x && z >= c.min.z && z <= c.max.z).map(([o]) => o);
+      if (!m.length) return null; rayo.set(desde.set(x, 600, z), abajo); return rayo.intersectObjects(m, false)[0]; };
+    // La copa tampoco cae sobre una cancha: se prueba el tronco y ocho puntos al 110 % del radio de la copa (23 dic 2026).
+    const sobreCancha = (x, z, r = 0) => !!bajo(juegoPorCelda, x, z) || (r > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some(k => bajo(juegoPorCelda, x + Math.cos(k * .785) * r * 1.1, z + Math.sin(k * .785) * r * 1.1)));
+    const vedado = (x, z, r) => { if (sobreCancha(x, z, r)) return true; const piso = (altura?.(x, z) ?? 0) + 2.5, h = bajo(techosPorCelda, x, z, piso); return !!h && h.point.y > piso; };
+    vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura, vedado});
     sincronizar(); fusion?.preparar(world); renderer.shadowMap.needsUpdate = true;
     resumen = {materiales: cuenta, suelos: suelos.children.length, ...vida.cuenta, autos: quietos.filter(q => q.ocupado).length};
     return resumen;

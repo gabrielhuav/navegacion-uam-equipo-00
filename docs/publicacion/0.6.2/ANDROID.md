@@ -62,13 +62,13 @@ La prueba de host utiliza las redes KMP originales. Los recorridos coinciden con
 
 ## Recuperar el código en Windows
 
-Usa el clon principal. Comprueba los cambios locales antes de cambiar de rama. La [rama de desarrollo completa](https://github.com/gabrielhuav/navegacion-uam-equipo-00/tree/fix/ios-campus-0.6.1-15) es la fuente de la actualización. El PR #24 conserva sus mapas anteriores y solo dos redes. Nunca generes el AAB de las cinco unidades desde ese PR.
+Usa el clon principal. Comprueba los cambios locales antes de cambiar de rama. La rama de desarrollo completa, `revision/xyz-cuatro-unidades` hasta que se fusione el PR 28 y después `main`, es la fuente de la actualización. El PR #24 conserva sus mapas anteriores y solo dos redes. Nunca generes el AAB de las cinco unidades desde ese PR.
 
 ```powershell
 git status --short --branch
 git fetch origin
-git switch fix/ios-campus-0.6.1-15
-git pull --ff-only origin fix/ios-campus-0.6.1-15
+git switch revision/xyz-cuatro-unidades
+git pull --ff-only origin revision/xyz-cuatro-unidades
 Set-Location app-kmp
 .\gradlew.bat :shared:testAndroidHostTest :androidApp:assembleDebug -PsalonesPrueba=true
 .\gradlew.bat :androidApp:lintRelease :androidApp:assembleRelease :androidApp:bundleRelease
@@ -83,7 +83,7 @@ py -3.12 docs\tiendas\verificar.py
 
 ### Verificación del visor 3D
 
-El motor se crea y destruye por textura en una cola de trabajo de Android. Al cambiar de unidad o recrear la actividad, la espera de la GPU no ocupa el hilo de la interfaz. La prueba de [recreación con cambios de densidad](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/app-kmp/PRUEBA_3D_ANDROID.md) debe complementarse con una comprobación de que la maqueta termina de dibujarse.
+El motor se crea y destruye por textura en una cola de trabajo de Android. Al cambiar de unidad o recrear la actividad, la espera de la GPU no ocupa el hilo de la interfaz. La prueba de [recreación con cambios de densidad](../../../app-kmp/PRUEBA_3D_ANDROID.md) debe complementarse con una comprobación de que la maqueta termina de dibujarse.
 
 El APK 13 se probó en los cinco campus con mapa, plano, maqueta, zoom y desplazamiento en 2D y 3D, cambio de inclinación, alumbrado nocturno y regreso de segundo plano. Se comprobó el cambio de imágenes y se conservó el mismo proceso con la ruta activa en cada regreso. El proceso usó entre 149 856 y 247 898 KiB de memoria proporcional al volver, según la sede. La compilación 14 añadió los créditos ampliados en el mapa en línea. Sobre la versión 13 se instaló la 14 con la misma firma. Se volvieron a comprobar los cinco recorridos en 2D y 3D y se obtuvieron las capturas de esta ficha.
 

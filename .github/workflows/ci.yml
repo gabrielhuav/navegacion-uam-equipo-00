@@ -1,11 +1,11 @@
 # Integración continua de las apps, el entrenamiento y los mapas UAM.
-# Corre en cada Pull Request y al actualizar main o la rama de desarrollo móvil. Si un trabajo falla, el PR no está listo.
+# Corre en cada Pull Request y al actualizar main. Si un trabajo falla, el PR no está listo.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main, 'fix/ios-campus-0.6.1-15']
+    branches: [main]
 
 jobs:
   entrenamiento:

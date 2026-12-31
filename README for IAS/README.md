@@ -2,40 +2,71 @@
 
 ## Estado de los PR y reparto del trabajo
 
-**Actualizado el 30 de diciembre de 2026.** Gabriel quiere uno o dos PR abiertos como máximo. Fusionar y borrar ramas espera su palabra. Las ramas de los PR cerrados se conservan.
+**Actualizado el 30 de diciembre de 2026.** Queda un solo PR abierto, el [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), en la rama `revision/xyz-cuatro-unidades` y hacia `main`. **Gabriel decidió dejarlo abierto y al día: no lo fusiones sin que lo pida.** Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades. De esa rama sale la única versión publicada en Pages.
 
 | PR | Estado | Motivo |
 | --- | --- | --- |
-| [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28) · `revision/xyz-cuatro-unidades` | Abierto, es el principal | Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades publicadas en Pages. |
-| [25](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/25) · `feature/revision-zonas-2` | Abierto hasta pasar sus arreglos | Le faltan al 28 los puntos de la lista siguiente. No lo fusiones: tiene 20 conflictos y sus GLB y visores son anteriores. |
-| [24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) · `chore/separar-salones-ipn` | Cerrado sin fusionar | El 28 ya trae la separación del IPN, la red de Iztapalapa y los arreglos de Android en una versión posterior (`b30699d`, `84a7c48`, `d468011`). Sólo difieren textos de las tiendas. |
-| [27](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/27) · `docs/tiendas-y-rutas-uam` | Cerrado sin fusionar | Sus textos describen la 0.6.1 y enlazan ramas anteriores. El 28 tiene la versión posterior. |
+| [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28) | Abierto | Es la rama de trabajo de todo el proyecto. |
+| [25](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/25) | Cerrado sin fusionar | Sus arreglos se pasaron a mano al 28, como se explica abajo. |
+| [24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) | Cerrado sin fusionar | El 28 ya trae la separación del IPN, la red de Iztapalapa y los arreglos de Android en una versión posterior (`b30699d`, `84a7c48`, `d468011`). Sólo diferían textos de las tiendas. |
+| [27](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/27) | Cerrado sin fusionar | Sus textos describían la 0.6.1. El 28 tiene la versión posterior. |
 
-### Qué falta pasar del PR 25
+### Qué se pasó del PR 25
 
-Aplícalo a mano sobre el código actual y regenera los GLB y los visores. No copies los binarios de esa rama.
+- **Árboles y canchas:** ningún tronco observado queda sobre una cancha en las cinco unidades, y salieron los que atravesaban las cubiertas de Xochimilco (`vedado` en `vida.plantar()`). Quedan dos por revisar en Azcapotzalco, junto a la marquesina de P1 y la azotea de P2. Aquí el árbol junto a una cancha no se quita: su copa se hace más chica o el tronco se aparta hasta 1.5 m. Por eso se conservan casi todos: Azcapotzalco 992 → 970, Cuajimalpa 53, Iztapalapa 2,152 → 2,151, Lerma 1,590 → 1,588 y Xochimilco 1,829 → 1,812.
+- **Cámaras de Azcapotzalco:** se quitan 14 árboles cuya copa tapaba por completo una vista fija.
+- **Tonos de azotea:** `tonoAzotea()` en `campus/acabado-vista.js`.
+- **Aviso de copyright** de Gabriel también en las vistas de detalle de Azcapotzalco. En el recorrido a pie sigue sólo el rótulo de la esquina.
+- **Piezas sin apoyo:** postes del barandal de la rampa de W, soportes de la tubería de P3 y soporte del panel de las luminarias de Lerma.
+- **Informes:** están en [docs/revision-zonas-2](../docs/revision-zonas-2/).
 
-- [ ] **Árboles sobre canchas:** en el 28 quedan 6 troncos en Azcapotzalco (5 en `Campo_futbol`, 1 en `Cancha_futbol_7_sintetica`) y 1 en Xochimilco (`Cancha_aproximada_0`). El PR 25 los evita con `vedado` en `vida.plantar()`.
-- [ ] **Árboles bajo cubiertas o azoteas:** el conteo da 15 en Xochimilco, 13 de ellos bajo cubiertas curvas translúcidas, y unos pocos en Azcapotzalco e Iztapalapa. Revisa cada caso con una captura antes de quitarlo.
-- [ ] **Cámaras de Azcapotzalco:** quitar el árbol cuya copa envuelve una vista fija (`camaras` en `vida.plantar()`).
-- [ ] **Tonos de azotea:** `tonoAzotea()` en `campus/acabado-vista.js`, para que edificios iguales no salgan de colores distintos.
-- [ ] **Aviso de copyright** de Gabriel también en las vistas de detalle de Azcapotzalco.
-- [ ] **Piezas sin apoyo:** postes del barandal de la rampa de W, soportes de la tubería de P3 y soporte del panel solar de las luminarias de Lerma.
+Quedaron fuera dos cosas que cambian archivos de la app:
 
-### Cómo entra el PR 28 a `main`
+- Los GLB `UAM_*.glb` del repositorio no incluyen todavía los postes y soportes nuevos. Expórtalos desde el visor en un navegador cuando la app lleve el mapa nuevo.
+- Tres árboles de `campus-cuajimalpa/campus_editado.json` que el PR 25 movía de 2 a 3 m: (−10.3, −125.3) a (−7.3, −125.3), (−10.6, −103.5) a (−8.6, −103.5) y (−15.5, −83.8) a (−17.5, −83.8). En el visor casi no se nota y obligaría a cambiar el plano 2D.
 
-1. Cambia su base de `trabajo/revision-2500-zonas` a `main`. Al 30 de diciembre no hay conflictos.
-2. `main` exige la aprobación de otra persona, también cuando el PR es del dueño del repositorio.
-3. Sólo admite *squash*: sus más de 110 commits quedan como uno. Crea las ramas nuevas desde `main` después de fusionar; si salen antes, pueden chocar.
-4. Al entrar a `main`, `.github/workflows/pages.yml` publica `mapas/` en `gh-pages`. Las cinco unidades quedan iguales a lo publicado en `46a4aa1`. Cambia la vista web de la app, `mapas/ios/`: revísala antes de fusionar.
-5. La única prueba en rojo es la [ruta de G a A](#para-la-app-prueba-de-la-ruta-g-a-a), que se corrige en la app.
+### Si algún día se fusiona el PR 28
+
+1. `main` exige la aprobación de otra persona, también cuando el PR es del dueño, y sólo admite *squash*: todos los commits quedan como uno.
+2. Al entrar a `main`, `.github/workflows/pages.yml` publica `mapas/` en `gh-pages`.
+3. La única prueba en rojo es la [ruta de G a A](#para-la-app-prueba-de-la-ruta-g-a-a), que se corrige en la app.
 
 ### Quién trabaja en qué
 
-| Rama, desde `main` ya fusionado | Quién | Carpetas |
+Las dos ramas salen de `revision/xyz-cuatro-unidades` y regresan a ella.
+
+| Rama | Quién | Carpetas |
 | --- | --- | --- |
 | `trabajo/app` | Gabriel, desde su computadora | `app-kmp/`, `app-flutter/` y las fichas de App Store y Google Play |
-| `trabajo/carros` | Claude | Carros y tráfico en `campus/` y `campus-<unidad>/`, y lo que falta del PR 25 |
+| `trabajo/carros` | Claude | Carros y tráfico en `campus/` y `campus-<unidad>/` |
+
+### Ramas borradas
+
+Se borraron el 30 de diciembre de 2026 después de comprobar que su contenido está en `main`, en `gh-pages` o en el PR 28. Para recuperar una: `git fetch origin <commit>` y `git branch <nombre> <commit>`.
+
+| Rama | Último commit | Dónde quedó |
+| --- | --- | --- |
+| `feature/azc-realismo` | `c6d6e77894138c8a647020f88ba7d99a897266c3` | PR 28 |
+| `feature/p1-ubicacion` | `92419f7b3aa2c8c4788deeb076c1889feb4062ba` | PR 28 |
+| `feature/uam-revision-campus` | `c7addcab7520a506089d67b7b995d624d80a7f3e` | PR 28 |
+| `feature/web-github-pages` | `bcfe4e08bdf6299ace5bfc6c27a2dbdce959d2bd` | PR 28 |
+| `release/0.6.1` | `5f1a996669e010e9392a09a0d332b365009838d9` | PR 28 |
+| `fix/ios-campus-0.6.1-15` | `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` | PR 28 |
+| `trabajo/android-0.6.2` | `49b030d48c3054dd788e819d9f6f8b8c2d3e61ff` | PR 28 |
+| `trabajo/revision-2500-zonas` | `4229e9feb0718861f8211f6046d413f829e8f566` | PR 28 |
+| `feature/p2-campus` | `09ba11eab9ddd5cfbf0b303e83608ffe5cb88899` | `main`, PR 8 |
+| `feature/p2-temas` | `5789edff54836c2d75ad6896d14707db1ea69e06` | `main`, PR 8 |
+| `feature/p2-p3-unidades-rutas` | `6c24b2d5a5b01f9c91ebc4ad2e501ecd8875cc27` | `main`, PR 8 |
+| `feature/10-esculturas` | `357b586e30d70f770dac1899ed94483407980912` | `main`, PR 11 |
+| `feature/p2-p3-escom` | `9975b38bf0c0f20732f7a4671591527821ba6233` | `main`, PR 19 |
+| `feature/p4-reconocer-escom` | `63fef73c4bbc7cd44cce71d690cc58ac024d33d8` | `main`, PR 19 |
+| `claude/peaceful-brahmagupta-glqwpo` | `6c3365a69acbd008d218e880a7518692a41fb7fb` | `main`, PR 13 y 21 |
+| `deploy/uam-500-zonas` | `6cb0696546d4378cea89a028c9f81ab739c351d5` | `gh-pages`, PR 26 |
+| `chore/separar-salones-ipn` | `121240358c06f981c13d20d7ce37b737d9681d38` | PR 28, en versión posterior (PR 24) |
+| `docs/tiendas-y-rutas-uam` | `ca4468e7e9954183652cf23d58611594d9b4ffb6` | PR 28, en versión posterior (PR 27) |
+| `feature/revision-zonas-2` | `2fae40474cd53dd1f4ea8b60e50942398ae64ce2` | PR 28, pasado a mano (PR 25) |
+
+Siguen en el repositorio `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `Edificio-T` (trabajo de un compañero) y `feature/p4-buscar-salon-borrador`, que nunca se fusionó.
 
 ### Dónde está el código de los carros
 

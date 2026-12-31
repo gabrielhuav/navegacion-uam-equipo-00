@@ -7,7 +7,7 @@ El 26 de diciembre de 2026 comprobamos la versión **0.6.1** en las dos fichas p
 | [App Store](https://apps.apple.com/mx/app/salones-uam/id6851437845) | 21 · iOS 16 o posterior | [b8be20d](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/b8be20d2ff183aaf999d580b0cac0898a83f971e) | [Aviso de iOS](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad-ios.html) |
 | [Google Play](https://play.google.com/store/apps/details?id=ovh.gabrielhuav.salones) | 12 · Android 7.0 o posterior | [4b9132e](https://github.com/gabrielhuav/navegacion-uam-equipo-00/commit/4b9132ed480be4dd28f945376c23057830a0a109) | [Política de Android](https://gabrielhuav.github.io/navegacion-uam-equipo-00/privacidad.html) |
 
-Ambas entregas incluyen los planos y las maquetas de las cinco unidades. En estos paquetes **Ruta** corresponde a Azcapotzalco. La [ampliación a las cinco unidades](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/fix/ios-campus-0.6.1-15/docs/AUDITORIA_RUTAS.md) pertenece a la siguiente revisión. Publicar los mapas web no actualiza los recursos de las instalaciones existentes.
+Ambas entregas incluyen los planos y las maquetas de las cinco unidades. En estos paquetes **Ruta** corresponde a Azcapotzalco. La [ampliación a las cinco unidades](../../AUDITORIA_RUTAS.md) pertenece a la siguiente revisión. Publicar los mapas web no actualiza los recursos de las instalaciones existentes.
 
 ## iPhone y iPad
 
