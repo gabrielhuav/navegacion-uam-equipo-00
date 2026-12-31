@@ -162,6 +162,16 @@ Estas pasadas se hicieron a zoom 18 a 20, menos cerca que el 21 de Azcapotzalco.
 
 Los diseños salen de `campus/catalogo-carros.js` y `campus/catalogo-vehiculos.js`; el vehículo real en que se inspira cada uno está en `campus/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.
 
+## Para la app: prueba de la ruta G a A
+
+Gabriel lleva la app; esta nota es para cuando pase allá el mapa nuevo. No cambies el número sin leerla.
+
+- **Prueba:** `app-kmp/shared/src/androidHostTest/kotlin/ovh/gabrielhuav/salones/RedesCampusTest.kt`, línea 27, `lasCincoRutasDeReferenciaConservanDistanciaYTiempo`. Espera **430 m y 6 min** de `G` a `A` en Azcapotzalco.
+- **Ahora da:** **337 m y 5 min**, con `campus/rutas.json`. Las otras cuatro rutas de esa prueba no cambian.
+- **Qué lo cambió:** `3c89042` agregó el ramal `n4`–`n136`, que une el andador de Puerta 5 con la llegada a B; ya no hay que salir hasta la reja (`n8`, `n2`, `n3`) y bajó a 355 m. `efeba2e` pasó la llegada de `A` al lado del jardín (`n25`–`n26`) y quitó el atajo por el estacionamiento; quedó en 337 m.
+- **¿Es correcta?** Sí, según la maqueta: el ramal está dibujado (`B_andador_hacia_Puerta_5`) sobre la marca morada de Gabriel, los tramos `n9`–`n136`, `n4`–`n134` y `n25`–`n26` van por andador dibujado y ninguno cruza edificios ni cajones. El tramo entre F y su estacionamiento (`n11`–`n14`, 105 m) va por una franja de pasto sin andador dibujado; ya estaba en la ruta de 430 m. En el satélite esa franja queda en sombra y el ramal bajo árboles, así que conviene caminarlos una vez.
+- **Cambio que toca en la app:** en esa línea, `430, 6` por `337, 5`. También citan 430 m el `README.md` (línea 39) y la captura 02 de Google Play: son de la compilación 14 y se cambian cuando la app lleve el mapa nuevo.
+
 ## Historial privado de Salones UAM
 
 En Windows, `Salones-UAM.zip` y `Salones-UAM.sha256` están en esta carpeta y se excluyen de Git. Comprueba el archivo local con `Get-FileHash -Algorithm SHA256 '.\Salones-UAM.zip'` y compara el resultado con el archivo de control. El ZIP contiene el inventario con huellas SHA-256, las dos conversaciones en JSONL y 109 sesiones auxiliares vinculadas. En cada línea, `timestamp` indica la fecha e `item.content` contiene el mensaje completo. Tres auxiliares interrumpidas sin respuesta propia tienen un registro de actividad. Se recuperó el adjunto de imagen disponible.

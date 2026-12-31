@@ -2,45 +2,8 @@
 // Las calles exteriores salen de metrobus-azc.js. Los carriles interiores siguen el asfalto, las flechas y los pasillos ya dibujados en la maqueta
 // (croquis de Gabriel del 30 de diciembre de 2026); aquí no se mueve ningún cajón, isla, caseta ni andador.
 // Sentido de circulación: por la derecha. X crece hacia Ferrocarriles Nacionales y Z hacia Eje 5 Norte. Unidades de la maqueta.
-import {COTA_VIAL, trayectosDeAutos} from 'metrobus-azc';
-
-/** Polilínea con avance acumulado. `en(s, d)`: [x, z, ux, uz] a `s` del inicio y `d` a la derecha del sentido. */
-export function curva(puntos) {
-  const p = puntos.filter((q, i) => !i || Math.hypot(q[0] - puntos[i - 1][0], q[1] - puntos[i - 1][1]) > 1e-3).map(q => [q[0], q[1]]), s = [0];
-  for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-  const buscar = x => { let a = 1, b = p.length - 1; while (a < b) { const m = (a + b) >> 1; if (s[m] < x) a = m + 1; else b = m; } return a; };
-  return {p, s, largo: s.at(-1),
-    en(x, d = 0, q = [0, 0, 0, 0]) {
-      const i = buscar(x), l = s[i] - s[i - 1], a = p[i - 1], b = p[i], ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, t = x - s[i - 1];
-      q[0] = a[0] + ux * t - uz * d; q[1] = a[1] + uz * t + ux * d; q[2] = ux; q[3] = uz; return q;
-    },
-    /** [avance, distancia] del punto de la polilínea más cercano a (x, z). */
-    cerca(x, z) {
-      let m = [0, Infinity];
-      for (let i = 1; i < p.length; i++) {
-        const [a, b] = [p[i - 1], p[i]], l = s[i] - s[i - 1], t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (l * l)));
-        const e = Math.hypot(a[0] + (b[0] - a[0]) * t - x, a[1] + (b[1] - a[1]) * t - z); if (e < m[1]) m = [s[i - 1] + t * l, e];
-      }
-      return m;
-    }};
-}
-/** Redondea las esquinas de una polilínea sin mover sus extremos. */
-export function redondear(p, radio = 4, veces = 3) {
-  for (let k = 0; k < veces; k++) {
-    const q = [p[0]];
-    for (let i = 1; i < p.length; i++) {
-      const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), f = Math.min(.25, radio / L);
-      if (i > 1) q.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); if (i < p.length - 1) q.push([b[0] - (b[0] - a[0]) * f, b[1] - (b[1] - a[1]) * f]);
-    }
-    q.push(p.at(-1)); p = q;
-  }
-  return p;
-}
-/** Curva de vuelta entre dos posiciones con rumbo [x, z, ux, uz]. */
-export function vuelta(a, b, tension = .42) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) * tension, p1 = [a[0] + a[2] * l, a[1] + a[3] * l], p2 = [b[0] - b[2] * l, b[1] - b[3] * l];
-  return Array.from({length: 13}, (_, i) => { const t = i / 12, u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * b[k]); });
-}
+import {COTA_VIAL, trayectosDeAutos, fasesConMasAutos} from 'metrobus-azc';
+import {curva, redondear, vuelta, paralela, anotarEncuentros} from 'red-vial-base';
 
 export const COTA = {calle: COTA_VIAL, patio: .306};
 // ───── Carriles ─────
@@ -75,7 +38,6 @@ carril('AB', redondear([[-312.5, -70.6], [-312.5, -64.6], [-316.4, -59.5], [-316
 carril('V1', [[-290.2, -83.5], [-290.2, -112]], 5.5); carril('V2', [[-295, -112.5], [-295, -83.5]], 5, {lote: true});
 // Colector de la barda, de dos sentidos, hasta Puerta 7. Centro medido sobre la raya amarilla.
 const EJE_BARDA = [[-297.3, -120.4], [-287.6, -119.4], [-283.5, -119], [-68.7, -98.8], [-39.9, -96.1], [-19.5, -96.5], [20.2, -95.1], [31, -91.9], [107.7, -85.7], [121, -80.8], [178.6, -75.4], [183, -74], [237, -72.4]].map(q => [...q]);
-const paralela = (p, d) => { const c = curva(p); return p.map((_, i) => { const a = c.en(Math.max(.01, c.s[i] - .5)), b = c.en(Math.min(c.largo - .01, c.s[i] + .5)), ux = a[2] + b[2], uz = a[3] + b[3], l = Math.hypot(ux, uz), q = p[i]; return [q[0] - uz / l * d, q[1] + ux / l * d]; }); };
 const ida = paralela(EJE_BARDA, 1.5).filter(q => q[0] > -284), regreso = paralela(EJE_BARDA, -1.5).filter(q => q[0] > -289).reverse();
 carril('P1', [...ida, [245, -69.6], [252, -68], [256.5, -67.8]], 7.5);
 carril('P2', [[255.5, -67.8], [251, -68.4], [246, -70.6], [240, -73.2], ...regreso], 7.5);
@@ -114,8 +76,6 @@ girar('S2', 'K3', [76.6, -66.1], 5, 0); girar('K3', 'KO', null); girar('KO', 'K2
 girar('P1', 'P7s', null, 0, 0, 3); girar('P7e', 'P2', null, 0, 0, 3);
 export const VUELTA = Object.fromEntries(VUELTAS.map(g => [g.id, g]));
 
-/** Por dónde llegan y se van los vehículos. */
-export const ORIGENES = ['EV', 'ER', 'SPs', 'XN', 'P7e'], DESTINOS = ['EVf', 'ERf', 'SPn', 'XS', 'P7s'];
 /** Líneas de alto de los semáforos: el cruce de San Pablo cierra las llegadas y el de Ferrocarriles corta el Eje. */
 const F = 215.82;
 export const ALTOS = [['EV', CARRILES.EV.c.largo, 'eje'], ['ER', CARRILES.ER.c.largo, 'eje'], ['SPs', CARRILES.SPs.c.largo, 'sanPablo'], ['XN', CARRILES.XN.c.largo, 'exterior'],
@@ -125,25 +85,32 @@ export const PLUMAS = [['V2', -365.6, 109.1, 'U1', 106.9], ['V2', -365.6, 100.9,
   .map(([pieza, x, base, id, z]) => ({pieza, x, base, id, s: CARRILES[id].c.cerca(x, z)[0]}));
 /** Tramos de un solo sentido a la vez: la pluma de Puerta 7. */
 export const ANGOSTOS = [{ida: [['P1', CARRILES.P1.c.largo - 17, Infinity], ['P1>P7s', 0, Infinity], ['P7s', 0, 13]], vuelta: [['P7e', 0, Infinity], ['P7e>P2', 0, Infinity], ['P2', 0, 15]]}];
-/** Dónde se orilla un taxi o un micro sobre San Pablo para que bajen pasajeros: [avance en SPn, nodo de la red peatonal, puerta]. */
-export const BAJADAS = [[88, 'n7', 5], [80, 'n7', 5], [48, 'n1', 4]].map(([z, nodo, puerta]) => ({s: CARRILES.SPn.c.cerca(X.n, z)[0], nodo, puerta}));
+/** Dónde se orilla un taxi o un micro sobre San Pablo para que bajen pasajeros: avance en SPn, nodo de la red peatonal y puerta. */
+const BAJADAS = [[88, 'n7', 5], [80, 'n7', 5], [48, 'n1', 4]].map(([z, nodo, puerta]) => ({carril: 'SPn', s: CARRILES.SPn.c.cerca(X.n, z)[0], nodo, puerta,
+  camino: (z, n) => [{x: -377.3, z, y: .2, calle: 0}, {x: -376.1, z, y: .33, calle: 0}, {x: -373.6, z: n.z, y: .33, calle: 0}]}));
 
-// ───── Encuentros entre trayectorias ─────
-const muestras = new Map(), puntosDe = (id, c) => { if (!muestras.has(id)) { const l = []; for (let s = 0; s <= c.largo; s += 1) l.push([s, ...c.en(s)]); muestras.set(id, l); } return muestras.get(id); };
-const caja = l => l.reduce((b, q) => [Math.min(b[0], q[1]), Math.min(b[1], q[2]), Math.max(b[2], q[1]), Math.max(b[3], q[2])], [Infinity, Infinity, -Infinity, -Infinity]);
-const JUNTOS = 2.15;
-/** Tramo de `B` que queda a menos de 2,15 de `A`: [sA0, sA1, sB0, sB1] o null. */
-function encuentro(a, b) {
-  const p = caja(a), q = caja(b); if (p[0] > q[2] + 3 || q[0] > p[2] + 3 || p[1] > q[3] + 3 || q[1] > p[3] + 3) return null;
-  let r = null; for (const [s, x, z] of a) for (const [t, u, w] of b) if ((x - u) ** 2 + (z - w) ** 2 < JUNTOS * JUNTOS) r = r ? [Math.min(r[0], s), Math.max(r[1], s), Math.min(r[2], t), Math.max(r[3], t)] : [s, s, t, t];
-  return r;
-}
-for (const g of VUELTAS) {
-  const mia = puntosDe(g.id, g.c); g.cruza = []; g.choca = [];
-  // Carriles que atraviesa (los de sus extremos se revisan aparte).
-  for (const k of Object.values(CARRILES)) if (k.id !== g.de && k.id !== g.a) { const r = encuentro(mia, puntosDe(k.id, k.c)); if (r) g.cruza.push({id: k.id, desde: r[2], hasta: r[3], mio: r[0], fin: r[1]}); }
-  for (const h of VUELTAS) if (h !== g && h.de !== g.de) { const r = encuentro(mia, puntosDe(h.id, h.c)); if (r) g.choca.push({id: h.id, hasta: r[3], mio: r[0]}); }
-}
+/**
+ * Lo que cambia de una unidad a otra en trafico-azc.js.
+ * NIVELES: vehículos por minuto de cada calle, visitas que llegan a estacionarse y taxis o micros que bajan gente. ROTAN: autos de los cajones que participan.
+ * DE_PASO: calles que reciben tránsito [origen, tasa]. DESTINO: a dónde siguen. via(origen, destino): qué vehículos admite.
+ */
+export const REGLAS = {
+  NIVELES: {bajo: {eje: 5, pablo: 2.6, visitas: 8, bajan: 1}, medio: {eje: 10.5, pablo: 4.8, visitas: 17, bajan: 1.8}, alto: {eje: 12, pablo: 5.4, visitas: 23, bajan: 2.6}},
+  ROTAN: 72, FILA: {EV: 24, ER: 9, SPs: 13, XN: 6, P7e: 2}, RAIZ: 'n7', CORTOS: ['P7e', 'P7s'], BAJADAS, BAJAN_EN: [['EV', .5], ['XN', .5]],
+  DE_PASO: [['EV', 'eje'], ['ER', 'eje'], ['SPs', 'pablo'], ['XN', 'pablo']], fuentes: {EV: 1, ER: 2, SPs: 1.5, XN: 3},
+  DESTINO: {EV: [['EVf', .74], ['SPn', .26]], ER: [['ERf', .76], ['XS', .24]], SPs: [['XS', .4], ['EVf', .32], ['ERf', .28]], XN: [['SPn', .68], ['ERf', .32]]},
+  via: (origen, destino) => { const r = origen + '>' + destino; return r === 'EV>EVf' || r === 'ER>ERf' ? 'central' : r === 'SPs>XS' || r === 'XN>SPn' ? 'avenida' : 'calle'; },
+  viaInicial: (origen, destino) => origen[0] === 'E' && destino[0] === 'E' ? 'central' : 'calle',
+  LLEGAN: carril => carril === 'U1' ? [['EV', .4], ['SPs', .25], ['XN', .35]] : [['EV', .3], ['SPs', .25], ['XN', .25], ['P7e', .2]],
+  SE_VAN: carril => carril === 'U1' ? [['SPn', .46], ['EVf', .2], ['ERf', .17], ['XS', .17]] : [['SPn', .34], ['EVf', .15], ['ERf', .13], ['XS', .12], ['P7s', .26]],
+  inicial: tasa => [['EV', tasa.eje * .75], ['ER', 2], ['SPs', tasa.pablo * .7], ['XN', 1], ['ERf', tasa.eje * .6], ['SPn', tasa.pablo * .5]],
+  enCurso: (carril, azar) => carril === 'U1' ? 'U1' : azar() < .7 ? 'S1' : 'P2',
+  VADO: ['SPn>U1', 'SPs>U1', 'U1>SPn', 'U1>SPs'], fases: fasesConMasAutos,
+  /** Alto del piso: la calle queda más baja que el campus y el vado los une. */
+  piso: (patio, x) => !patio ? COTA.calle : x < -369 ? COTA.calle + (COTA.patio - COTA.calle) * Math.max(0, Math.min(1, (x + 376.5) / 7)) : COTA.patio,
+};
+
+anotarEncuentros(CARRILES, VUELTAS);
 
 // ───── Senderos ─────
 const PASO = 6, LADO = 2;

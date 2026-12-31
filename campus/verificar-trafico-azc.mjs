@@ -1,4 +1,4 @@
-// Comprueba la simulación de tráfico de Azcapotzalco sin navegador: node campus/verificar-trafico-azc.mjs [segundos=90] [semillas=1,5]
+// Comprueba la simulación de tráfico de Azcapotzalco sin navegador: node campus/verificar-trafico-azc.mjs [segundos=90] [semillas=1,5] [nivel=medio]
 // Los 615 cajones de validacion/fixtures/cajones-azc.json son [x, z, giro, ocupado], tal como los entrega vida-vista.js.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ let serie = 20261230; const azar = () => (serie = (serie * 1664525 + 1013904223)
 const lugares = JSON.parse(fs.readFileSync(new URL('validacion/fixtures/cajones-azc.json', aqui))).map(([x, z, giro, o]) => ({x, z, giro, ocupado: !!o, a: [azar(), azar(), azar(), azar()]}));
 const rutas = JSON.parse(fs.readFileSync(new URL('rutas.json', aqui))), segundos = +process.argv[2] || 90, semillas = (process.argv[3] || '1,5').split(',').map(Number);
 for (const semilla of semillas) {
-  const s = crearSimulacion({lugares, rutas, ...flota, semilla}), previo = new Map(), quieto = new Map(), roces = new Set(); s.ajustar({nivel: 'medio', nivelPeatones: 'medio'});
+  const s = crearSimulacion({lugares, rutas, ...flota, semilla}), previo = new Map(), quieto = new Map(), roces = new Set(); s.ajustar({nivel: process.argv[4] || 'medio', nivelPeatones: 'medio'});
   let estacionan = 0, salen = 0, bajan = 0, maximo = 0, gente = 0, atorados = 0; const conocidos = new Set();
   for (let k = 0; k < segundos * 30; k++) {
     s.avanzar(1 / 30, {fases: fasesConMasAutos(k / 30)});
@@ -34,6 +34,6 @@ for (const semilla of semillas) {
     }
   }
   console.log(`semilla ${semilla}: ${maximo} vehículos en movimiento, ${estacionan} se estacionaron, ${salen} salieron, ${bajan} personas bajaron, ${gente} a pie, ${roces.size} roces, ${atorados} atorados`);
-  assert.ok(maximo >= 60 && gente >= 40, 'Poco movimiento'); assert.ok(estacionan >= 3 && salen >= 5 && bajan >= 4, 'No hay maniobras o nadie baja'); assert.ok(roces.size <= 1, 'Vehículos encimados'); assert.equal(atorados, 0, 'Vehículos atorados');
+  assert.ok(maximo >= 60 && gente >= 40, 'Poco movimiento'); assert.ok(estacionan >= 3 && salen >= 5 && bajan >= 4, 'No hay maniobras o nadie baja'); assert.equal(roces.size, 0, 'Vehículos encimados'); assert.equal(atorados, 0, 'Vehículos atorados');
 }
 console.log('Tráfico de Azcapotzalco verificado.');

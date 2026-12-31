@@ -3,7 +3,7 @@
 // Los diseños se arman de uno en uno, el primer cuadro que hacen falta: mientras tanto se ve la versión de cajas.
 import * as THREE from 'three';
 import {crearSimulacion, CUPO} from 'trafico-azc';
-import {fasesConMasAutos} from 'metrobus-azc';
+import {REGLAS} from 'red-vial';
 import {Tela, unirPartes, C} from 'carros-dibujo';
 import {material, geometria, pintura, partesDe, largoDe, anchoDe, esMoto, tipoDeVia, autoDeCampus, motoAlAzar} from 'flota-azc';
 
@@ -165,7 +165,7 @@ export function crearTraficoAzc() {
     /** Cada vez que se reconstruye el campus: `lugares` y `motos` de vida-vista.js y el árbol del modelo, para las plumas. */
     construir({lugares, motos = [], mundo}) {
       sim = crearSimulacion({lugares, rutas, tipoDeVia, autoDeCampus, motoAlAzar, esMoto, largoDe}); sim.ajustar(actual);
-      const autos = sim.quietos.map((o, i) => { const tipo = autoDeCampus(hash(i + o.a[0] * 91)); return {tipo, x: o.x, y: .306, z: o.z, giro: o.giro, tono: pintura(tipo, hash(i * 3 + o.a[1] * 57))}; });
+      const autos = sim.quietos.map((o, i) => { const tipo = autoDeCampus(hash(i + o.a[0] * 91)); return {tipo, x: o.x, y: o.y ?? .306, z: o.z, giro: o.giro, tono: pintura(tipo, hash(i * 3 + o.a[1] * 57))}; });
       for (const [i, o] of motos.entries()) { const tipo = motoAlAzar(hash(i * 7 + 3)); autos.push({tipo, x: o.x, y: .306, z: o.z, giro: o.giro, tono: pintura(tipo, hash(i * 5 + 1))}); }
       porAdelantar = autos.map(a => clave(a.tipo, false, sola(a))); resaltado = null; estacionar(autos); leerPlumas(mundo);
     },
@@ -176,9 +176,9 @@ export function crearTraficoAzc() {
     /** Pinta de turquesa los autos quietos para los que prueba(x, z) sea cierta; null regresa a sus colores. */
     resaltar(prueba) { if (!prueba && !resaltado) return; resaltado = prueba; for (const z of zonas) { z.mallas.forEach((x, k) => { if (x) { x.geometry.dispose(); quietos.remove(x); z.mallas[k] = null; } }); z.rehecha = true; } if (cajasQuietas) cajasQuietas.listas = false; revisar = true; ultima.x = 1e9; },
     /** Avanza y dibuja. `entorno`: {bus, vadoAPie}. Devuelve lo que necesita el corredor de Eje 5. */
-    paso(segundos, camara, entorno, conQuietos = true, noche = 0) {
+    paso(segundos, camara, entorno = {}, conQuietos = true, noche = 0) {
       deNoche = noche > .3;
-      const fases = fasesConMasAutos(segundos); if (!sim) return {enCruce: false, enVado: false, fases};
+      const fases = REGLAS.fases?.(segundos) ?? {}; if (!sim) return {enCruce: false, enVado: false, fases};
       const dt = Math.max(0, Math.min(.12, segundos - reloj)); reloj = segundos; const n = dt > .055 ? 2 : 1; for (let k = 0; k < n && dt; k++) sim.avanzar(dt / n, {fases, ...entorno});
       cuadro++; armarUno(); quietos.visible = conQuietos; if (camara) dibujar(camara, conQuietos); return {enCruce: sim.enCruce, enVado: sim.enVado, fases};
     },

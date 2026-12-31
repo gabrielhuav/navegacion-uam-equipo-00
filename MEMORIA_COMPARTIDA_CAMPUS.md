@@ -1305,6 +1305,10 @@ Pedido de Gabriel: los carros de ESCOM también en la UAM, varios colores en los
 
 **Pendiente.** Verlo en un teléfono y una computadora con tarjeta gráfica: aquí se dibujó por software. Para regresar: `f1cb709` en esta rama y `95d01a4` en `gh-pages`.
 
+**Segunda pasada, misma fecha.** Se corrigieron los dos roces y lo que apareció al probar más tiempo y con tráfico alto. Quien da vuelta también cuida a quien sale por la vuelta de al lado; nadie entra a un cruce sin lugar del otro lado; quien va a estacionarse espera a que se despeje el pasillo; por la Puerta 7 no entra un auto si otro ya va saliendo; y los que se estacionan miden hasta 5,1 m. Dieciocho corridas de siete minutos (2 h 6 min simuladas, niveles Bajo, Medio y Alto): ningún roce y ningún atorón. `red-vial-azc.js` y el módulo nuevo `red-vial-base.js` separan el trazado del motor, para que las otras unidades usen el mismo `trafico-azc.js`.
+
+**Ruta de G a A.** Mide 337 m y 5 min porque desde `3c89042` hay un ramal de Puerta 5 hacia B y desde `efeba2e` la llegada a A es por el jardín. Se revisó tramo por tramo: va por andadores dibujados, salvo los 105 m entre F y su estacionamiento, que son una franja de pasto y ya estaban en la ruta de 430 m. No se cambió la red. La prueba de la app que espera 430 m está anotada en [README for IAS](README%20for%20IAS/README.md#para-la-app-prueba-de-la-ruta-g-a-a); la app la cambia Gabriel.
+
 ## 30 de diciembre de 2026 · Revisión XYZ de Cuajimalpa, Iztapalapa, Lerma y Xochimilco
 
 Pedido de Gabriel: aplicar a las otras cuatro unidades la metodología XYZ de Azcapotzalco y usar también ahí los carros nuevos. Queda en la rama `revision/xyz-cuatro-unidades`; **no está publicada**, porque él quiere verla antes.
