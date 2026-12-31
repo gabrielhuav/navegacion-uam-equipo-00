@@ -164,7 +164,7 @@ export function crearTraficoAzc() {
     grupo, quietos, get simulacion() { return sim; }, get armando() { return cola.size; },
     /** Cada vez que se reconstruye el campus: `lugares` y `motos` de vida-vista.js y el árbol del modelo, para las plumas. */
     construir({lugares, motos = [], mundo}) {
-      sim = crearSimulacion({lugares, rutas, tipoDeVia, autoDeCampus, motoAlAzar, esMoto, largoDe}); sim.ajustar(actual);
+      sim = crearSimulacion({lugares, rutas, tipoDeVia, autoDeCampus, motoAlAzar, esMoto, largoDe, anchoDe}); sim.ajustar(actual);
       const autos = sim.quietos.map((o, i) => { const tipo = autoDeCampus(hash(i + o.a[0] * 91)); return {tipo, x: o.x, y: o.y ?? .306, z: o.z, giro: o.giro, tono: pintura(tipo, hash(i * 3 + o.a[1] * 57))}; });
       for (const [i, o] of motos.entries()) { const tipo = motoAlAzar(hash(i * 7 + 3)); autos.push({tipo, x: o.x, y: .306, z: o.z, giro: o.giro, tono: pintura(tipo, hash(i * 5 + 1))}); }
       porAdelantar = autos.map(a => clave(a.tipo, false, sola(a))); resaltado = null; estacionar(autos); leerPlumas(mundo);

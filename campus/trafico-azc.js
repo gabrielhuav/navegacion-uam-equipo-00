@@ -94,9 +94,9 @@ function alcance(red, de) {
 }
 
 /**
- * lugares: cajones de vida-vista.js [{x, z, giro, a, ocupado}]. rutas: rutas.json. tipoDeVia(u, via), autoDeCampus(u), motoAlAzar(u), esMoto(tipo) y largoDe(tipo): flota-azc.js.
+ * lugares: cajones de vida-vista.js [{x, z, giro, a, ocupado}]. rutas: rutas.json. tipoDeVia(u, via), autoDeCampus(u), motoAlAzar(u), esMoto(tipo) largoDe(tipo) y anchoDe(tipo): flota-azc.js.
  */
-export function crearSimulacion({lugares = [], rutas = null, tipoDeVia = () => 'd001', autoDeCampus = () => 'd001', motoAlAzar = () => 'v09', esMoto = () => false, largoDe = () => 4.4, semilla = 20261230} = {}) {
+export function crearSimulacion({lugares = [], rutas = null, tipoDeVia = () => 'd001', autoDeCampus = () => 'd001', motoAlAzar = () => 'v09', esMoto = () => false, largoDe = () => 4.4, anchoDe = () => 1.8, semilla = 20261230} = {}) {
   const azar = azarDe(semilla), elegir = l => l[Math.floor(azar() * l.length)], ajustes = {nivel: 'medio', motos: true, maniobras: true, peatones: true, nivelPeatones: 'medio', puerta5: true, puerta6: true};
   const vehiculos = [], gente = [], ocupacion = {}, reservas = new Map(), plumas = PLUMAS.map(p => ({...p, abierta: 0, revisa: 0}));
   for (const id of [...Object.keys(CARRILES), ...VUELTAS.map(g => g.id)]) ocupacion[id] = [];
@@ -129,12 +129,20 @@ export function crearSimulacion({lugares = [], rutas = null, tipoDeVia = () => '
     const destino = sortear(DESTINO[origen]), via = REGLAS.via(origen, destino);
     return nacer(origen, ajustes.motos && azar() < .13 ? motoAlAzar(azar()) : tipoDeVia(azar(), via), rutaEntre(origen, 0, destino, largoCarril(destino)));
   }
+  /** ¿Al entrar o salir de ese cajón se tocarían las esquinas con un vecino largo o ancho? Entonces la visita busca otro. */
+  function roza(q, tipo) {
+    const yo = {lugar: q, estado: 'entra', L: largoDe(tipo), tipo}, caja = (v, u) => { const p = pose({...v, estado: 'entra', u}, {}); return {x: p.x, z: p.z, ux: Math.sin(p.giro), uz: Math.cos(p.giro), l: v.L / 2 - .1, w: anchoDe(v.tipo) / 2 - .08}; };
+    const toca = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; return ![[a.ux, a.uz], [-a.uz, a.ux], [b.ux, b.uz], [-b.uz, b.ux]].some(([x, z]) => Math.abs(dx * x + dz * z) > [a, b].reduce((r, k) => r + k.l * Math.abs(k.ux * x + k.uz * z) + k.w * Math.abs(-k.uz * x + k.ux * z), 0)); };
+    const pasa = (v, w) => { const fijo = caja(w, w.lugar.m.c.largo); for (let u = 0; u <= v.lugar.m.c.largo; u += .4) if (toca(caja(v, u), fijo)) return true; return false; };
+    return vehiculos.some(w => w.lugar?.m && w.lugar !== q && Math.hypot(w.lugar.x - q.x, w.lugar.z - q.z) < 9 && (pasa(yo, w) || pasa(w, yo)));
+  }
   /** Una visita elige un cajón libre y la entrada por la que llega. */
   function visita() {
     const libres = utiles.filter(q => !q.de && (!q.ocupado || q.rota)); if (!libres.length) return null;
     const q = elegir(libres), origen = sortear(REGLAS.LLEGAN(q.m.carril));
     if (origen === ENTRADA_ANGOSTA && (vaSaliendo() || !libreAngosto(ANGOSTO.ida, null))) return null;
-    const ruta = rutaEntre(origen, 0, q.m.carril, q.m.s), v = ruta && nacer(origen, cabe(autoDeCampus), ruta, {lugar: q}); if (v) { q.de = v; if (origen === ENTRADA_ANGOSTA) ocupacion[origen].push({v, s: v.s}); } return v;
+    const ruta = rutaEntre(origen, 0, q.m.carril, q.m.s), tipo = ruta && cabe(autoDeCampus); if (!ruta || roza(q, tipo)) return null;
+    const v = nacer(origen, tipo, ruta, {lugar: q}); if (v) { q.de = v; if (origen === ENTRADA_ANGOSTA) ocupacion[origen].push({v, s: v.s}); } return v;
   }
   /** Un auto estacionado se va: antes llegan a pie quienes lo ocupan. */
   function retirar() {
