@@ -47,7 +47,7 @@ export function rutaEntre(de, s, a, sFin) {
 export function maniobra(q) {
   const dx = -Math.sin(q.giro), dz = -Math.cos(q.giro); let mejor = null;
   for (const k of Object.values(CARRILES)) {
-    if (!k.lote) continue; const [s, d] = k.c.cerca(q.x, q.z); if (d < 3.4 || d > 8.6 || s < 8 || s > k.c.largo - 2 || (mejor && d > mejor.d)) continue;
+    if (!k.lote) continue; const [s, d] = k.c.cerca(q.x, q.z); if (d < (REGLAS.D_MIN ?? 3.4) || d > 8.6 || s < 8 || s > k.c.largo - 2 || (mejor && d > mejor.d)) continue;
     const p = k.c.en(s), nx = (q.x - p[0]) / d, nz = (q.z - p[1]) / d; if (dx * nx + dz * nz < (REGLAS.ANGULO ?? .8) || dx * p[2] + dz * p[3] < -.12) continue;
     // Se empieza a girar antes cuanto más lejos queda el cajón y menos inclinado está.
     const sesgo = dx * p[2] + dz * p[3], s0 = s - Math.min(7.5, 4.6 + sesgo * 6 + Math.max(0, d - 5) * .5), a = k.c.en(s0); if (s0 < 1) continue;
@@ -113,6 +113,8 @@ export function crearSimulacion({lugares = [], rutas = null, tipoDeVia = () => '
   function cabe(elige) { for (let k = 0; k < 6; k++) { const tipo = elige(azar()); if (largoDe(tipo) <= 5.1) return tipo; } return 'd001'; }
   function crear(tipo) { const L = largoDe(tipo), moto = esMoto(tipo); return {n: ++numero, tipo, L, moto, tono: azar(), deseo: (.9 + azar() * .2) * (L > 8 ? .84 : 1), lado: moto ? (azar() - .5) * .9 : (azar() - .5) * (L > 6 ? .04 : .2), v: 0, i: 0, s: 0, ruta: null, estado: 'rueda', u: 0, edad: 0, faltan: 0, espera: 0, orilla: 0}; }
   function nacer(origen, tipo, ruta, extra = {}) {
+    // Nadie aparece justo cuando otro cruza o se incorpora al principio de la calle.
+    if (ESTORBAN[origen]?.some(({g, desde}) => desde < 35 && (reservas.has(g.id) || ocupacion[g.id].length))) return null;
     const L = largoDe(tipo); let cola = Infinity; for (const e of ocupacion[origen]) cola = Math.min(cola, e.s - e.v.L / 2);
     for (const v of vehiculos) if (v.estado === 'rueda' && v.i === 0 && v.ruta[0].id === origen) cola = Math.min(cola, v.s - v.L / 2);
     if (!ruta || vehiculos.length >= CUPO.vehiculos || ocupacion[origen].length >= FILA[origen] || cola < L + 5) return null;

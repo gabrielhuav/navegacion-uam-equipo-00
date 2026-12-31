@@ -162,6 +162,18 @@ Estas pasadas se hicieron a zoom 18 a 20, menos cerca que el 21 de Azcapotzalco.
 
 Los diseños salen de `campus/catalogo-carros.js` y `campus/catalogo-vehiculos.js`; el vehículo real en que se inspira cada uno está en `campus/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.
 
+## Tráfico en Cuajimalpa, Iztapalapa, Lerma y Xochimilco
+
+Los carriles de cada unidad están en `campus-<unidad>/red-vial.js`. Si mueves un pavimento, una puerta o una fila de `FILAS`:
+
+```sh
+NODO_GL=/ruta UAM_APP=$PWD/campus-lerma xvfb-run -a node campus/capturar-nodo.mjs cotas   # alturas y cajones de la prueba
+node campus/verificar-trafico-unidad.mjs lerma 420 1,5 medio                              # sin roces ni atorones
+node campus-lerma/build.mjs
+```
+
+Los cajones que estorban a un carril se quitan solos del visor. Los sentidos de los pasillos y las calles Vasco de Quiroga y de las Garzas son aproximados: cámbialos sólo con una referencia o con la palabra de Gabriel. Para la app hacen falta los mismos módulos que en Azcapotzalco más `red-vial-base.js`, `red-vial.js` y `cotas-trafico.js` de cada unidad.
+
 ## Para la app: prueba de la ruta G a A
 
 Gabriel lleva la app; esta nota es para cuando pase allá el mapa nuevo. No cambies el número sin leerla.
@@ -169,7 +181,7 @@ Gabriel lleva la app; esta nota es para cuando pase allá el mapa nuevo. No camb
 - **Prueba:** `app-kmp/shared/src/androidHostTest/kotlin/ovh/gabrielhuav/salones/RedesCampusTest.kt`, línea 27, `lasCincoRutasDeReferenciaConservanDistanciaYTiempo`. Espera **430 m y 6 min** de `G` a `A` en Azcapotzalco.
 - **Ahora da:** **337 m y 5 min**, con `campus/rutas.json`. Las otras cuatro rutas de esa prueba no cambian.
 - **Qué lo cambió:** `3c89042` agregó el ramal `n4`–`n136`, que une el andador de Puerta 5 con la llegada a B; ya no hay que salir hasta la reja (`n8`, `n2`, `n3`) y bajó a 355 m. `efeba2e` pasó la llegada de `A` al lado del jardín (`n25`–`n26`) y quitó el atajo por el estacionamiento; quedó en 337 m.
-- **¿Es correcta?** Sí, según la maqueta: el ramal está dibujado (`B_andador_hacia_Puerta_5`) sobre la marca morada de Gabriel, los tramos `n9`–`n136`, `n4`–`n134` y `n25`–`n26` van por andador dibujado y ninguno cruza edificios ni cajones. El tramo entre F y su estacionamiento (`n11`–`n14`, 105 m) va por una franja de pasto sin andador dibujado; ya estaba en la ruta de 430 m. En el satélite esa franja queda en sombra y el ramal bajo árboles, así que conviene caminarlos una vez.
+- **¿Es correcta?** Sí, según la maqueta: el ramal está dibujado (`B_andador_hacia_Puerta_5`) sobre la marca morada de Gabriel, los tramos `n9`–`n136`, `n4`–`n134` y `n25`–`n26` van por andador dibujado y ninguno cruza edificios ni cajones. El tramo entre F y su estacionamiento (`n11`–`n14`, 105 m) va por una franja de pasto sin andador dibujado; ya estaba en la ruta de 430 m. Gabriel confirmó el 30 de diciembre que esa franja sí se camina; la ruta se queda como está.
 - **Cambio que toca en la app:** en esa línea, `430, 6` por `337, 5`. También citan 430 m el `README.md` (línea 39) y la captura 02 de Google Play: son de la compilación 14 y se cambian cuando la app lleve el mapa nuevo.
 
 ## Historial privado de Salones UAM

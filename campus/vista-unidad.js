@@ -8,7 +8,11 @@ import {createEfectos, formatoHora} from 'efectos';
 import {crearAcabado} from 'acabado-vista';
 import {crearVida, crearAcumulador} from 'vida-vista';
 import {crearFusion, CAPA_PIEZAS} from 'fusion-vista';
-import {crearEstacionados, cajonesDe, cancha, mallaDeRayas} from 'estacionados-unidad';
+import {cajonesDe, cancha, mallaDeRayas} from 'estacionados-unidad';
+import {crearTraficoAzc} from 'trafico-azc-visor';
+import {maniobra} from 'trafico-azc';
+import {crearCalidad} from 'calidad-visor';
+import * as redVial from 'red-vial';
 
 // Suelo observado: superficies que la imagen aérea muestra y el modelo no trae (estacionamientos, plazas, canchas…).
 // tipo → [color, clase de acabado, admite árboles observados].
@@ -34,6 +38,20 @@ const dentro = (x, z, poly) => { let v = false;
 const azarDe = semilla => { let s = semilla >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
 
 // El visor autónomo incorpora los segmentos sin duplicar la edición de rutas.
+async function redPeatonal() {
+  const copia = document.getElementById('red-peatonal');
+  return copia ? JSON.parse(copia.textContent) : (await fetch('./rutas.json', {cache: 'no-store'})).json();
+}
+/** Carriles de la unidad (red-vial.js): distancia al más cercano y cota del pavimento en ese punto. */
+const {CARRILES, VUELTAS, REGLAS, CALLES = []} = redVial, TRAMOS = [...Object.values(CARRILES), ...VUELTAS];
+function carrilCercano(x, z, tope = 1e9, lista = TRAMOS) { let m = null; for (const k of lista) { const [s, d] = k.c.cerca(x, z); if (d < tope) { tope = d; m = {k, s, d}; } } return m; }
+/** ¿Un auto en (x, z) deja libre el paso de los carriles? */
+function dejaPaso(x, z, giro) { const s = Math.sin(giro) * 2.2, c = Math.cos(giro) * 2.2; for (const f of [-1, -.5, 0, .5, 1]) if (carrilCercano(x + s * f, z + c * f, 1.65)) return false; return true; }
+/** Franja continua a lo largo de una polilínea. */
+function franja(puntos, ancho, y) {
+  const pos = [], idx = []; puntos.forEach((p, i) => { const a = puntos[Math.max(0, i - 1)], b = puntos[Math.min(puntos.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * ancho / 2, nz = (b[0] - a[0]) / L * ancho / 2; pos.push(p[0] + nx, y, p[1] + nz, p[0] - nx, y, p[1] - nz); if (i) idx.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 export async function ejesPeatonales() {
   const copia = document.getElementById('ejes-peatonales');
   if (copia) return JSON.parse(copia.textContent);
@@ -70,11 +88,18 @@ function fueraDe(areas, ejes = []) {
   };
 }
 
+/** Para juntar piezas de una unidad que trae sus propios sombreadores: los materiales lisos se unen por su aspecto y los que llevan sombreador, sólo entre piezas del mismo material. */
+function conSombreadorPropio() {
+  const propio = m => Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile');
+  return {claveDe: m => propio(m) ? m.uuid : 'liso' + m.roughness, esCopa: () => false,
+    gemelo(m) { const g = m.clone(); g.color.set('#ffffff'); g.vertexColors = true; if (propio(m)) { g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; } return g; }};
+}
+
 /**
  * renderer, scene, hemi, sun: los del visor. getCamera(): cámara activa. plano: {xMin, xMax, zMin, zMax}.
  * referencia: módulo referencia-aerea.js de la unidad ({AZOTEAS, ARBOLADO, HILERAS, ARBOLES, CLAROS, SETOS, SUELOS, TONOS_HUELLA}).
  * efectos: instancia propia de createEfectos si la unidad ya la tiene (Cuajimalpa); si no, se crea aquí.
- * opciones: {efectos: {...createEfectos}, ocupacion, alturaSuelos, acabado, autosDelModelo}. Con `acabado: false` no se tocan los
+ * opciones: {efectos: {...createEfectos}, ocupacion, alturaSuelos, acabado, autosDelModelo, autosDecorativos(mundo), sombreadoresPropios}. Con `acabado: false` no se tocan los
  * materiales ni las azoteas del modelo y con `autosDelModelo: false` no se llenan sus cajones (Cuajimalpa ya trae ambos).
  */
 export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, referencia = {}, efectos = null, opciones = {}}) {
@@ -82,9 +107,11 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     opciones: {exposicion: .8, ambiente: .62, exposicionNoche: 1.9, ambienteNoche: 2.6, entornoIntensidad: .2, ...(opciones.efectos || {})}});
   const acabado = crearAcabado({scene});
   const vida = crearVida({scene, vestir: acabado.vestir, celda: 90});   // arbolado por celdas: lo que queda fuera de cuadro no se dibuja
-  const estacionados = crearEstacionados(vida.autos);
+  // Tráfico, autos de los cajones y gente a pie: el mismo motor de Azcapotzalco con los carriles de esta unidad.
+  const trafico = crearTraficoAzc(), calles = new THREE.Group(); calles.name = 'Calles_vistas_en_Maps'; vida.grupo.add(trafico.grupo, calles);
+  redPeatonal().then(red => trafico.configurarRed(red)).catch(() => {});
   // Piezas lisas del modelo juntas por sectores, como en Azcapotzalco. Cuajimalpa dibuja con sombreadores propios y no la usa.
-  const fusion = opciones.acabado === false ? null : crearFusion({scene, acabado});
+  const fusion = opciones.acabado === false ? opciones.sombreadoresPropios ? crearFusion({scene, acabado: conSombreadorPropio(), celda: 90}) : null : crearFusion({scene, acabado});
   const suelos = new THREE.Group(); suelos.name = 'Suelo_observado_del_visor'; scene.add(suelos);
   const materiales = new Map();
   const material = (tipo, tono) => {   // `tono`: color observado de esa superficie, si difiere del habitual de su tipo
@@ -96,7 +123,7 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     }
     return materiales.get(clave);
   };
-  let resumen = {};
+  let resumen = {}, calidad = null, lugaresDelTrafico = [];
   // Piezas del modelo que el cotejo XYZ contradice: se ocultan en el visor; el plano y el GLB las conservan.
   let escondidas = []; const esconder = si => { for (const o of escondidas) o.visible = !si; };
   let ultimo = {world: null, vegetation: null, altura: null, observados: []};   // lo último que vistió `vestir`, para `exportable`
@@ -195,16 +222,16 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
         poligonos: (b.polygons || []).map(poly => poly.map(p => huella(b, p))),
         rects: b.polygons?.length ? [] : (b.rects || []).map(r => [...huella(b, r), ...huella(b, [r[2], r[3]])])})), plano);
     }
-    const canchas = (referencia.CANCHAS || []).map(c => ({...cancha(c), c})), {lugares, rayas} = cajonesDe(referencia.FILAS);
+    const canchas = (referencia.CANCHAS || []).map(c => ({...cancha(c), c})), {lugares, rayas} = cajonesDe(referencia.FILAS, dejaPaso);
     const observados = [...(referencia.SUELOS || []), ...canchas.map(({contorno, c}) => ({tipo: c.tipo === 'arena' ? 'tierra' : 'cancha', color: c.color, y: c.y, puntos: contorno, sinArboles: true}))];
     const reemplazos = observados.filter(s => s.reemplaza).map(s => s.puntos);
     ultimo = {world, vegetation, altura, observados};
     escondidas = []; world.updateMatrixWorld(true);
     world.traverse(o => { if ((referencia.OCULTAR || []).includes(o.name) || (/^Estacionamiento_editable_/.test(o.name) && reemplazos.some(p => dentro(o.matrixWorld.elements[12], o.matrixWorld.elements[14], p)))) escondidas.push(o); });
     esconder(true);
-    const admiteAuto = ejes && reservaEstacionamiento(data, X, Z, observados, ejes), quietos = [], cota = (x, z) => altura ? altura(x, z) || 0 : 0;
+    const admiteAuto = ejes && reservaEstacionamiento(data, X, Z, observados, ejes), quietos = [], cota = (x, z) => { const m = carrilCercano(x, z, 30, Object.values(CARRILES)); return m ? REGLAS.perfil(m.k.id, m.s) : altura ? altura(x, z) || 0 : 0; };
     // El sorteo de lugares es el de siempre; el dibujo lo hace el catálogo de 250 diseños (estacionados-unidad.js).
-    const anotar = pasa => (x, z, giro, ancho, largo) => { if (!pasa || pasa(x, z, giro, ancho, largo)) quietos.push({x, y: cota(x, z), z, giro}); return false; };
+    const anotar = pasa => (x, z, giro, ancho, largo) => { if ((!pasa || pasa(x, z, giro, ancho, largo)) && dejaPaso(x, z, giro)) quietos.push({x, y: cota(x, z), z, giro, ocupado: true}); return false; };
     const autos = opciones.autosDelModelo === false ? [] : vida.estacionar(world, opciones.ocupacion ?? .62, {altura, admiteAuto: anotar(admiteAuto)});
     // El asfalto editable ya tiene su propia hilera. No duplicar coches de
     // la referencia aérea, incluso si el estacionamiento se mueve o gira.
@@ -219,8 +246,15 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     for (const {x, z, giro, a} of autosObservados(observados)) { autos.push([x, z, 3.2]); delSuelo(x, z, giro, 1.68 + a[2] * .14, 3.9 + a[1] * .8); }
     // Hileras medidas en el cotejo XYZ: sólo ceden ante construcciones y andadores.
     const azarFila = azarDe(20261230), pasoLibre = ejes && fueraDe(observados.filter(s => s.tipo === 'huella').map(s => s.puntos), ejes);
-    for (const l of lugares) { const ocupa = azarFila() < l.ocupacion; autos.push([l.x, l.z, 2]); if (ocupa && (!pasoLibre || pasoLibre(l.x, l.z, l.giro, 1.8, 4.5))) quietos.push({...l, y: cota(l.x, l.z)}); }
-    estacionados.poner(quietos);
+    for (const l of lugares) { const ocupado = azarFila() < l.ocupacion; autos.push([l.x, l.z, 2]); if (l.cabe && (!pasoLibre || pasoLibre(l.x, l.z, l.giro, 1.8, 4.5))) quietos.push({x: l.x, z: l.z, giro: l.giro, ocupado, y: cota(l.x, l.z)}); }
+    // Los autos que ya traía el modelo ocupan su lugar con un diseño del catálogo; los que estaban sobre un carril salen del visor.
+    for (const o of opciones.autosDecorativos?.(world) ?? []) { escondidas.push(o); o.visible = false; const m = o.matrixWorld.elements, x = m[12], z = m[14], giro = Math.atan2(m[8], m[10]); if (dejaPaso(x, z, giro)) quietos.push({x, z, giro, y: m[13], ocupado: true}); }
+    // Las figuras quietas del modelo que quedaban en la calzada dejan su lugar a la gente que camina.
+    if (opciones.autosDecorativos) world.traverse(o => { if (o.name === 'Persona_decorativa' && !escondidas.includes(o) && carrilCercano(o.matrixWorld.elements[12], o.matrixWorld.elements[14], 2.6)) { escondidas.push(o); o.visible = false; } });
+    // Cada cajón conserva sus números entre visitas: salen de su posición. Si de frente no hay maniobra, se prueba al revés.
+    for (const q of quietos) { const h = k => { const s = Math.sin(q.x * 12.9898 * k + q.z * 78.233 + k * 4.7) * 43758.5453; return s - Math.floor(s); }; q.a = [h(1), h(2), h(3), h(4)]; if (!maniobra(q) && maniobra({...q, giro: q.giro + Math.PI})) q.giro += Math.PI; }
+    trafico.construir({lugares: lugaresDelTrafico = quietos}); vida.autos.add(trafico.quietos); tenderCalles();
+    for (const k of Object.values(CARRILES)) if (k.patio) for (let s = 0; s < k.c.largo; s += 2.5) { const p = k.c.en(s); autos.push([p[0], p[1], 2.4]); }
     tenderSuelos(observados, altura, [...rayas, ...canchas.flatMap(q => q.rayas)]);
     // La selección de coches ya consumió la secuencia de todas las rayas.
     // onlyVisible del exportador excluye las rayas en conflicto también del GLB.
@@ -250,8 +284,17 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     }
     vida.plantar(referencia.ARBOLADO || new Int16Array(0), esVerde, [...autos, ...delModelo], {fijos, claros: referencia.CLAROS || [], setos: referencia.SETOS || [], altura});
     sincronizar(); fusion?.preparar(world); renderer.shadowMap.needsUpdate = true;
-    resumen = {materiales: cuenta, suelos: suelos.children.length, ...vida.cuenta, autos: estacionados.cuenta};
+    resumen = {materiales: cuenta, suelos: suelos.children.length, ...vida.cuenta, autos: quietos.filter(q => q.ocupado).length};
     return resumen;
+  }
+  /** Calles que rodean la unidad y que el modelo no dibujaba: sólo vista, con ancho aproximado. */
+  function tenderCalles() {
+    for (const o of calles.children) { o.geometry.dispose(); o.material.dispose?.(); } calles.clear();
+    for (const c of CALLES) {
+      const m = new THREE.Mesh(franja(c.eje, c.ancho, c.y), new THREE.MeshStandardMaterial({color: '#55585a', roughness: .95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6})); m.name = 'Calle_aproximada'; m.receiveShadow = true;
+      const rayas = []; for (const d of c.rayas ?? []) { const k = c.curva; for (let s = 2; s < k.largo - 5; s += 9) { const a = k.en(s, d), b = [k.en(s + 3.5, d)].flat(); rayas.push([a[0], a[1], b[0], b[1], .13, c.y + .01]); } }
+      calles.add(m); if (rayas.length) calles.add(mallaDeRayas(rayas, (x, z, y) => y));
+    }
   }
 
   const casilla = id => typeof document === 'undefined' ? null : document.getElementById(id);
@@ -264,6 +307,9 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
   /** Conecta los controles de «Ambiente» y «Capas» que existan en la página (hora, nublado, efectosPost, autos, trees). */
   function conectarControles(mensaje = () => {}, {ambiente = true} = {}) {
     for (const id of ['trees', 'autos']) casilla(id)?.addEventListener('change', sincronizar);
+    const nivel = casilla('nivelTrafico'), pie = casilla('nivelPeatones'), grafica = casilla('calidadGrafica'), densidad = () => trafico.ajustar({nivel: nivel?.value || 'medio', nivelPeatones: pie?.value && pie.value !== 'apagado' ? pie.value : 'medio', peatones: pie?.value !== 'apagado', motos: true, maniobras: true});
+    for (const s of [nivel, pie]) s?.addEventListener('change', densidad); densidad();
+    if (grafica) calidad = crearCalidad({renderer, metrobus: {alCambiarCalidad: f => { const cambia = () => { trafico.calidad(grafica.value); f(grafica.value); }; grafica.addEventListener('change', cambia); cambia(); }}, dimensionar: () => { const t = renderer.getSize(new THREE.Vector2()); efectos.resize(t.x, t.y, renderer.getPixelRatio()); renderer.shadowMap.needsUpdate = true; }});
     if (!ambiente) return;   // la unidad ya conecta sus propios controles de hora, nublado y efectos
     const hh = casilla('hora'), nn = casilla('nublado'), pp = casilla('efectosPost');
     const pintar = () => { if (casilla('horaTxt') && hh) casilla('horaTxt').textContent = formatoHora(Number(hh.value)); if (casilla('nubladoTxt') && nn) casilla('nubladoTxt').textContent = Math.round(nn.value * 100) + ' %'; };
@@ -367,7 +413,8 @@ export function crearVistaUnidad({renderer, scene, hemi, sun, getCamera, plano, 
     /** Dibuja con otro renderer (el del plano 2D) sin la inyección del acabado: sus sombreadores son los originales. */
     crudo(dibujar) { acabado.sinInyeccion(true); try { return dibujar(); } finally { acabado.sinInyeccion(false); } },
     /** Árboles y autos sencillos a lo lejos y completos de cerca. Una vez por cuadro. */
-    detallar(camara = getCamera()) { vida.detallar(camara, 120); estacionados.detallar(camara); },
+    detallar(camara = getCamera(), tiempo = performance.now()) { calidad?.cuadro(tiempo); vida.detallar(camara, 120); if (vida.grupo.visible) trafico.paso(tiempo / 1000, camara, {}, vida.autos.visible, sun.intensity < .5 ? 1 : 0); },
+    trafico, get lugares() { return lugaresDelTrafico; },
     /** Ejecuta un dibujo con las piezas agrupadas. */
     dibujar(dibujo) { if (!fusion) return dibujo(); fusion.actualizar(); return fusion.dibujar(dibujo); },
     render() { this.detallar(); this.dibujar(() => efectos.render()); },

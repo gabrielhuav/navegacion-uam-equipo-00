@@ -96,7 +96,7 @@ export function crearTrazo() {
 /**
  * Reglas de las unidades sin semáforos: el tránsito sigue por su calle, las visitas entran por las puertas y los taxis se orillan junto a un acceso a pie.
  * calles: {id: vehículos por minuto en nivel medio}. entradas y salidas: [[calle, peso]] o una función del pasillo. bajadas: {carril, en: [x, z], nodo, paso: [[x, z]…]}.
- * cotas: altura del piso a lo largo de cada carril y de cada nodo a pie, medida sobre el modelo con campus/medir-cotas.mjs.
+ * cotas: altura del piso a lo largo de cada carril y de cada nodo a pie, medida sobre el modelo con «capturar-nodo.mjs cotas».
  */
 export function reglasDeUnidad(trazo, {calles, entradas, salidas, enCurso, raiz, bajadas = [], visitas = 9, rotan = 24, cotas = {}, angulo = .74, avenidas = [], peatones = {bajo: 24, medio: 46, alto: 80}}) {
   const {CARRILES} = trazo, lista = Object.entries(calles), nivel = (k, tope) => ({visitas: visitas * k, bajan: 1.5 * k, ...Object.fromEntries(lista.map(([id, n]) => [id, Math.min(tope, n * k)]))});
@@ -104,7 +104,7 @@ export function reglasDeUnidad(trazo, {calles, entradas, salidas, enCurso, raiz,
   const BAJADAS = bajadas.map(({carril, en, nodo, paso = [], desde}) => { const c = CARRILES[carril].c; return {carril, s: c.cerca(...en)[0], nodo, desde: desde ?? [[carril, 1]],
     camino: (_, n, p, k) => { const y = perfil(carril, c.cerca(p[0], p[1])[0]), q = d => ({x: p[0] + p[2] * k - p[3] * d, z: p[1] + p[3] * k + p[2] * d, y: y + (d > 2 ? .12 : 0), calle: 0}); return [q(1.6), q(3), ...paso.map(([x, z]) => ({x, z, y: n.y, calle: 0}))]; }}; });
   return {
-    NIVELES: {bajo: nivel(.5, 8), medio: nivel(1, 15), alto: nivel(1.45, 18)}, PEATONES: peatones, ROTAN: rotan, RAIZ: raiz, ANGULO: angulo, BAJADAS, ALTO_PIE: id => cotas.pie?.[id],
+    NIVELES: {bajo: nivel(.5, 8), medio: nivel(1, 15), alto: nivel(1.45, 18)}, PEATONES: peatones, ROTAN: rotan, RAIZ: raiz, ANGULO: angulo, D_MIN: 4.1, BAJADAS, ALTO_PIE: id => cotas.pie?.[id],
     DE_PASO: lista.map(([id]) => [id, id]), fuentes: Object.fromEntries(lista.map(([id], i) => [id, 1 + i % 3])), DESTINO: Object.fromEntries(lista.map(([id]) => [id, [[id, 1]]])),
     via: origen => avenidas.includes(origen) ? 'avenida' : 'calle', viaInicial: origen => avenidas.includes(origen) ? 'avenida' : 'calle',
     LLEGAN: carril => typeof entradas === 'function' ? entradas(carril) : entradas, SE_VAN: carril => typeof salidas === 'function' ? salidas(carril) : salidas,

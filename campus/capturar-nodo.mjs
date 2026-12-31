@@ -10,7 +10,7 @@ import {createRequire, registerHooks} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {readFileSync} from 'node:fs';
 
-const aqui = path.resolve(process.env.UAM_APP || path.dirname(fileURLToPath(import.meta.url))), args = process.argv.slice(2), orden = ['capturas', 'exportar'].includes(args[0]) ? args[0] : 'medir';
+const aqui = path.resolve(process.env.UAM_APP || path.dirname(fileURLToPath(import.meta.url))), args = process.argv.slice(2), orden = ['capturas', 'exportar', 'cotas'].includes(args[0]) ? args[0] : 'medir';
 const salida = path.resolve(orden === 'capturas' ? args[2] : orden === 'exportar' ? args[1] : '.');
 const pedir = createRequire(path.join(process.env.NODO_GL || aqui, 'x.js')), crearGL = pedir('gl'), {createCanvas, loadImage, ImageData} = pedir('@napi-rs/canvas'); globalThis.ImageData ??= ImageData;
 await fs.mkdir(salida, {recursive: true});
@@ -21,7 +21,7 @@ const APP = pathToFileURL(path.join(aqui, 'app.js')).href;
 registerHooks({
   resolve: (n, ctx, sig) => (mapa[n] ? {url: pathToFileURL(path.resolve(aqui, mapa[n])).href, format: 'module', shortCircuit: true} : sig(n, ctx)),
   // El módulo no exporta nada: se le añade una línea que deja a la mano la escena y las funciones de guardado.
-  load: (url, ctx, sig) => (url === APP ? {format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8') + (UNIDAD ? '\n;globalThis.__uam={THREE,scene,renderer,efectos:typeof efectos==="undefined"?vista.efectos:efectos,vista,get world(){return world;},get vegetation(){return vegetation;},get camera(){return camera;},set camera(c){camera=c;},get listo(){return !!savedData&&!!world;},labelLayer};' : '\n;globalThis.__uam={THREE,vida,gente,scene,renderer,efectos,lotes,metrobus,view,controls,get world(){return world;},get camera(){return camera;},set camera(c){camera=c;},get noche(){return typeof intensidadNocturna==="undefined"?0:intensidadNocturna;},get listo(){return !!routeEditor;},renderViewport,exportarGLB,planoBlob};')} : sig(url, ctx)),
+  load: (url, ctx, sig) => (url === APP ? {format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8') + (UNIDAD ? '\n;globalThis.__uam={THREE,scene,renderer,efectos:typeof efectos==="undefined"?vista.efectos:efectos,vista,get world(){return world;},get vegetation(){return vegetation;},get camera(){return camera;},set camera(c){camera=c;},get listo(){return !!savedData&&!!world;},labelLayer,exportarGLB,planoBlob};' : '\n;globalThis.__uam={THREE,vida,gente,scene,renderer,efectos,lotes,metrobus,view,controls,get world(){return world;},get camera(){return camera;},set camera(c){camera=c;},get noche(){return typeof intensidadNocturna==="undefined"?0:intensidadNocturna;},get listo(){return !!routeEditor;},renderViewport,exportarGLB,planoBlob};')} : sig(url, ctx)),
 });
 
 // ── Lo mínimo del navegador ──
@@ -66,7 +66,7 @@ function lienzo() {
 class Imagen { addEventListener(e, f) { (this.on ??= {})[e] = f; } removeEventListener() {} set src(u) { const r = u.startsWith('data:') ? Buffer.from(u.split(',')[1], 'base64') : readFileSync(u.startsWith('file:') ? fileURLToPath(u) : path.resolve(aqui, u)); loadImage(r).then(i => { const c = createCanvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); c.__2d = x; this.width = i.width; this.height = i.height; const cb = this.on?.load; cb?.call(c); }).catch(e => this.on?.error?.call(this, e)); } }
 Object.assign(globalThis, {Option: class extends Nodo { constructor(t, v) { super('option'); this.textContent = t; this.value = v; } }, HTMLElement: Nodo, HTMLCanvasElement: Lienzo, HTMLImageElement: class {}, ImageBitmap: class {}, OffscreenCanvas: undefined, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720, addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, matchMedia: () => ({matches: false, addEventListener() {}}), getComputedStyle: () => ({getPropertyValue: () => ''}), ResizeObserver: class { observe() {} disconnect() {} }, localStorage: {getItem: () => null, setItem() {}, removeItem() {}}});
 globalThis.window = globalThis; globalThis.self = globalThis; globalThis.location = new URL('http://localhost:8782/index.html');
-globalThis.document = Object.assign(new Nodo('document'), {documentElement: new Nodo('html'), head: new Nodo('head'), body: raiz, getElementById: id => id === 'datosRecorrido' || id === 'ejes-peatonales' ? null : (porId[id] ??= Object.assign(new Nodo(), {id})), createElement: t => (t === 'canvas' ? lienzo() : t === 'img' ? new Imagen() : new Nodo(t)), createElementNS: (_, t) => document.createElement(t), createTextNode: t => t});
+globalThis.document = Object.assign(new Nodo('document'), {documentElement: new Nodo('html'), head: new Nodo('head'), body: raiz, getElementById: id => id === 'datosRecorrido' || id === 'red-peatonal' || id === 'ejes-peatonales' ? null : (porId[id] ??= Object.assign(new Nodo(), {id})), createElement: t => (t === 'canvas' ? lienzo() : t === 'img' ? new Imagen() : new Nodo(t)), createElementNS: (_, t) => document.createElement(t), createTextNode: t => t});
 for (const id of ['zona', 'hora', 'nublado']) document.getElementById(id).value = '';
 document.getElementById('names').checked = false;
 globalThis.FileReader = class { readAsArrayBuffer(b) { b.arrayBuffer().then(r => { this.result = r; this.onloadend?.(); }); } readAsDataURL(b) { b.arrayBuffer().then(r => { this.result = `data:${b.type};base64,` + Buffer.from(r).toString('base64'); this.onloadend?.(); }); } };
@@ -93,7 +93,7 @@ await import(APP);
 const e = globalThis.__uam; for (let i = 0; i < 1200 && !e?.listo; i++) await new Promise(r => setTimeout(r, 50));
 await new Promise(r => setTimeout(r, 1500));
 if (!e?.listo) throw Error('El visor no terminó de cargar.');
-if (UNIDAD && orden !== 'capturas') throw Error('En esta unidad sólo se pueden guardar capturas.');
+if (UNIDAD && !['capturas', 'cotas', 'exportar'].includes(orden)) throw Error('En esta unidad sólo se pueden guardar capturas, cotas, el modelo y el plano.');
 const {THREE} = e, marca = e.world.getObjectByName('Marca_copyright_modelo');
 let reloj = 60_000; const avanzar = (s, cam, paso = 1 / 30) => { for (let k = Math.round(s / paso); k > 0; k--) { reloj += paso * 1000; e.metrobus.actualizar(reloj, true, cam, e.vida.autos.visible, e.noche); } };
 const poner = controles => { for (const [id, valor] of Object.entries(controles ?? {})) document.getElementById(id)[typeof valor === 'boolean' ? 'checked' : 'value'] = valor; };
@@ -102,6 +102,22 @@ function camaraDe(v) {
   if (v.planta) { const [x0, z0, x1, z1] = v.planta; cam = new THREE.OrthographicCamera(x0, x1, -z0, -z1, 1, 2000); cam.position.set(0, 900, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); }
   else { cam = new THREE.PerspectiveCamera(v.fov ?? 42, w / h, .3, 3000); cam.position.set(...v.camara); cam.lookAt(...v.objetivo); }
   cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return cam;
+}
+if (UNIDAD && orden === 'cotas') {
+  // Altura del piso bajo cada carril y cada nodo a pie: un rayo hacia abajo desde 1,1 m, sin contar plantas, autos ni letreros.
+  const {CARRILES} = await import(pathToFileURL(path.join(aqui, 'red-vial.js')).href), rutas = JSON.parse(readFileSync(path.join(aqui, 'rutas.json'), 'utf8')), rayo = new THREE.Raycaster(), cajas = []; rayo.layers.enable(e.vista.capaDePiezas ?? 0);
+  e.scene.updateMatrixWorld(true); e.scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return; if (!/Calle_aproximada/.test(o.name)) for (let n = o; n; n = n.parent) if (n === e.vegetation || n === e.vista.vida?.grupo || n.userData?.arbol || /Marca_|Vida_decorativa|copyright/i.test(n.name)) return; const b = new THREE.Box3().setFromObject(o); if (b.min.y < 1 && b.max.y > -1) cajas.push([o, b]); });
+  const abajo = new THREE.Vector3(0, -1, 0), alto = (x, z) => { const l = cajas.filter(([, b]) => x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z).map(([o]) => o); rayo.set(new THREE.Vector3(x, 1.1, z), abajo); rayo.far = 3; const q = rayo.intersectObjects(l, false).filter(h => h.face); return q.length ? q[0].point.y : 0; };
+  const mediana = l => [...l].sort((a, b) => a - b)[l.length >> 1], r3 = v => Math.round(v * 1000) / 1000, carriles = {}, pie = {};
+  for (const k of Object.values(CARRILES)) {
+    const n = Math.max(2, Math.round(k.c.largo / 2)), p = Array.from({length: n + 1}, (_, i) => { const s = k.c.largo * i / n, d = [-.7, 0, .7].map(d => { const q = k.c.en(Math.max(.01, Math.min(s, k.c.largo - .01)), d); return alto(q[0], q[1]); }); return [s, mediana(d)]; });
+    const liso = p.map(([s], i) => [r3(s), r3(mediana(p.slice(Math.max(0, i - 2), i + 3).map(q => q[1])))]), l = [liso[0]]; for (let i = 1; i < liso.length - 1; i++) if (Math.abs(liso[i][1] - l.at(-1)[1]) > .012 || Math.abs(liso[i][1] - liso[i + 1][1]) > .012) l.push(liso[i]); l.push(liso.at(-1)); carriles[k.id] = l;
+  }
+  for (const q of rutas.nodos) if ((q.nivel ?? 0) === 0 && Number.isFinite(q.x)) pie[q.id] = r3(mediana([[0, 0], [.4, 0], [-.4, 0], [0, .4], [0, -.4]].map(([a, b]) => alto(q.x + a, q.z + b))));
+  await fs.writeFile(path.join(aqui, 'cotas-trafico.js'), `// cotas-trafico.js · Altura del piso en carriles y andadores. Lo escribe «capturar-nodo.mjs cotas»; no se edita a mano.\nexport const COTAS = ${JSON.stringify({carriles, pie})};\n`);
+  // Los cajones que recibe la simulación, para probarla sin dibujar (verificar-trafico-unidad.mjs).
+  await fs.writeFile(new URL(`./validacion/fixtures/cajones-${path.basename(aqui).replace('campus-', '')}.json`, import.meta.url), JSON.stringify(e.vista.lugares.map(q => [q.x, q.z, q.giro].map(r3).concat(q.ocupado ? 1 : 0))));
+  const y = Object.values(carriles).flat().map(q => q[1]), z = Object.values(pie); console.log(`${y.length} cotas de carril (${Math.min(...y)} a ${Math.max(...y)}), ${z.length} de andador (${Math.min(...z)} a ${Math.max(...z)})`); process.exit(0);
 }
 const VISTAS = {general: {camara: [-230, 210, 330], objetivo: [-20, 0, 10]}, estacionamiento: {camara: [-300, 32, 60], objetivo: [-330, 0, -30]}, avenida: {camara: [-396, 14, 176], objetivo: [-330, 0, 120]}, k: {camara: [200, 40, 20], objetivo: [130, 0, -40]}};
 if (orden === 'exportar') {
@@ -125,9 +141,11 @@ if (orden === 'exportar') {
   for (const v of JSON.parse(await fs.readFile(path.resolve(args[1]), 'utf8'))) {
     const [w, h] = v.tamano ?? [1280, 720]; e.renderer.setSize(w, h, false); e.vista?.resize?.(w, h); if (marca) marca.visible = false; e.vista.invalidar?.(); e.camera = camaraDe(v);
     if (v.ocultar?.includes('arboles')) { e.vegetation.visible = false; e.scene.traverse(o => { if (/arbol|Árbol|copa|Vida/i.test(o.name)) o.visible = false; }); }
+    if (v.hora !== undefined) e.efectos.setHora(v.hora);
+    for (let k = 0; k < (v.segundos ?? 0) * 30; k++) e.vista.trafico?.paso(reloj += 1 / 30, e.camera, {}, true);
     e.renderer.shadowMap.enabled = !v.ocultar?.includes('sombras'); e.renderer.shadowMap.needsUpdate = true; e.renderer.setRenderTarget(null); e.vista.detallar?.(e.camera);
     if (v.cielo) e.vista.render(); else (e.vista.dibujar ?? (f => f()))(() => e.renderer.render(e.scene, e.camera));
-    await fs.writeFile(path.join(salida, v.nombre + '.jpg'), Lienzo.prototype.toBuffer.call(foto(e.renderer.domElement), 'image/jpeg', 90)); console.log(v.nombre, e.renderer.info.render.calls, 'llamadas');
+    await fs.writeFile(path.join(salida, v.nombre + '.jpg'), Lienzo.prototype.toBuffer.call(foto(e.renderer.domElement), 'image/jpeg', 90)); console.log(v.nombre, e.renderer.info.render.calls, 'llamadas', e.renderer.info.render.triangles, 'triángulos,', e.vista.trafico?.simulacion?.gente.length ?? 0, 'personas');
   }
 } else {
   for (const v of JSON.parse(await fs.readFile(path.resolve(args[1]), 'utf8'))) {

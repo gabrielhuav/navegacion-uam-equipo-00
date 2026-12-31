@@ -1307,11 +1307,11 @@ Pedido de Gabriel: los carros de ESCOM también en la UAM, varios colores en los
 
 **Segunda pasada, misma fecha.** Se corrigieron los dos roces y lo que apareció al probar más tiempo y con tráfico alto. Quien da vuelta también cuida a quien sale por la vuelta de al lado; nadie entra a un cruce sin lugar del otro lado; quien va a estacionarse espera a que se despeje el pasillo; por la Puerta 7 no entra un auto si otro ya va saliendo; y los que se estacionan miden hasta 5,1 m. Dieciocho corridas de siete minutos (2 h 6 min simuladas, niveles Bajo, Medio y Alto): ningún roce y ningún atorón. `red-vial-azc.js` y el módulo nuevo `red-vial-base.js` separan el trazado del motor, para que las otras unidades usen el mismo `trafico-azc.js`.
 
-**Ruta de G a A.** Mide 337 m y 5 min porque desde `3c89042` hay un ramal de Puerta 5 hacia B y desde `efeba2e` la llegada a A es por el jardín. Se revisó tramo por tramo: va por andadores dibujados, salvo los 105 m entre F y su estacionamiento, que son una franja de pasto y ya estaban en la ruta de 430 m. No se cambió la red. La prueba de la app que espera 430 m está anotada en [README for IAS](README%20for%20IAS/README.md#para-la-app-prueba-de-la-ruta-g-a-a); la app la cambia Gabriel.
+**Ruta de G a A.** Mide 337 m y 5 min porque desde `3c89042` hay un ramal de Puerta 5 hacia B y desde `efeba2e` la llegada a A es por el jardín. Se revisó tramo por tramo: va por andadores dibujados, salvo los 105 m entre F y su estacionamiento, que son una franja de pasto y ya estaban en la ruta de 430 m; Gabriel confirmó que ahí sí se camina. No se cambió la red. La prueba de la app que espera 430 m está anotada en [README for IAS](README%20for%20IAS/README.md#para-la-app-prueba-de-la-ruta-g-a-a); la app la cambia Gabriel.
 
 ## 30 de diciembre de 2026 · Revisión XYZ de Cuajimalpa, Iztapalapa, Lerma y Xochimilco
 
-Pedido de Gabriel: aplicar a las otras cuatro unidades la metodología XYZ de Azcapotzalco y usar también ahí los carros nuevos. Queda en la rama `revision/xyz-cuatro-unidades`; **no está publicada**, porque él quiere verla antes.
+Pedido de Gabriel: aplicar a las otras cuatro unidades la metodología XYZ de Azcapotzalco y usar también ahí los carros nuevos. Está en la rama `revision/xyz-cuatro-unidades` y se publicó con su sí en `gh-pages` `e4e5b02`.
 
 **Qué se cotejó.** Las 500 zonas de cada unidad contra Mapa y Satélite de Google, sólo mirando y midiendo puntos. Los encuadres y el cruce por zona están en `docs/revision-2500/xyz/<unidad>/`. Zonas completas, parciales y pendientes:
 
@@ -1319,7 +1319,7 @@ Pedido de Gabriel: aplicar a las otras cuatro unidades la metodología XYZ de Az
 | --- | --- | --- |
 | Cuajimalpa | 500 / 0 / 0 | 500 / 0 / 0 |
 | Iztapalapa | 500 / 0 / 0 | 499 / 1 / 0 |
-| Lerma | 442 / 12 / 46 | 476 / 22 / 2 |
+| Lerma | 500 / 0 / 0 | 500 / 0 / 0 |
 | Xochimilco | 472 / 28 / 0 | 476 / 24 / 0 |
 
 El zoom fue de 18 a 20. «Completa» significa que la zona entró en pantalla, no que cada detalle se distinga bajo los árboles.
@@ -1331,15 +1331,45 @@ El zoom fue de 18 a 20. «Completa» significa que la zona entró en pantalla, n
 - **Xochimilco:** las dos canchas grandes de pasto en lugar de una con pista, canchas de básquetbol, voleibol y frontón, hileras de los estacionamientos, y jardín al sur de S donde el inventario marca un estacionamiento.
 - **Iztapalapa:** cancha de 51 × 105 m girada 17,5° dentro de la pista, canchas sintéticas, azules y de arena, y el estacionamiento de Puerta 5 con filas inclinadas y camellones con seto.
 
-**Carros.** `campus/estacionados-unidad.js` estaciona en las cuatro unidades los 250 diseños del catálogo, sin marcas y sin camiones pesados. No hay tráfico en movimiento: ese sigue sólo en Azcapotzalco.
+**Carros.** `campus/estacionados-unidad.js` estaciona en las cuatro unidades los 250 diseños del catálogo, sin marcas y sin camiones pesados. El tráfico en movimiento llegó en la pasada siguiente.
 
-**Más ligero.** Iztapalapa, Lerma y Xochimilco usan `fusion-vista.js` como Azcapotzalco. Llamadas de dibujo en la vista de planta: 2 963 → 365, 6 484 → 311 y 20 432 → 329. Cuajimalpa dibuja con sombreadores propios y queda igual (1 371 → 1 387).
+**Más ligero.** Iztapalapa, Lerma y Xochimilco usan `fusion-vista.js` como Azcapotzalco. Llamadas de dibujo en la vista de planta: 2 963 → 365, 6 484 → 311 y 20 432 → 329. Cuajimalpa se aligeró en la pasada siguiente.
 
 **Intacto.** Ningún edificio, ID ni ruta se movió. El plano dibujado es idéntico píxel por píxel en las cuatro unidades y no se regeneraron PNG ni GLB. El visor de Azcapotzalco sale idéntico byte por byte. `app-kmp`, `app-flutter` y `mapas/ios` no se tocaron.
 
 **Por decidir o confirmar en sitio.**
 
-- Lerma: la superficie verde azulada al sur de A2 (118 × 15,6 m) no parece agua en el satélite.
+- Lerma: la superficie verde azulada al sur de A2 (118 × 15,6 m) no parece agua en el satélite; la capa Mapa dibuja ahí tres edificios.
 - Cuajimalpa: las canchas del modelo quedan unos 3 m al este y 5 m al norte de las de Maps.
 - Xochimilco: el inventario conserva el estacionamiento al sur de S que en Maps es jardín, y un andador cruza la esquina de una cancha.
 - Todo el arbolado bajo copas cerradas y la vista en teléfono y computadora con tarjeta gráfica.
+
+## 30 de diciembre de 2026 · Tráfico, gente y visor ligero en Cuajimalpa, Iztapalapa, Lerma y Xochimilco
+
+Pedido de Gabriel: que las cinco unidades tengan todos los carros, tráfico y optimización. Las cuatro usan el mismo motor de Azcapotzalco (`campus/trafico-azc.js` y `trafico-azc-visor.js`): autos, motos, taxis y micros que circulan, entran, se estacionan, bajan gente que camina a los edificios y vuelven a salir.
+
+**Dónde está cada cosa.**
+
+- `campus-<unidad>/red-vial.js`: calles, puertas, pasillos y vueltas de la unidad. Se escribe con las herramientas de `campus/red-vial-base.js` (`crearTrazo`, `reglasDeUnidad`).
+- `campus-<unidad>/cotas-trafico.js`: altura del piso bajo cada carril y andador. Lo genera `capturar-nodo.mjs cotas`; repítelo si cambias carriles o pavimentos.
+- `campus/vista-unidad.js`: conecta el tráfico, los cajones y los controles **Tráfico**, **Gente a pie** y **Calidad gráfica**.
+- `campus/verificar-trafico-unidad.mjs`: prueba la simulación sin navegador con los cajones de `campus/validacion/fixtures/cajones-<unidad>.json`.
+
+**Por dónde circulan.**
+
+| Unidad | Calle | Entrada y salida | Estacionamiento |
+| --- | --- | --- | --- |
+| Cuajimalpa | Vasco de Quiroga, tres carriles al oriente | Portón de Vasco y camino poniente | Isleta frente a la Torre III |
+| Iztapalapa | San Rafael Atlixco y La Purísima | Caseta 5 | Puerta 5 y lote oriente por la vialidad diagonal |
+| Lerma | Avenida de las Garzas | Acceso de Las Garzas | Hilera larga del circuito, F y G |
+| Xochimilco | Calzadas del Hueso y de las Bombas | Puertas de Hueso y Bombas | Principal y el que está entre L y AB |
+
+**Aproximado, por confirmar en sitio.** Los sentidos de los pasillos en las cuatro. Vasco de Quiroga y la avenida de las Garzas no estaban en el modelo: su eje se situó con puntos vistos en Maps y su ancho se estimó; se dibujan sólo en el visor. En Xochimilco, al estacionamiento principal se llega y se sale por Bombas, porque la bocacalle es muy cerrada para quien viene de Hueso. No se agregaron semáforos ni camiones de carga.
+
+**Pruebas.** Diecisiete corridas de siete minutos (dos horas simuladas, niveles Bajo, Medio y Alto): ningún roce y ningún atorón. Circulan en promedio 26 vehículos en Cuajimalpa, 59 en Iztapalapa, 46 en Lerma y 53 en Xochimilco, en Medio.
+
+**Más ligero.** Llamadas de dibujo en la vista de planta, antes de la revisión → ahora, ya con tráfico y gente: Cuajimalpa 1 371 → 371, Iztapalapa 2 963 → 367, Lerma 6 484 → 318 y Xochimilco 20 432 → 328. Cuajimalpa junta sus piezas sin cambiar sus sombreadores: la imagen sale igual. Página: 4.59 → 3.91, 3.02 → 2.35, 3.02 → 2.35 y 3.07 → 2.41 MB, con la compilación reducida oficial de three r160. En Automática la nitidez baja sola si el equipo va lento; no se quita ninguna pieza.
+
+**Intacto.** El plano 2D sale idéntico en las cuatro y no se regeneraron PNG ni GLB. En el visor se quitaron los árboles observados y los cajones que quedaban sobre un carril, y en Cuajimalpa los autos y personas fijos que estaban en la calzada; el plano y el GLB los conservan.
+
+**Pendiente.** Verlo en un teléfono y en una computadora con tarjeta gráfica: aquí se dibujó por software. `app-kmp`, `app-flutter` y `mapas/ios` no se tocaron. Para regresar: `4d7f14f` en esta rama y `3afc597` en `gh-pages`.

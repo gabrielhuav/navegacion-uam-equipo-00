@@ -1,9 +1,8 @@
-// estacionados-unidad.js · Cajones, canchas y autos quietos de Cuajimalpa, Iztapalapa, Lerma y Xochimilco.
-// Los 250 diseños salen del mismo catálogo que Azcapotzalco (flota-azc.js). Sólo vista: nada entra a `world`, al GLB ni al plano.
+// estacionados-unidad.js · Cajones, canchas y rayas pintadas de Cuajimalpa, Iztapalapa, Lerma y Xochimilco.
+// Los autos los dibuja trafico-azc-visor.js. Sólo vista: nada entra a `world`, al GLB ni al plano.
 import * as THREE from 'three';
-import {material, geometria, pintura, autoDeCampus} from 'flota-azc';
 
-const CELDA = 110, CERCA = 45, BLANCO = '#e9e8df';
+const BLANCO = '#e9e8df';
 
 /**
  * Hileras medidas: {a:[x,z], b:[x,z], lado, giro, paso, fondo, ocupacion, rayas}.
@@ -11,16 +10,17 @@ const CELDA = 110, CERCA = 45, BLANCO = '#e9e8df';
  * `hueco` separa las dos hileras de un camellón; `cordon` pone los autos a lo largo de la fila.
  * `giro` inclina el cajón respecto a la perpendicular, en grados.
  */
-export function cajonesDe(filas) {
+export function cajonesDe(filas, admite = () => true) {
   const lugares = [], rayas = [];
   for (const f of filas || []) {
     const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, paso = f.paso ?? (f.cordon ? 5.8 : 2.6), fondo = f.fondo ?? (f.cordon ? 2.3 : 5), hueco = f.hueco ?? 0, n = Math.floor(L / paso + .02), g = (f.giro ?? 0) * Math.PI / 180;
     for (const lado of f.lado ? [f.lado] : [1, -1]) {
       const px = lado * uz, pz = -lado * ux, vx = px * Math.cos(g) + ux * Math.sin(g), vz = pz * Math.cos(g) + uz * Math.sin(g), inicio = (L - n * paso) / 2, ox = px * hueco, oz = pz * hueco;
+      let previo = false;
       for (let i = 0; i <= n; i++) {
-        const s = inicio + i * paso, x = f.a[0] + ux * s + ox, z = f.a[1] + uz * s + oz;
-        if (f.rayas !== false) rayas.push([x, z, x + vx * fondo, z + vz * fondo, .1]);
-        if (i < n) lugares.push({x: x + ux * paso / 2 + vx * fondo * .5, z: z + uz * paso / 2 + vz * fondo * .5, giro: f.cordon ? Math.atan2(ux, uz) : Math.atan2(vx, vz), ocupacion: f.ocupacion ?? .62});
+        const s = inicio + i * paso, x = f.a[0] + ux * s + ox, z = f.a[1] + uz * s + oz, q = {x: x + ux * paso / 2 + vx * fondo * .5, z: z + uz * paso / 2 + vz * fondo * .5, giro: f.cordon ? Math.atan2(ux, uz) : Math.atan2(vx, vz), ocupacion: f.ocupacion ?? .62}, cabe = i < n && admite(q.x, q.z, q.giro);
+        if (f.rayas !== false && (cabe || previo)) rayas.push([x, z, x + vx * fondo, z + vz * fondo, .1]);
+        if (i < n) lugares.push({...q, cabe, cordon: !!f.cordon}); previo = cabe;
       }
     }
   }
@@ -39,51 +39,6 @@ export function cancha(c) {
   else if (c.tipo === 'voley') { raya(-w, 0, w, 0); for (const d of [-3, 3]) raya(-w, d, w, d); }
   else if (c.tipo === 'tenis') { raya(-w, 0, w, 0); for (const d of [-1, 1]) { raya(d * w * .75, -h, d * w * .75, h); raya(-w * .75, d * 6.4, w * .75, d * 6.4); } raya(0, -6.4, 0, 6.4); }
   return {contorno: [P(-W, -H), P(W, -H), P(W, H), P(-W, H)], rayas: r};
-}
-
-/** Une autos quietos en una sola geometría por zona, con su pintura en los vértices. */
-function juntar(autos) {
-  let v = 0, n = 0; for (const {geo} of autos) { v += geo.attributes.position.count; n += geo.index.count; }
-  const pos = new Float32Array(v * 3), nor = new Int8Array(v * 4), col = new Uint16Array(v * 3), aca = new Float32Array(v), idx = v > 65535 ? new Uint32Array(n) : new Uint16Array(n); let a = 0, b = 0;
-  for (const {geo, x, y, z, giro, color} of autos) {
-    const s = Math.sin(giro), c = Math.cos(giro), P = geo.attributes.position.array, N = geo.attributes.normal.array, K = geo.attributes.color.array, A = geo.attributes.acabado.array, I = geo.index.array, tinte = [color.r, color.g, color.b];
-    for (let i = 0; i < A.length; i++) { const j = i * 3, k = (a + i) * 3, w = (a + i) * 4;
-      pos[k] = c * P[j] + s * P[j + 2] + x; pos[k + 1] = P[j + 1] + y; pos[k + 2] = c * P[j + 2] - s * P[j] + z;
-      nor[w] = (c * N[j] + s * N[j + 2]) * 127; nor[w + 1] = N[j + 1] * 127; nor[w + 2] = (c * N[j + 2] - s * N[j]) * 127;
-      for (let q = 0; q < 3; q++) col[k + q] = 65535 * Math.min(1, K[j + q] * (A[i] === 1 ? tinte[q] : 1)); aca[a + i] = A[i]; }
-    for (let i = 0; i < I.length; i++) idx[b + i] = I[i] + a; a += A.length; b += I.length;
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setAttribute('acabado', new THREE.BufferAttribute(aca, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
-}
-
-export function crearEstacionados(grupo) {
-  let zonas = [], cuenta = 0; const vacio = new THREE.Vector3();
-  const malla = (z, fino) => { const m = new THREE.Mesh(juntar(z.autos.map(a => ({...a, geo: geometria(a.tipo, fino)}))), material); m.name = 'Autos_estacionados'; m.receiveShadow = true; m.castShadow = !fino; grupo.add(m); return m; };
-  function vaciar() { for (const z of zonas) for (const m of [z.lejos, z.cerca]) if (m) { grupo.remove(m); m.geometry.dispose(); } zonas = []; cuenta = 0; }
-  return {
-    /** lista: [{x, y, z, giro}]. El diseño y la pintura de cada lugar salen de su posición: no cambian entre visitas. */
-    poner(lista) {
-      vaciar(); const celdas = new Map();
-      lista.forEach(({x, y, z, giro}, i) => {
-        const h = Math.abs(Math.sin(x * 12.9898 + z * 78.233 + i) * 43758.5453) % 1, u = (h * 97.31 + i * .61803) % 1, tipo = autoDeCampus(u), clave = Math.floor(x / CELDA) + ',' + Math.floor(z / CELDA);
-        if (!celdas.has(clave)) celdas.set(clave, {autos: []});
-        celdas.get(clave).autos.push({tipo, x, y: y ?? 0, z, giro: giro + (h > .7 ? Math.PI : 0), color: new THREE.Color(pintura(tipo, h))});
-      });
-      zonas = [...celdas.values()]; cuenta = lista.length;
-      for (const z of zonas) z.lejos = malla(z, false);
-    },
-    /** De cerca, la zona se cambia por la versión detallada: a lo más una por cuadro y sólo se conservan las cercanas. */
-    detallar(camara) {
-      let armada = false;
-      for (const z of zonas) {
-        const b = z.lejos.geometry.boundingSphere, d = camara.isPerspectiveCamera ? vacio.copy(camara.position).distanceTo(b.center) - b.radius : Infinity;
-        if (d < CERCA && !z.cerca && !armada) { z.cerca = malla(z, true); armada = true; }
-        if (d > CERCA * 2.5 && z.cerca) { grupo.remove(z.cerca); z.cerca.geometry.dispose(); z.cerca = null; }
-        z.lejos.visible = !z.cerca;
-      }
-    },
-    get cuenta() { return cuenta; },
-  };
 }
 
 /** Rayas pintadas en una sola malla: [x0, z0, x1, z1, ancho, y]. `cota(x, z, y)`: altura del piso. */
