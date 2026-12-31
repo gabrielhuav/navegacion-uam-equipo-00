@@ -64,7 +64,10 @@ internal class MotorCampus(
     private val recursos = ResourceLoader(engine, true)
     val asset = checkNotNull(modelos.createAsset(datos))
     private val edificios = if (sede == Unidad.AZCAPOTZALCO) {
-        asset.getEntitiesByPrefix("Edificio_").associateWith { asset.getName(it).removePrefix("Edificio_") }
+        asset.entities.asSequence().mapNotNull { id ->
+            val nombre = asset.getName(id) ?: return@mapNotNull null
+            if (nombre.startsWith("Edificio_")) id to nombre.removePrefix("Edificio_") else null
+        }.toMap()
     } else emptyMap()
     private val centro = asset.boundingBox.center
     private val escala = 1f / asset.boundingBox.halfExtent.max()
@@ -130,22 +133,14 @@ internal class MotorCampus(
         val glb = modelos.createAsset(datos) ?: return null
         try {
             recursos.loadResources(glb)
-            val tm = engine.transformManager
-            fun mallas(raiz: Int): IntArray {
-                val resultado = mutableListOf<Int>()
-                fun incluir(id: Int) {
-                    if (engine.renderableManager.getInstance(id) != 0) resultado.add(id)
-                    val nodo = tm.getInstance(id)
-                    if (nodo != 0) tm.getChildren(nodo, null).forEach(::incluir)
-                }
-                incluir(raiz)
-                return resultado.toIntArray()
-            }
-            // Los lotes de mallas también llevan el prefijo de su grupo.
-            val salas = glb.getEntitiesByPrefix("Interior_")
-                .filter { engine.renderableManager.getInstance(it) == 0 }
-                .associate { id -> glb.getName(id).removePrefix("Interior_") to mallas(id) }
-                .filterValues { it.isNotEmpty() }
+            // El GLB identifica cada malla como Interior_<sala>_<lote|vidrio>_<n>.
+            // Filament puede omitir los grupos vacíos en su índice de prefijos.
+            val lote = Regex("""Interior_(.+)_(?:lote|vidrio)_[0-9]+""")
+            val salas = glb.entities.asSequence().mapNotNull { id ->
+                val nombre = glb.getName(id) ?: return@mapNotNull null
+                val sala = lote.matchEntire(nombre)?.groupValues?.get(1) ?: return@mapNotNull null
+                if (engine.renderableManager.getInstance(id) != 0) sala to id else null
+            }.groupBy({ it.first }, { it.second }).mapValues { it.value.toIntArray() }
             check(salas.isNotEmpty()) { "El modelo no contiene salas" }
             glb.releaseSourceData()
             return Interiores(glb, salas)

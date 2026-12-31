@@ -7,6 +7,16 @@ gradlew text eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf
 
+# Los módulos de vehículos se incrustan en el HTML. Los archivos publicados y
+# los del APK se comparan por bytes también en equipos Windows.
+/carros/**/*.js text eol=lf
+/carros/**/*.mjs text eol=lf
+/campus*/Visor_UAM_autonomo.html text eol=lf
+/campus*/georreferencia.json text eol=lf
+/campus*/rutas.json text eol=lf
+/campus*/entorno-movil.json text eol=lf
+/campus/recorrido-azc.json text eol=lf
+
 # Binarios: que Git no intente convertirlos.
 *.jar binary
 *.png binary

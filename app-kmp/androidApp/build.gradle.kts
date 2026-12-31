@@ -24,8 +24,8 @@ android {
         applicationId = "ovh.gabrielhuav.salones"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 14
-        versionName = "0.6.2"
+        versionCode = 15
+        versionName = "0.6.3"
         manifestPlaceholders["appLabel"] = "Salones UAM"
     }
 
@@ -70,9 +70,7 @@ kotlin {
     }
 }
 
-// El diseño de cada campus vive en ../campus (Azcapotzalco) y ../campus-<unidad> (las otras cuatro), y lo
-// edita su visor web. Al compilar, Gradle copia a la app sólo lo que usa (modelo 3D, plano 2D y georreferencia),
-// cada unidad en campus/<carpeta>/ y el GLB como modelo.glb: la web y el celular comparten los mismos archivos.
+// campus/ alimenta la vista nativa. visores/ contiene la simulación sin conexión de cada unidad.
 abstract class CopiarCampus : DefaultTask() {
     @get:InputFiles
     abstract val archivos: ConfigurableFileCollection
@@ -83,9 +81,35 @@ abstract class CopiarCampus : DefaultTask() {
     @TaskAction
     fun copiar() {
         val raiz = destino.get().asFile.resolve("campus")
+        val visores = destino.get().asFile.resolve("visores")
         raiz.deleteRecursively()
+        visores.deleteRecursively()
         archivos.forEach { f ->
             val carpeta = f.parentFile.name.removePrefix("campus-").let { if (it == "campus") "azcapotzalco" else it }
+            val visor = visores.resolve(carpeta)
+            if (f.name == "Visor_UAM_autonomo.html") {
+                // Mismo bloqueo que publicarVisor en sitio-web/construir.mjs, sin navegación a Pages.
+                val html = f.readText().replace("\r\n", "\n")
+                    .replace("<option value=\"real\">Tiempo real</option>", "")
+                    // La vista móvil no exporta capturas. Evita reservar buffers de escritorio.
+                    .replace("antialias:true,preserveDrawingBuffer:true", "antialias:false,preserveDrawingBuffer:false")
+                    .replace("Math.min(devicePixelRatio,2)", "Math.min(devicePixelRatio,1)")
+                    .replace("mapSize.set(4096,4096)", "mapSize.set(1024,1024)")
+                    .replace("mapSize.set(2048,2048)", "mapSize.set(1024,1024)")
+                    .replace("value=\"automatica\" selected", "value=\"automatica\"")
+                    .replace("value=\"ligera\">Ligera", "value=\"ligera\" selected>Ligera")
+                    .replace("<html lang=\"es\">", "<html lang=\"es\" data-copyright=\"fijo\">")
+                    .replace(Regex("""<label class="toggle"><input id="copyrightToggle"[^>]*>[^<]*</label>"""), "")
+                check(listOf("data-copyright=\"fijo\"", "function copyrightLocked()",
+                    "<div id=\"watermark\">copyright @gabrielhuav</div>", "id=\"nivelTrafico\"")
+                    .all { it in html } && "id=\"copyrightToggle\"" !in html) { "Revisar visor de $carpeta" }
+                visor.mkdirs()
+                visor.resolve("index.html").writeText(html)
+                return@forEach
+            }
+            if (f.name == "rutas.json" || f.name == "georreferencia.json") {
+                f.copyTo(visor.resolve(f.name))
+            }
             val nombre = when {
                 f.name.endsWith("_sin_marca.glb") -> "modelo_sin_marca.glb"
                 f.name.startsWith("UAM_") && f.extension == "glb" -> "modelo.glb"
@@ -108,7 +132,8 @@ val copiarCampus = tasks.register<CopiarCampus>("copiarCampus") {
         // Con y sin marca de agua: la segunda la usa el modo desarrollador.
         val sinMarca = glb.removeSuffix(".glb") + "_sin_marca.glb"
         archivos.from(
-            listOf(glb, sinMarca, "plano_2d.png", "plano_2d_sin_marca.png", "georreferencia.json", "rutas.json", "entorno-movil.json")
+            listOf(glb, sinMarca, "plano_2d.png", "plano_2d_sin_marca.png", "georreferencia.json",
+                "rutas.json", "entorno-movil.json", "Visor_UAM_autonomo.html")
                 .map { rootProject.file("../$carpeta/$it") },
         )
     }

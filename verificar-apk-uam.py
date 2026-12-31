@@ -1,6 +1,7 @@
-"""Comprueba los recursos publicados de Salones UAM dentro de un APK."""
+"""Comprueba los recursos publicados de Salones UAM dentro de un APK o AAB."""
 
 import argparse
+import re
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
@@ -14,6 +15,8 @@ CAMPUS = {
     "xochimilco": ("campus-xochimilco", "UAM_Xochimilco"),
 }
 EXTRACTOR = "assets/reconocimiento/escom_embeddings.tflite"
+VISORES = "assets/visores/"
+CASILLA = re.compile(r'<label class="toggle"><input id="copyrightToggle"[^>]*>[^<]*</label>')
 EXTRACTOR_SHA256 = "d01e31483ac10fc887e5b4e7d47ee0e7a93cc196c56286312329401e219474bd"
 GALERIAS = {
     "assets/reconocimiento/uam_azcapotzalco_galeria.json",
@@ -22,7 +25,28 @@ GALERIAS = {
 }
 
 
+def visor_android(origen):
+    """Aplica el bloqueo de sitio-web/construir.mjs sin los enlaces de navegación web."""
+    html = origen.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    etiqueta = '<html lang="es">'
+    assert html.count(etiqueta) == 1, f"{origen}: se esperaba una etiqueta html"
+    html = html.replace(etiqueta, '<html lang="es" data-copyright="fijo">')
+    html, cambios = CASILLA.subn("", html)
+    assert cambios == 1 and 'id="copyrightToggle"' not in html, f"{origen}: revisar la casilla de copyright"
+    html = html.replace('<option value="real">Tiempo real</option>', "")
+    html = html.replace("antialias:true,preserveDrawingBuffer:true", "antialias:false,preserveDrawingBuffer:false")
+    html = html.replace("Math.min(devicePixelRatio,2)", "Math.min(devicePixelRatio,1)")
+    for tamano in (4096, 2048):
+        html = html.replace(f"mapSize.set({tamano},{tamano})", "mapSize.set(1024,1024)")
+    html = html.replace('value="automatica" selected', 'value="automatica"')
+    html = html.replace('value="ligera">Ligera', 'value="ligera" selected>Ligera')
+    for marca in ('id="nivelTrafico"', 'function copyrightLocked()', '<div id="watermark">copyright @gabrielhuav</div>'):
+        assert marca in html, f"{origen}: falta {marca}"
+    return html.encode("utf-8")
+
+
 def comprobar(apk_file, plataforma):
+    raiz = "base/" if Path(apk_file).suffix.lower() == ".aab" else ""
     prefijo = (
         "assets/campus/" if plataforma == "kmp"
         else "assets/flutter_assets/assets/campus/"
@@ -39,6 +63,10 @@ def comprobar(apk_file, plataforma):
         }
         if plataforma == "kmp":
             nombres["entorno-movil.json"] = "entorno-movil.json"
+            visor = f"{VISORES}{sede}/"
+            esperados[visor + "index.html"] = ROOT / carpeta / "Visor_UAM_autonomo.html"
+            for datos in ("rutas.json", "georreferencia.json"):
+                esperados[visor + datos] = ROOT / carpeta / datos
             if sede == "azcapotzalco":
                 nombres["recorrido-azc.json"] = "recorrido-azc.json"
                 nombres["interiores-azc.glb"] = "interiores-azc.glb"
@@ -48,8 +76,12 @@ def comprobar(apk_file, plataforma):
         })
 
     with ZipFile(apk_file) as apk:
-        archivos = {entrada.filename for entrada in apk.infolist() if not entrada.is_dir()}
-        mapas = {n for n in archivos if n.startswith(prefijo)}
+        archivos = {
+            entrada.filename[len(raiz):] for entrada in apk.infolist()
+            if not entrada.is_dir() and entrada.filename.startswith(raiz)
+        }
+        prefijos = (prefijo, VISORES) if plataforma == "kmp" else (prefijo,)
+        mapas = {n for n in archivos if n.startswith(prefijos)}
         # Flutter también puede empacar los archivos de orientación de las cinco carpetas.
         if plataforma == "flutter":
             mapas -= {f"{prefijo}{sede}/LEEME.md" for sede in CAMPUS}
@@ -58,7 +90,8 @@ def comprobar(apk_file, plataforma):
         faltantes = esperados.keys() - mapas
         assert not (extras or faltantes), f"Recursos extra: {sorted(extras)}. Faltan: {sorted(faltantes)}"
         for asset, origen in esperados.items():
-            assert apk.read(asset) == origen.read_bytes(), asset
+            contenido = visor_android(origen) if origen.suffix == ".html" else origen.read_bytes()
+            assert apk.read(raiz + asset) == contenido, raiz + asset
 
         exclusivos_ipn = {
             n for n in archivos if n.startswith(("assets/reconocimiento/", prefijo))
@@ -66,15 +99,15 @@ def comprobar(apk_file, plataforma):
         } - {EXTRACTOR}
         assert not exclusivos_ipn, sorted(exclusivos_ipn)
         if plataforma == "kmp":
-            assert not any("uamito" in n.lower() for n in archivos), "Ilustraciones sin permiso en el APK"
+            assert not any("uamito" in n.lower() for n in apk.namelist()), "Ilustraciones sin permiso en el paquete"
             assert GALERIAS <= archivos, sorted(GALERIAS - archivos)
-            assert sha256(apk.read(EXTRACTOR)).hexdigest() == EXTRACTOR_SHA256, EXTRACTOR
+            assert sha256(apk.read(raiz + EXTRACTOR)).hexdigest() == EXTRACTOR_SHA256, EXTRACTOR
     print(f"{plataforma}: 5 sedes UAM, {len(esperados)} recursos idénticos y sin datos exclusivos del IPN.")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("plataforma", choices=("kmp", "flutter"))
-    cli.add_argument("apk", type=Path)
+    cli.add_argument("apk", type=Path, metavar="APK_O_AAB")
     args = cli.parse_args()
     comprobar(args.apk, args.plataforma)

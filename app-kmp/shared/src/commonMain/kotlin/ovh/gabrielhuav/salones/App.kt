@@ -66,6 +66,7 @@ fun App(
     onReconocer: ((Unidad) -> Unit)? = null, reconocido: Reconocido? = null,
     consultarClima: (suspend (Unidad) -> Boolean?)? = null,
     onPrivacidad: (() -> Unit)? = null,
+    visorTrafico: (@Composable (Unidad, () -> Unit) -> Unit)? = null,
 ) {
     val sistemaOscuro = isSystemInDarkTheme()
     // Lo último que se eligió en «Tema ▾»; la primera vez, claro u oscuro como el teléfono.
@@ -104,8 +105,9 @@ fun App(
     }
     var clima by rememberSaveable { mutableStateOf(Preferencias.leerEnum("clima", ModoClima.AUTOMATICO)) }
     var lluviaActual by remember(sede, clima) { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(sede, clima, consultarClima) {
-        if (clima != ModoClima.AUTOMATICO || consultarClima == null) return@LaunchedEffect
+    var traficoAbierto by remember(sede) { mutableStateOf(false) }
+    LaunchedEffect(sede, clima, consultarClima, traficoAbierto) {
+        if (traficoAbierto || clima != ModoClima.AUTOMATICO || consultarClima == null) return@LaunchedEffect
         while (true) {
             lluviaActual = consultarClima(sede)
             delay(if (lluviaActual == null) 120_000 else 900_000)
@@ -127,6 +129,11 @@ fun App(
         var conservar3D by remember(sede) { mutableStateOf(false) }
         val recorrido = remember(sede) { if (sede == Unidad.AZCAPOTZALCO) ControlRecorrido() else null }
         Box(Modifier.fillMaxSize()) {
+            // Desmontar el motor nativo mientras usamos WebGL. La ruta permanece en App.
+            if (traficoAbierto && visorTrafico != null) {
+                visorTrafico(sede) { traficoAbierto = false }
+                return@Box
+            }
             if (sede.carpeta != null && (vista == Vista.TRES_D || conservar3D)) {
                 key(sede) {
                     SideEffect { conservar3D = true }
@@ -216,10 +223,22 @@ fun App(
             }
 
             if (vista != Vista.MAPA) {
-                CreditosCampus(
-                    Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp),
-                    plano = vista == Vista.PLANO,
-                )
+                Column(Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp)) {
+                    // Desde el plano también se puede abrir sin cargar antes el GLB nativo.
+                    if (visorTrafico != null && sede.carpeta != null) {
+                        ExtendedFloatingActionButton(
+                            onClick = {
+                                recorrido?.disponible = false
+                                conservar3D = false
+                                traficoAbierto = true
+                            },
+                            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ) { Text("Tráfico 3D") }
+                    }
+                    CreditosCampus(Modifier, plano = vista == Vista.PLANO)
+                }
             }
 
             Column(

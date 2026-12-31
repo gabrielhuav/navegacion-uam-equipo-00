@@ -24,7 +24,8 @@ class RedesCampusTest {
             assertEquals(minutos, ruta.minutos, caso)
         }
 
-        comprobar(Unidad.AZCAPOTZALCO, "G", "A", 430, 6)
+        // El ramal de Puerta 5 lleva a B (n136–n4) y a la entrada de A por el jardín (n25–n26).
+        comprobar(Unidad.AZCAPOTZALCO, "G", "A", 337, 5)
         comprobar(Unidad.CUAJIMALPA, "ACCESO_PEATONAL_VASCO", "TORRE_III", 172, 3)
         comprobar(Unidad.IZTAPALAPA, "ACCESO_PEATONAL_CASETA_4", "M_CAF", 181, 3)
         comprobar(Unidad.LERMA, "ACCESO_PEATONAL_LAS_GARZAS", "B2", 204, 3)

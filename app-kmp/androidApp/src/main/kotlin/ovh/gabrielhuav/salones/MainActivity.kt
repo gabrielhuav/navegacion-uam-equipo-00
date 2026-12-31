@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                 }, redes = redes,
                 consultarClima = ::consultarClima,
                 onPrivacidad = { mostrarPrivacidad = true },
+                visorTrafico = { sede, cerrar -> Trafico3D(sede, cerrar) },
                 onReconocer = { s -> reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("sede", s.name)) }, reconocido = reconocido,
             )
             if (explicarUbicacion || mostrarPrivacidad) {
