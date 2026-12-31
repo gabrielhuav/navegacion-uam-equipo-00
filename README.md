@@ -32,11 +32,15 @@
 
 Abre [el atlas local en Puerta 7](docs/revision-2500/index.html#AZC-439) y sigue la calzada violeta hasta San Pablo. En Azcapotzalco, **Cotejo ↑ N** orienta el plano como Google Maps y distingue los rasgos visibles, las vistas parciales y los bordes pendientes. Consulta [las 500 fichas y sus fuentes](docs/revision-2500/maps-azc.md). Para señalar filas junto a Puerta 5 usa **AZC-215**. Esta revisión corresponde al desarrollo posterior a la 0.6.2.
 
+## Android 0.6.3 · Tráfico 3D
+
+En las cinco unidades, abre **Tráfico 3D** desde el plano 2D o la maqueta 3D para explorar el campus con vehículos simulados sin conexión. En Azcapotzalco, **Recorrido** incluye 31 paradas. En una parada interior, pulsa **Caminar** para explorarla en primera persona. La ruta del Edificio G al CICTE mide ahora 337 m y toma unos cinco minutos por el andador de Puerta 5. [Detalles de la compilación 15](docs/publicacion/0.6.3/ANDROID.md).
+
 ## Android 0.6.2 · rutas en las cinco unidades
 
 El 28 de diciembre de 2026 comprobamos la versión 0.6.2 en las dos tiendas de México. Las 16 capturas de Google Play corresponden a las cinco unidades de la UAM.
 
-Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En Azcapotzalco, del Edificio G al CICTE hay 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
+Las ocho capturas de teléfono para la [ficha de Google Play](docs/publicacion/0.6.2/ANDROID.md) muestran la compilación 14 de Android. En esa versión, el recorrido del Edificio G al CICTE medía 430 m. Las dos primeras vistas muestran el mismo trayecto en la maqueta y sobre el plano.
 
 <p align="center">
   <a href="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png"><img src="docs/publicacion/0.6.2/google-play/telefono/01-Azcapotzalco-CICTE-3D.png" width="190" alt="Ruta del Edificio G al CICTE en Azcapotzalco"></a>

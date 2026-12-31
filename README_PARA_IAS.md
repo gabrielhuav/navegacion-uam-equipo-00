@@ -12,7 +12,7 @@ Primero revisa `git status --short --branch`, `git worktree list`, `git remote -
 | `0457051` | Fuente de la compilación 22 de iOS. [Pruebas y ficha de la 0.6.2](docs/publicacion/0.6.2/PUBLICACION.md) |
 | `d468011` | Fuente del AAB de Android 0.6.2 (14). [Entrega de Windows](docs/publicacion/0.6.2/ANDROID.md) |
 | `4229e9f` | Revisión posterior a la 0.6.2 sobre `49b030d`. [Atlas y evidencia](docs/revision-2500/README.md) y presentación de créditos móviles. |
-| `revision/xyz-cuatro-unidades` | Rama de desarrollo, [PR 28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28). Incluye la app 0.6.2, las rutas, los mapas y el tráfico de las cinco unidades y el sitio. Reúne lo que estaba en `fix/ios-campus-0.6.1-15` y `trabajo/revision-2500-zonas`, [que ya se pueden borrar](README%20for%20IAS/README.md#ramas-que-ya-se-pueden-borrar). |
+| `revision/xyz-cuatro-unidades` | Rama de desarrollo, [PR 28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28). Reúne app, rutas, mapas y tráfico de las cinco unidades. Consulta la [entrega Android 0.6.3](docs/publicacion/0.6.3/ANDROID.md) y el [registro de ramas eliminadas](README%20for%20IAS/README.md#ramas-retiradas-el-31-de-diciembre-de-2026). |
 | `gh-pages` | Salida publicada. El directorio `mapas/` se genera desde la rama de desarrollo. Conserva la raíz, los distintivos y ambos avisos de privacidad. |
 
 Trabaja en una rama del clon existente. Antes de modificar mapas o integración lee la [memoria de campus](MEMORIA_COMPARTIDA_CAMPUS.md), [campus/README.md](campus/README.md) y la guía de la unidad en la rama de trabajo. La carpeta de Descargas es una réplica. Los documentos fechados describen el estado que se probó entonces.

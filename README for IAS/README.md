@@ -2,7 +2,7 @@
 
 ## Estado de los PR y reparto del trabajo
 
-**Actualizado el 31 de diciembre de 2026.** Queda un solo PR abierto, el [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), en la rama `revision/xyz-cuatro-unidades` y hacia `main`. **Gabriel decidió dejarlo abierto y al día: no lo fusiones sin que lo pida.** Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades. De esa rama sale la única versión publicada en Pages.
+**Actualizado el 31 de diciembre de 2026.** Queda un solo PR abierto, el [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), en la rama `revision/xyz-cuatro-unidades` y hacia `main`. **Gabriel pidió mantenerlo abierto y al día hasta que indique que se fusione.** La actualización de [Android 0.6.3 (15)](../docs/publicacion/0.6.3/ANDROID.md) se compiló con `4e9bb4f` sobre `7d4b71a` del PR. La versión de Pages usada para el cotejo fue `d04352d`.
 
 | PR | Estado | Motivo |
 | --- | --- | --- |
@@ -20,16 +20,17 @@
 - **Piezas sin apoyo:** postes del barandal de la rampa de W, soportes de la tubería de P3 y soporte del panel de las luminarias de Lerma.
 - **Informes:** están en [docs/revision-zonas-2](../docs/revision-zonas-2/).
 
-Quedaron fuera dos cosas que cambian archivos de la app:
+Para Android 0.6.3 se exportaron de nuevo las dos variantes de cada GLB. Se recuperaron ocho postes de W, dos soportes de P3 y 23 soportes de paneles solares de Lerma. Se conservaron los identificadores y los límites del plano.
 
-- Los GLB `UAM_*.glb` del repositorio no incluyen todavía los postes y soportes nuevos. Expórtalos desde el visor en un navegador cuando la app lleve el mapa nuevo.
+Se mantuvo sin aplicar el siguiente cambio del PR 25.
+
 - Tres árboles de `campus-cuajimalpa/campus_editado.json` que el PR 25 movía de 2 a 3 m: (−10.3, −125.3) a (−7.3, −125.3), (−10.6, −103.5) a (−8.6, −103.5) y (−15.5, −83.8) a (−17.5, −83.8). En el visor casi no se nota y obligaría a cambiar el plano 2D.
 
 ### Si algún día se fusiona el PR 28
 
 1. `main` exige la aprobación de otra persona, también cuando el PR es del dueño, y sólo admite *squash*: todos los commits quedan como uno.
 2. Al entrar a `main`, `.github/workflows/pages.yml` publica `mapas/` en `gh-pages`.
-3. La única prueba en rojo es la [ruta de G a A](#para-la-app-prueba-de-la-ruta-g-a-a), que se corrige en la app.
+3. La prueba de la ruta G a A se actualizó en Android 0.6.3. Comprueba la ejecución de CI sobre la punta del PR antes de integrarlo.
 
 ### Quién trabaja en qué
 
@@ -40,15 +41,11 @@ Las dos ramas salen de `revision/xyz-cuatro-unidades` y regresan a ella.
 | `trabajo/app` | Gabriel, desde su computadora | `app-kmp/`, `app-flutter/` y las fichas de App Store y Google Play |
 | `trabajo/carros` | Claude | `carros/`, y el tráfico en `campus/` y `campus-<unidad>/` |
 
-### Ramas que ya se pueden borrar
+### Ramas retiradas el 31 de diciembre de 2026
 
-El 30 de diciembre de 2026 se comprobó una por una que su contenido está en `main`, en `gh-pages` o en el PR 28. Gabriel pidió borrarlas, pero GitHub rechazó el borrado desde la sesión de Claude (error 403). Este comando las borra desde su computadora:
+Se eliminaron en GitHub las 19 ramas de la tabla. Ocho eran antecesoras directas de las conservadas y otras ocho se incorporaron mediante fusiones agrupadas. Los PR 24, 25 y 27 se revisaron por separado. Los 19 historiales se restauraron en un repositorio de prueba antes de la eliminación. Las ramas locales se conservaron.
 
-```bash
-git push origin --delete feature/azc-realismo feature/p1-ubicacion feature/uam-revision-campus feature/web-github-pages release/0.6.1 fix/ios-campus-0.6.1-15 trabajo/android-0.6.2 trabajo/revision-2500-zonas feature/p2-campus feature/p2-temas feature/p2-p3-unidades-rutas feature/10-esculturas feature/p2-p3-escom feature/p4-reconocer-escom claude/peaceful-brahmagupta-glqwpo deploy/uam-500-zonas chore/separar-salones-ipn docs/tiendas-y-rutas-uam feature/revision-zonas-2
-```
-
-Para recuperar una: `git fetch origin <commit>` y `git branch <nombre> <commit>`.
+Para recuperar una rama, consulta `uam-19.csv` y la guía de `respaldo-ramas-20261231` en el archivo local de Gabriel. El paquete `UAM-19.bundle` contiene las referencias bajo `refs/remotes/origin/`.
 
 | Rama | Último commit | Dónde quedó |
 | --- | --- | --- |
@@ -269,13 +266,11 @@ Los cajones que estorban a un carril se quitan solos del visor. Los sentidos de 
 
 ## Para la app: prueba de la ruta G a A
 
-Gabriel lleva la app; esta nota es para cuando pase allá el mapa nuevo. No cambies el número sin leerla.
+La compilación 15 de Android fija la referencia de `RedesCampusTest.kt` en **337 m y 5 min**. Se comprobó la distancia de 337.11 m por un segundo cálculo sobre la red. Las otras cuatro rutas conservan los valores previos.
 
-- **Prueba:** `app-kmp/shared/src/androidHostTest/kotlin/ovh/gabrielhuav/salones/RedesCampusTest.kt`, línea 27, `lasCincoRutasDeReferenciaConservanDistanciaYTiempo`. Espera **430 m y 6 min** de `G` a `A` en Azcapotzalco.
-- **Ahora da:** **337 m y 5 min**, con `campus/rutas.json`. Las otras cuatro rutas de esa prueba no cambian.
 - **Qué lo cambió:** `3c89042` agregó el ramal `n4`–`n136`, que une el andador de Puerta 5 con la llegada a B; ya no hay que salir hasta la reja (`n8`, `n2`, `n3`) y bajó a 355 m. `efeba2e` pasó la llegada de `A` al lado del jardín (`n25`–`n26`) y quitó el atajo por el estacionamiento; quedó en 337 m.
 - **¿Es correcta?** Sí, según la maqueta: el ramal está dibujado (`B_andador_hacia_Puerta_5`) sobre la marca morada de Gabriel, los tramos `n9`–`n136`, `n4`–`n134` y `n25`–`n26` van por andador dibujado y ninguno cruza edificios ni cajones. El tramo entre F y su estacionamiento (`n11`–`n14`, 105 m) va por una franja de pasto sin andador dibujado; ya estaba en la ruta de 430 m. Gabriel confirmó el 30 de diciembre que esa franja sí se camina; la ruta se queda como está.
-- **Cambio que toca en la app:** en esa línea, `430, 6` por `337, 5`. También citan 430 m el `README.md` (línea 39) y la captura 02 de Google Play: son de la compilación 14 y se cambian cuando la app lleve el mapa nuevo.
+- Las capturas de Google Play de la compilación 14 documentan la distancia anterior de 430 m.
 
 ## Historial privado de Salones UAM
 

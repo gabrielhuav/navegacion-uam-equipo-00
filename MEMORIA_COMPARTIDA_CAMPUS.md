@@ -1,5 +1,15 @@
 # Memoria compartida del campus · Web y app móvil
 
+## Android 0.6.3 (15) · 31 de diciembre de 2026
+
+El código de partida fue `7d4b71a` del PR 28. Sus cinco visores contienen los mismos módulos de tráfico que Pages en `d04352d`. La app conserva la maqueta nativa y abre **Tráfico 3D** desde 2D y 3D. El visor Android usa los archivos autónomos locales, con clima manual y calidad ligera inicial. Al volver se conserva la ruta. El tráfico es simulado. La app de iOS y la publicación de Pages conservan su propia distribución.
+
+Se exportaron ambas variantes de los GLB de Azcapotzalco y Lerma desde sus visores actuales. Quedan incluidos ocho postes de rampa de W, dos soportes de tubería de P3 y 23 soportes de paneles solares de Lerma. Se conservaron las 245 y 381 identificaciones de las dos unidades, los PNG, sus límites y la georreferencia. No se repusieron los tres desplazamientos de árboles de Cuajimalpa del PR 25. La red de Azcapotzalco mantiene 138 nodos, 146 tramos y 113 destinos en un componente. G a A mide 337.11 m por Puerta 5 y el jardín de A.
+
+Filament en Android omitía las salas al buscar los grupos por prefijo. La selección usa las entidades de las fachadas y las mallas de cada sala por nombre. Las 31 paradas incluyen los 13 interiores. Para comprobar los vehículos en Windows usa Node 22 y LF, como en CI. La prueba con Node 24 difirió en el signo de ceros redondeados. Se mantuvieron las referencias originales. [Entrega, pruebas y pendientes](docs/publicacion/0.6.3/ANDROID.md).
+
+En el emulador API 36 se comprobó sin conexión el trayecto del plano a Tráfico 3D, D y D-102 y la vuelta al plano. La primera carga tardó unos 45 segundos. Falta medirla en teléfonos físicos. Se envió la compilación 15 al 100 % de producción en México. Play Console la mostró en la etapa de revisión con verificaciones automáticas en curso. Queda pendiente confirmar la publicación efectiva.
+
 ## Separación de Salones UAM y Salones IPN
 
 Salones UAM mantiene sus cinco unidades, el paquete Android `ovh.gabrielhuav.salones` y la [trazabilidad de las entregas de Android e iOS 0.6.1](docs/publicacion/0.6.1/PUBLICACION.md). ESCOM y los siete croquis web del IPN tienen su fuente y distribución en [Salones IPN](https://github.com/gabrielhuav/Salones-IPN). Ambas apps compilan sus recursos locales y no dependen una de otra en tiempo de ejecución. La [memoria común de funcionalidades y diseño](https://github.com/gabrielhuav/Salones-IPN/blob/main/MEMORIA_COMPARTIDA.md) y el [plan de separación](https://github.com/gabrielhuav/Salones-IPN/blob/main/docs/SEPARACION_SALONES_UAM_IPN.md) están disponibles en el repositorio público de Salones IPN. El [README para IAs](README_PARA_IAS.md) reúne las entradas al contexto vigente de UAM.

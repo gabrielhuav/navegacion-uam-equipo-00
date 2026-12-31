@@ -1,0 +1,5 @@
+Explora las cinco unidades con Tráfico 3D desde el plano 2D o la maqueta. La simulación incluye autos, motos y transporte público, y funciona sin conexión.
+
+En Azcapotzalco puedes recorrer 31 paradas y caminar en primera persona por 13 interiores. También actualizamos los estacionamientos, los andadores y la ruta al CICTE.
+
+Mejoramos los detalles de los modelos de Azcapotzalco y Lerma.
