@@ -17,12 +17,60 @@ const arboles = [
   [1317,679,.93], [1321,688,1.04],
 ];
 
+// Croquis de Gabriel, 30 de diciembre de 2026. Encuadre de 1725 × 699
+// a 5 px/m. El origen del recorte es X = −95,4 m y Z = −2,2 m.
+// Las dos franjas entre T y L y entre L y M miden 7 unidades del croquis.
+// Dejamos un margen a las fachadas y a la bajante de M. Las losas comparten
+// cantos para que los giros y la unión en T no tengan huecos ni caras dobles.
+const principal = 5.5, ramal = 3.5;
+const giroT = 1018.5, frenteT = 549.9, frenteM = 615.4, acceso = 1337.4, haciaK = 1121.1;
+const a = principal / 2, b = ramal / 2;
+export const tramosPuerta6 = [
+  ['Entrada', [acceso-a, frenteM-a, acceso+a, 690]],
+  ['Frente_M', [giroT+a, frenteM-a, acceso-a, frenteM+a]],
+  ['Entre_T_y_L', [giroT-a, frenteT-a, giroT+a, frenteM+a]],
+  ['Enlace_J_T', [984.75, frenteT-a, giroT-a, frenteT+a]],
+  ['Ramal_K', [haciaK-b, 413, haciaK+b, frenteM-a]],
+];
+
+export function sobreAndadorPuerta6(x,z) {
+  return tramosPuerta6.some(([, [x0,z0,x1,z1]]) =>
+    x >= x0-1 && x <= x1+1 && z >= z0-1 && z <= z1+1);
+}
+
+function construirAndadores({THREE,world,slab,S}) {
+  const grupo = new THREE.Group();
+  grupo.name = 'Andador_Puerta_6_hacia_T_y_ramal_K';
+  grupo.userData = {
+    approximate: true,
+    reference: 'Trazo de Gabriel sobre la vista cenital de la maqueta, 30 de diciembre de 2026',
+    anchoPrincipal: principal*S(), anchoRamal: ramal*S(),
+  };
+  world.add(grupo);
+  for (const [id, rect] of tramosPuerta6) {
+    const [x0,z0,x1,z1] = rect;
+    const secundario = id === 'Ramal_K';
+    const losa = slab(grupo,rect,secundario?'#bcb7a6':'#d1c5ae',.2355,.24,'Paso_P6_'+id);
+    losa.userData.ancho = (secundario?ramal:principal)*S();
+    // Juntas de concreto, como las del andador de llegada a L.
+    const horizontal = x1-x0 > z1-z0;
+    const largo = horizontal ? x1-x0 : z1-z0;
+    const modulos = Math.round(largo*S() / (secundario?2.5:3.4));
+    const mitad = .023 / S();
+    for (let i=1; i<modulos; i++) {
+      const t = (horizontal?x0:z0) + largo*i/modulos;
+      const junta = horizontal ? [t-mitad,z0,t+mitad,z1] : [x0,t-mitad,x1,t+mitad];
+      slab(grupo,junta,'#a29e90',.357,.005,'Junta_P6_'+id);
+    }
+  }
+}
+
 // Las copas representadas sustituyen el arbolado genérico en el detalle.
 export function excluirArboladoAmbientalPuerta6(x,z) {
   return (x>=1310 && x<=1431 && z>=599 && z<=695);
 }
 
-export function construirLlegadaPuerta6({THREE,world,meshPoly,tree}) {
+export function construirLlegadaPuerta6({THREE,world,meshPoly,tree,slab,S}) {
   const grupo = new THREE.Group();
   grupo.name = 'Llegada_y_jardines_Puerta_6';
   grupo.userData = {
@@ -47,5 +95,6 @@ export function construirLlegadaPuerta6({THREE,world,meshPoly,tree}) {
   meshPoly(grupo,[[1401,656],[1413,661],[1420,674],[1413,677],[1405,675],[1399,669]],
     .23,'#8d9165','Claro_entre_copas_Puerta_6');
   for (const [x,z,tamano] of arboles) tree(x,z,tamano,false,.225);
+  construirAndadores({THREE,world,slab,S});
   return grupo;
 }

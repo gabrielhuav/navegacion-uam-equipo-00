@@ -14,6 +14,14 @@ for(const spec of ORIGINAL.integratedLinks){const node=gltf.nodes.find(n=>n.name
  for(const floor of [0,1,2]){const name=floor===0?'Losa_PB':'Losa_piso_'+floor;const slab=node.children.map(i=>gltf.nodes[i]).find(n=>n.name===name);assert.ok(slab,'Unión sin '+name);const y=slab.matrix?.[13]??slab.translation?.[1]??0;assert.ok(Math.abs(y+.15-(floor===0?.35:floor*ORIGINAL.storeyHeight))<1e-5);}
 }
 function descendants(node){return (node.children||[]).flatMap(i=>[gltf.nodes[i],...descendants(gltf.nodes[i])]);}
+const patioH=descendants(gltf.nodes.find(n=>n.name==='H_patio_central_ajardinado'));
+const piePalma=patioH.find(n=>n.name==='H_alcorque_de_la_palmera');
+const palma=patioH.find(n=>n.name==='H_estipite_de_la_palmera');
+const alcorquePrevio=patioH.find(n=>n.name==='H_borde_alcorque_circular');
+assert(piePalma && palma && alcorquePrevio,'Deben coexistir los dos alcorques del patio de H');
+assert.deepEqual(descendants(piePalma).map(n=>n.name),['H_aro_biselado_al_pie_de_la_palmera','H_tierra_al_pie_de_la_palmera']);
+for(const eje of [12,14])assert.equal(piePalma.matrix[eje],palma.matrix[eje],'Aro fuera del eje de la palmera');
+assert(Math.hypot(...[12,14].map(i=>piePalma.matrix[i]-alcorquePrevio.matrix[i]))>2.33,'Se solapan los alcorques de H');
 for(const id of ['HO','HP']){const nodes=descendants(gltf.nodes.find(n=>n.name==='Edificio_'+id));assert.equal(nodes.filter(n=>n.name?.startsWith('Antepecho_curvo_')).length,4);assert.equal(nodes.filter(n=>n.name==='Cubierta_translúcida_superior').length,2);assert.ok(nodes.some(n=>n.name==='Cercha_amarilla'));assert.ok(!nodes.some(n=>n.name==='Remate cuadrado'),'Queda cubierta genérica antigua');
  for(const roof of nodes.filter(n=>n.name==='Cubierta_translúcida_superior')){const material=gltf.materials[gltf.meshes[roof.mesh].primitives[0].material];assert.equal(material.alphaMode,'BLEND');assert.ok(material.pbrMetallicRoughness.baseColorFactor[3]<1);}
 }
@@ -44,15 +52,22 @@ const flag=descendants(asta).find(n=>n.name==='Bandera_México');assert.ok(flag)
 const html=await fs.readFile(new URL('./Visor_UAM_autonomo.html',import.meta.url),'utf8');
 const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
 const embeddedSources=['site-clearance','detalles-corpus','accesos-modelados','detalles-arquitectura-corpus','detalles-entorno-corpus','interiores-biblioteca-g','interior-cafeteria','interior-c-revision360','interior-g-puente-360','interiores-w-r','detalles-academicos-maps','detalles-deportivos-maps','jardin-tres-gracias','paisaje-h-hp','plaza-egresados',
- 'paisaje-academico','llegada-puerta6','escultura-piel-del-mar','escultura-dos-soluciones','escultura-primavera','sector-acceso-plaza',
+ 'paisaje-academico','llegada-puerta6','escultura-piel-del-mar','escultura-dos-soluciones','escultura-primavera','sector-acceso-plaza','villa-miau',
  'revision-zonas-poniente','revision-zonas-centro','revision-zonas-oriente','revision-zonas-cafeteria-deportes',
  'accesos-zonas-poniente','accesos-zonas-centro','accesos-zonas-oriente',
  'detalle-zonas-san-pablo','detalle-zonas-academicas','detalle-zonas-deportivas','sector-talleres-deportes','plazas-ajedrez','recintos-deportivos',
  'caminos-de-puertas','cuarta-pasada-poniente','cuarta-pasada-centro','cuarta-pasada-oriente',
  'revision-50-poniente','revision-50-centro','revision-50-oriente','zonas-azc',
- 'refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
- 'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural','alumbrado'];
-assert.deepEqual(Object.keys(imports).sort(),['three','orbit','exporter','texture-utils','model-data','copyright-layout','route-space','route-data','route-editor',...embeddedSources].sort());assert.ok(Object.values(imports).every(v=>v.startsWith('data:text/javascript;base64,')));
+ 'detalles-recorrido-azc','interiores-recorrido','refinar-poniente','refinar-centro','refinar-oriente','mejoras-por-sector','ampliar-revision-azc',
+ 'detalles-maps-accesos','detalles-maps-plazas','detalles-maps-ponente','detalles-maps-corredor-cultural','alumbrado','lluvia-visor','metrobus-azc','metrobus-visor',
+ 'accesos-simulados-azc','peatones-corredor','plumas-visor','vehiculos-estacionados-azc','recorrido-visor','paseo-visor'];
+// Capa de vista: módulos y add-ons que sólo afectan al visor (no al GLB ni al plano); también deben ir incrustados sin cambios.
+const deCarros=(await import('../carros/empaquetar.mjs')).importaciones(s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64'));   // carros/: los mil diseños
+const vista={"efectos":"./efectos.js","efectos-solar":"./efectos-solar.js","fusion-vista":"./fusion-vista.js","calidad-visor":"./calidad-visor.js","flota-azc":"./flota-azc.js","red-vial-base":"./red-vial-base.js","red-vial":"./red-vial-azc.js","trafico-azc":"./trafico-azc.js","trafico-azc-visor":"./trafico-azc-visor.js","acabado-vista":"./acabado-vista.js","vida-vista":"./vida-vista.js","fachadas-vista":"./fachadas-vista.js","gente-vista":"./gente-vista.js","referencia-aerea":"./referencia-aerea.js","referencia-zona-1":"./referencia-zona-1.js","referencia-zona-2":"./referencia-zona-2.js","referencia-zona-3":"./referencia-zona-3.js","sky":"./vendor/Sky.js","post-composer":"./vendor/EffectComposer.js","post-pass":"./vendor/Pass.js","post-shader":"./vendor/ShaderPass.js","post-mask":"./vendor/MaskPass.js","post-render":"./vendor/RenderPass.js","post-gtao":"./vendor/GTAOPass.js","post-bloom":"./vendor/UnrealBloomPass.js","post-output":"./vendor/OutputPass.js","post-smaa":"./vendor/SMAAPass.js","shader-copy":"./vendor/CopyShader.js","shader-gtao":"./vendor/GTAOShader.js","shader-poisson":"./vendor/PoissonDenoiseShader.js","shader-luminosity":"./vendor/LuminosityHighPassShader.js","shader-output":"./vendor/OutputShader.js","shader-smaa":"./vendor/SMAAShader.js","simplex-noise":"./vendor/SimplexNoise.js"};
+assert.deepEqual(Object.keys(imports).sort(),['three','orbit','exporter','texture-utils','model-data','copyright-layout','route-space','route-data','route-editor',...embeddedSources,...Object.keys(vista),...Object.keys(deCarros)].sort());
+for(const [name,codigo] of Object.entries(deCarros))assert.equal(imports[name],codigo,'Módulo de carros/ distinto de la fuente: '+name);
+for(const [name,file] of Object.entries(vista))assert.equal(Buffer.from(imports[name].split(',')[1],'base64').toString(),(await fs.readFile(new URL(file,import.meta.url),'utf8')).replace(/\r\n/g,'\n'),'Módulo de vista distinto de la fuente: '+name);
+assert.match(html,/window\.TEXTURAS_EMBEBIDAS=\{"asfalto":"data:image\/jpeg;base64,/,'El visor portátil debe llevar incrustadas las texturas de la vista');assert.ok(Object.values(imports).every(v=>v.startsWith('data:text/javascript;base64,')));
 for(const name of embeddedSources){
  const source=Buffer.from(imports[name].split(',')[1],'base64').toString();
  const archivo=name==='alumbrado'?'iluminacion-nocturna':name;
@@ -70,9 +85,12 @@ const sculpture=gltf.nodes.find(n=>n.name==='Escultura_lado_COSEI_G');assert.equ
 const rear=[0,1,2,5,6],seen=new Set([0]);let changed=true;while(changed){changed=false;for(const i of rear)if(!seen.has(i)&&[...seen].some(j=>{const a=ORIGINAL.parking[i],b=ORIGINAL.parking[j];return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];})){seen.add(i);changed=true;}}assert.equal(seen.size,rear.length,'Estacionamientos desconectados');
 // Un carril situado sobre un paño ya no tiene una segunda malla que lo cubra.
 // Comprobar la rasante y el acabado en los paños y en las conexiones que completan su contorno.
-const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']);
+const pavimentos=new Set(['Asfalto','Carril_estacionamientos_conectados','Carril_vial_conexion','Carril_vial_conexion_V1']);
+// Entre W, P y R hay una jardinera, no un estacionamiento (corrección del 16 dic 2026).
+assert.ok(!gltf.nodes.some(n=>n.name==='Estacionamiento_W_R'),'Reapareció el estacionamiento entre W, P y R');
+assert.ok(gltf.nodes.some(n=>n.name==='Tierra_jardinera_W_P_R'),'Falta la jardinera entre W, P y R');
 const piezas=gltf.nodes.filter(n=>pavimentos.has(n.name));
-for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1','Estacionamiento_W_R']){
+for(const nombre of ['Asfalto','Carril_vial_conexion','Carril_vial_conexion_V1']){
  assert.ok(piezas.some(n=>n.name===nombre),'Falta pavimento '+nombre);
 }
 const rasante=n=>n.matrix?.[13]??n.translation?.[1]??0;

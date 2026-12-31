@@ -253,7 +253,7 @@ export function createLermaArchitecture(ctx){
    }
   }
  }
- function solarLamp(x,z){const g=new THREE.Group();g.name='Luminaria_solar';world.add(g);box(g,'Poste',x,3,z,.1,6,.1,'#657870');box(g,'Panel_solar',x,6.15,z,.9,.08,.55,'#3d5760');box(g,'Luminaria',x+.28,5.8,z,.7,.12,.23,'#dee5d4');}
+ function solarLamp(x,z){const g=new THREE.Group();g.name='Luminaria_solar';world.add(g);box(g,'Poste',x,3,z,.1,6,.1,'#657870');box(g,'Soporte_panel_solar',x,6.055,z,.08,.11,.08,'#657870');box(g,'Panel_solar',x,6.15,z,.9,.08,.55,'#3d5760');box(g,'Luminaria',x+.28,5.8,z,.7,.12,.23,'#dee5d4');}
  // Original outlines. The two sides of each letter belong to a single solid.
  function signLetters(group){
   const letters=new THREE.Group();letters.name='Rotulo_SOY_uam';group.add(letters);

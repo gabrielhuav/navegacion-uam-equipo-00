@@ -1,5 +1,11 @@
 # UAM Xochimilco · croquis editable
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/xochimilco/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Revisión de diciembre de 2026
 
 El recorrido desde Bombas incorpora un ensanche donde se separan el andador deportivo y el corredor entre J y C. Otro paño marca la bifurcación hacia la biblioteca. La [revisión de 50 zonas](REVISION_50_ZONAS_DICIEMBRE.md) permite localizar ambos encuentros y contrastarlos con el inventario.
@@ -64,3 +70,36 @@ Integración móvil pendiente de Claude: copiar esta carpeta con el mismo contra
 ## Marca de agua repetida · cinco unidades
 
 El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones distribuidas por la maqueta, en el color oficial de esta unidad y con opacidad 0,84. Se conserva la casilla `showCopyright`; Guardar cambios actualiza GLB, PNG y JSON. Configuración en `copyrightStyle`; distribución en `copyright-layout.js`. Detalles, colores, pruebas e instrucciones para móvil en `../COPYRIGHT_CAMPUS.md`. No cambia la georreferencia, escala ni encuadre del plano.
+
+## Revisión por zonas contra la imagen aérea · 16 diciembre 2026
+
+Capa de vista (no entra al plano 2D ni a `campus_editado.json`). **Desde el 16 de diciembre de 2026 el GLB lleva una versión ligera de su arbolado, suelo y construcciones observadas** para que la app los muestre (ver «Capa observada dentro del GLB» más abajo); el cielo, los acabados y los autos siguen siendo sólo del visor. La monta `../campus/vista-unidad.js` desde `app.js`: cielo con hora y nublado, acabados, azoteas con el tono observado, arbolado, autos y el suelo que la imagen muestra y el modelo no trae.
+
+- `referencia-aerea.js`: generado con `python campus/muestreo_aereo.py campus-xochimilco` (Esri World Imagery z19, consulta del 16 de diciembre de 2026). Un tono por azotea (32 de 37; W, AP_1, AP_2, AP_4 y AB conservan el del modelo), 3,449 manchas de copa y el tono de cubierta de cada construcción observada. La imagen no se guarda en el repositorio.
+- `referencia-zona-1/2/3.js`: observaciones a mano por tercio (norte, centro, sur): 17 árboles, 13 claros y 32 superficies (7 estacionamientos, vialidades, la trotapista de tierra, una cancha, plazas y 8 construcciones sin modelar).
+- Las 8 construcciones que la imagen muestra y el modelo no tiene se dibujan como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m). No son edificios del modelo: no tienen ID, no se seleccionan; en el GLB viajan como contexto bajo `Entorno_observado`.
+- Controles nuevos: Hora, Nublado, Efectos y la casilla «Autos estacionados».
+
+### Discrepancias del modelo que quedan a decisión (no se movió nada)
+
+Coordenadas en metros del modelo (x al oriente, z al sur), precisión ±3 m.
+
+1. **Pista ovalada del modelo** (x −31…16, z −338…−240): no existe; ahí hay pasto continuo del campo. La pista real es una trotapista de tierra que rodea todo el campo (poniente x ≈ −145, norte z ≈ −430, oriente x ≈ 22, curva suroriente de (17, −212) a (−17, −191)). El andador curvo de Z a la velaria tampoco se ve.
+2. **Canchas**: las azules son tres (x −134…−77.5, z −244.5…−211.5), no dos; las chicas al sur del campo son tres (rosa, azul oscuro y azul con marco rosa), no dos.
+3. **Estacionamientos fuera de sitio**: el de x 47…71, z 133…210 cae sobre el ala sur de I y un edificio de teja; el real es una franja en x 78…103, z 97…215. El de x −43…52, z 378…446 no existe: cae sobre la azotea de S, un jardín arbolado y un prado.
+4. **Estacionamientos que faltan**: el arbolado del norte (x 78…124, z −268…−203), el del poniente junto a la barda (x −125…−105, z −10…36) y el de x 18…60, z 290…312 al norte de AC.
+5. **Edificios sin huella**: teja roja en L al sur de I (x 36…77, z 166…211) con carpa adosada; cuerpo adosado al oriente de C (x 87…101, z −89…−48); pasillo techado blanco de 7 m de (36, −360) a (24, −205) con ramal hacia el oriente; carpas al sur de ALMACEN y junto a J.
+6. **Vialidades**: el andador del modelo en x 60…68, z 215…440 es una vialidad con vehículos; la vialidad oriente va en x 100…115 entre z −110 y −40 (modelo: 112…126); el carril poniente sigue pegado a la barda hasta z ≈ 300.
+7. **Huellas**: ALMACEN es más corto (su techo termina en z ≈ −62, la huella en −53); U está simplificado (son varios cuerpos de teja y dos cubiertas blancas); AP_4 y el borde poniente de H difieren 3–5 m, en el límite de la precisión.
+8. **Otros**: la plaza del modelo al norte de C (x 42…79, z −110…−97) y la glorieta ajardinada en (75, 400) no se distinguen; la franja de pavimento en x −140…−132, z 80…460 cae fuera del predio; los jardines H–M y G–B son irregulares, con andadores curvos y una glorieta en (−40, −95).
+
+## Capa observada dentro del GLB · 16 diciembre 2026
+
+La app (KMP con Filament, Flutter con model-viewer) sólo empaqueta el GLB, así que «Guardar cambios» y «Guardar modelo .GLB» añaden al exportar una **versión ligera** de lo observado en la imagen aérea, bajo el grupo `Entorno_observado` al final del modelo: 1,936 árboles, 24 superficies y 8 construcciones de contexto.
+
+- **Árboles**: mallas fusionadas por tono (`Troncos_observados`, `Copas_observadas_N`); por árbol, una copa de 20 caras y un fuste de 4 lados, con la misma posición, radio y altura que en el visor. glTF básico: sin instancias, texturas ni extensiones.
+- **Suelos**: láminas por tipo (`Suelo_observado_<tipo>`), apoyadas 2 cm sobre el suelo bajo del modelo, escalonadas 1.2 cm donde se enciman y nunca a menos de 1 cm de una superficie del modelo que pisen, porque glTF no tiene `polygonOffset` y dos caras a la misma altura parpadean.
+- **Construcciones sin modelar**: `Construccion_observada_N`, con la planta y el tono observados y la altura supuesta.
+- No viajan el cielo, los acabados, los tonos de azotea ni los autos. El plano 2D y `campus_editado.json` no cambian.
+- Aquí: 38 nodos y 54,394 triángulos más; el GLB pasa de 12.3 → 13.3 MB (+1.1 MB, igual en la variante sin marca). El resto del modelo queda idéntico nodo por nodo.
+- Son referencias visuales sin levantamiento (`extras.aproximado`): no tienen ID de edificio ni entran a rutas o búsquedas.

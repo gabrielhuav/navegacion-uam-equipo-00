@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,13 +30,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -45,7 +49,7 @@ import kotlinx.coroutines.delay
  * Cada vez que `centrar` cambia, el mapa vuelve al centro y al zoom inicial.
  */
 @Composable
-expect fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta? = null, modifier: Modifier = Modifier)
+expect fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta? = null, modifier: Modifier = Modifier, red: Red? = null)
 
 /**
  * Pantalla de los prototipos 2 (el campus) y 3 (rutas), la misma en Android y en iOS, y la misma que la de Flutter:
@@ -60,20 +64,21 @@ fun App(
     ubicacion: Ubicacion?, mensaje: String, onUbicar: () -> Unit = {}, redes: Map<Unidad, String> = emptyMap(),
     // Experimento: reconocer el edificio con la cámara en los campus con galería (por ahora sólo Android).
     onReconocer: ((Unidad) -> Unit)? = null, reconocido: Reconocido? = null,
+    consultarClima: (suspend (Unidad) -> Boolean?)? = null,
+    onPrivacidad: (() -> Unit)? = null,
+    visorTrafico: (@Composable (Unidad, () -> Unit) -> Unit)? = null,
 ) {
     val sistemaOscuro = isSystemInDarkTheme()
     // Lo último que se eligió en «Tema ▾»; la primera vez, claro u oscuro como el teléfono.
     var oscuro by rememberSaveable { mutableStateOf(Preferencias.leer("oscuro")?.toBoolean() ?: sistemaOscuro) }
-    var unidad by rememberSaveable { mutableStateOf(Preferencias.leerEnum("unidad", Unidad.AZCAPOTZALCO)) }
+    var unidad by rememberSaveable { mutableStateOf(Unidad.desdeNombre(Preferencias.leer("unidad"))) }
     var iluminacion by rememberSaveable { mutableStateOf(Preferencias.leerEnum("iluminacion", Iluminacion.AUTOMATICA)) }
     // La unidad cuyo campus se ve; puede ser otra que la del color (se pregunta al cambiar de unidad).
-    var sede by rememberSaveable { mutableStateOf(Preferencias.leerEnum("sede", Unidad.AZCAPOTZALCO)) }
+    var sede by rememberSaveable { mutableStateOf(Unidad.desdeNombre(Preferencias.leer("sede"))) }
     var preguntar by remember { mutableStateOf<Unidad?>(null) }
-    // Configuración: el modo desarrollador permite quitar la marca de agua del plano, del 3D y de la app.
-    var desarrollador by rememberSaveable { mutableStateOf(Preferencias.leer("desarrollador")?.toBoolean() ?: false) }
-    var marcaPedida by rememberSaveable { mutableStateOf(Preferencias.leer("marca")?.toBoolean() ?: true) }
+    // La marca repetida pertenece al sitio web. Tampoco se recupera de ajustes anteriores.
+    val conMarca = false
     var configurando by remember { mutableStateOf(false) }
-    val conMarca = !desarrollador || marcaPedida
     // Prototipo 3: rutas en cada campus que ya tiene su red de caminos (campus*/rutas.json).
     val red = remember(redes, sede) { redes[sede]?.let { runCatching { leerRed(it) }.getOrNull() } }
     var eligiendoRuta by remember { mutableStateOf(false) }
@@ -98,24 +103,55 @@ fun App(
         Iluminacion.DIA -> false
         Iluminacion.NOCHE -> true
     }
+    var clima by rememberSaveable { mutableStateOf(Preferencias.leerEnum("clima", ModoClima.AUTOMATICO)) }
+    var lluviaActual by remember(sede, clima) { mutableStateOf<Boolean?>(null) }
+    var traficoAbierto by remember(sede) { mutableStateOf(false) }
+    LaunchedEffect(sede, clima, consultarClima, traficoAbierto) {
+        if (traficoAbierto || clima != ModoClima.AUTOMATICO || consultarClima == null) return@LaunchedEffect
+        while (true) {
+            lluviaActual = consultarClima(sede)
+            delay(if (lluviaActual == null) 120_000 else 900_000)
+        }
+    }
+    val llueve = clima == ModoClima.LLUVIA || clima == ModoClima.AUTOMATICO && lluviaActual == true
+    val urls = LocalUriHandler.current
     MaterialTheme(colorScheme = esquemaDeColor(unidad, oscuro)) {
         var proveedor by rememberSaveable { mutableStateOf(0) }
         var centrar by rememberSaveable { mutableStateOf(0) }
         var vista by rememberSaveable { mutableStateOf(Vista.MAPA) }
         var enLaUam by rememberSaveable { mutableStateOf(false) } // «UAM» centra el campus; «Ubicarme», a ti
         var inclinada by rememberSaveable { mutableStateOf(false) }
-        // Cada modelo 3D se carga la primera vez que se pide y ya no se libera: sólo se oculta y deja de dibujarse.
-        val con3D = remember { mutableStateListOf<Unidad>() }
-        if (vista == Vista.TRES_D && sede.carpeta != null && sede !in con3D) con3D.add(sede)
+        var frecuenciaMetrobus by rememberSaveable {
+            mutableStateOf(Preferencias.leer("metrobusFrecuencia")?.toIntOrNull()?.takeIf { it in 2..30 } ?: 8)
+        }
+        var demoMetrobus by remember { mutableStateOf(0) }
+        // Mantener la cámara al alternar 2D/3D en esta sede, sin acumular motores al visitar otras.
+        var conservar3D by remember(sede) { mutableStateOf(false) }
+        val recorrido = remember(sede) { if (sede == Unidad.AZCAPOTZALCO) ControlRecorrido() else null }
         Box(Modifier.fillMaxSize()) {
-            con3D.forEach { s ->
-                key(s) { Campus3D(s, visible = vista == Vista.TRES_D && s == sede, inclinada, noche, conMarca, ruta.takeIf { s == sede }, Modifier.fillMaxSize()) }
+            // Desmontar el motor nativo mientras usamos WebGL. La ruta permanece en App.
+            if (traficoAbierto && visorTrafico != null) {
+                visorTrafico(sede) { traficoAbierto = false }
+                return@Box
             }
+            if (sede.carpeta != null && (vista == Vista.TRES_D || conservar3D)) {
+                key(sede) {
+                    SideEffect { conservar3D = true }
+                    Campus3D(
+                        sede, visible = vista == Vista.TRES_D, inclinada, noche, conMarca,
+                        ruta, Modifier.fillMaxSize(), frecuenciaMetrobus, demoMetrobus, recorrido,
+                    )
+                }
+            }
+            // El reproductor incluye controles y créditos propios. Conservamos la ruta y la vista manual.
+            if (recorrido?.activo == true) return@Box
             if (vista == Vista.TRES_D && sede.carpeta == null) EnDesarrollo(sede, Modifier.fillMaxSize())
             if (vista != Vista.TRES_D) {
                 val centro = if (enLaUam || ubicacion == null) sede.centro else ubicacion
-                Mapa(centro, ubicacion, proveedor, centrar, conTeselas = vista == Vista.MAPA, noche, sede, conMarca, ruta, Modifier.fillMaxSize())
+                Mapa(centro, ubicacion, proveedor, centrar, conTeselas = vista == Vista.MAPA, noche, sede, conMarca, ruta, Modifier.fillMaxSize(), red)
             }
+
+            if (llueve) LluviaEnPantalla(Modifier.fillMaxSize())
 
             Card(Modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 480.dp).fillMaxWidth()) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -131,16 +167,7 @@ fun App(
                         if (rutaTexto.isNotEmpty()) {
                             Text(rutaTexto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                         }
-                        // Mapa real con el plano encima, solo el plano, o el modelo 3D.
-                        SingleChoiceSegmentedButtonRow(Modifier.padding(top = 8.dp)) {
-                            Vista.entries.forEachIndexed { i, v ->
-                                SegmentedButton(
-                                    selected = vista == v,
-                                    onClick = { vista = v },
-                                    shape = SegmentedButtonDefaults.itemShape(i, Vista.entries.size),
-                                ) { Text(v.nombre) }
-                            }
-                        }
+                        SelectorDeVista(vista) { vista = it }
                     }
                     // Tema arriba; si un proveedor no carga, se elige otro abajo.
                     Column(horizontalAlignment = Alignment.End) {
@@ -155,6 +182,29 @@ fun App(
                             onOscuro = { oscuro = it; Preferencias.guardar("oscuro", it.toString()) },
                             onIluminacion = { iluminacion = it; Preferencias.guardar("iluminacion", it.name) },
                         )
+                        Box {
+                            var climaAbierto by remember { mutableStateOf(false) }
+                            TextButton(onClick = { climaAbierto = true }) { Text("Clima ▾") }
+                            DropdownMenu(climaAbierto, onDismissRequest = { climaAbierto = false }) {
+                                ModoClima.entries.forEach { modo ->
+                                    DropdownMenuItem(
+                                        text = { Text((if (clima == modo) "✓  " else "     ") + modo.titulo) },
+                                        onClick = {
+                                            clima = modo
+                                            Preferencias.guardar("clima", modo.name)
+                                            climaAbierto = false
+                                        },
+                                    )
+                                }
+                                if (clima == ModoClima.AUTOMATICO) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (lluviaActual == null) "Tiempo sin confirmar · Open-Meteo"
+                                            else if (llueve) "Lluvia · Open-Meteo" else "Seco · Open-Meteo") },
+                                        onClick = { urls.openUri(atribucionClima) },
+                                    )
+                                }
+                            }
+                        }
                         TextButton(onClick = { configurando = true }) { Text("⚙ Ajustes") }
                         Box {
                             var abierto by remember { mutableStateOf(false) }
@@ -172,20 +222,40 @@ fun App(
                 }
             }
 
-            // Marca de agua temporal: el autor del proyecto (se quita en Ajustes → modo desarrollador).
-            if (conMarca) Text(
-                "© @gabrielhuav",
-                Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(start = 8.dp, bottom = 40.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                style = MaterialTheme.typography.labelMedium,
-            )
+            if (vista != Vista.MAPA) {
+                Column(Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp)) {
+                    // Desde el plano también se puede abrir sin cargar antes el GLB nativo.
+                    if (visorTrafico != null && sede.carpeta != null) {
+                        ExtendedFloatingActionButton(
+                            onClick = {
+                                recorrido?.disponible = false
+                                conservar3D = false
+                                traficoAbierto = true
+                            },
+                            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ) { Text("Tráfico 3D") }
+                    }
+                    CreditosCampus(Modifier, plano = vista == Vista.PLANO)
+                }
+            }
 
             Column(
                 Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                // Rutas: sólo donde hay red de caminos (por ahora Azcapotzalco y ESCOM); desde el P4 también en 3D.
+                if (vista == Vista.TRES_D && recorrido?.disponible == true) {
+                    ExtendedFloatingActionButton(
+                        onClick = { recorrido.activo = true },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Text("Recorrido")
+                    }
+                }
+                // La red activa corresponde a la sede seleccionada.
                 if (red != null && (vista != Vista.TRES_D || sede.carpeta != null)) {
                     ExtendedFloatingActionButton(onClick = {
                         rutaTexto = ""
@@ -195,6 +265,28 @@ fun App(
                     }
                 }
                 if (vista == Vista.TRES_D) {
+                    if (sede == Unidad.AZCAPOTZALCO) {
+                        Box {
+                            var metrobusAbierto by remember { mutableStateOf(false) }
+                            TextButton(onClick = { metrobusAbierto = true }) { Text("Metrobús L6") }
+                            DropdownMenu(metrobusAbierto, onDismissRequest = { metrobusAbierto = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Ver pasar un autobús · Simulación") },
+                                    onClick = { demoMetrobus++; metrobusAbierto = false },
+                                )
+                                listOf(5, 8, 10, 15, 20).forEach { minutos ->
+                                    DropdownMenuItem(
+                                        text = { Text((if (frecuenciaMetrobus == minutos) "✓  " else "     ") + "Cada $minutos min") },
+                                        onClick = {
+                                            frecuenciaMetrobus = minutos
+                                            Preferencias.guardar("metrobusFrecuencia", minutos.toString())
+                                            metrobusAbierto = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
                     ExtendedFloatingActionButton(onClick = { inclinada = !inclinada }) {
                         Text(if (inclinada) "Desde arriba" else "Inclinar")
                     }
@@ -238,10 +330,8 @@ fun App(
 
             if (configurando) {
                 Configuracion(
-                    desarrollador, marcaPedida,
-                    onDesarrollador = { desarrollador = it; Preferencias.guardar("desarrollador", it.toString()) },
-                    onMarca = { marcaPedida = it; Preferencias.guardar("marca", it.toString()) },
                     onCerrar = { configurando = false },
+                    onPrivacidad = onPrivacidad,
                 )
             }
 
@@ -281,6 +371,28 @@ private fun EnDesarrollo(sede: Unidad, modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Text("En desarrollo…", color = sede.color, style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+
+@Composable
+private fun SelectorDeVista(vista: Vista, elegir: (Vista) -> Unit) {
+    BoxWithConstraints(Modifier.padding(top = 8.dp)) {
+        // Si no caben los tres botones con icono, mantener las palabras completas.
+        val compacto = maxWidth < 226.dp * LocalDensity.current.fontScale
+        SingleChoiceSegmentedButtonRow {
+            Vista.entries.forEachIndexed { i, opcion ->
+                val activa = vista == opcion
+                SegmentedButton(
+                    selected = activa,
+                    onClick = { elegir(opcion) },
+                    shape = SegmentedButtonDefaults.itemShape(i, Vista.entries.size),
+                    contentPadding = if (compacto) PaddingValues(horizontal = 2.dp, vertical = 8.dp)
+                        else SegmentedButtonDefaults.ContentPadding,
+                    icon = { if (!compacto) SegmentedButtonDefaults.Icon(active = activa) },
+                ) { Text(opcion.nombre) }
+            }
         }
     }
 }

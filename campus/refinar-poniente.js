@@ -129,19 +129,22 @@ function papelerasPlaza(ctx) {
     seccion.moveTo(-d/2,.607);
     seccion.lineTo(d/2,.607);
     seccion.lineTo(d/2,.658);
-    seccion.lineTo(d*.22,.797);
-    seccion.lineTo(-d*.36,.797);
-    seccion.lineTo(-d/2,.679);
+    seccion.lineTo(d*.284,.765);
+    seccion.quadraticCurveTo(d*.20,.81,0,.81);
+    seccion.quadraticCurveTo(-d/2,.81,-d/2,.679);
     seccion.closePath();
     const tapa = new ctx.THREE.Mesh(
-      new ctx.THREE.ExtrudeGeometry(seccion, { depth: w, bevelEnabled: false }), ctx.material(color));
+      new ctx.THREE.ExtrudeGeometry(seccion, { depth: w, bevelEnabled: false, curveSegments: 5 }), ctx.material(color));
+    tapa.userData={approximate:true,reference:'https://www.youtube.com/watch?v=eQDEis3RD5E&t=423s'};
     tapa.name = 'Plaza_Roja_tapa_inclinada_papelera';
     tapa.rotation.y = -Math.PI/2;
     tapa.position.x = w/2;
     tapa.receiveShadow = true;
     cuerpo.add(tapa);
     // La boca es un panel oscuro sobre la pendiente, no una tapa plana pintada.
-    const boca = caja('Plaza_Roja_boca_de_papelera',0,.716,d*.393,w*.71,.077,.013,'#383731');
+    const borde = caja('Plaza_Roja_marco_de_boca',0,.7115,d*.405,w*.78,.095,.016,rojo ? '#7f1a2b' : '#bdbdb8');
+    borde.rotation.x = -.66;
+    const boca = caja('Plaza_Roja_boca_de_papelera',0,.718,d*.427,w*.71,.077,.013,'#272625');
     boca.rotation.x = -.66;
     caja('Plaza_Roja_placa_contrastada_papelera',0,.365,(d-.014)/2+.005,
       w*.36,.258,.010,rojo ? '#d9cdc3' : '#ad4e55');

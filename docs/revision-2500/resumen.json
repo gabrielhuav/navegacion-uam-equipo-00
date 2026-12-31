@@ -1,0 +1,235 @@
+{
+  "base": "49b030d48c3054dd788e819d9f6f8b8c2d3e61ff",
+  "unidades": {
+    "AZC": {
+      "unidad": "Azcapotzalco",
+      "zonas_con_observaciones": 18,
+      "zonas_autos_visor": 0,
+      "zonas": 500,
+      "ancho": 1560,
+      "alto": 640,
+      "predio_m2_modelo": 170256.9,
+      "referencias": 83,
+      "destinos": 113,
+      "tramos": 140,
+      "nodos": 133,
+      "longitud_m": 4467.6,
+      "superficies_m2_modelo": {
+        "parking_0": 7424.23,
+        "parking_1": 9870.76,
+        "parking_2": 7626.53,
+        "parking_3": 5949.4,
+        "parking_4": 3345.8,
+        "parking_5": 228.94,
+        "parking_6": 1774.36,
+        "parking_7": 818.39
+      },
+      "zonas_con_firme": 169,
+      "zonas_con_ruta": 205,
+      "zonas_con_referencia": 67,
+      "zonas_con_cambio_2d": 160,
+      "zonas_con_cambio_2d_o_3d": 200,
+      "png": {
+        "antes": "3f8ca40e9f44a0a8d1f0bab01844c1eaf89f2be1dfea52fa20714dadbe129f21",
+        "actual": "b2c8aad5a1602202072d21224e46ef9e6787f66c94b54154530320367f8a9059",
+        "pixeles": 64765,
+        "contraste": 53081,
+        "alfa": 0
+      },
+      "png_web": {
+        "antes": "23c9ffdb28233ad1ed772142d204ebdab6a362229a766e2df21b53dbe7edda3a",
+        "actual": "ae24197dadb28878b7fa36f6ba0b82ff83c2686d04a1d1920090c0b857c4a97c",
+        "pixeles": 50931,
+        "contraste": 42469,
+        "alfa": 0
+      },
+      "glb": {
+        "antes": "8a1ebf305aa6f94bd454482de8d1b5abacf047438680f233192cffea722c8356",
+        "actual": "1eba1a2efb9101a890b40ab555c41669ea659d723c2b8ff2785d0ed2d16529e1",
+        "zonas": 185,
+        "triangulos": 651484,
+        "fuera": 0
+      }
+    },
+    "CUA": {
+      "unidad": "Cuajimalpa",
+      "zonas_con_observaciones": 29,
+      "zonas_autos_visor": 0,
+      "zonas": 500,
+      "ancho": 1040,
+      "alto": 1000,
+      "predio_m2_modelo": 33980.1,
+      "referencias": 100,
+      "destinos": 10,
+      "tramos": 54,
+      "nodos": 53,
+      "longitud_m": 655.34,
+      "superficies_m2_modelo": {
+        "patio_norte": 512.63,
+        "observado": 169.5
+      },
+      "zonas_con_firme": 19,
+      "zonas_con_ruta": 107,
+      "zonas_con_referencia": 77,
+      "zonas_con_cambio_2d": 0,
+      "zonas_con_cambio_2d_o_3d": 69,
+      "png": {
+        "antes": "3f4a1bc5695858eb878bab949b3e57bada94778474f5da3b6e722561b4fed6ac",
+        "actual": "3f4a1bc5695858eb878bab949b3e57bada94778474f5da3b6e722561b4fed6ac",
+        "pixeles": 0,
+        "contraste": 0,
+        "alfa": 0
+      },
+      "png_web": {
+        "antes": "dceda38dca7ebace773b06948ad4228255f4d57833554c65ffa95523b5b5f26f",
+        "actual": "dceda38dca7ebace773b06948ad4228255f4d57833554c65ffa95523b5b5f26f",
+        "pixeles": 0,
+        "contraste": 0,
+        "alfa": 0
+      },
+      "glb": {
+        "antes": "3cdabefcf505a4259a6858cd5a6289eeefe1d409c3c0cb8bfcb9877293f3ac67",
+        "actual": "33542cf68d38ae7a335e35528ad8a9ba7fe29209fffada6ffeef0e91cf57b3e8",
+        "zonas": 69,
+        "triangulos": 115374,
+        "fuera": 0
+      }
+    },
+    "IZT": {
+      "unidad": "Iztapalapa",
+      "zonas_con_observaciones": 2,
+      "zonas_autos_visor": 2,
+      "zonas": 500,
+      "ancho": 1920,
+      "alto": 2000,
+      "predio_m2_modelo": 243118.6,
+      "referencias": 100,
+      "destinos": 25,
+      "tramos": 124,
+      "nodos": 116,
+      "longitud_m": 1977.05,
+      "superficies_m2_modelo": {
+        "observado": 19954.5
+      },
+      "zonas_con_firme": 0,
+      "zonas_con_ruta": 85,
+      "zonas_con_referencia": 70,
+      "zonas_con_cambio_2d": 0,
+      "zonas_con_cambio_2d_o_3d": 0,
+      "png": {
+        "antes": "6fd4aa53f7ae40da437d373e7646310ba609c208f26a344380d535dbdbcc6d5d",
+        "actual": "6fd4aa53f7ae40da437d373e7646310ba609c208f26a344380d535dbdbcc6d5d",
+        "pixeles": 0,
+        "contraste": 0,
+        "alfa": 0
+      },
+      "png_web": {
+        "antes": "8dc11849d528de0e9bfe1bf51456fc926c2ed0b4d5bfa677f75017ce99ce5496",
+        "actual": "8dc11849d528de0e9bfe1bf51456fc926c2ed0b4d5bfa677f75017ce99ce5496",
+        "pixeles": 0,
+        "contraste": 0,
+        "alfa": 0
+      },
+      "glb": {
+        "antes": "ad763b58e2342391e0c205c0627319676ccfa28f8325a8b352c8c7b859f94c99",
+        "actual": "ad763b58e2342391e0c205c0627319676ccfa28f8325a8b352c8c7b859f94c99",
+        "zonas": 0,
+        "triangulos": 206606,
+        "fuera": 0
+      }
+    },
+    "LER": {
+      "unidad": "Lerma",
+      "zonas_con_observaciones": 31,
+      "zonas_autos_visor": 0,
+      "zonas": 500,
+      "ancho": 1800,
+      "alto": 1240,
+      "predio_m2_modelo": 242307.5,
+      "referencias": 100,
+      "destinos": 22,
+      "tramos": 101,
+      "nodos": 91,
+      "longitud_m": 1820.27,
+      "superficies_m2_modelo": {
+        "parking_0": 1709.07,
+        "parking_1": 728.58,
+        "parking_2": 1188.11,
+        "observado": 5596.0
+      },
+      "zonas_con_firme": 34,
+      "zonas_con_ruta": 70,
+      "zonas_con_referencia": 83,
+      "zonas_con_cambio_2d": 3,
+      "zonas_con_cambio_2d_o_3d": 85,
+      "png": {
+        "antes": "c60448f5b8b5bb854e7df704ccb32220c8b32b934e60c215549407f69977b249",
+        "actual": "b65173ba637cb1b5d7d5e755050fca0ed0eecbbdeb695d8293d10b3ebf311970",
+        "pixeles": 117,
+        "contraste": 117,
+        "alfa": 0
+      },
+      "png_web": {
+        "antes": "6fe19148b41cc100d43fb109df6ec225c1cef607f6b14618ce007e8c3924fb34",
+        "actual": "bb5ef461846cacf690a2f98c59016916a5e93284a815466fa78f677f0dfe4c2f",
+        "pixeles": 117,
+        "contraste": 117,
+        "alfa": 0
+      },
+      "glb": {
+        "antes": "26c68954647aff16c2c61189126221ff1ef3e4a2c5970fbe42b54a0ed19716dc",
+        "actual": "d18aed0c9e78dce855e267226c95268319309ad8530644d4d11295114cf763d6",
+        "zonas": 85,
+        "triangulos": 222067,
+        "fuera": 0
+      }
+    },
+    "XOC": {
+      "unidad": "Xochimilco",
+      "zonas_con_observaciones": 37,
+      "zonas_autos_visor": 34,
+      "zonas": 500,
+      "ancho": 800,
+      "alto": 2120,
+      "predio_m2_modelo": 210714.8,
+      "referencias": 100,
+      "destinos": 37,
+      "tramos": 169,
+      "nodos": 163,
+      "longitud_m": 2432.89,
+      "superficies_m2_modelo": {
+        "parking_0": 4202.15,
+        "parking_1": 2198.74,
+        "parking_2": 6459.05,
+        "parking_3": 1880.7,
+        "observado": 9606.91
+      },
+      "zonas_con_firme": 67,
+      "zonas_con_ruta": 112,
+      "zonas_con_referencia": 88,
+      "zonas_con_cambio_2d": 10,
+      "zonas_con_cambio_2d_o_3d": 29,
+      "png": {
+        "antes": "daf06fb46b1f4e7881b524f2886578af9e61a37a7984d97433aedd2387269e14",
+        "actual": "3cbc616d984ff862eb8b253c8c649fd31beb9c48708760dc4b9b45e9634376f2",
+        "pixeles": 289,
+        "contraste": 289,
+        "alfa": 0
+      },
+      "png_web": {
+        "antes": "22eb43555b368692ec34203beb87c04ab2d8858217899b6aa4f433a9f5c2ef9c",
+        "actual": "cb1ef3007b83259462c8f7a3375631c47fbfe542588a0639c45718f7148c9681",
+        "pixeles": 289,
+        "contraste": 278,
+        "alfa": 0
+      },
+      "glb": {
+        "antes": "cde9cccfc96c1093b92c293f3556d7c7864f99f89b13e08504b682d02ea0fa2e",
+        "actual": "5fd3721014eaf91353e94c28096bfba3811c4571670b210905c46c67608c8b4c",
+        "zonas": 29,
+        "triangulos": 481939,
+        "fuera": 0
+      }
+    }
+  }
+}

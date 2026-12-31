@@ -9,8 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -19,7 +22,7 @@ class MainActivity : ComponentActivity() {
 
     // Lo que lee la pantalla compartida: cuando cambia, Compose la vuelve a dibujar.
     private var ubicacion by mutableStateOf<Ubicacion?>(null)
-    private var mensaje by mutableStateOf("Buscando tu ubicación…")
+    private var mensaje by mutableStateOf("Elige un origen en «Ruta» o pulsa «Ubicarme».")
 
     private val pedirPermiso =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permisos ->
@@ -28,6 +31,7 @@ class MainActivity : ComponentActivity() {
                 return@registerForActivityResult
             }
             if (permisos.values.any { it }) {
+                Preferencias.guardar("avisoUbicacion", "true")
                 ubicar()
             } else {
                 mensaje = "Sin permiso de ubicación: el mapa muestra la UAM."
@@ -60,23 +64,46 @@ class MainActivity : ComponentActivity() {
                 ?.let { u to it }
         }.toMap()
         setContent {
+            var explicarUbicacion by rememberSaveable { mutableStateOf(false) }
+            var mostrarPrivacidad by rememberSaveable { mutableStateOf(false) }
             App(
-                ubicacion, mensaje, onUbicar = { pedirUbicacion() }, redes = redes,
+                ubicacion, mensaje, onUbicar = {
+                    if (ubicacionAutorizada()) ubicar() else explicarUbicacion = true
+                }, redes = redes,
+                consultarClima = ::consultarClima,
+                onPrivacidad = { mostrarPrivacidad = true },
+                visorTrafico = { sede, cerrar -> Trafico3D(sede, cerrar) },
                 onReconocer = { s -> reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("sede", s.name)) }, reconocido = reconocido,
             )
+            if (explicarUbicacion || mostrarPrivacidad) {
+                val unidad = Unidad.desdeNombre(Preferencias.leer("unidad"))
+                val oscuro = Preferencias.leer("oscuro")?.toBoolean() ?: isSystemInDarkTheme()
+                MaterialTheme(colorScheme = esquemaDeColor(unidad, oscuro)) {
+                    if (explicarUbicacion) AvisoUbicacion(
+                        onCancelar = { explicarUbicacion = false },
+                        onAceptar = {
+                            explicarUbicacion = false
+                            if (tienePermiso()) {
+                                Preferencias.guardar("avisoUbicacion", "true")
+                                ubicar()
+                            } else pedirUbicacion()
+                        },
+                    )
+                    if (mostrarPrivacidad) AvisoPrivacidad { mostrarPrivacidad = false }
+                }
+            }
         }
-        // Sólo en la app de depuración, para probar en el emulador la mascota sobre la cámara (demo_sede es opcional):
+        // Sólo en la app de depuración, para probar en el emulador el indicador sobre la cámara (demo_sede es opcional):
         // adb shell am start -n ovh.gabrielhuav.salones/.MainActivity --ez demo_reconocer true --es demo_sede AZCAPOTZALCO
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
             intent.getBooleanExtra("demo_reconocer", false) && savedInstanceState == null) {
-            reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("demo", true).putExtra("sede", intent.getStringExtra("demo_sede") ?: Unidad.ESCOM.name))
+            reconocer.launch(Intent(this, ReconocerActivity::class.java).putExtra("demo", true).putExtra("sede", intent.getStringExtra("demo_sede") ?: Unidad.AZCAPOTZALCO.name))
         }
-        when {
-            tienePermiso() -> ubicar()
-            // Al girar, Android recrea la actividad; el diálogo sigue abierto y no se pide dos veces.
-            savedInstanceState == null -> pedirUbicacion()
-        }
+        // También en instalaciones actualizadas, el permiso previo por sí solo no activa el centrado.
+        if (ubicacionAutorizada()) ubicar()
     }
+
+    private fun ubicacionAutorizada() = tienePermiso() && Preferencias.leer("avisoUbicacion") == "true"
 
     private fun tienePermiso() =
         checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
@@ -90,6 +117,7 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("MissingPermission") // solo se llama después de conceder el permiso
     private fun ubicar() {
+        mensaje = "Buscando tu ubicación…"
         val cliente = LocationServices.getFusedLocationProviderClient(this)
         cliente.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
             .addOnSuccessListener { lugar ->
@@ -99,7 +127,7 @@ class MainActivity : ComponentActivity() {
                     // Sin lectura nueva (pasa en el emulador): se usa la última conocida.
                     cliente.lastLocation.addOnSuccessListener { ultima ->
                         if (ultima != null) mostrar(ultima.latitude, ultima.longitude) else sinUbicacion()
-                    }
+                    }.addOnFailureListener { sinUbicacion() }
                 }
             }
             .addOnFailureListener { sinUbicacion() }
@@ -112,6 +140,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun sinUbicacion() {
-        mensaje = "No se pudo leer la ubicación: el mapa muestra la UAM. En el emulador, fíjala en ⋯ → Location."
+        mensaje = "No se pudo leer la ubicación. Puedes elegir un origen en «Ruta»."
     }
 }

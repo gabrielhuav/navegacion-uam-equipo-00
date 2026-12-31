@@ -17,3 +17,16 @@ desktop.ini
 
 # Caché de Kotlin que crea Gradle al compilar (Android y KMP)
 .kotlin/
+
+# Entregas firmadas, almacenes locales y transcripciones privadas de Windows
+/entrega-play/
+*.jks
+*.keystore
+*.aab
+keystore.properties
+/README for IAS/*
+!/README for IAS/README.md
+/docs/presentaciones/AZC_proceso_por_zona.pptx
+
+# Originales sin autorización de distribución. La cámara dibuja su propio indicador.
+/app-kmp/androidApp/src/main/assets/reconocimiento/uamito_*.png

@@ -13,7 +13,8 @@ http.createServer(async(req,res)=>{try{
   await fs.writeFile(path.join(root,name),Buffer.concat(chunks));res.end(JSON.stringify({saved:name}));return;
  }
  const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- if(rel==='/campus/iluminacion-nocturna.js'){const body=await fs.readFile(new URL('../campus/iluminacion-nocturna.js',import.meta.url));res.setHeader('Content-Type','text/javascript');res.end(body);return;}
+ // Módulos y texturas compartidos con Azcapotzalco (alumbrado y capa de vista), en sólo lectura.
+ if(/^\/campus\/(vendor\/|texturas\/)?[\w.-]+\.(js|jpg)$/.test(rel)){const compartido=await fs.readFile(new URL('..'+rel,import.meta.url));res.setHeader('Content-Type',types[path.extname(rel)]);res.end(compartido);return;}
  const p=path.resolve(root,'.'+(rel==='/'?'/index.html':rel));
  if(!p.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
  const bytes=await fs.readFile(p);res.setHeader('Content-Type',types[path.extname(p)]||'application/octet-stream');res.end(bytes);

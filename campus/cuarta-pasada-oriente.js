@@ -232,21 +232,41 @@ export function detallarCortesCuartaPasadaOriente(id, THREE, modelo) {
     grupo.add(malla);
   }
   const carcasa = '#21564c', junta = '#284b42', tirador = '#363d37';
-  const tonos = ['#5e8c57','#6c9a59','#467745','#7b9a53','#557f51'];
-  const inicio = -3.20, paso = .58, total = 13 * paso;
-  // Revestimiento del frente que mira al pasillo, sobre la huella previa de los casilleros.
-  caja('L_costado_del_banco_de_casilleros',carcasa,-6.24,1.10,inicio+total/2,.683,2.19,total);
+  const tonos = ['#368966','#49966a','#34805b','#61a166','#3a895f'];
+  const {inicio, paso, modulos, apertura, cierre} = modelo.group.userData.pasoCasilleros;
+  for (const [primera, cantidad] of [[0, apertura], [cierre, modulos - cierre]]) {
+    const medio = inicio + (primera + cantidad / 2) * paso, ancho = cantidad * paso;
+    caja('L_costado_del_banco_de_casilleros',carcasa,-6.24,1.10,medio,.683,2.19,ancho);
+    caja('L_canal_superior_del_casillero',carcasa,-6.586,2.132,medio,.046,.068,ancho);
+    caja('L_zocalo_del_casillero',junta,-6.588,.058,medio,.050,.111,ancho);
+  }
   for (let fila = 0; fila < 4; fila++) {
     const y = .320 + fila * .503;
-    for (let col = 0; col < 13; col++) {
+    for (let col = 0; col < modulos; col++) {
+      if (col >= apertura && col < cierre) continue;
       const z = inicio + (col + .5) * paso;
       caja('L_hoja_de_casillero_verde',tonos[(col*3+fila*7+Math.floor(col/3))%tonos.length],
         -6.592,y,z,.032,.472,.548);
+      caja('L_placa_de_identificacion','#bcc7ac',-6.611,y+.166,z+.172,.009,.056,.105);
+      // Imitar el área impresa sin inventar una secuencia de números.
+      for (const dz of [.142,.172,.202]) {
+        caja('L_marca_de_placa','#345448',-6.617,y+.166,z+dz,.006,.031,.015);
+      }
       colocarHerrajes(caja, y, z, junta, tirador);
     }
   }
-  caja('L_canal_superior_del_casillero',carcasa,-6.586,2.132,inicio+total/2,.046,.068,total);
-  caja('L_zocalo_del_casillero',junta,-6.588,.058,inicio+total/2,.050,.111,total);
+  // RV 10:42–10:46. Las piezas azul y rosa están adosadas a los dos
+  // retornos de ladrillo del paso. No se distingue su función.
+  for (const [limite, sentido, color] of [[apertura,1,'#235991'], [cierre,-1,'#a52962']]) {
+    const z = inicio + limite * paso;
+    caja('L_retorno_de_ladrillo','#b76c42',-5.52,.706,z,.82,1.41,.17);
+    caja('L_coronacion_de_retorno','#d99c71',-5.52,1.42,z,.86,.06,.19);
+    for (let fila=1;fila<7;fila++) {
+      caja('L_junta_murete_de_paso','#8d503c',-5.52,fila*.20,z+.088*sentido,.815,.009,.012);
+    }
+    caja('L_recipiente_mural_de_color',color,-5.64,.91,z+.165*sentido,.29,.34,.165);
+    caja('L_boca_del_recipiente','#70a8af',-5.64,1.01,z+.25*sentido,.265,.047,.014);
+  }
   const zGabinete = -.95;
   caja('L_pilastra_grafito_del_gabinete','#5a5b55',-9.42,1.39,zGabinete,.48,2.78,.21);
   caja('L_gabinete_rojo_adosado','#9d362f',-9.07,1.35,zGabinete,.24,.62,.40);
@@ -258,8 +278,9 @@ export function detallarCortesCuartaPasadaOriente(id, THREE, modelo) {
 }
 
 function colocarHerrajes(caja, y, z, junta, tirador) {
-  caja('L_bisagra_superior_del_casillero',junta,-6.613,y+.183,z-.237,.027,.057,.028);
-  caja('L_bisagra_inferior_del_casillero',junta,-6.613,y-.181,z-.237,.027,.057,.028);
-  caja('L_cerradura_del_casillero',tirador,-6.623,y+.056,z+.183,.045,.071,.038);
-  caja('L_tirador_del_casillero',tirador,-6.626,y+.009,z+.183,.049,.027,.096);
+  caja('L_bisagra_superior_del_casillero',junta,-6.613,y+.183,z+.237,.027,.057,.028);
+  caja('L_bisagra_inferior_del_casillero',junta,-6.613,y-.181,z+.237,.027,.057,.028);
+  caja('L_cerradura_del_casillero',tirador,-6.623,y+.056,z-.214,.045,.071,.038);
+  caja('L_tirador_del_casillero',tirador,-6.626,y+.009,z-.214,.049,.027,.096);
+  caja('L_pasador_de_acero','#a3a19a',-6.651,y+.056,z-.214,.013,.032,.014);
 }

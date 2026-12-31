@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
@@ -30,7 +29,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,7 +42,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -55,10 +56,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.scale
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import org.json.JSONObject
@@ -75,8 +83,7 @@ import kotlin.math.round
  * Todo ocurre en el teléfono: no se guardan ni se envían imágenes. Devuelve a [MainActivity] el edificio
  * reconocido (clase, destino, puntaje) cuando el usuario pulsa «Ir a este edificio».
  *
- * Si reconoce el edificio objetivo, dibuja sobre la cámara a la mascota: en la ESCOM, el burro blanco del IPN ante las letras
- * del Edificio de Laboratorios; en la UAM, UAMito con la playera de su unidad ante el Edificio T.
+ * Si reconoce el Edificio T, muestra un indicador de edificio sobre la cámara.
  * Con la brújula y el GPS lo coloca hacia donde está el edificio y dice desde qué lado se le ve, y cuántas
  * fotos de referencia hay de ese lado (las que guardaron GPS en el entrenamiento).
  */
@@ -86,7 +93,6 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     private var estable by mutableStateOf<Reconocido?>(null)
     private var rumboCamara by mutableStateOf<Double?>(null) // hacia dónde apunta la cámara (0 = norte)
     private var yo by mutableStateOf<Ubicacion?>(null)
-    private var mascota by mutableStateOf<Bitmap?>(null)
     private var corpus by mutableStateOf(CorpusReconocimiento.ACTUAL)
     private var cargando by mutableStateOf(true)
     private var mostrarCorpus by mutableStateOf(false)
@@ -106,8 +112,8 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     private var camaraIniciada = false
     private val preferencias by lazy { getSharedPreferences("reconocimiento", MODE_PRIVATE) }
 
-    private val sede by lazy { Unidad.valueOf(intent.getStringExtra("sede") ?: Unidad.ESCOM.name) }
-    // Sin galería propia (sólo pasa en la demo) se usa la de Azcapotzalco, para ver la playera de cualquier unidad.
+    private val sede by lazy { Unidad.desdeNombre(intent.getStringExtra("sede")) }
+    // Sin galería propia (sólo pasa en la demo) se usa la de Azcapotzalco, para probar el indicador de edificio.
     private val reconocedor by lazy { reconocedorDe(sede) ?: reconocedorDe(Unidad.AZCAPOTZALCO)!! }
 
     /** Sólo en la app de depuración: `adb shell am start … --ez demo true` simula reconocer el edificio objetivo (para el emulador). */
@@ -130,10 +136,11 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             MaterialTheme(colorScheme = esquemaDeColor(sede, true)) {
                 Box(Modifier.fillMaxSize()) {
                     AndroidView({ vista }, Modifier.fillMaxSize())
-                    if (estable?.clase == reconocedor.objetivo) mascota?.let { Mascota(it) }
+                    if (estable?.clase == reconocedor.objetivo) IndicadorEdificio()
                     Card(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp).fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Reconocer edificio · experimento", style = MaterialTheme.typography.titleMedium)
+                            Text("Las imágenes se analizan aquí, sin guardarlas ni enviarlas.", style = MaterialTheme.typography.bodySmall)
                             if (reconocedorDe(sede) != null) {
                                 Box {
                                     OutlinedButton(enabled = !cargando, onClick = { mostrarCorpus = true }) {
@@ -149,13 +156,9 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                                     }
                                 }
                                 if (corpus != CorpusReconocimiento.ACTUAL) Text(
-                                    when {
-                                        sede == Unidad.AZCAPOTZALCO && corpus == CorpusReconocimiento.COMBINADO ->
-                                            "En la prueba de Azcapotzalco, Actual dio mejores resultados. Esta opción solo confirma el Edificio T."
-                                        sede == Unidad.AZCAPOTZALCO -> "En la prueba de Azcapotzalco, Actual dio mejores resultados."
-                                        corpus == CorpusReconocimiento.MAESTRO -> "Amplía las clases confirmadas; reconoce menos casos con suficiente similitud."
-                                        else -> "Mejoró en la prueba interna; falta comprobarlo en el campus. Esta opción solo confirma Laboratorios."
-                                    },
+                                    if (corpus == CorpusReconocimiento.COMBINADO)
+                                        "En la prueba de Azcapotzalco, Actual dio mejores resultados. Esta opción solo confirma el Edificio T."
+                                    else "En la prueba de Azcapotzalco, Actual dio mejores resultados.",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
@@ -175,12 +178,12 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     }
 
     /**
-     * La mascota sobre la cámara, flotando. Con brújula y GPS se mueve a lo ancho hacia donde está el edificio
+     * El indicador sobre la cámara. Con brújula y GPS se mueve a lo ancho hacia donde está el edificio
      * (campo de visión horizontal de unos 60°); si queda fuera de cuadro, se queda en la orilla con una flecha.
      */
     @Composable
-    private fun Mascota(imagen: Bitmap) {
-        val vaiven by rememberInfiniteTransition(label = "mascota").animateFloat(
+    private fun IndicadorEdificio() {
+        val vaiven by rememberInfiniteTransition(label = "edificio").animateFloat(
             -8f, 8f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "vaiven",
         )
         val desvio = desvioHaciaObjetivo()
@@ -189,14 +192,34 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             val x = desvio?.let { (it / 30.0).coerceIn(-1.0, 1.0).toFloat() } ?: 0f
             // Nunca sale de la pantalla: a lo más, su orilla toca la de la pantalla.
             Column(
-                Modifier.align(Alignment.Center).offset(x = (mitad - 110.dp) * x, y = (-60 + vaiven).dp),
+                Modifier.align(Alignment.Center).offset {
+                    IntOffset(((mitad - 110.dp) * x).roundToPx(), (-60 + vaiven).dp.roundToPx())
+                },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Image(imagen.asImageBitmap(), if (sede == Unidad.ESCOM) "Burro blanco del IPN" else "UAMito, pantera negra de la UAM", Modifier.width(160.dp))
-                when {
-                    desvio == null -> {}
-                    desvio > 30 -> Text("Gira a la derecha →", color = MaterialTheme.colorScheme.onSurface)
-                    desvio < -30 -> Text("← Gira a la izquierda", color = MaterialTheme.colorScheme.onSurface)
+                // Símbolo geométrico propio. Funciona sin descargar ilustraciones ni tipografías.
+                Canvas(Modifier.size(76.dp).semantics { contentDescription = "Edificio T reconocido" }) {
+                    val u = size.minDimension / 32f
+                    val tinta = Color(0xFF172432)
+                    drawCircle(tinta.copy(alpha = .88f))
+                    fun bloque(x: Int, y: Int, ancho: Int, alto: Int, color: Color) =
+                        drawRect(color, Offset(x * u, y * u), Size(ancho * u, alto * u))
+                    bloque(7, 7, 11, 18, Color.White)
+                    bloque(19, 12, 6, 13, Color.White)
+                    for (fila in listOf(10, 14, 18)) {
+                        for (columna in listOf(9, 13)) bloque(columna, fila, 3, 2, tinta)
+                    }
+                    bloque(11, 22, 3, 3, tinta)
+                    for (fila in listOf(15, 19)) bloque(21, fila, 2, 2, tinta)
+                    bloque(5, 25, 22, 1, Color.White)
+                }
+                if (desvio != null && kotlin.math.abs(desvio) > 30) {
+                    Text(
+                        if (desvio > 0) "Gira a la derecha →" else "← Gira a la izquierda",
+                        Modifier.padding(top = 6.dp).background(Color.Black.copy(alpha = .8f), CircleShape)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        color = Color.White,
+                    )
                 }
             }
         }
@@ -228,6 +251,10 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     private fun pedirOIniciar() {
         if (demo) simularObjetivo()
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+            camaraNoDisponible()
+            return
+        }
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) iniciarCamara()
         else pedirCamara.launch(Manifest.permission.CAMERA)
     }
@@ -248,6 +275,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         hilo.execute {
             val resultado = runCatching {
                 if (interprete == null) {
+                    // El extractor congelado fue exportado con este nombre. Azcapotzalco usa los mismos bytes.
                     val bytes = assets.open("reconocimiento/escom_embeddings.tflite").use { it.readBytes() }
                     val modelo = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).also { it.rewind() }
                     interprete = Interpreter(modelo, Interpreter.Options().setNumThreads(4))
@@ -265,7 +293,6 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                 val lados = if (seleccionado == CorpusReconocimiento.ACTUAL)
                     extras.getJSONArray("lados_objetivo").let { a -> List(a.length()) { if (a.isNull(it)) null else a.getString(it) } }
                 else emptyList()
-                val imagenMascota = assets.open("reconocimiento/${mascotaDe(sede)}").use { BitmapFactory.decodeStream(it) }
                 if (numero != generacion || cerrando) return@execute
                 galeria = nueva
                 votacion = Votacion(nueva)
@@ -276,8 +303,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
                     corpus = seleccionado
                     objetivo = posicion
                     ladosReferencia = lados
-                    mascota = imagenMascota
-                    preferencias.edit().putString("corpus_${sede.name}", seleccionado.id).apply()
+                    preferencias.edit { putString("corpus_${sede.name}", seleccionado.id) }
                     cargando = false
                     texto = aviso ?: "Apunta a la fachada de un edificio de ${sede.titulo}."
                     if (!camaraIniciada) pedirOIniciar() else if (demo) simularObjetivo()
@@ -297,6 +323,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
     /** Una lectura de GPS al abrir (si ya hay permiso de ubicación); basta para saber de qué lado del edificio estás. */
     @SuppressLint("MissingPermission")
     private fun ubicar() {
+        if (Preferencias.leer("avisoUbicacion") != "true") return
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
         val cliente = LocationServices.getFusedLocationProviderClient(this)
@@ -334,21 +361,40 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+    private fun camaraNoDisponible() {
+        camaraIniciada = false
+        if (!demo) {
+            estable = null
+            texto = "La cámara trasera no está disponible. Vuelve al mapa y elige tu destino en «Ruta»."
+        }
+    }
+
     private fun iniciarCamara() {
         val futuro = ProcessCameraProvider.getInstance(this)
         futuro.addListener({
             if (cerrando) return@addListener
-            val proveedor = futuro.get()
-            proveedorCamara = proveedor
-            val vistaPrevia = Preview.Builder().build().also { it.setSurfaceProvider(vista.surfaceProvider) }
-            val analisis = ImageAnalysis.Builder()
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                .build()
-            analisis.setAnalyzer(hilo, ::analizar)
-            proveedor.unbindAll()
-            proveedor.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, vistaPrevia, analisis)
-            camaraIniciada = true
+            try {
+                val proveedor = futuro.get()
+                val trasera = CameraSelector.DEFAULT_BACK_CAMERA
+                if (!proveedor.hasCamera(trasera)) {
+                    camaraNoDisponible()
+                    return@addListener
+                }
+                val vistaPrevia = Preview.Builder().build().also { it.setSurfaceProvider(vista.surfaceProvider) }
+                val analisis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                    .build()
+                analisis.setAnalyzer(hilo, ::analizar)
+                proveedor.unbindAll()
+                proveedor.bindToLifecycle(this, trasera, vistaPrevia, analisis)
+                proveedorCamara = proveedor
+                camaraIniciada = true
+            } catch (error: Exception) {
+                // CameraX puede fallar al inicializarse, al consultar la cámara o al vincularla.
+                if (error is InterruptedException) Thread.currentThread().interrupt()
+                camaraNoDisponible()
+            }
         }, ContextCompat.getMainExecutor(this))
     }
 
@@ -394,7 +440,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         val orientada = Bitmap.createBitmap(original, 0, 0, original.width, original.height,
             Matrix().apply { postRotate(grados.toFloat()) }, true)
         val factor = minOf(1f, 1024f / maxOf(orientada.width, orientada.height))
-        val base = if (factor < 1f) Bitmap.createScaledBitmap(orientada,
+        val base = if (factor < 1f) orientada.scale(
             maxOf(1, round(orientada.width * factor).toInt()), maxOf(1, round(orientada.height * factor).toInt()), true) else orientada
         val w = base.width
         val h = base.height
@@ -412,7 +458,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
             val escala = 224.0 / minOf(b.width, b.height)
             val ancho = maxOf(224, round(b.width * escala).toInt())
             val alto = maxOf(224, round(b.height * escala).toInt())
-            val redimensionada = Bitmap.createScaledBitmap(b, ancho, alto, true)
+            val redimensionada = b.scale(ancho, alto, true)
             temporales.add(redimensionada)
             Bitmap.createBitmap(redimensionada, (ancho - 224) / 2, (alto - 224) / 2, 224, 224)
         }
@@ -425,7 +471,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
         val lado = minOf(b.width, b.height)
         val m = Matrix().apply { postRotate(grados.toFloat()); postScale(224f / lado, 224f / lado) }
         return Bitmap.createBitmap(b, (b.width - lado) / 2, (b.height - lado) / 2, lado, lado, m, true)
-            .let { if (it.width == 224 && it.height == 224) it else Bitmap.createScaledBitmap(it, 224, 224, true) }
+            .let { if (it.width == 224 && it.height == 224) it else it.scale(224, 224, true) }
     }
 
     /** RGB float32 de 0 a 255: la normalización de MobileNet ya va dentro del modelo. */
@@ -460,11 +506,7 @@ class ReconocerActivity : ComponentActivity(), SensorEventListener {
 
     companion object {
         private val NOMBRES = mapOf(
-            "edificio_1" to "Edificio 1", "edificio_2" to "Edificio 2", "edificio_3" to "Edificio 3",
-            "edificio_4" to "Edificio 4", "edificio_5" to "Edificio 5", "gobierno" to "Gobierno · Biblioteca",
-            "laboratorios" to "Laboratorios", "biblioteca" to "Biblioteca", "cafeteria" to "Cafetería",
-            "COSEI" to "Plaza COSEI", "plaza_roja" to "Plaza Roja", "auditorio" to "Auditorio",
-            "explanada_principal" to "Explanada principal", "otro" to "otra zona",
+            "COSEI" to "Plaza COSEI", "plaza_roja" to "Plaza Roja", "otro" to "otra zona",
         )
     }
 }

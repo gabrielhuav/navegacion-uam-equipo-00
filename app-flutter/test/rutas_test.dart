@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,23 @@ import 'package:salones_uam/rutas.dart';
 
 /// Rutas con una red pequeña: A—B—C en línea y un atajo largo A—C (igual que RutasTest.kt).
 void main() {
+  for (final sede in ['azcapotzalco', 'cuajimalpa', 'iztapalapa', 'lerma', 'xochimilco']) {
+    test('red real de $sede desde un acceso y desde fuera del campus', () {
+      final carpeta = sede == 'azcapotzalco' ? 'campus' : 'campus-$sede';
+      final red = leerRed(File('../$carpeta/rutas.json').readAsStringSync());
+      expect(red.aproximada, sede != 'azcapotzalco');
+      final acceso = red.destinos.firstWhere((d) => red.nodos[d.nodo]!.tipo == 'acceso');
+      for (final d in red.destinos) {
+        final manual = red.rutaMasCorta(acceso.nodo, d.nodo)!;
+        final (gps, fuera) = red.rutaDesde(const LatLng(19, -100), d)!;
+        expect(fuera, isTrue, reason: d.nombre);
+        expect(gps.inicioAcceso, isNotNull, reason: d.nombre);
+        expect(gps.puntos.last, manual.puntos.last, reason: d.nombre);
+      }
+    });
+  }
+
+
   const json = '''
     {
       "version": 1,
@@ -103,6 +121,21 @@ void main() {
     expect(porAcceso, isTrue);
     expect(ruta.inicioAcceso, 'ACCESO_PUERTA_2');
     expect(ruta.puntos.first, const LatLng(19.5000, -99.1900));
+  });
+
+  test('elige el acceso peatonal de una red aproximada y excluye el vehicular', () {
+    final redNueva = leerRed(
+      jsonEncode({...datosPiloto, 'aproximada': true})
+          .replaceFirst('ACCESO_P1', 'ACCESO_PEATONAL_PRINCIPAL'),
+    );
+    final (ruta, porAcceso) = redNueva.rutaDesde(
+      const LatLng(19.49949, -99.1900),
+      sala,
+    )!;
+    expect(redNueva.aproximada, isTrue);
+    expect(piloto.aproximada, isFalse);
+    expect(porAcceso, isTrue);
+    expect(ruta.inicioAcceso, 'ACCESO_PEATONAL_PRINCIPAL');
   });
 
   test('en el campus comienza en el tramo y no agrega el desvío al nodo', () {

@@ -27,7 +27,9 @@ export const plazasAjedrez = [
 ];
 
 const nivelPiso = .325;
-const anchoMesa = .90;
+const anchoMesa = 1.02;
+const anchoMarco = .78;
+const anchoTablero = .72;
 const anchoAsiento = .42;
 const retiroAsiento = .76;
 const anchoDado = .53;
@@ -195,7 +197,7 @@ function crearTablero({THREE, grupo, x, z}) {
   const colores = [];
   const canteraClara = new THREE.Color('#ded8c5');
   const canteraOscura = new THREE.Color('#484b47');
-  const lado = .080;
+  const lado = anchoTablero / 8;
   for (let fila = 0; fila < 8; fila++) {
     for (let columna = 0; columna < 8; columna++) {
       const izq = x + (columna - 4) * lado;
@@ -266,7 +268,7 @@ export function crearPlazasAjedrez({THREE, world, material, box, X, Z}) {
       pedestal.castShadow = true;
       const cubierta = box(grupo, 'Losa_de_concreto_mesa', x, .759, z, anchoMesa, .105, anchoMesa, concreto);
       cubierta.castShadow = true;
-      box(grupo, 'Marco_de_cantera', x, .808, z, .692, .006, .692, concretoBase);
+      box(grupo, 'Marco_de_cantera', x, .808, z, anchoMarco, .006, anchoMarco, concretoBase);
       crearTablero({THREE, grupo, x, z});
       for (const asiento of asientosDeMesa([x, z])) crearAsiento(asiento, 'Asiento_cubico');
     }

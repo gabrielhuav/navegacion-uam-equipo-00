@@ -1,5 +1,7 @@
 # Comparar Actual, Maestro confirmado y Combinado
 
+Este estudio registra la comparación conjunta anterior a la separación. La app Salones UAM actual sólo empaqueta las galerías de Azcapotzalco. Para reproducir las herramientas que leen los recursos de ambos planteles (`ajustar_exportar_final.py` y `auditar_exportaciones.py`), use un checkout separado del commit `be57da299208cd365de152937f0089ee619a7092` como repositorio de entrada. La selección y las pruebas con datos sintéticos siguen disponibles aquí.
+
 La pantalla **Reconocer edificio** de Android permite elegir una galería por campus. La selección se recuerda; la primera vez utiliza **Actual (0.5.0)**. Cambiar de galería borra el resultado y los votos anteriores antes de permitir una ruta. El reconocimiento sigue realizándose en el teléfono, sin enviar ni guardar cuadros de cámara.
 
 | Opción | Referencias | Uso |

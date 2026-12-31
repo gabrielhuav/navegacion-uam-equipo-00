@@ -1,0 +1,429 @@
+{
+  "base": "df8e0e8c300b71ea9babcb48e628bcb5daaefff4",
+  "ancho_maximo_recorte_px": 100,
+  "zonas": 500,
+  "sedes": [
+    {
+      "sede": "AZC",
+      "nombre": "Azcapotzalco",
+      "carpeta": "campus",
+      "tamano": [
+        1560,
+        640
+      ],
+      "archivos": {
+        "georreferencia.json": {
+          "antes": "78d2d0b807f691b21a312d3fe6a8b531cd643a13c6cca4cbea19b7cec57c50d8",
+          "despues": "78d2d0b807f691b21a312d3fe6a8b531cd643a13c6cca4cbea19b7cec57c50d8",
+          "identico": true
+        },
+        "plano_2d.png": {
+          "antes": "2e232875f67c3bf3950496a1d2ee120d50f9a8e881859835aa3352756002a682",
+          "despues": "4eefde95d294f4d30800bcfb178a661c3e6f0fccd642f906685a3135fc958e45",
+          "identico": false
+        },
+        "plano_2d_sin_marca.png": {
+          "antes": "e94c36a7ed0c1e16872e796882ef2377c63bc756abce5c9658a708156b246e7f",
+          "despues": "51c8b095d14cfbfb54957c574fb5dce6d95a75a4f417291c555895710e22019a",
+          "identico": false
+        },
+        "UAM_Azcapotzalco.glb": {
+          "antes": "586f5b9f730dfc9562bc73b9b4e75edfc2809c1fabbc5973beb2d9e18e7c0cc4",
+          "despues": "3b6327315187a75338935014ec8bc89ba92afe0b155349821cc14ddd0eca7060",
+          "identico": false
+        },
+        "UAM_Azcapotzalco_sin_marca.glb": {
+          "antes": "86321fbdef188a35f94cb72495cd1446763f3062bfecf1b510e9fc1d80a7c9c4",
+          "despues": "83fdc7be9e51a6f6e5daf83dc58220f4307f57207218fa9b08e2e67d535fadcc",
+          "identico": false
+        },
+        "Visor_UAM_autonomo.html": {
+          "antes": "8aedb2230d12b9a2f4f8899414eeff96300a655d94539d7562d2306ff23e0179",
+          "despues": "3edd67a9f49ac531eef33be1000a6823df84920861e9b80acaf3f9291a72236f",
+          "identico": false
+        }
+      },
+      "pixeles_rgba_distintos": 231,
+      "pixeles_alfa_distintos": 0,
+      "plano_antes_controlado": {
+        "sha256": "525aa601b31cd16dfa737e230cb603b77a3adae68078d9c5bb61eff69d4fb03d",
+        "fuente": "Reexportación de la revisión base en Chromium",
+        "pixeles_rgba_distintos_entre_base_git_y_final": 97337,
+        "pixeles_rgba_distintos_entre_base_git_y_reexportada": 97106
+      },
+      "zonas": 100,
+      "recortes_identicos": 80,
+      "recortes_distintos": 3,
+      "sin_recorte": 17,
+      "prueba_glb": {
+        "Geometría del objeto igual": 61,
+        "Sin objeto 3D inequívoco": 38,
+        "Objeto localizado en una sola versión": 1
+      },
+      "imagen_despues": "../../campus/plano_2d_sin_marca.png",
+      "inventario_url": "../../campus/CONTRASTE_MAPS_100_ZONAS.md",
+      "imagen_antes": "azc-antes.png"
+    },
+    {
+      "sede": "CUA",
+      "nombre": "Cuajimalpa",
+      "carpeta": "campus-cuajimalpa",
+      "tamano": [
+        1040,
+        1000
+      ],
+      "archivos": {
+        "georreferencia.json": {
+          "antes": "cbb02e2220f42d158ea063b4912f4b64242c2c75668638b4908d117264fd452b",
+          "despues": "cbb02e2220f42d158ea063b4912f4b64242c2c75668638b4908d117264fd452b",
+          "identico": true
+        },
+        "plano_2d.png": {
+          "antes": "dceda38dca7ebace773b06948ad4228255f4d57833554c65ffa95523b5b5f26f",
+          "despues": "dceda38dca7ebace773b06948ad4228255f4d57833554c65ffa95523b5b5f26f",
+          "identico": true
+        },
+        "plano_2d_sin_marca.png": {
+          "antes": "3f4a1bc5695858eb878bab949b3e57bada94778474f5da3b6e722561b4fed6ac",
+          "despues": "3f4a1bc5695858eb878bab949b3e57bada94778474f5da3b6e722561b4fed6ac",
+          "identico": true
+        },
+        "UAM_Cuajimalpa.glb": {
+          "antes": "129aab6e91838e0ea135bf2f215134579bd27196aec808f23026e0e9b2e666a5",
+          "despues": "129aab6e91838e0ea135bf2f215134579bd27196aec808f23026e0e9b2e666a5",
+          "identico": true
+        },
+        "UAM_Cuajimalpa_sin_marca.glb": {
+          "antes": "3cdabefcf505a4259a6858cd5a6289eeefe1d409c3c0cb8bfcb9877293f3ac67",
+          "despues": "3cdabefcf505a4259a6858cd5a6289eeefe1d409c3c0cb8bfcb9877293f3ac67",
+          "identico": true
+        },
+        "Visor_UAM_autonomo.html": {
+          "antes": "e2e264ebf86dceb4d94169d283e0a3cd1e8be318972f1f895881af1036d304a8",
+          "despues": "6b1beedca22320ba04c9dbda3374bfe62c73220b47cdaa7fb6819c0928032df8",
+          "identico": false
+        }
+      },
+      "pixeles_rgba_distintos": 0,
+      "pixeles_alfa_distintos": 0,
+      "zonas": 100,
+      "recortes_identicos": 100,
+      "recortes_distintos": 0,
+      "sin_recorte": 0,
+      "prueba_glb": {
+        "Geometría del objeto igual": 83,
+        "Archivo GLB idéntico": 17
+      },
+      "imagen_despues": "../../campus-cuajimalpa/plano_2d_sin_marca.png",
+      "inventario_url": "../../campus-cuajimalpa/CONTRASTE_MAPS_100_ZONAS.md",
+      "imagen_antes": "../../campus-cuajimalpa/plano_2d_sin_marca.png"
+    },
+    {
+      "sede": "IZT",
+      "nombre": "Iztapalapa",
+      "carpeta": "campus-iztapalapa",
+      "tamano": [
+        1920,
+        2000
+      ],
+      "archivos": {
+        "georreferencia.json": {
+          "antes": "fd94d1d1bc537de8a8c170af4165f40ad63459f96626d957cb13ba5f92eb87e6",
+          "despues": "fd94d1d1bc537de8a8c170af4165f40ad63459f96626d957cb13ba5f92eb87e6",
+          "identico": true
+        },
+        "plano_2d.png": {
+          "antes": "8dc11849d528de0e9bfe1bf51456fc926c2ed0b4d5bfa677f75017ce99ce5496",
+          "despues": "8dc11849d528de0e9bfe1bf51456fc926c2ed0b4d5bfa677f75017ce99ce5496",
+          "identico": true
+        },
+        "plano_2d_sin_marca.png": {
+          "antes": "6fd4aa53f7ae40da437d373e7646310ba609c208f26a344380d535dbdbcc6d5d",
+          "despues": "6fd4aa53f7ae40da437d373e7646310ba609c208f26a344380d535dbdbcc6d5d",
+          "identico": true
+        },
+        "UAM_Iztapalapa.glb": {
+          "antes": "7b3505dd681a152cbcd154e661b5d2dd7c1fac2fda6d5a57ede951b0fcde0b6d",
+          "despues": "7b3505dd681a152cbcd154e661b5d2dd7c1fac2fda6d5a57ede951b0fcde0b6d",
+          "identico": true
+        },
+        "UAM_Iztapalapa_sin_marca.glb": {
+          "antes": "ad763b58e2342391e0c205c0627319676ccfa28f8325a8b352c8c7b859f94c99",
+          "despues": "ad763b58e2342391e0c205c0627319676ccfa28f8325a8b352c8c7b859f94c99",
+          "identico": true
+        },
+        "Visor_UAM_autonomo.html": {
+          "antes": "e130dda5e9fc2337efb65273fc793404f5a4a88628e6d132b0be83d724da30a1",
+          "despues": "5e92b846145a586380d8a7af94337b30caeb88c0eccb7d4d0cd7f7bb0237f4d1",
+          "identico": false
+        }
+      },
+      "pixeles_rgba_distintos": 0,
+      "pixeles_alfa_distintos": 0,
+      "zonas": 100,
+      "recortes_identicos": 100,
+      "recortes_distintos": 0,
+      "sin_recorte": 0,
+      "prueba_glb": {
+        "Geometría del objeto igual": 52,
+        "Archivo GLB idéntico": 48
+      },
+      "imagen_despues": "../../campus-iztapalapa/plano_2d_sin_marca.png",
+      "inventario_url": "../../campus-iztapalapa/CONTRASTE_MAPS_100_ZONAS.md",
+      "imagen_antes": "../../campus-iztapalapa/plano_2d_sin_marca.png"
+    },
+    {
+      "sede": "LER",
+      "nombre": "Lerma",
+      "carpeta": "campus-lerma",
+      "tamano": [
+        1800,
+        1240
+      ],
+      "archivos": {
+        "georreferencia.json": {
+          "antes": "147424d232f132f1259648b54986c70fef4e1978e871587f6364b2b9cfcb1c3a",
+          "despues": "147424d232f132f1259648b54986c70fef4e1978e871587f6364b2b9cfcb1c3a",
+          "identico": true
+        },
+        "plano_2d.png": {
+          "antes": "6fe19148b41cc100d43fb109df6ec225c1cef607f6b14618ce007e8c3924fb34",
+          "despues": "6fe19148b41cc100d43fb109df6ec225c1cef607f6b14618ce007e8c3924fb34",
+          "identico": true
+        },
+        "plano_2d_sin_marca.png": {
+          "antes": "c60448f5b8b5bb854e7df704ccb32220c8b32b934e60c215549407f69977b249",
+          "despues": "c60448f5b8b5bb854e7df704ccb32220c8b32b934e60c215549407f69977b249",
+          "identico": true
+        },
+        "UAM_Lerma.glb": {
+          "antes": "96ef787d1f6e3e72aab488c59e8b6d4b9af6a59b0c5e1c66863136aac5993c37",
+          "despues": "96ef787d1f6e3e72aab488c59e8b6d4b9af6a59b0c5e1c66863136aac5993c37",
+          "identico": true
+        },
+        "UAM_Lerma_sin_marca.glb": {
+          "antes": "26c68954647aff16c2c61189126221ff1ef3e4a2c5970fbe42b54a0ed19716dc",
+          "despues": "26c68954647aff16c2c61189126221ff1ef3e4a2c5970fbe42b54a0ed19716dc",
+          "identico": true
+        },
+        "Visor_UAM_autonomo.html": {
+          "antes": "14485ed09ec3b113cbbd2011ccba4f5176ba5f9209b2fe9bda2a5006d6c355e1",
+          "despues": "66db2eadda0b9f4432524730ea2f3576c184d5a4872221268e723d63746ce186",
+          "identico": false
+        }
+      },
+      "pixeles_rgba_distintos": 0,
+      "pixeles_alfa_distintos": 0,
+      "zonas": 100,
+      "recortes_identicos": 100,
+      "recortes_distintos": 0,
+      "sin_recorte": 0,
+      "prueba_glb": {
+        "Geometría del objeto igual": 19,
+        "Archivo GLB idéntico": 81
+      },
+      "imagen_despues": "../../campus-lerma/plano_2d_sin_marca.png",
+      "inventario_url": "../../campus-lerma/CONTRASTE_MAPS_100_ZONAS.md",
+      "imagen_antes": "../../campus-lerma/plano_2d_sin_marca.png"
+    },
+    {
+      "sede": "XOC",
+      "nombre": "Xochimilco",
+      "carpeta": "campus-xochimilco",
+      "tamano": [
+        800,
+        2120
+      ],
+      "archivos": {
+        "georreferencia.json": {
+          "antes": "35e1f41435f672800f28d63d757b6b755a4d58a355a2458824922b79b588c74d",
+          "despues": "35e1f41435f672800f28d63d757b6b755a4d58a355a2458824922b79b588c74d",
+          "identico": true
+        },
+        "plano_2d.png": {
+          "antes": "22eb43555b368692ec34203beb87c04ab2d8858217899b6aa4f433a9f5c2ef9c",
+          "despues": "22eb43555b368692ec34203beb87c04ab2d8858217899b6aa4f433a9f5c2ef9c",
+          "identico": true
+        },
+        "plano_2d_sin_marca.png": {
+          "antes": "daf06fb46b1f4e7881b524f2886578af9e61a37a7984d97433aedd2387269e14",
+          "despues": "daf06fb46b1f4e7881b524f2886578af9e61a37a7984d97433aedd2387269e14",
+          "identico": true
+        },
+        "UAM_Xochimilco.glb": {
+          "antes": "834b1281edb844e4706eec6e2825353a82b894f31aaa0e72016448a149775273",
+          "despues": "834b1281edb844e4706eec6e2825353a82b894f31aaa0e72016448a149775273",
+          "identico": true
+        },
+        "UAM_Xochimilco_sin_marca.glb": {
+          "antes": "cde9cccfc96c1093b92c293f3556d7c7864f99f89b13e08504b682d02ea0fa2e",
+          "despues": "cde9cccfc96c1093b92c293f3556d7c7864f99f89b13e08504b682d02ea0fa2e",
+          "identico": true
+        },
+        "Visor_UAM_autonomo.html": {
+          "antes": "d8d6bb9ae63cb7fa0fa3682081fcb72f0f1a9b0b6690deaff5ed50afea22597e",
+          "despues": "e1dc0a0026e2495b5224ee1aae2c0b6eb0ffd48836bb4cd36a357ca2b1810295",
+          "identico": false
+        }
+      },
+      "pixeles_rgba_distintos": 0,
+      "pixeles_alfa_distintos": 0,
+      "zonas": 100,
+      "recortes_identicos": 100,
+      "recortes_distintos": 0,
+      "sin_recorte": 0,
+      "prueba_glb": {
+        "Geometría del objeto igual": 94,
+        "Archivo GLB idéntico": 6
+      },
+      "imagen_despues": "../../campus-xochimilco/plano_2d_sin_marca.png",
+      "inventario_url": "../../campus-xochimilco/CONTRASTE_MAPS_100_ZONAS.md",
+      "imagen_antes": "../../campus-xochimilco/plano_2d_sin_marca.png"
+    }
+  ],
+  "cortes": {
+    "incalli": {
+      "antes": "cortes/incalli-antes.webp",
+      "despues": "cortes/incalli-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "44f35e57de858239411fbd5380019e0d8f2f4d34c0c8f880eef80f7a3df23e06",
+      "sha256_png_despues": "44f35e57de858239411fbd5380019e0d8f2f4d34c0c8f880eef80f7a3df23e06"
+    },
+    "escalerasC": {
+      "antes": "cortes/escalerasC-antes.webp",
+      "despues": "cortes/escalerasC-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "2431a5241a1671cf8bf0c9257f655c939437a60149d2fe0d04d24ebfc4d0a9fd",
+      "sha256_png_despues": "2431a5241a1671cf8bf0c9257f655c939437a60149d2fe0d04d24ebfc4d0a9fd"
+    },
+    "libreria": {
+      "antes": "cortes/libreria-antes.webp",
+      "despues": "cortes/libreria-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "144aa436ab8ca5f8b9260857c70aab9dd6303eb36cf1a47f9fa76e2e26fa793f",
+      "sha256_png_despues": "144aa436ab8ca5f8b9260857c70aab9dd6303eb36cf1a47f9fa76e2e26fa793f"
+    },
+    "galeriaDelTiempo": {
+      "antes": "cortes/galeriaDelTiempo-antes.webp",
+      "despues": "cortes/galeriaDelTiempo-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "81f20931c2f032822edff0f09a3734a9497b0287d0b6c56f0f904107a206d1f7",
+      "sha256_png_despues": "81f20931c2f032822edff0f09a3734a9497b0287d0b6c56f0f904107a206d1f7"
+    },
+    "docenciaD": {
+      "antes": "cortes/docenciaD-antes.webp",
+      "despues": "cortes/docenciaD-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "23da87fdd64daf45eae81731297f39b1c5c6f798c24dab6afbae0836b86337c6",
+      "sha256_png_despues": "23da87fdd64daf45eae81731297f39b1c5c6f798c24dab6afbae0836b86337c6"
+    },
+    "microelectronicaF": {
+      "antes": "cortes/microelectronicaF-antes.webp",
+      "despues": "cortes/microelectronicaF-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "d0a9844475766f6b87adeecfa4bad55e23776eb35dac9cd6495bb657ba6c5e06",
+      "sha256_png_despues": "d0a9844475766f6b87adeecfa4bad55e23776eb35dac9cd6495bb657ba6c5e06"
+    },
+    "redes": {
+      "antes": "cortes/redes-antes.webp",
+      "despues": "cortes/redes-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "232b13dcc84cc7a603520926c860fb1c841404d8f156fd1e300536bcefe2c34a",
+      "sha256_png_despues": "232b13dcc84cc7a603520926c860fb1c841404d8f156fd1e300536bcefe2c34a"
+    },
+    "puenteG": {
+      "antes": "cortes/puenteG-antes.webp",
+      "despues": "cortes/puenteG-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "eb31cf98f086119ab163ab135db93fc89f3f4bfcbbfbb8bd9650f306ac33d02b",
+      "sha256_png_despues": "eb31cf98f086119ab163ab135db93fc89f3f4bfcbbfbb8bd9650f306ac33d02b"
+    },
+    "biblioteca": {
+      "antes": "cortes/biblioteca-antes.webp",
+      "despues": "cortes/biblioteca-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "ae29ab1a193eab809b843c39f79587a734a2dfa9ff847f321015311300b2435c",
+      "sha256_png_despues": "ae29ab1a193eab809b843c39f79587a734a2dfa9ff847f321015311300b2435c"
+    },
+    "cafeteria": {
+      "antes": "cortes/cafeteria-antes.webp",
+      "despues": "cortes/cafeteria-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "2830601a9d8743855302e4182ad3bda81770fd437a4f0d9aa6c5d1a706f5b539",
+      "sha256_png_despues": "2830601a9d8743855302e4182ad3bda81770fd437a4f0d9aa6c5d1a706f5b539"
+    },
+    "cyad": {
+      "antes": "cortes/cyad-antes.webp",
+      "despues": "cortes/cyad-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "cfa6be1419690cf402100604b84362c3493a97cf69ba5de0fd8e4fedccd10bfd",
+      "sha256_png_despues": "cfa6be1419690cf402100604b84362c3493a97cf69ba5de0fd8e4fedccd10bfd"
+    },
+    "atrioW": {
+      "antes": "cortes/atrioW-antes.webp",
+      "despues": "cortes/atrioW-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "486a24d838b89205e3b03e24ab6be72e28c70d41cccf952a4d844172127ca1b3",
+      "sha256_png_despues": "486a24d838b89205e3b03e24ab6be72e28c70d41cccf952a4d844172127ca1b3"
+    },
+    "gimnasioR": {
+      "antes": "cortes/gimnasioR-antes.webp",
+      "despues": "cortes/gimnasioR-antes.webp",
+      "tamano": [
+        730,
+        660
+      ],
+      "pixeles_distintos": 0,
+      "sha256_png_antes": "18f896b2b0b0f2a7156e4b92ec2e9b9cce3d79bac38612eaa7146b390bb26c8c",
+      "sha256_png_despues": "18f896b2b0b0f2a7156e4b92ec2e9b9cce3d79bac38612eaa7146b390bb26c8c"
+    }
+  }
+}

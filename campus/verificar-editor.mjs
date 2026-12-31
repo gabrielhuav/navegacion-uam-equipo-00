@@ -5,7 +5,11 @@ const sandbox={};vm.createContext(sandbox);vm.runInContext(validateSource,sandbo
 const saved=JSON.parse(fs.readFileSync(new URL('campus_editado.json',root)));assert.equal(sandbox.validateCampus(saved).version,8);
 for(const change of [{elementEdits:{flag_COSEI:{offsetX:NaN}}},{extraParking:[{id:'bad',rect:[0,0,4,4]}]},{parking:[[0,0,-2,4]]}])assert.throws(()=>sandbox.validateCampus({...saved,...change}));
 const bytes=fs.readFileSync(new URL('UAM_Azcapotzalco.glb',root)),gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
-const ids=gltf.nodes.filter(n=>n.extras?.editableId).map(n=>n.extras.editableId);assert.equal(new Set(ids).size,ids.length,'IDs editables repetidos');assert.ok(ids.includes('flag_COSEI'));assert.ok(ids.includes('sculpture_G'));assert.ok(ids.filter(id=>id.startsWith('tree_')).length>100);assert.equal(ids.filter(id=>id.startsWith('parking_')).length,saved.parking.length+(saved.extraParking?.length||0));
+const ids=gltf.nodes.filter(n=>n.extras?.editableId).map(n=>n.extras.editableId);assert.equal(new Set(ids).size,ids.length,'IDs editables repetidos');assert.ok(ids.includes('flag_COSEI'));assert.ok(ids.includes('sculpture_G'));assert.ok(ids.filter(id=>id.startsWith('tree_')).length>100);
+const estacionamientos = [...saved.parking.map((_, i) => 'parking_' + i), 'parking_7',
+  ...(saved.extraParking || []).map(p => p.id)];
+assert.deepEqual(ids.filter(id => id.startsWith('parking_')).sort(), estacionamientos.sort());
+assert.ok(gltf.nodes.some(n => n.name === 'Estacionamiento_editable_parking_7' && n.extras?.editableId === 'parking_7'));
 assert.ok(!gltf.nodes.some(n=>['Selección_editor','Vista_previa_estacionamiento'].includes(n.name)),'Herramientas incluidas en el GLB');
 const flag=gltf.nodes.find(n=>n.name==='Asta_bandera_COSEI'),offset=saved.elementEdits?.flag_COSEI||{},expected=(saved.cosei.flag.position[0]-895)*saved.metersPerPixel+(offset.offsetX||0);assert.ok(Math.abs((flag.matrix?.[12]??flag.translation?.[0]??0)-expected)<1e-4,'Posición de bandera no coincide con datos');
 assert.ok(!(saved.extraParking||[]).length,'Quedó estacionamiento de prueba');assert.deepEqual(saved.removedElements||[],[],'Quedaron elementos retirados de prueba');assert.deepEqual(saved.elementEdits||{},{} ,'Quedaron movimientos de prueba');

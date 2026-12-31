@@ -17,10 +17,13 @@ export function convexHull(points){
 /** Contacto de bordes sin área compartida no es una invasión. Comprueba el polígono completo. */
 export function polygonsOverlap(a,b){
  if(a.length<3||b.length<3)return false;
+ // Sin listas intermedias: se llama cientos de miles de veces al generar los estacionamientos.
  for(const poly of [a,b])for(let i=0;i<poly.length;i++){
   const p=poly[i],q=poly[(i+1)%poly.length],nx=-(q.z-p.z),nz=q.x-p.x;
-  const aa=a.map(v=>v.x*nx+v.z*nz),bb=b.map(v=>v.x*nx+v.z*nz);
-  if(Math.min(...aa)>=Math.max(...bb)-EPS||Math.min(...bb)>=Math.max(...aa)-EPS)return false;
+  let a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity;
+  for(let k=0;k<a.length;k++){const d=a[k].x*nx+a[k].z*nz;if(d<a0)a0=d;if(d>a1)a1=d;}
+  for(let k=0;k<b.length;k++){const d=b[k].x*nx+b[k].z*nz;if(d<b0)b0=d;if(d>b1)b1=d;}
+  if(a0>=b1-EPS||b0>=a1-EPS)return false;
  }
  return true;
 }

@@ -2,15 +2,16 @@
 // H: corpus de alumnos, imagen_0150 e imagen_0155, desde el patio de la cafetería.
 // HO: imagen_0005, imagen_0006 e imagen_0007, frente curvo y vestíbulo.
 
-// Edificio L, levantamiento de talleres CyAD (pp. 68–69) y vista aérea registrada.
+// Edificio L, levantamiento de talleres CyAD (pp. 68–69). Planta 1:2 y dos
+// niveles. Número y paso de faldones estimados en la vista aérea registrada.
 export function construirCubiertaL({THREE,part,w,d,h,box,material}) {
  const group = new THREE.Group();
  group.name = 'L_cubierta_diente_de_sierra';
  group.userData = {approximate:true,reference:'Levantamiento fotográfico UNAM, pp. 68–69; vista aérea Esri'};
  part.add(group);
- const cantidad = 16;
+ const cantidad = 22;
  const margen = .6, paso = (d-2*margen)/cantidad;
- const ancho = w*.70, ejeX = w*.084, alto = 1.10, base = h+.4;
+ const ancho = w-1.2, ejeX = 0, alto = 1.10, base = h+.4;
  const claro = paso-.08;
  const forma = new THREE.Shape();
  forma.moveTo(-claro/2,0);
@@ -30,7 +31,27 @@ export function construirCubiertaL({THREE,part,w,d,h,box,material}) {
   const frente = z+claro/2+.014;
   box(group,'L_lucernario_vertical',ejeX,base+alto*.46,frente,ancho-.42,alto*.75,.05,'#6c6661');
   box(group,'L_remate_de_acerado',ejeX,base+alto-.035,frente,ancho+.06,.091,.107,'#bd7866');
+  // Las dos juntas longitudinales de la nave siguen cada faldón.
+  for(const lado of [-1,1]){
+   const junta=box(group,'L_junta_longitudinal',lado*ancho*.18,base+alto/2+.034,
+    z,.2,.063,Math.hypot(claro,alto),'#c8856c');
+   junta.rotation.x=-Math.atan2(alto,claro);
+  }
  }
+ // Umbral aproximado en la llegada n82. Columnas redondas y cancel claro
+ // según el panorama del vestíbulo de CyAD. El andador llega hasta la fachada.
+ const entrada=new THREE.Group();entrada.name='L_llegada_desde_el_jardin';
+ entrada.userData={approximate:true,reference:'Vestíbulo de CyAD, junio de 2019. Ubicación del vano por verificar'};
+ entrada.position.set(-w/2,0,-d/182);part.add(entrada);
+ const columna=new THREE.CylinderGeometry(.18,.18,3.1,12);
+ for(const signo of [-1,1]){
+  const pilar=new THREE.Mesh(columna,material('#d4d4c8'));
+  pilar.name='L_columna_del_vestibulo';pilar.position.set(-1.65,1.55,signo*2.4);
+  pilar.castShadow=true;entrada.add(pilar);
+  box(entrada,'L_jamba_clara_del_cancel',-.15,1.55,signo*1.8,.24,3.1,.18,'#ecebe0');
+  box(entrada,'L_cancel_del_vestibulo',-.102,1.68,signo*1.39,.045,2.72,.65,'#526965');
+ }
+ box(entrada,'L_dintel_del_vestibulo',-1.08,3.22,0,2.16,.24,5.9,'#c7c7b8');
 }
 
 // El panorama de CyADtv (junio de 2019) muestra la cara de K hacia el estacionamiento.
@@ -139,12 +160,14 @@ export function detallarVestibuloHO({THREE,part,b,w,d,h,box,material,data}) {
  const core=part.children.find(node=>node.name==='Núcleo del pabellón');
  if(!core)return;
 
- // Se retranquea la planta baja de la cara recta. La caja alta conserva su huella.
+ // Se retranquea la planta baja de la cara recta. El último piso queda abierto sobre el pretil.
  const soffit=Math.min(data.storeyHeight,h*.82);
  const front=-d*.46,recess=Math.min(1.74,d*.13),back=front+recess;
  const width=w*.88,depth=d*.62,center=-d*.15;
- core.position.y=(h+soffit)/2;
- core.scale.y=h-soffit;
+ const parapet=(b.floors-1)*data.storeyHeight+1.12;
+ core.position.y=(parapet+soffit)/2;
+ core.scale.y=parapet-soffit;
+ detallarEsquinaHO({THREE,part,w,d,box,front,soffit,parapet,story:data.storeyHeight});
  box(part,'HO_nucleo_PB_retranqueado',0,soffit/2,center+recess/2,width,soffit,depth-recess,'#b8b7ad');
  box(part,'HO_pavimento_vestibulo',0,.351,(front+back)/2,width,.024,recess,'#b3ad9f');
  box(part,'HO_frente_de_concreto_claro_bajo_losa',0,.365,front+.07,width,.008,.13,'#d0c6b5');
@@ -178,5 +201,97 @@ export function detallarVestibuloHO({THREE,part,b,w,d,h,box,material,data}) {
   rim.scale.z=(d/w)*.72;
   rim.receiveShadow=true;
   part.add(rim);
+ }
+}
+
+// Vista aportada desde el lado de H, con la lonaria de ajedrez en primer plano.
+// La torre queda a la izquierda en esa vista (+X local). Las luces son aproximadas.
+function detallarEsquinaHO({THREE,part,w,d,box,front,soffit,parapet,story}){
+ const concreto='#aaa9a2',junta='#767570',aluminio='#d5d7d0',vidrio='#40565a';
+ const esquina=new THREE.Group();
+ esquina.name='HO_esquina_hacia_ajedrez';
+ esquina.userData={approximate:true,reference:'Fotografía de HO junto a la lonaria de ajedrez'};
+ part.add(esquina);
+ const x0=-w*.085,x1=w*.31,vuelo=1.42,borde=front-vuelo;
+ const ancho=x1-x0,alto=parapet-soffit;
+ box(esquina,'HO_mirador_de_concreto',(x0+x1)/2,soffit+alto/2,front-vuelo/2,ancho,alto,vuelo,concreto);
+ for(const [a,b] of [[-w*.405,x0],[x1,w*.405]]){
+  box(esquina,'HO_corona_de_concreto',(a+b)/2,parapet-.52,front-.26,b-a,1.04,.52,concreto);
+ }
+ const pilastra=x0-.95;
+ const base=soffit-.34;
+ box(esquina,'HO_pilastra_hacia_H',pilastra,(base+parapet)/2,front-.075,.94,parapet-base,.15,concreto);
+ for(const x of [pilastra-2.25,pilastra-.51]){
+  box(esquina,'HO_junta_vertical_de_panel',x,(soffit+parapet)/2,front-.008,.024,alto,.016,junta);
+ }
+ for(let nivel=1;nivel<=3;nivel++){
+  box(esquina,'HO_junta_horizontal_de_panel',(-w*.41+x0)/2,nivel*story,front-.009,x0+w*.41,.028,.018,junta);
+ }
+
+ // El ventanal dobla en la esquina. Se separa la hoja abatible superior de la banda de vidrio.
+ function ventanas(x,z,giro,largo,modulos){
+  const cara=new THREE.Group();
+  cara.name='HO_ventanas_en_esquina';
+  cara.position.set(x,0,z);
+  cara.rotation.y=giro;
+  esquina.add(cara);
+  for(const nivel of [1,2]){
+   const y=nivel*story+1.91;
+   box(cara,'HO_cristal_verde',0,y,-.028,largo,1.17,.054,vidrio);
+   for(const dy of [-.58,.21,.58]){
+    box(cara,'HO_travesano_claro',0,y+dy,-.083,largo+.05,dy===.21?.09:.051,.10,aluminio);
+   }
+   for(let j=0;j<=modulos;j++){
+    box(cara,'HO_montante_claro',largo*(j/modulos-.5),y,-.07,.046,1.18,.052,aluminio);
+   }
+   if(nivel===2)for(let j=0;j<modulos*3;j++){
+    box(cara,'HO_lama_vertical',(j+.5)*largo/(modulos*3)-largo/2,y+.39,-.069,.022,.30,.028,'#9caa9f');
+   }
+  }
+  box(cara,'HO_goteron_de_antepecho',0,parapet-.04,-.025,largo,.08,.05,junta);
+ }
+ ventanas((x0+x1)/2,borde,0,ancho,7);
+ ventanas(x0,front-vuelo/2,Math.PI/2,vuelo,2);
+ for(const x of [x0+ancho*.33,x0+ancho*.67]){
+  for(const y of [soffit+.65,2*story+.075,3*story+.08]){
+   box(esquina,'HO_junta_de_concreto',x,y,borde-.009,.022,y<2*story?1.30:2,.017,junta);
+  }
+ }
+ const muro=part.children.find(o=>o.name==='Remate_terracota' && o.position.x>0);
+ const torre=muro.position.x,plano=muro.position.z-muro.scale.z/2;
+ const anchoRojo=torre-muro.scale.x/2-x1,cima=muro.position.y+muro.scale.y/2;
+ box(esquina,'HO_retorno_rojo_de_torre',x1+anchoRojo/2,(soffit+cima)/2,front-.055,anchoRojo,cima-soffit,.11,'#ac473f');
+ for(let piso=0;piso<4;piso++){
+  const y=story*piso+1.85;
+  box(esquina,'HO_marco_de_torre',torre,y,plano-.037,.64,.69,.072,'#adada4');
+  box(esquina,'HO_ventana_de_torre',torre,y,plano-.08,.54,.58,.03,'#283a41');
+  box(esquina,'HO_alfeizar_de_torre',torre,y-.35,plano-.09,.70,.075,.18,'#776052');
+ }
+}
+
+// Los tres puntales se anclan en las caras reales del pabellón y el ala de H.
+// El enlace peatonal existente conserva sus niveles, ancho y trayectoria.
+export function detallarTirantesHO({THREE,g,buildingGroups,levels,data,box,material}){
+ const pilastra=buildingGroups.get('HO')?.getObjectByName('HO_pilastra_hacia_H');
+ const ala=buildingGroups.get('H')?.getObjectByName('H_volumen_2')?.getObjectByName('Cuerpo de concreto');
+ if(!pilastra||!ala)return;
+ const rojo='#b9392f',acero=new THREE.CylinderGeometry(.105,.105,1,10);
+ for(const nivel of levels){
+  const y=(nivel+1)*data.storeyHeight;
+  const placa=box(pilastra.parent,'HO_placa_de_tirante',pilastra.position.x,y,
+   pilastra.position.z-pilastra.scale.z/2-.04,.64,.67,.08,'#912926');
+  const a=placa.getWorldPosition(new THREE.Vector3());
+  const b=ala.worldToLocal(a.clone());
+  b.x=-.5;
+  if(Math.abs(b.z)>.5 || Math.abs(b.y)>.5)continue;
+  ala.localToWorld(b);
+  g.worldToLocal(a);g.worldToLocal(b);
+  const pieza=new THREE.Mesh(acero,material(rojo));
+  pieza.name='HO_tirante_rojo_hacia_H';
+  pieza.position.lerpVectors(a,b,.5);
+  pieza.scale.y=a.distanceTo(b);
+  pieza.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+  pieza.castShadow=true;
+  g.add(pieza);
  }
 }

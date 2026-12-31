@@ -10,9 +10,11 @@ const materiales = {
 // Vistas aéreas de Google Maps y Esri registradas al croquis. El tramo curvo
 // termina antes de que el sendero desaparezca bajo las copas.
 const curvaVisible = [[432,365],[427,361],[419,356],[413,352],[408,347],[405,342],[405,335]];
+// Dos circuitos de maniobra entre la acera de Puerta 2 y el frente de A.
+// Delimitan los cajones. El asfalto continúa entre los dos paños.
 const pañosPuerta2 = [
-  [[86,233],[157,231],[165,237],[165,291],[91,295],[86,289]],
-  [[178,233],[269,233],[270,303],[263,309],[184,309],[178,303]],
+  [[80,243],[164,243],[164,330],[80,330]],
+  [[181,243],[224,243],[224,330],[181,330]],
 ];
 // Bordes exactos de los trece segmentos genéricos centrados entre 336 y 432.
 
@@ -146,13 +148,15 @@ function detallesPuerta2(ctx,gate) {
       .055,.47,.24,metal);
     ventanilla.rotation.y = a;
   }
+  // San Pablo, julio de 2026. Las rayas llegan al vado delante del portón.
   for (let i=0; i<10; i++) {
-    caja(g,'Franja_vado_Puerta_2',-.36,.341,-2.77+i*.54,1.46,.012,.28,i%2?blanco:amarillo);
+    const altura = .312;
+    caja(g,'Franja_vado_Puerta_2',-.68,altura,-2.77+i*.54,2.10,.012,.28,i%2?blanco:amarillo);
   }
 }
 
 function estacionamientoPuerta2(ctx,data) {
-  const {root,grupo,punto,rect,huellas,pasos,predio,superficie} = ctx;
+  const {root,punto,rect,predio} = ctx;
   if (!data.parking[0] || data.removedElements?.includes('parking_0')) return;
   const area = data.parking[0], [x0,z0,x1,z1] = area;
   const centro = punto([(x0+x1)/2,(z0+z1)/2]);
@@ -165,24 +169,13 @@ function estacionamientoPuerta2(ctx,data) {
   };
   const limite = rect(area).map(transformar);
   const recortar = p => intersectConvex(intersectConvex(p.map(transformar),limite),predio);
-  const reserva = recortar(rect([78,226,272,314]));
+  const reserva = recortar(rect([78,232,224,330]));
   if (reserva.length<3) return;
   root.userData.reservasArbolado.push(reserva);
   root.userData.reservaTrazadoPuerta2 = reserva;
-  const g = grupo('Panos_estacionamiento_Puerta_2','Aéreas Google Maps y Esri, ajuste a parking_0');
-  g.userData.existingParking = 'parking_0';
-  const obstaculos = [...huellas,...pasos,...data.paths.map(rect),...(data.driveAisles||[]).map(rect)];
-  const {cesped,hormigonClaro} = materiales;
   // Los límites orientan las filas del trazado común, sin volver a
   // dibujar por encima un segundo asfalto y una segunda familia de marcas.
   root.userData.panosVehiculares = pañosPuerta2.map(pan=>recortar(pan.map(punto)));
-  const paso = recortar(rect([169,229,175,306]));
-  const losas=paso.length?subtractObstacles(paso,obstaculos):[];
-  superficie(g,'Paso_entre_panos_Puerta_2',losas,.306,hormigonClaro);
-  const jardin = recortar(rect([165.5,239,168.15,292]));
-  const verde=jardin.length?subtractObstacles(jardin,obstaculos):[];
-  superficie(g,'Franja_verde_entre_panos_Puerta_2',verde,.306,cesped);
-  root.userData.reservasAparcamiento.push(...losas,...verde);
 }
 
 function detallarJardinBD(ctx,data,andador) {
@@ -209,7 +202,8 @@ function detallarJardinBD(ctx,data,andador) {
     superficie(g,'Suelo_jardin_B_D_'+i,partes,.117+i*.004,color);
   }
 
-  const setos = [[429.2,411,431.5,433.5],[429.2,439,431.5,448.3]];
+  // El sendero de D entra por el claro al pie de C.
+  const setos = [[429.2,411,431.5,421.8],[429.2,429,431.5,448.3]];
   for (const [x0,z0,x1,z1] of setos) {
     const huella = rect([x0,z0,x1,z1]);
     if (obstaculos.some(p => polygonsOverlap(p,huella))) continue;
@@ -266,15 +260,14 @@ function senderoJardin(ctx,data) {
   detallarJardinBD(ctx,data,tramos);
   const b = data.buildings.find(b => b.id==='B');
   if (b) {
-    const [x0,z0,x1,z1] = b.rects[0];
+    const [,z0,x1] = b.rects[0];
     const adaptar = polygon => polygon.map(p => ({x:p.x+(b.offsetX||0),z:p.z+(b.offsetZ||0)}));
-    const banda = adaptar(rect([x0+(x1-x0)*.23,z0-6.2,x1-9,z0-.25]));
+    // El paso longitudinal ya ocupa la PB de B. Dejar al exterior solo
+    // el encuentro con el jardín, entre los últimos pilares junto a C.
+    const banda = adaptar(rect([x1-12,z0-6.2,x1-2,z0]));
     const terraza = subtractObstacles(intersectConvex(banda,predio),huellas);
-    superficie(g,'Franja_pavimentada_jardin_B',terraza,.317,materiales.hormigonClaro);
+    superficie(g,'Franja_pavimentada_jardin_B',terraza,.307,materiales.hormigonClaro);
     root.userData.reservasArbolado.push(...terraza);
-    const bordeTecho = adaptar(rect([x0+.25,z0+.24,x0+(x1-x0)*.083,z1-.24]));
-    superficie(g,'Remate_terracota_cubierta_B',[bordeTecho],
-      (b.height??b.floors*data.storeyHeight)+.408,'#9b5245');
   }
 }
 

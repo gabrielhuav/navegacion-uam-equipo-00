@@ -1,12 +1,21 @@
 package ovh.gabrielhuav.salones
 
 import android.graphics.BitmapFactory
+import android.net.http.HttpResponseCache
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,21 +40,27 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.log2
@@ -54,14 +69,16 @@ import kotlin.math.roundToInt
 
 /** Descarga una tesela; si falla, lanza la excepción con el motivo. */
 private fun descargar(url: String): ImageBitmap {
-    val conexion = URL(url).openConnection() as HttpURLConnection
+    val conexion = URI.create(url).toURL().openConnection() as HttpURLConnection
     conexion.connectTimeout = 8_000
     conexion.readTimeout = 8_000
-    // Los servidores de mapas piden identificar la app.
-    conexion.setRequestProperty("User-Agent", "SalonesUAM/0.1 (ovh.gabrielhuav.salones)")
+    conexion.useCaches = true
+    conexion.setRequestProperty("User-Agent", "SalonesUAM (ovh.gabrielhuav.salones; +https://gabrielhuav.github.io/navegacion-uam-equipo-00/)")
     try {
         if (conexion.responseCode != 200) error("HTTP ${conexion.responseCode}")
-        return BitmapFactory.decodeStream(conexion.inputStream)?.asImageBitmap()
+        // Leer hasta el final permite a HttpResponseCache guardar la respuesta completa.
+        val bytes = conexion.inputStream.use { it.readBytes() }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
             ?: error("la imagen no se pudo leer")
     } finally {
         conexion.disconnect()
@@ -75,19 +92,38 @@ private val NOCHE = ColorFilter.tint(Color(0xFF4A5680), BlendMode.Modulate)
 private data class PlanoCampus(val imagen: ImageBitmap, val geo: Georreferencia)
 
 /**
+ * Transforma del píxel del PNG a la pantalla. Los vectores de las dos aristas
+ * pueden formar un ángulo distinto de 90° en la proyección de las teselas.
+ */
+internal fun matrizPlano(geo: Georreferencia, enPantalla: (Ubicacion) -> Offset): Matrix {
+    val origen = enPantalla(geo.superiorIzquierda)
+    val derecha = (enPantalla(geo.superiorDerecha) - origen) / geo.ancho.toFloat()
+    val abajo = (enPantalla(geo.inferiorIzquierda) - origen) / geo.alto.toFloat()
+    return Matrix().apply {
+        this[0, 0] = derecha.x
+        this[0, 1] = derecha.y
+        this[1, 0] = abajo.x
+        this[1, 1] = abajo.y
+        this[3, 0] = origen.x
+        this[3, 1] = origen.y
+    }
+}
+
+/**
  * En Android, el mapa se arma con las teselas del proveedor y se dibuja en un Canvas de Compose,
  * sin WebView ni JavaScript. Se arrastra con un dedo y se acerca o aleja con dos, como en Flutter.
  * Pasado el zoom máximo del proveedor, se agrandan las teselas de su último nivel.
  *
  * El plano del campus es una sola imagen: sus esquinas (latitud y longitud) se pasan a pantalla
- * con `posicionEnTeselas` y `enPantalla`, igual que cada tesela, y se gira y escala para que quepa entre ellas.
+ * con `posicionEnTeselas` y `enPantalla`, igual que la ruta y el marcador. Las tres esquinas determinan el ajuste afín.
  */
 @Composable
-actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta?, modifier: Modifier) {
-    val activos = LocalContext.current.assets
+actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar: Int, conTeselas: Boolean, noche: Boolean, sede: Unidad, conMarca: Boolean, ruta: Ruta?, modifier: Modifier, red: Red?) {
+    val contexto = LocalContext.current.applicationContext
+    val activos = contexto.assets
     val colorRuta = MaterialTheme.colorScheme.primary
     // El plano de la unidad; sin carpeta (aún sin croquis) no hay plano y se dibuja el cuadro «En desarrollo…».
-    // Sin marca (modo desarrollador): el plano que el editor exportó sin «copyright @gabrielhuav».
+    // Elegir el plano limpio desde el primer fotograma.
     val plano = remember(sede, conMarca) {
         if (sede.carpeta == null) null else runCatching {
             PlanoCampus(
@@ -95,6 +131,11 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 leerGeorreferencia(activos.open("campus/${sede.carpeta}/georreferencia.json").use { it.readBytes().decodeToString() }),
             )
         }.getOrNull()
+    }
+    val andadores = remember(sede, plano, red, conTeselas) {
+        if (sede == Unidad.IZTAPALAPA && !conTeselas && plano != null && red != null) {
+            ProyeccionPlano(plano.geo).andadores(red)
+        } else null
     }
     val p = PROVEEDORES[proveedor]
     var tamano by remember { mutableStateOf(IntSize.Zero) }
@@ -104,6 +145,16 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
     val pedidas = remember(proveedor) { mutableSetOf<Triple<Int, Int, Int>>() }
     var falla by remember(proveedor) { mutableStateOf(false) }
     val alcance = rememberCoroutineScope()
+    val densidad = LocalDensity.current.density
+
+    // Solo al trazar o cambiar el tamaño. Un gesto, «UAM» o «Ubicarme» conserva su efecto después.
+    LaunchedEffect(ruta, tamano) {
+        if (ruta != null && ruta.puntos.isNotEmpty() && tamano.width > 0 && tamano.height > 0) {
+            val (nivelRuta, ajuste) = encuadreMapa(ruta.puntos, centro, tamano, densidad, sede == Unidad.AZCAPOTZALCO)
+            zoom = nivelRuta
+            desplazamiento = ajuste
+        }
+    }
 
     // Nivel de teselas que se descarga y a qué tamaño se dibuja cada una con el zoom actual.
     val nivel = zoom.roundToInt().coerceAtMost(p.zoomMaximo)
@@ -121,6 +172,19 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
         xs.flatMap { x -> ys.map { y -> Triple(nivel, x, y) } }.filter { it.second in 0 until n && it.third in 0 until n }
     }
     LaunchedEffect(proveedor, visibles) {
+        if (visibles.isEmpty()) return@LaunchedEffect
+        // La caché HTTP del proceso respeta las cabeceras del servidor y revalida las teselas vencidas.
+        if (HttpResponseCache.getInstalled() == null) {
+            try {
+                withContext(Dispatchers.IO) {
+                    HttpResponseCache.install(File(contexto.cacheDir, "http"), 32L * 1024 * 1024)
+                }
+            } catch (_: IOException) {
+                // Sin espacio para la caché, evitar descargas repetidas. El plano local sigue disponible.
+                falla = true
+                return@LaunchedEffect
+            }
+        }
         visibles.filter { pedidas.add(it) }.forEach { t ->
             alcance.launch(Dispatchers.IO) {
                 runCatching { descargar(urlTesela(p, t.second, t.third, t.first)) }
@@ -153,16 +217,10 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 )
             }
             plano?.let { (imagen, geo) ->
-                val esquina = enPantalla(geo.superiorIzquierda)
-                val derecha = enPantalla(geo.superiorDerecha) - esquina
-                val abajo = enPantalla(geo.inferiorIzquierda) - esquina
-                withTransform({
-                    translate(esquina.x, esquina.y)
-                    rotate(Math.toDegrees(atan2(derecha.y, derecha.x).toDouble()).toFloat(), pivot = Offset.Zero)
-                    scale(derecha.getDistance() / geo.ancho, abajo.getDistance() / geo.alto, pivot = Offset.Zero)
-                }) {
+                withTransform({ transform(matrizPlano(geo, ::enPantalla)) }) {
                     // De noche, el plano se oscurece con un tono azul.
                     drawImage(imagen, alpha = if (conTeselas) 0.85f else 1f, colorFilter = if (noche) NOCHE else null)
+                    if (andadores != null) dibujarAndadores(andadores, noche)
                 }
             }
             if (sede.carpeta == null) {
@@ -200,14 +258,115 @@ actual fun Mapa(centro: Ubicacion, marcador: Ubicacion?, proveedor: Int, centrar
                 drawCircle(Color(0xFF1A73E8), radius = 9.dp.toPx(), center = punto)
             }
         }
-        Text(
-            when {
-                !conTeselas -> "Plano 2D aproximado del campus"
-                falla -> "${p.nombre} no carga: elige otro mapa."
-                else -> p.credito
-            },
-            modifier = Modifier.align(Alignment.BottomStart).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)).padding(6.dp),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (conTeselas) {
+            CreditoMapa(p, falla, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(end = 144.dp))
+        }
     }
+}
+
+/** El crédito sigue disponible aunque falte una tesela o se quite la marca de la maqueta. */
+@Composable
+private fun CreditoMapa(p: Proveedor, falla: Boolean, modifier: Modifier) {
+    val contexto = LocalContext.current
+    val navegador = LocalUriHandler.current
+    val fondo = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+    val enlace = when {
+        "/MapServer/tile/" in p.teselas -> p.teselas.substringBefore("/tile/")
+        "openstreetmap.fr/" in p.teselas -> "https://www.openstreetmap.fr/open-data/"
+        "opentopomap.org/" in p.teselas -> "https://opentopomap.org/about"
+        else -> "https://www.openstreetmap.org/copyright"
+    }
+    val credito = when (p.nombre) {
+        "OSM Humanitario" -> "© OpenStreetMap contributors\nHOT · OpenStreetMap France"
+        "CyclOSM" -> "© OpenStreetMap contributors\nCyclOSM · OpenStreetMap France"
+        "OpenTopoMap" -> "© OpenStreetMap contributors\nSRTM · OpenTopoMap (CC BY-SA)"
+        else -> p.credito
+    }
+    Column(modifier) {
+        if (falla) {
+            Text(
+                "Faltan imágenes. Prueba otro mapa o usa 2D.",
+                Modifier.padding(bottom = 44.dp).then(fondo).padding(6.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        CreditosCampus(Modifier) {
+            if ("/MapServer/tile/" in p.teselas) {
+                CreditoEsri(p, enlace, fondo)
+            } else Text(
+                credito,
+                modifier = fondo.clickable(onClickLabel = "Consultar créditos de ${p.nombre}") {
+                    try {
+                        navegador.openUri(enlace)
+                    } catch (_: IllegalArgumentException) {
+                        Toast.makeText(contexto, enlace, Toast.LENGTH_LONG).show()
+                    }
+                }.padding(horizontal = 6.dp, vertical = 2.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelSmall,
+                textDecoration = TextDecoration.Underline,
+            )
+        }
+    }
+}
+
+/** El crédito permanece visible. En pantallas pequeñas la lista de fuentes se puede ampliar. */
+@Composable
+private fun CreditoEsri(proveedor: Proveedor, servicio: String, fondo: Modifier) {
+    val navegador = LocalUriHandler.current
+    val contexto = LocalContext.current
+    var abierto by remember(servicio) { mutableStateOf(false) }
+    var fuentes by remember(servicio) { mutableStateOf(fuentesEsri(servicio)) }
+    fun abrir(url: String) {
+        try {
+            navegador.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            Toast.makeText(contexto, url, Toast.LENGTH_LONG).show()
+        }
+    }
+    Text(
+        "Powered by Esri · Fuentes",
+        modifier = fondo.clickable(onClickLabel = "Mostrar proveedores de ${proveedor.nombre}") {
+            abierto = true
+        }.padding(horizontal = 6.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelSmall,
+        textDecoration = TextDecoration.Underline,
+    )
+    if (!abierto) return
+    // Los metadatos del servicio son públicos e independientes de la posición del usuario.
+    // Si no hay conexión, el diálogo conserva la lista integrada en la aplicación.
+    LaunchedEffect(servicio) {
+        val actual = withContext(Dispatchers.IO) {
+            runCatching {
+                val conexion = URI.create("$servicio?f=json").toURL().openConnection() as HttpURLConnection
+                conexion.connectTimeout = 5_000
+                conexion.readTimeout = 5_000
+                conexion.useCaches = true
+                try {
+                    val respuesta = conexion.inputStream.bufferedReader().use { it.readText() }
+                    JSONObject(respuesta).optString("copyrightText")
+                        .removePrefix("Sources:").removePrefix("Source:").trim()
+                        .takeIf { it.isNotBlank() && it.length <= 4096 && it.contains("Esri") }
+                } finally {
+                    conexion.disconnect()
+                }
+            }.getOrNull()
+        }
+        if (actual != null) fuentes = actual
+    }
+    AlertDialog(
+        onDismissRequest = { abierto = false },
+        title = { Text(proveedor.nombre) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Powered by Esri", Modifier.clickable { abrir("https://www.esri.com/") }.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+                Text("Sources: $fuentes")
+                TextButton(onClick = { abrir(servicio) }) { Text("Ver servicio y créditos originales") }
+            }
+        },
+        confirmButton = { TextButton(onClick = { abierto = false }) { Text("Cerrar") } },
+    )
 }

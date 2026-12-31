@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría de 500 zonas UAM</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172436;
+  --muted: #495a70;
+  --line: #d3dce7;
+  --surface: #fff;
+  --accent: #164f65;
+  font: 100% / 1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f2f5f7; color: var(--ink); }
+main { max-width: 73rem; margin: auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+h1, h2 { line-height: 1.15; margin: 0 0 .7rem; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+p { margin: .5rem 0; }
+a { color: #145974; }
+a:focus-visible, select:focus-visible { outline: 3px solid #176782; outline-offset: 3px; }
+nav { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: .8rem 0; }
+header p, .limits, .meta { color: var(--muted); }
+.controls {
+  display: grid;
+  grid-template-columns: minmax(11rem, .6fr) minmax(12rem, 1fr) minmax(13rem, 1.9fr);
+  gap: .85rem;
+  margin: 1.5rem 0;
+}
+label { display: grid; align-content: start; gap: .25rem; font-weight: 650; }
+select { width: 100%; min-width: 0; font: inherit; border: 1px solid #8a9db1; border-radius: .3rem; padding: .45rem; color: var(--ink); background: white; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: clamp(.9rem, 2vw, 1.5rem); }
+.figuras { display: grid; grid-template-columns: 1fr 1fr minmax(16rem, 1.15fr); gap: 1rem; margin: 1.1rem 0; }
+figure { display: grid; grid-template-rows: 1fr auto; gap: .35rem; margin: 0; min-width: 0; }
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  align-self: start;
+  border: 1px solid var(--line);
+  background-color: #eef4f5;
+  background-image: repeating-conic-gradient(#dfe7e8 0% 25%, transparent 0% 50%);
+  background-size: 16px 16px;
+}
+canvas.resumen { aspect-ratio: 1; }
+.cortes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.1rem 0; }
+.cortes img { width: 100%; height: auto; border-radius: .3rem; border: 1px solid var(--line); }
+@media (max-width: 34rem) { .cortes { grid-template-columns: 1fr; } }
+figcaption { color: var(--muted); font-size: .88rem; }
+.limits { margin-top: 1rem; font-size: .93rem; }
+.meta { padding: .75rem; background: #ebf2f5; border-left: .25rem solid var(--accent); margin: .8rem 0; }
+#copyright {
+  position: fixed;
+  z-index: 1;
+  inset-inline-end: .9rem;
+  inset-block-end: .8rem;
+  padding: .22rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .8rem;
+}
+[hidden] { display: none !important; }
+@media (max-width: 48rem) {
+  .controls { grid-template-columns: 1fr 1fr; }
+  label:last-child { grid-column: 1 / -1; }
+  .figuras { grid-template-columns: 1fr 1fr; }
+  figure:last-child { grid-column: 1 / -1; max-width: 24rem; width: 100%; }
+}
+@media (max-width: 24rem) {
+  .controls { grid-template-columns: 1fr; }
+}
+</style>
+<main>
+  <header>
+    <h1>Auditoría de 500 zonas UAM</h1>
+    <p>Comparación de las exportaciones canónicas del campus con la base de esta revisión.</p>
+    <nav aria-label="Descargas">
+      <a href="zonas.csv">Registro de las 500 zonas</a>
+      <a href="resumen.json">Huellas y resultados por sede</a>
+      <a id="volver" href="../" hidden>Volver a los visores</a>
+    </nav>
+  </header>
+  <div class="controls">
+    <label>Sede <select id="sede"></select></label>
+    <label>Resultado del plano <select id="filtro">
+      <option value="todas">Todas las zonas</option>
+      <option value="cambio">Recortes con diferencias</option>
+      <option value="igual">Recortes idénticos</option>
+      <option value="documental">Zonas sin recorte</option>
+    </select></label>
+    <label>Zona <select id="zona"></select></label>
+  </div>
+  <section id="detalle" aria-labelledby="nombre">
+    <h2 id="nombre"></h2>
+    <p id="ancla"></p>
+    <p class="meta" id="resultado" aria-live="polite"></p>
+    <div id="figuras" class="figuras">
+      <figure><canvas id="antes" role="img" aria-label="Recorte cenital del plano de la versión base"></canvas><figcaption id="pie-antes">Antes · plano de la revisión base</figcaption></figure>
+      <figure><canvas id="despues" role="img" aria-label="El mismo recorte cenital de la versión actual"></canvas><figcaption>Después · mismo recorte en la revisión actual</figcaption></figure>
+      <figure><canvas class="resumen" id="plano" role="img" aria-label="Ubicación del recorte sobre el plano completo"></canvas><figcaption>Recuadro de ubicación en el plano actual</figcaption></figure>
+    </div>
+    <div id="cortes" class="cortes" hidden>
+      <figure><img id="corte-antes" alt="Corte interior en el visor de la revisión base"><figcaption>Antes · cámara del corte interior</figcaption></figure>
+      <figure><img id="corte-despues" alt="El mismo corte interior en el visor actual"><figcaption>Después · misma cámara del corte interior</figcaption></figure>
+    </div>
+    <p id="estado-imagen" aria-live="polite"></p>
+    <p id="fuente"></p>
+    <nav aria-label="Fuentes de la zona">
+      <a id="inventario">Inventario y referencias</a>
+      <a id="mapa">Punto o referencia de Google Maps</a>
+    </nav>
+  </section>
+  <p class="limits">Los recortes provienen de los PNG diurnos exportados. Un recorte puede mostrar cambios del entorno. Cuando el inventario permite identificar un objeto del GLB, la comprobación 3D compara su geometría y transformación. Cuando existe un corte interior, se muestran capturas del visor con la cámara del propio corte. Las zonas sin una vista identificada conservan su referencia documental. La auditoría comprueba la maqueta y sus exportaciones.</p>
+</main>
+<footer id="copyright">copyright @gabrielhuav</footer>
+<script id="datos" type="application/json">DATOS_DE_AUDITORIA</script>
+<script>
+const datos = JSON.parse(document.getElementById('datos').textContent);
+const porId = (id) => document.getElementById(id);
+const sede = porId('sede');
+const zona = porId('zona');
+const filtro = porId('filtro');
+const imagenes = new Map();
+porId('volver').hidden = !datos.publicado;
+
+function cargarImagen(ruta) {
+  if (!imagenes.has(ruta)) {
+    imagenes.set(ruta, new Promise((resolver, rechazar) => {
+      const imagen = new Image();
+      imagen.onload = () => resolver(imagen);
+      imagen.onerror = () => rechazar(new Error(ruta));
+      imagen.src = ruta;
+    }));
+  }
+  return imagenes.get(ruta);
+}
+
+function recortar(canvas, imagen, [x1, y1, x2, y2]) {
+  const ancho = x2 - x1;
+  const alto = y2 - y1;
+  canvas.width = ancho;
+  canvas.height = alto;
+  canvas.getContext('2d').drawImage(imagen, x1, y1, ancho, alto, 0, 0, ancho, alto);
+}
+
+function ubicar(canvas, imagen, [x1, y1, x2, y2], [anchoPlano, altoPlano]) {
+  const escala = 384 / Math.max(anchoPlano, altoPlano);
+  const ancho = anchoPlano * escala;
+  const alto = altoPlano * escala;
+  const x = (384 - ancho) / 2;
+  const y = (384 - alto) / 2;
+  canvas.width = canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(imagen, 0, 0, anchoPlano, altoPlano, x, y, ancho, alto);
+  const recuadro = [x + x1 * escala, y + y1 * escala, (x2 - x1) * escala, (y2 - y1) * escala];
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(...recuadro);
+  ctx.strokeStyle = '#00576c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(...recuadro);
+}
+
+let solicitud = 0;
+async function mostrar() {
+  const consulta = ++solicitud;
+  const seleccion = datos.inventario.find((fila) => fila.id === zona.value);
+  const resumen = datos.sedes.find((fila) => fila.sede === sede.value);
+  for (const id of ['figuras', 'cortes', 'ancla', 'fuente', 'mapa', 'inventario']) porId(id).hidden = true;
+  porId('estado-imagen').textContent = '';
+  if (!seleccion) {
+    porId('nombre').textContent = 'Sin zonas para este resultado';
+    porId('resultado').textContent = 'Cambia el filtro para revisar otras zonas.';
+    return;
+  }
+  porId('nombre').textContent = `${seleccion.id} · ${seleccion.nombre}`;
+  porId('pie-antes').textContent = resumen.plano_antes_controlado ? 'Antes · versión base reexportada en Chromium' : 'Antes · plano de la revisión base';
+  porId('ancla').textContent = `${seleccion.ubicacion} · ${seleccion.ancla}`;
+  porId('fuente').textContent = seleccion.evidencia.replace(/\[([^\]]+)\](?:\([^)]*\)|\[[^\]]*\])?/g, '$1');
+  porId('inventario').href = resumen.inventario_url + (datos.publicado ? '#L' + seleccion.linea : '');
+  porId('mapa').href = seleccion.mapa;
+  for (const id of ['ancla', 'fuente', 'mapa', 'inventario']) porId(id).hidden = false;
+  porId('mapa').hidden = !seleccion.mapa;
+  const parcial = seleccion.recorte && seleccion.recorte.some((n, i) => i > 1 && n - seleccion.recorte[i - 2] < datos.ancho_maximo_recorte_px);
+  const estado = seleccion.recorte
+    ? `${seleccion.pixeles_distintos.toLocaleString('es-MX')} píxeles RGBA distintos${parcial ? ' · recorte parcial en el borde' : ''}`
+    : 'Sin recorte cenital';
+  porId('resultado').textContent = `${estado} · ${seleccion.prueba_glb}`;
+  history.replaceState(null, '', '#' + seleccion.id);
+  const corte = datos.cortes?.[seleccion.corte_visor];
+  if (corte) {
+    porId('corte-antes').src = corte.antes;
+    porId('corte-despues').src = corte.despues;
+    porId('cortes').hidden = false;
+    porId('resultado').textContent = `Corte esquemático del visor · ${corte.pixeles_distintos.toLocaleString('es-MX')} píxeles RGBA distintos`;
+  }
+  if (!seleccion.recorte) return;
+  try {
+    const [antes, despues] = await Promise.all([
+      cargarImagen(resumen.imagen_antes), cargarImagen(resumen.imagen_despues)
+    ]);
+    if (consulta !== solicitud) return;
+    recortar(porId('antes'), antes, seleccion.recorte);
+    recortar(porId('despues'), despues, seleccion.recorte);
+    ubicar(porId('plano'), despues, seleccion.recorte, resumen.tamano);
+    porId('figuras').hidden = false;
+  } catch {
+    if (consulta === solicitud) porId('estado-imagen').textContent = 'Falta uno de los PNG. Abre el atlas desde el repositorio completo.';
+  }
+}
+
+function elegirZona(id) {
+  const filas = datos.inventario.filter((fila) => fila.sede === sede.value && (
+    filtro.value === 'todas'
+    || (filtro.value === 'cambio' && fila.pixeles_distintos > 0)
+    || (filtro.value === 'igual' && fila.pixeles_distintos === 0)
+    || (filtro.value === 'documental' && fila.recorte === null)
+  ));
+  zona.replaceChildren(...filas.map((fila) => new Option(`${fila.id.slice(4)} · ${fila.nombre}`, fila.id)));
+  zona.disabled = !filas.length;
+  if (filas.some((fila) => fila.id === id)) zona.value = id;
+  mostrar();
+}
+
+for (const registro of datos.sedes) sede.add(new Option(registro.nombre, registro.sede));
+function seguirEnlace() {
+  const seleccion = datos.inventario.find((fila) => '#' + fila.id === location.hash);
+  if (seleccion) {
+    sede.value = seleccion.sede;
+    filtro.value = 'todas';
+  }
+  elegirZona(seleccion?.id);
+}
+window.addEventListener('hashchange', seguirEnlace);
+sede.addEventListener('change', () => elegirZona());
+filtro.addEventListener('change', () => elegirZona(zona.value));
+zona.addEventListener('change', mostrar);
+seguirEnlace();
+</script>
+</html>

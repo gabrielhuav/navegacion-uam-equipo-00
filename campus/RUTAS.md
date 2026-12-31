@@ -1,5 +1,40 @@
 # Red peatonal de Azcapotzalco · PB
 
+## San Pablo y paso bajo E · 30 de diciembre de 2026
+
+La red tiene **138 nodos, 146 tramos y 113 destinos** en un componente. Los tramos suman 4 368,15 m. La banqueta de Puerta 2 pasa frente a A y sigue hacia D y E. El acceso de B desde Puerta 4 llega recto al testero por `n4–n134` y gira dentro del vestíbulo hacia `n25`. Desde la misma galería se llega al exterior de A por `n26`. Se conserva el enlace `n4–n136` hacia Puerta 5.
+
+**Puerta 2 a B.** El croquis descarta el atajo `n129–n25` junto a las motos. Sin otro cruce confirmado, la red calcula un rodeo por E y Plaza Roja. Desde Puerta 4 hasta B hay 119,14 m y desde Puerta 5 hay 163,51 m. Hasta la obra de A son 81,52 m y 125,89 m respectivamente. Son distancias sobre la red de la maqueta.
+
+**Frente de H.** El andador se une a la explanada por `n40–n41–n137`. La salida al estacionamiento bordea la base de Serpentina II y llega a `n138`, sobre el tramo de `n29` a `n30`. La red conserva el acceso a HP por `n30–n42`. El trazo anterior `n41–n42` atravesaba el jardín. Las dimensiones de las aberturas de planta baja hacia HO y HP son aproximadas.
+
+| Recorrido desde Puerta 2 | Metros del modelo | Minutos estimados |
+| --- | ---: | ---: |
+| B por la galería | 945,60 | 14 |
+| A por el jardín | 907,98 | 13 |
+| Plaza Roja bajo E | 361,55 | 6 |
+| J | 549,86 | 8 |
+| L | 594,36 | 9 |
+| T | 621,02 | 9 |
+
+El [verificador web](../sitio-web/verificar.mjs) comprueba estos seis recorridos en ambos sentidos y el aviso de escaleras para la biblioteca. El nuevo enlace transversal por E queda sin accesibilidad confirmada. Sigue pendiente la comprobación en sitio de ancho, pendientes, horario y condiciones de los cruces.
+
+Al editar usa [rutas.json](rutas.json) y ejecuta desde la raíz `node campus/build.mjs`, `node verificar-rutas.mjs`, `node auditar-rutas.mjs --escribir`, `node auditar-rutas.mjs` y `node sitio-web/verificar.mjs`. Comprueba los dos GLB con `node campus/validacion/verificar_contrato_actual.mjs campus`. Los apartados siguientes son históricos.
+
+## Ajuste de T, L y J del 28 de diciembre de 2026
+
+Las nuevas huellas dejan libre el patio de T. Se desplazaron `n77`, `n78`, `n79`, `n80` y `n82` y se recalcularon siete distancias. La red sigue conectada con 133 nodos, 140 tramos, 113 destinos y 4 467,60 m. Desde Puerta 2, en ambos sentidos, los controles dan 945,44 m a T (14 min), 918,78 m a L (13 min) y 837,28 m a J (12 min).
+
+Los tramos n31–n32 y n48–n49 cruzan la guarnición amarilla a pie. No se ha comprobado la existencia de rebajes. V3 y el Gimnasio de Cardio quedan sin conexión nueva hasta verificar sus accesos. T conserva la llegada desde el patio interior y no tiene salida al Eje 5. [Evidencia y pruebas](../docs/revision-2500/azcapotzalco.md).
+
+## Revisión del 26 de diciembre de 2026
+
+La red actual consta de **133 nodos, 140 tramos y 113 destinos** en un componente. Las plazas de ajedrez de HO y HP, La piel del mar y la jardinera entre W, P y R se conectan a los andadores existentes. Los cuatro puntos nuevos (`n130` a `n133`) suman 175.87 m al trazado. Se conservan los nodos, tramos y destinos anteriores. Las referencias exteriores solo guían hasta el punto de llegada en el andador.
+
+Regenera los datos del visor con `node campus/build.mjs` desde la raíz y comprueba `node verificar-rutas.mjs` y `node auditar-rutas.mjs`. [Informe por unidad](../docs/AUDITORIA_RUTAS.md)
+
+## Origen y evolución de la red
+
 `rutas.json` sustituye completa la red provisional de Claude. Contrato versión 1, unidad `azcapotzalco`, aristas **no dirigidas**. Entrega inicial: **115 nodos, 120 aristas, 31 destinos, un componente**. No se modifica el diseño de edificios ni los planos de las otras unidades.
 
 En el [piloto T, G y biblioteca](PILOTO_T_G_BIBLIOTECA.md) la red tiene 123 nodos, 130 tramos y 53 destinos. Se añade `perimetro` como lista de puntos `{lat, lon}` derivados del predio canónico. `destinos` admite `referencia` para orientar la llegada y, para un destino interior, `edificio` y `nivel` (0 para planta baja). El destino interior conserva el nodo de su edificio. Al reasignar la llegada en el editor se actualizan sus destinos interiores juntos. KMP y Flutter usan la red; las redes anteriores que carecen de estos campos conservan su lectura y el criterio de inicio previo. El contrato vigente se comprueba con `node campus/validacion/verificar_contrato_actual.mjs`.

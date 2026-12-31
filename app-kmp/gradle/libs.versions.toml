@@ -6,6 +6,7 @@ composeMultiplatform = "1.11.1"
 # Material 3 multiplataforma lleva su propia numeración: 1.9.0 es la que corresponde a Compose 1.11.1.
 composeMaterial3 = "1.9.0"
 activityCompose = "1.12.4"
+androidxFragment = "1.8.9"
 # Filament 1.77 pide compilar contra Android 37; la app sigue apuntando (targetSdk) a 36.
 android-compileSdk = "37"
 android-targetSdk = "36"
@@ -19,6 +20,7 @@ camerax = "1.6.2"
 litert = "1.4.2"
 
 [libraries]
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidxFragment" }
 filament-android = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
 filament-gltfio = { module = "com.google.android.filament:gltfio-android", version.ref = "filament" }
 filament-utils = { module = "com.google.android.filament:filament-utils-android", version.ref = "filament" }

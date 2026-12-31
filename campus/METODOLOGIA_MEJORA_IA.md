@@ -1,10 +1,130 @@
-# Metodología e Instrucciones para Agentes de IA · Mejora del Mapa y Modelo 2D/3D de UAM Azcapotzalco
+# Azcapotzalco · cómo contrastar y mejorar el plano y la maqueta
 
-Este documento describe paso a paso la metodología técnica, las invariantes geométricas, el flujo de contraste con el corpus fotográfico y el protocolo de exportación/verificación para que cualquier agente de IA (Claude, Codex, Gemini, etc.) pueda seguir detallando el modelo 2D/3D de **UAM Azcapotzalco** sin romper los contratos con las apps móviles (`app-kmp/` y `app-flutter/`) ni los comprobadores automáticos.
+**29 de diciembre de 2026 · solo UAM Azcapotzalco.** Revisa las 500 zonas del predio. Cuajimalpa, Iztapalapa, Lerma y Xochimilco quedan en espera. Consulta el [cotejo del 28 de diciembre](../docs/revision-2500/maps-azc.md) antes de repetir una visita. Los 135 encuadres satelitales de esa fecha permiten volver a localizar cada zona. La cobertura de calle se comprueba aparte.
+
+La [guía para IAs de Salones IPN](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/README%20for%20IAS/README.md) y su [método de construcción](https://github.com/gabrielhuav/Salones-IPN/blob/ef76985bef5f62a53ded6183b8b1131829ea923a/contexto-compartido/campus/METODO_CONSTRUCCION.md) orientan esta revisión. Aplicamos la segunda pasada de detalle, la distinción entre forma y tono y la trazabilidad de cada vista. Conservamos los ID, la malla, los recursos y los procesos de publicación propios de UAM.
+
+## De Google Maps a las coordenadas locales
+
+**30 de diciembre de 2026.** Sigue el [barrido en dos capas](../README%20for%20IAS/README.md#cómo-repetir-las-dos-pasadas-completas) y consulta [las observaciones](../docs/revision-2500/azc/encuadres-xyz.csv). Cada una de las [500 filas del cruce XYZ](../docs/revision-2500/azc/zonas-xyz.csv) conserva la lista completa de encuadres en ambas capas. Reproduce la unión de superficies con `py -3.12 -X utf8 -B docs/revision-2500/azc/cotejo_xyz.py`. Usa `--avance` al registrar cada capa y `--escribir` cuando cambien las observaciones de campo o encuadres. La revisión anterior de Street View mantiene sus propios estados.
+
+Sigue el [procedimiento con ocho referencias de Azcapotzalco](../README%20for%20IAS/README.md#cómo-situar-una-zona-de-azcapotzalco-con-xyz). Empieza por la capa Mapa y verifica los sentidos de paso. Registra latitud, longitud y zoom. Proyecta el punto con [ubicar-azc.mjs](ubicar-azc.mjs) y compara X/Z con tres elementos del modelo. Asigna Y según el piso de la pieza exportada. Cierra el cotejo en Satélite y comprueba una referencia independiente. En las áreas cubiertas manda la evidencia a nivel de calle y la confirmación de quien conoce el sitio.
+
+## Contraste con recorridos filmados
+
+1. Anota enlace, minuto, dirección de la mirada y una referencia fija que se pueda localizar en la maqueta. Comprueba en los fotogramas anteriores y siguientes si un objeto está en la misma planta, tras un vidrio o en otra fachada. Conserva por separado lo que confirmó Gabriel y lo que se estimó.
+2. Distingue la ubicación comprobada, el detalle visible sin posición precisa y la hipótesis. Usa los dos últimos para orientar una revisión de campo. Un video no acredita una esfera, una entrada peatonal ni una cantidad de árboles.
+3. Para cada toma del [recorrido de Azcapotzalco](RECORRIDO_VIRTUAL_AZC.md) verifica la trayectoria y lo que ve el usuario. Inspecciona el centro y los bordes en formato horizontal y vertical. Compara con y sin marca y revisa también el visor público, que puede incluir objetos de la capa de vista ausentes del GLB. Confirma que la descripción corresponde a lo que queda en pantalla.
+4. Guarda las referencias de tiempo y las decisiones junto al guion. Evita añadir copias de los videos o de sus fotogramas al repositorio.
+5. En YouTube, pausa y comprueba que el reloj se detuvo antes de avanzar con punto o retroceder con coma. Registra los segundos inspeccionados y los cortes de montaje. Un salto a otro minuto deja un intervalo sin revisar.
+6. Si dispones de un archivo local de frecuencia constante, ejecuta `py -3.12 -B campus/validacion/revisar_fotogramas.py "ruta del MP4"`. El [verificador](validacion/revisar_fotogramas.py) requiere OpenCV y NumPy. Lee la imagen sin audio, compara cada cuadro con el anterior, cuenta los cuadros decodificados y mide la desviación de sus marcas de tiempo. Ante un fallo, comprueba los intervalos afectados antes de afirmar que la decodificación fue completa.
+7. Separa los recuentos de cuadros procesados y de cuadros vistos. El verificador selecciona un representante por tramo de hasta seis segundos. En la imagen BGR reducida a 224 × 126 considera un salto medio superior a 34 como candidato a corte, con 0,55 s de separación. Favorece los bordes nítidos y los cuadros estables. El movimiento de cámara puede dar falsos cortes y un fundido puede pasar inadvertido. Revisa los representantes y amplía el original antes y después de todo cambio de edificio, letrero, escalera o puerta.
+8. Al terminar, conserva la huella del archivo, frecuencia, duración, cobertura, enlaces y decisiones en la [bitácora del recorrido](RECORRIDO_VIRTUAL_AZC.md). Elimina sólo las copias temporales creadas para la revisión cuando así se haya acordado. No borres fuentes del usuario. Un muestreo visual con decodificación completa sigue siendo un muestreo visual.
+
+## Cómo revisar una zona con Google Maps en Edge
+
+1. **Delimita el sector.** En el [atlas local](../docs/revision-2500/index.html#AZC-439) amplía la zona y recupera sus vecinos espaciales en [zonas.csv](../docs/revision-2500/zonas.csv). Los números consecutivos pueden quedar separados. Usa dos referencias reconocibles, como un quiebre de barda y una esquina de edificio. Incluye el tramo anterior y el siguiente al cruce. Las 500 celdas tienen igual superficie de predio, con márgenes distintos en el PNG. Las revisiones de [100 zonas](CONTRASTE_MAPS_100_ZONAS.md) y [rutas](../docs/AUDITORIA_RUTAS.md) usaron otra división.
+2. **Abre la zona en Microsoft Edge.** En [Google Maps](https://www.google.com/maps/) sitúa la unidad y confirma las referencias con el norte visible. En el **mapa base** lee calles, rótulos y relaciones entre lugares. En **Satélite** examina el contorno, giros, cubiertas, isletas, filas, andadores y extremos del tramo. Ajusta el acercamiento hasta distinguir el objeto. Anota cuando las sombras o las copas impidan hacerlo. Un enlace, un resultado de búsqueda o la vista general de la unidad solo sirven para localizar.
+3. **Comprueba la cobertura en cada zona.** Activa **Street View** en Maps. Examina las líneas y los puntos dentro del polígono y junto a sus bordes. Abre los panoramas disponibles y las esferas interiores. Avanza hasta los cambios de dirección y gira hacia ambos lados, el suelo, el vano y el desembarco. Si la cámara salta a otra calle, verifica de nuevo las dos referencias. Una línea azul solo indica dónde buscar. Una esfera aislada tampoco permite seguir un trayecto continuo.
+4. **Haz una segunda pasada de detalle.** Acércate a puertas, cruces, andadores cubiertos, plazas, biblioteca, cafetería y fachadas. Registra por separado el volumen, el acceso y la unión con el siguiente sector sin subdividir los ID del atlas. Busca fotos autorizadas, institucionales y de la ficha del lugar para aclarar dudas. Distingue interior, fachada, panorama vial y esfera de visitante. Compara desde el mismo lado en la maqueta. Si una imagen antigua contradice otra reciente, conserva ambas fechas y especifica qué cambió o sigue incierto.
+
+   Si Gabriel marca una perspectiva, identifica primero el sentido de la cámara, la barda y dos edificios. Lleva el croquis al suelo del modelo y verifica desde arriba y a la altura del acceso. Documenta qué colores identifican funciones y cuáles deben aparecer en la maqueta. En W los cajones quedan hacia Hanói y la jardinera W–P–R al otro lado. Distingue el borde que permite caminar del pavimento por el que puede pasar un auto. Para T, L y J compara sus cubiertas a la misma escala, mide intersecciones y patios libres y recorre la llegada de cada ruta. Guarda por separado las medidas de maqueta y las de campo.
+5. **Comprueba continuidad en los dos sentidos.** Identifica A y B con sus IDs y sigue A → B y B → A a través de la misma junta entre sectores. En cada sentido describe el suelo antes del límite, la transición y la llegada. Busca cambios de lado o nivel, bordillos, escalones, rejas, bolardos, jardineras, columnas, autos y huecos. Distingue siempre carril, banqueta y paso peatonal. Si una vista termina antes del encuentro, marca ese sentido como pendiente. Que el grafo permita invertir el recorrido no demuestra que se pueda invertir físicamente.
+6. **Decide y verifica.** Anota qué conservar, qué corregir y qué falta comprobar. Basa las posiciones y dimensiones en el croquis de UAM, planos institucionales, cartografía con atribución y mediciones autorizadas. Usa Maps para contraste visual. Si solo hay una foto sin referencias suficientes, registra la duda antes de mover un edificio, un acceso o una ruta.
+
+### Cómo detectar una fila girada
+
+En una captura oblicua, «vertical» depende de la cámara. Anota los dos extremos de la calle y el lado de la banqueta. Compara el eje largo de cada vehículo con la fachada y con el pasillo en una planta a escala. Revisa por separado filas en cordón, perpendiculares y oblicuas. Si cambia la orientación, recalcula el espacio por cajón y ajusta las rayas y el tope juntos. El visor orienta la carrocería según el eje corto del tope.
+
+Usa la [comparación de D y W](../docs/revision-2500/azc/estacionamientos-comparados.png) del 29 de diciembre de 2026. Desde Puerta 2 hacia Puerta 7 comprueba el cordón junto al andador de D, las diagonales del centro y el segundo cordón entre la calzada y la barda. En **Sectores del campus → D · Fila junto a la barda en turquesa** identifica los autos de la última fila y cambia de vista para comprobar que recuperan el color habitual. El turquesa es una ayuda temporal. En **W · Dos filas y separación amarilla** verifica que los coches miren en sentidos opuestos, que la pintura separe los cajones de la calzada y que quede paso al ramal R–W.
+
+Ejecuta `node campus/verificar-estacionamientos-runtime.mjs` para el trazado y la [prueba de ambos GLB](../docs/revision-2500/azc/revisar.py) para las carrocerías. Al cambiar el número de topes, repite la [medición de HP](../docs/revision-2500/azc/verificar_detalles_sv.py). El orden de colocación puede cambiar los autos de otros paños. Comprueba también el [paso entre W y R](../docs/revision-2500/azc/comprobar-calzada.py) y vuelve a la misma perspectiva en la versión publicada.
+
+### Satélite · Cotejo ↑ N
+
+Activa **Cotejo ↑ N** para alinear el norte del modelo con el mapa. En satélite alcanza el máximo zoom disponible, verifica que «Acercar» esté desactivado y anota la regla visible. Si al ampliar se pierde contexto, vuelve a la vista de conjunto para orientarte. Recorre franjas solapadas. Repite los puntos tapados por menús. No confíes solo en que los centros entren en el encuadre.
+
+Consulta los encuadres en [vistas.csv](../docs/revision-2500/azc/vistas.csv) y el rasgo por ID en [maps.csv](../docs/revision-2500/azc/maps.csv). Son del 28 de diciembre. [contraste.py](../docs/revision-2500/contraste.py) fija esa fecha y los márgenes válidos para aquella ventana. Para otra pasada, identifica la fecha nueva y recalibra los márgenes si cambian la ventana o la escala. El verificador exige una ficha por ID y que la unión de las vistas cubra el polígono recortado. Si el centro cae sobre la calle exterior, busca otras anclas y registra la discrepancia sin desplazar el plano. Conserva el estado parcial bajo copas o sombras aunque no haya huecos geométricos.
+
+### Street View · barrido de la capa a zoom 21
+
+1. **Prepara la ventana.** En Edge activa la capa **Street View** de Google Maps, cierra el panel lateral y deja el norte arriba, sin inclinación. Acerca el mapa hasta que «Acercar» quede desactivado. El máximo observado en esta revisión fue `21z`. Comprueba el nivel en la URL y espera a que se carguen las líneas y puntos azules. Si no alcanza ese nivel o la capa no carga, registra la incidencia y vuelve a intentarlo.
+2. **Recorre franjas solapadas.** Empieza por las zonas que quedaron sin trazo en SV900. Repite las esquinas, bordes y huecos tapados por controles. Añade un código `Bnnn` por encuadre a [streetview-barrido.csv](../docs/revision-2500/azc/streetview-barrido.csv). Anota la fecha, el centro real de Maps, el zoom, el ancho y alto de la vista en píxeles CSS y los márgenes descartados a izquierda, arriba, derecha y abajo. Vuelve a medirlos al cambiar el tamaño de la ventana o los controles.
+3. **Comprueba qué entró en pantalla.** El [verificador del barrido](../docs/revision-2500/azc/streetview_barrido.py) recorta la zona al predio y calcula qué parte quedó dentro de las ventanas útiles sin contar dos veces los solapes. Revisa `barrido_z21`, `porcentaje_en_pantalla` y `encuadres_z21` en la [ficha](../docs/revision-2500/azc/streetview.csv). Una cobertura completa de pantalla solo acredita que el polígono entró en las vistas. La presencia de líneas, esferas y rasgos visibles exige inspección visual. Conserva SV900 como antecedente y añade las consultas nuevas por separado.
+4. **Abre y gira cada esfera.** Recorre una vuelta completa, mira el piso y vuelve al punto de partida. En una línea continua avanza también hasta el siguiente cruce y mira hacia atrás. Identifica dos hitos estables y comprueba su posición relativa en el plano. Si al avanzar cambia el panorama o Maps te lleva a otra calle, repite la comprobación. Registra el ángulo de cada hallazgo y la zona del objeto, que puede ser distinta de la zona de la cámara.
+5. **Revisa el norte de la toma.** En [SV705, jardín de Universitas](../docs/revision-2500/index.html?vista=calle#AZC-173), de octubre de 2013, se reconocen los brazos azules de Universitas y la pieza dorada de Casa Abierta al Tiempo. El norte de la esfera parece desviado unos 120°. En un caso así, conserva el rumbo que muestra Maps y explica la discrepancia. Usa ambos hitos para identificar la escena y deja pendiente la ubicación precisa. Evita trasladar el desfase a la georreferencia o a las piezas del modelo.
+
+### Street View · cómo registrar y retomar una consulta
+
+En el atlas abre **Street View** y recorre las zonas pendientes por franjas. En Maps puedes buscar una vista cercana con `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=LAT,LON&heading=GRADOS`. Usa una posición aproximada del atlas y dirige la cámara al objeto. Comprueba dónde abrió realmente. Si aparece una verificación de seguridad o falla la carga, deja pendiente la consulta y continúa con otras fuentes.
+
+Para buscar otros ángulos, los informes de noviembre enlazan tomas de [San Pablo y las puertas](AUDITORIA_MAPS_20_ZONAS_AZC_2026-11-21.md), [Plaza Roja y COSEI](RECORRIDO_VIRTUAL_Y_STREET_VIEW_AZC.md), [jardines de H y HP](JARDINES_H_HP.md) y [K hacia L](SEPTIMA_REVISION_VISUAL_AZC_2026-11-22.md). Vuelve a identificar cada objeto en la malla actual. Conserva la fecha original de los antecedentes.
+
+Para ubicar una cámara conocida prueba `py -3.12 -X utf8 -B docs/revision-2500/azc/streetview.py --camara 19.5035663 -99.1869276 336.41` desde la raíz en Windows. Los argumentos son latitud, longitud y rumbo. La posición cae cerca de [AZC-316](../docs/revision-2500/index.html#AZC-316). La proyección devuelve zonas candidatas a lo largo del eje. Ignora obstáculos y conserva la incertidumbre de unos 6 m de la [georreferencia](georreferencia.json).
+
+Añade una fila `SVnnn` en [streetview-vistas.csv](../docs/revision-2500/azc/streetview-vistas.csv) por encuadre o consulta de cobertura. Conserva la fecha de consulta (`AAAA-MM-DD`), la fuente, el sector, el rasgo y el límite.
+
+- **Panorama.** Guarda el enlace con `pano` y `heading` o la URL completa de Maps si una esfera de visitante solo abre por ese enlace. Vuelve a abrirlo y comprueba la referencia. En `captura` usa `AAAA-MM` o `s/f` si no consta. Si hay fecha de publicación, anótala aparte. Las coordenadas opcionales corresponden a la cámara. Dos rumbos de una esfera son dos encuadres de una toma.
+- **Franja de cobertura.** Registra la URL de la franja y deja vacía `captura`. Describe el alcance real de la inspección. Un enlace de `busqueda_aproximada` solo sirve para orientar otra consulta.
+- **Zonas.** Separa los ID con espacios, por ejemplo `AZC-001 AZC-002`. Usa las columnas `visible`, `parcial`, `sin_vista` y `sin_trazo`. Si hay varias tomas, la ficha conserva sus referencias y resume el estado en ese orden de prioridad. Los ID sin registro quedan pendientes.
+
+| Estado de calle en [streetview.csv](../docs/revision-2500/azc/streetview.csv) | Evidencia para asignarlo |
+|---|---|
+| Rasgo visible | El elemento se identifica en un encuadre abierto y localizado. Especifica cuál. |
+| Parcial | Se reconoce una parte. Describe qué tapa el resto y el ángulo que falta. |
+| Sin vista útil | Buscaste en la zona y sus bordes. Anota el alcance de la búsqueda y por qué las vistas disponibles no permiten identificar el objeto. Puede aparecer otra toma en el futuro. |
+| Sin trazo azul | Inspeccionaste la capa de cobertura en la franja y no apareció el trazo. Puede haber esferas aisladas o vistas desde otro sector. |
+| Pendiente | Falta buscar, abrir la vista, ubicar el objeto o resolver una duda. Anota el siguiente paso. |
+
+**Ejemplo histórico de AZC-439.** La [toma desde Ferrocarriles](https://www.google.com/maps/@?api=1&map_action=pano&pano=0eiNFgh3XI50qkMf8PCw8Q&heading=334) muestra la malla de la cancha. [Desde la esquina con Hanói](https://www.google.com/maps/@?api=1&map_action=pano&pano=dASEi2bLGKoz7cKmA96ltQ&heading=56) se distingue el paso central entre dos portones. Ambas son de mayo de 2026 y se consultaron el 28 de diciembre. Queda por verificar el desembarco interior. Conserva la consulta original si no has vuelto a abrir la toma.
+
+### Registro mínimo por ID
+
+| Fuente | Qué consignar y hasta dónde llega |
+|---|---|
+| Google Maps visto en Edge | Una fila por vista con enlace, fechas, referencia reconocible y descripción de lo que efectivamente se distingue. Un rótulo indica una identificación. La cobertura de calle termina donde termina la imagen. |
+| Indicación de Gabriel | Fecha, lugar y afirmación concreta según la [memoria](../MEMORIA_COMPARTIDA_CAMPUS.md). Si confirmó el uso de una bahía, separa esa confirmación de su tamaño, reparto o número de plazas. |
+| Antecedentes y fotos autorizadas | Documento, ID de toma, fecha conocida, ángulo y límites. Una observación publicada anteriormente conserva su fecha original. Evita contar como fuentes independientes dos recortes de una misma toma. |
+| Croquis y modelo | Versión, archivo, objeto editable, malla o tramo. Diferencia la intención dibujada de la geometría que realmente viaja en el PNG y en cada GLB. |
+| Control automático | Comando, versión, unidades, altura o tolerancia de la prueba y resultado. Una coincidencia en planta puede ser un techo sobre el camino. Comprueba también la sección. |
+| Medición en sitio | Solo si se realizó, fecha, método, extremos físicos, unidades, margen de error y condiciones de uso observadas. Si falta, anota el punto exacto y la pregunta pendiente. |
+
+Para cada hallazgo deja un registro breve que pueda retomar otra persona.
+
+| Zona y objeto | Vecino y sentido | Fuente, enlace y fechas | Visible y oculto | Certeza y motivo | Decisión y prueba pendiente |
+|---|---|---|---|---|---|
+| AZC-___ · ID del modelo | AZC-___ · A → B | Una vista o documento | Detalle comprobado y límite | Alta, media o baja, con razón | Conservar, corregir o verificar |
+| Mismo encuentro | AZC-___ · B → A | Fuente del regreso | Desembarco y obstáculos | Justificación independiente | Resultado del regreso |
+
+**Dos límites prácticos.** En AZC-439 conserva el uso vehicular de V3 hasta confirmar la autorización peatonal y el camino interior. En [AZC-215](../docs/revision-2500/index.html#AZC-215), un paño sin filas en la maqueta tampoco demuestra que esté libre en sitio. Registra inicio, final, orientación, isletas y paso si se ven. No deduzcas aforo, plazas reservadas, horarios, sentidos permitidos ni coordenadas precisas de un recuento de coches o una fotografía.
+
+Para el acceso vehicular sigue la calle, el vano V3, el carril interior y el primer giro. Repite desde el interior hacia la calle. Comprueba el ancho disponible en las curvas de la maqueta, el encuentro con los ramales de W y R, los cruces peatonales y la separación de árboles, caseta, plumas y fachadas. Registra por separado cada borde del carril. Un eje continuo puede esconder una invasión lateral.
+
+Conserva enlaces y notas propias. Usa **Descargar notas** antes de cerrar el atlas. Revisa esas notas antes de trasladarlas al registro. No incorpores imágenes de Maps al repositorio, a las texturas o al entrenamiento. Mantén en privado fotos sin autorización y datos personales. El registro público puede enlazar el plano del proyecto y usar comparativas propias del visor.
+
+### Cierre de la revisión
+
+Desde la raíz, con Python 3.12 y los [requisitos del atlas](../docs/revision-2500/README.md#reproducir), comprueba los registros sin red. Para actualizar las fichas de calle edita `streetview-vistas.csv` y ejecuta `python -B docs/revision-2500/azc/streetview.py --escribir`. El programa genera `streetview.csv` y `streetview.js`. Repite la comprobación sin esa opción.
+
+```sh
+python -B docs/revision-2500/azc/streetview.py
+python -B docs/revision-2500/auditar.py
+```
+
+El control automático verifica los registros. La visibilidad se decide al abrir la toma. Suma 500 ID únicos **por capa** y cuenta por separado panoramas, encuadres y zonas. Informa cuántas zonas cambiaron de forma y cuántas cambiaron solo de tono. Aclara qué diferencias se limitan al visor. Registra en la [memoria de campus](../MEMORIA_COMPARTIDA_CAMPUS.md) la fecha, la base de Git, los IDs afectados, las pruebas realizadas y el siguiente punto pendiente.
+
+Si modificas el diseño, sigue la [exportación y pruebas](#6-exportación-y-pruebas) y compara los mismos puntos antes y después.
+
+| Recurso | Prueba que hay que repetir |
+|---|---|
+| Plano 2D | Abre ambos PNG a 1560 × 640. Revisa transparencia, encuadre y marcas. Busca diferencias fuera de la zona. Superpón la ruta en el visor para comprobar la llegada al acceso. |
+| GLB y visor | Comprueba el detalle en ambos GLB. Repite en el visor con la misma cámara y luz, con y sin vegetación y vehículos. Mira desde arriba y a nivel peatonal en ambos sentidos. Comprueba el apoyo de las piezas y el paso bajo cubiertas. |
+| [Android e iOS](../app-kmp/README.md) | Comprueba los recursos empacados y prueba Mapa, 2D y 3D en la compilación nueva. Invierte una ruta permitida. Revisa el encuadre y el crédito único al pie, sin marcas repetidas en KMP posterior a la 0.6.2. Distingue compilación, emulador, simulador y equipo físico. |
+| [GitHub Pages](../sitio-web/README.md) | Ejecuta `node sitio-web/verificar.mjs`, `node sitio-web/construir.mjs` y `node sitio-web/servir.mjs`. En la [vista previa](http://127.0.0.1:8790/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/) recarga el enlace directo, traza la ruta en 2D y 3D y abre **Visor completo**. Comprueba la marca fija y los controles táctiles. Distingue esta prueba local de una verificación del sitio publicado. |
 
 ---
 
-## 1. Reglas de oro y arquitectura de archivos
+## 1. Fuentes y archivos generados
 
 1. **Lectura obligatoria antes de tocar código:**
    - `AGENTS.md`
@@ -14,12 +134,12 @@ Este documento describe paso a paso la metodología técnica, las invariantes ge
 2. **Separación entre archivos fuente y archivos generados en `campus/`:**
    - **Fuentes editables manualmente:**
      - `campus/app.js` — Lógica Three.js, generadores arquitectónicos 3D, cámaras, editor y exportador.
-     - `campus/model-data.js` — Estado canónico `ORIGINAL` (debe mantenerse sincronizado con `campus_editado.json` cuando se actualizan niveles o metadatos base).
+     - `campus/model-data.js` — Estado base `ORIGINAL`. El visor da prioridad a los datos guardados. Respeta las diferencias intencionales del editor.
      - `campus/campus_editado.json` — Estado persistido del campus (`version: 8`, `showCopyright: true`, `buildings`, `plazas`, `paths`, `parking`, `gates`, esculturas y `elementEdits`).
      - `campus/index.html` — Plantilla HTML del visor (botones de cámara, paneles y controles).
    - **Artefactos generados (NUNCA editar a mano como fuente):**
      - `campus/Visor_UAM_autonomo.html` y `campus/campus_base.json` — Generados por `node campus/build.mjs`.
-     - `campus/UAM_Azcapotzalco.glb`, `campus/UAM_Azcapotzalco_sin_marca.glb`, `campus/plano_2d.png` y `campus/plano_2d_sin_marca.png` — Exportados **exclusivamente** desde el visor web ejecutando `saveEditorChanges(true)` (botón `#saveChanges` / «Guardar cambios») con `campus/server.mjs` activo.
+     - `campus/UAM_Azcapotzalco.glb`, `campus/UAM_Azcapotzalco_sin_marca.glb`, `campus/plano_2d.png` y `campus/plano_2d_sin_marca.png` — Exportados desde el visor local mediante **Guardar cambios** con `campus/server.mjs` activo.
 3. **Invariantes que NO deben alterarse sin orden explícita:**
    - `campus/georreferencia.json` (`ancho: 1560`, `alto: 640`, esquinas GPS calibradas y `metrosPorUnidad: 1.0895`).
    - Encuadre ortográfico del plano 2D en `campus/app.js`:
@@ -27,11 +147,14 @@ Este documento describe paso a paso la metodología técnica, las invariantes ge
      const PLANO = { xMin: -390, xMax: 390, zMin: -150, zMax: 170, pxPorMetro: 2 };
      ```
      Esto produce exactamente un PNG de `(390 - (-390)) * 2 = 1560 px` por `(170 - (-150)) * 2 = 640 px`.
-   - `campus/rutas.json`: **115 nodos**, **120 aristas no dirigidas** y **31 destinos** (incluyendo `T` en `n89`, compartido con `uam_azcapotzalco_extras.json`). **Nunca ejecutar `node campus/generar-rutas.mjs --write`** porque sobrescribiría la red curada manualmente.
+   - [Red de referencia](RUTAS.md) al 28 de diciembre de 2026 en `campus/rutas.json` con **133 nodos, 140 tramos no dirigidos y 113 destinos**. La llegada a `T` es `n81`. Evita sobrescribir la red editada con `generar-rutas.mjs --write`.
+   - El croquis conserva 26 edificios, siete paños de estacionamiento y seis registros históricos en `gates`. La red ofrece cuatro llegadas peatonales. Puerta 2 usa `ACCESO_PUERTA_2` y las puertas 4, 5 y 6 usan `ACCESO_P1`, `ACCESO_P2` y `ACCESO_P3`. Distingue estos IDs de los edificios P1, P2 y P3. Mantén `T.noStreetExit` y separa la llegada vehicular V2 de la peatonal de Puerta 5.
 
 ---
 
-## 2. Sistema de coordenadas: Píxeles `(px, py)` ↔ Metros `(X, Y, Z)` ↔ GPS `(lat, lon)`
+## 2. Orientación y escala
+
+En el PNG original +X va a la derecha y +Z hacia abajo. El norte geográfico se obtiene con `campusNorth(georeference)` a partir de las tres esquinas calibradas. En esta unidad el norte apunta hacia abajo y ligeramente a la derecha del PNG. El modo «Plano superior» del visor gira la vista. Mantén la orientación del archivo original y usa la brújula al comparar con Maps. Los nombres heredados de objetos que incluyen `norte` o `sur` son identificadores.
 
 ### 2.1. Conversión del croquis `(px, py)` al mundo 3D `(X, Y, Z)`
 En `campus/app.js`:
@@ -51,8 +174,10 @@ const Z = py => (py - 390) * S();    // Eje Z del modelo; no equivale por sí so
   - Lado -X del modelo: `x = -w / 2`
   - Lado +X del modelo: `x = +w / 2`
 
-### 2.2. Cómo cruzar con OpenStreetMap (Overpass API) sin alterar `georreferencia.json`
-Para comparar cualquier huella del modelo contra OpenStreetMap, invierte el modelo afín de 3 esquinas (`superiorIzquierda`, `superiorDerecha`, `inferiorIzquierda`) de `georreferencia.json` y convierte el píxel del PNG `(u, v)` (en `1560×640`) a coordenadas de modelo `(px, py)`:
+### 2.2. Del PNG a la maqueta y la referencia geográfica
+
+El atlas expresa `rect` y `foco` en píxeles del PNG. Para pasar a X/Z y después al croquis usa la transformación siguiente. Al comparar con una huella ya editada ten en cuenta sus desplazamientos y su giro.
+
 ```js
 // u in [0, 1560], v in [0, 640]
 const worldX = -390 + u / 2;
@@ -61,26 +186,28 @@ const modelPx = worldX / data.metersPerPixel + 895;
 const modelPy = worldZ / data.metersPerPixel + 390;
 ```
 
+Para obtener una posición aproximada usa `modelToGeo(worldX, worldZ, geo)` de [route-space.js](route-space.js). La calibración registra un error típico de unos 6 m. Una coordenada interpolada sirve para buscar el sector y conserva esa incertidumbre. No ajustes la georreferencia a la posición de una cámara ni a un marcador. Para contrastar OpenStreetMap identifica la vía y la fecha del extracto.
+
 ---
 
-## 3. Cómo explotar el corpus fotográfico etiquetado (`solo_caras`)
+## 3. Fotos autorizadas y etiquetas
 
-El corpus derivado autorizado reside en `entrenamiento/corpus/uam/solo_caras/`.
+Usa el [manifiesto de imágenes](../entrenamiento/corpus/uam/solo_caras/corpus/manifiesto.csv) para localizar las tomas disponibles en el corpus autorizado.
 
-1. **Filtrado correcto de `corpus/manifiesto.csv`:**
-   - La columna **índice 2** (`clase_modelo`) agrupa las clases del clasificador (`T`, `I`, `G`, `W`, `P2`, `otro`, `interior`, `excluida`).
-   - La columna **índice 3** (`etiqueta_confirmada`) contiene la **etiqueta real confirmada de edificio/zona** (`T`, `I`, `COSEI`, `G`, `P4`, `W`, `P2`, `Q`, `P1`, `HO`, `E`, `plaza_roja`, `M`, `H`, `S`, `J`, `P3`, `A`, `R`, `area_deportiva`, `L`, `F`).
-   - Comando rápido para listar las imágenes confirmadas por edificio:
-     ```powershell
-     node -e "const fs=require('fs');const lines=fs.readFileSync('entrenamiento/corpus/uam/solo_caras/corpus/manifiesto.csv','utf8').trim().split(/\r?\n/);const by={};for(const l of lines.slice(1)){const c=l.split(',');(by[c[3]]??=[]).push(c[0]+(c[4]==='True'?'(int)':c[5]?'(excl:'+c[5]+')':''));}console.log(by);"
-     ```
+1. **Identificación.** Consulta `etiqueta_confirmada`, `es_interior`, `motivo_exclusion` y `revision_manual`. La columna `clase_modelo` agrupa clases del clasificador. Para listar referencias por etiqueta en PowerShell sin romper campos CSV entrecomillados, ejecuta lo siguiente.
+
+   ```powershell
+   Import-Csv -Encoding UTF8 -LiteralPath entrenamiento/corpus/uam/solo_caras/corpus/manifiesto.csv |
+     Group-Object -Property etiqueta_confirmada | Select-Object Name, Count
+   ```
+
 2. **Qué extraer de cada fotografía al modelar en 3D:**
-   - **Número real de niveles (`floors`)** y proporción entre macizos y vanos.
+   - **Niveles visibles.** Contrasta con `floors` y documenta si el encuadre omite la planta baja o la cubierta. Anota la proporción entre macizos y vanos.
    - **Sistema estructural visible:** columnas cilíndricas vs. pilastras rectangulares, arriostramientos diagonales, cerchas tubulares rojas, vigas de entrepiso, ménsulas, domos o cubiertas abovedadas.
    - **Accesos peatonales:** escalinatas (contando peldaños visibles), rampas de concreto (orientación, muretes laterales, barandales simples o dobles), pórticos retranqueados, portones industriales (`TMEC`) o ventanillas en zigzag (`CSE` en `T`).
    - **Señalética y mobiliario:** letras volumétricas rojas en minúscula/mayúscula (`t`, `i`, `2P`, `j`, `e`, `r`), tótems de cicloestacionamiento, bancas corridas o curvas, jardineras circulares, mesas hexagonales, luminarias de poste rojo con globo y esculturas.
 3. **Restricciones del corpus:**
-   - No inventar coordenadas GPS a partir de las fotos (no tienen EXIF).
+   - No asignes coordenadas al objeto a partir de una foto. Si hay metadatos de ubicación, pueden corresponder a la cámara. Mantén los datos personales fuera del registro.
    - Modelar las rampas visualmente en 3D en `app.js`, pero **no cambiar `accesible: false` a `true` en `rutas.json`** mientras no exista levantamiento físico de pendiente y ancho libre en campo.
 
 ---
@@ -99,75 +226,53 @@ El corpus derivado autorizado reside en `entrenamiento/corpus/uam/solo_caras/`.
   2. Divide también las tiras de ventanas laterales (`Ventana_lateral_norte_nivel_f` y `Ventana_lateral_sur_nivel_f`) y los faldones de concreto (`G_dintel_concreto_G`) para que no crucen `[z0, z1]`.
   3. Añade el piso del andador pasante (`G_andador_paso_central`), las rampas de transición en ambos frentes (`G_rampa_paso_central`) y los canceles laterales dentro del túnel (`G_cancel_acceso_tunel`).
 
-### 4.3. Cómo añadir alas, escaleras o patios sin romper `route-space.js`
-- `campus/route-space.js` calcula colisiones de aristas peatonales contra los rectángulos `b.rects` de `campus_editado.json` (con margen de `1.2 m`).
-- Si un edificio tiene un pórtico saliente, escalinata exterior, rampa o ala en columnas (como el ala norte de `T` o el patio cubierto de `P4`) que se acerca a un andador de `rutas.json`, **modélalo como geometría hija dentro de `part` en `app.js` sin expandir `b.rects` en `campus_editado.json`**, verificando que `routeIssues(net, data, geo)` siga devolviendo `[]`.
+### 4.3. Pasos y objetos salientes
 
-### 4.4. Diseño de estacionamientos, vialidades y prevención del aliasing subpíxel en `plano_2d.png`
-1. **Por qué desaparecen líneas delgadas en el plano 2D (`1560×640`, `2 px/m`) y cómo evitarlo:**
-   - En `planoBlob()`, la cámara ortográfica cenital renderiza `780 m × 320 m` en `1560×640 px`, donde **`1 píxel = 0.50 m`**.
-   - Si se dibujan líneas de cajón muy delgadas (p. ej. `0.055 m = 0.11 px`) con un paso constante múltiplo exacto de `0.50 m` (como `2.50 m = 5.0 px`), todas las líneas de un mismo estacionamiento comparten exactamente la **misma fase subpíxel** `((X + 390) * 2) mod 1`. Cuando esa fase no coincide con el centro de muestreo del píxel, **desaparecen el 100 % de los cajones de ese estacionamiento en `plano_2d.png`**.
-   - **Regla técnica obligatoria:**
-     - Usar un grosor mínimo de **`0.26 a 0.28 m` (`> 0.5 px`)** para líneas de cajón (`Cajón`), cabeceras de batería (`Linea_cabecera_bateria`) y líneas discontinuas de carril (`Linea_carril_vial`), y **`0.48 m` (`~1 px`)** para guarniciones perimetrales (`Guarnicion_estacionamiento`).
-     - Usar un ancho de cajón de **`2.70 m` (`5.4 px`)** para que la fase subpíxel rote cajón tras cajón y nunca sufra aliasing periódico.
-     - Mantener una jerarquía estricta de alturas `Y` para evitar *z-fighting*: `Asfalto` (tope en `y = 0.27 m`) < `Carril_circulacion_interna` (`y = 0.297 m`) < `Cajon_accesible_azul` (`y = 0.307 m`) < `Linea_carril_vial` (`y = 0.33 m`) < `Cajón` / `Linea_cabecera_bateria` (`y = 0.345 m`) < `Tope_cajon` (`y = 0.39 m`) y `Guarnicion_estacionamiento` (`y = 0.39 m`).
-2. **Arquitectura de `parkingArea(r, id, title)` y `vialidadEstacionamientos()`:**
-   - Conservar intactos los 7 rectángulos `data.parking` (`parking_0..6`) registrados con `registerEditable(id, title, 'parking', group, { width: w, depth: d })` para cumplir `verificar.mjs` (`rear = [0,1,2,5,6]` conectados) y `verificar-editor.mjs`.
-   - Usar la función de exclusión espacial `blocked(lx, lz)` dentro de `parkingArea` para no trazar cajones, topes ni camellones encima de:
-     - Edificios (`Edificio A` dentro de `parking_0`, delimitado con su propia `Explanada_obra_A` y `Guarnicion_obra_A`; `H`, `HO`, `HP`);
-     - Plazas circulares de esculturas (`Serpentina II` en `[824, 265]`, `Casa abierta al tiempo` y `Universitas` en `parking_2`);
-     - Los carriles troncales de circulación norte (`py ∈ [190, 214]`) y sur (`py ∈ [616, 638]`).
-   - En `vialidadEstacionamientos()` se enlazan las 3 puertas vehiculares (`V1`, `V2`, `V3`, cada una con `Caseta_vigilancia_V*` y `Pluma_vehicular_V*`), el estacionamiento oriente frente a `W` y `R` (`Estacionamiento_W_R` con guarnición amarilla y tambos naranjas según `imagen_0060.png`), y los pasos peatonales tipo cebra (`Paso_peatonal_estacionamiento`) en las entregas de los andadores.
+[route-space.js](route-space.js) transforma los rectángulos según sus desplazamientos y giros, descuenta galerías y separa los cuerpos de G. Comprueba `routeIssues(net, data, geo)` y revisa también los detalles exportados. Un antepecho, una escalera o un pilar puede invadir el paso aunque el grafo sea válido. Modela los detalles como hijos del volumen al que pertenecen. Si cambia la huella cerrada, documenta la evidencia y revisa tanto los obstáculos como el trazado afectado.
 
----
+### 4.4. Estacionamientos, vialidad y legibilidad del plano
 
-## 5. Nombres de nodos GLB obligatorios (Checklist para no romper verificadores)
+- Conserva los siete grupos editables `parking_0` a `parking_6`. En `parkingArea` y `vialidadEstacionamientos` revisa la huella completa de cada pieza después de trasladar, girar o redimensionar el grupo. Comprueba las reservas de `parkingObstacles()`, los edificios, las plazas de esculturas, las jardineras, las isletas, los carriles y la continuidad peatonal. Distingue las juntas del asfalto de los límites pintados de un cajón.
+- Respeta las bahías frente a A y junto a Puerta 5, la caseta de Egresados y la jardinera entre W, P y R. La [memoria de correcciones del 16 de diciembre](../MEMORIA_COMPARTIDA_CAMPUS.md) explica qué confirmó Gabriel y qué dimensiones son supuestos. No restaures el antiguo estacionamiento W–R ni cruces genéricos sin desembarco.
+- El paso de 2,70 unidades y el grosor de 0,28 de las divisiones de auto son decisiones gráficas. A dos píxeles por unidad, un trazo muy fino puede quedar entre muestras repetidamente. Para motos, camiones y autobuses, `conMarcasDeBahiaEnPlano` centra las líneas delgadas en un píxel y aumenta su grosor solo mientras se exporta el PNG. Revisa el contraste de las líneas, la altura respecto al firme, las guarniciones que las pueden ocultar y que el GLB conserve sus dimensiones.
+- En el [control del 28 de diciembre](../docs/revision-2500/azcapotzalco.md) se contaron 277 topes de auto y 188 autos decorativos del visor en ocho paños. El generador añade `parking_7` frente a W a los siete paños editables. Una fila sin coches, un hueco entre copas o una zona sin trazos requieren otra fuente antes de dibujar cajones.
 
-Los scripts `campus/verificar.mjs`, `campus/verificar-compartido.mjs`, `campus/verificar-esculturas.mjs` y `verificar-rutas.mjs` inspeccionan el árbol de nodos exportado en `UAM_Azcapotzalco.glb`. Asegúrate de conservar siempre estos nodos y cantidades:
+## 5. Elementos de control del GLB
 
-| Edificio / Grupo | Nodos y condiciones exigidas por los verificadores |
+Verifica primero el [contrato actual](validacion/verificar_contrato_actual.mjs). Los siguientes ejemplos permiten localizar regresiones en el modelo del 28 de diciembre de 2026. Para cada edificio conserva `Edificio_<id>`, sus niveles, la llegada y los atributos de identificación.
+
+| Elemento | Qué comprobar en la exportación |
 |---|---|
-| **Todos los edificios (26)** | Nodo raíz `Edificio_<id>` con `extras.floors === building.floors`. |
-| **G (`Edificio_G`)** | Grupo `Refuerzos_estructurales_G` con 2 hijos `Fachada_reforzada_Plaza_Roja` y `Fachada_reforzada_COSEI`; cada fachada debe tener **`>= 40` nodos llamados `Diagonal_roja_G`** (actualmente 48 por cara: 6 crujías × 4 pisos × 2 pares de diagonales). |
-| **T (`Edificio_T`)** | `noStreetExit: true`; grupo `T_AZC_fachada_y_escalera`; **`>= 12` nodos `T_peldano_exterior`** (18 peldaños); `T_pasamanos_rojo_escalera`, `T_muro_inclinado_terracota`, `T_barandal_rojo_galeria`, `T_marquesina_curva_aproximada`, `T_rotulo_rojo`, `T_explanada_interior`. |
-| **HO y HP (`pavilion`)** | `floors: 4`; `extras.facadeFacing === 'parking'`, `Math.cos(extras.facadeYaw) < 0`; exactamente **4 nodos `Antepecho_curvo_`** (`0..3`), **2 nodos `Cubierta_translúcida_superior`** con `alphaMode === 'BLEND'`, al menos un `Cercha_amarilla` y ningún `Remate cuadrado`. |
-| **Uniones y pasillo (`H/HO/HP`, `P-K-H-E-C`)** | `Conexion_integrada_HO_H` y `Conexion_integrada_HP_H` con `Losa_PB`, `Losa_piso_1`, `Losa_piso_2`; `Pasillo_P_K_H_E_C` con 4 hijos `Tramo_*` continuos y sin `Enlace_*`, `Columna_del_pasillo` ni `Cubierta_del_pasillo`. |
-| **Plaza COSEI e `I`** | `Plaza_COSEI_detalle` (`extras.library === 'I'`), exactamente **6 nodos `Escalón_COSEI_1..6`** con cotas crecientes hasta `baseElevation + rise`, **2 nodos `Jardinera_COSEI_0..1`**, `Asta_bandera_COSEI` (`height: 18`), `Mástil` de `18 m` y `Bandera_México` con textura PNG incrustada en `bufferView`. |
-| **Esculturas y elementos COSEI** | `Escultura_lado_COSEI_G`, `Serpentina_II_frente_H_estacionamiento` (9 `Cinta_Serpentina_*`), `Habitaciones_de_Luz_B` (6 `Estela_Habitaciones_*`), `Universitas_HP` (2 `Prisma_Universitas_*` + 4 `Aro_rojo_Universitas_*`), `Casa_abierta_al_tiempo_HP` (7 `Placa_roja_Casa_abierta_*`), `Escultura_vidrio_COSEI`, `Letras_SOY_UAM_COSEI`, `Caracol_COSEI` y 8 `Jacaranda_Plaza_Roja_0..7`. |
-| **Copyright (`showCopyright: true`)** | Grupo `Marca_copyright_modelo` con 33 paneles `Copyright_integrado_0..32` orientados según `campusNorth(georeference)`. La diferencia de nodos entre `UAM_Azcapotzalco.glb` y `UAM_Azcapotzalco_sin_marca.glb` debe ser **exactamente `34` nodos** (`1` grupo + `33` paneles). |
+| G | Dos fachadas reforzadas en `Refuerzos_estructurales_G`, 96 piezas `Diagonal_roja_G` por fachada y paso central despejado. |
+| T | Patio interior, galería, grupo `T_AZC_fachada_y_escalera`, 18 peldaños exteriores y `noStreetExit: true`. |
+| H, HO y HP | Cuatro niveles por edificio, uniones en PB y pisos 1 y 2, antepechos curvos y cubiertas de los pabellones. Revisar también los cuatro tramos de `Pasillo_P_K_H_E_C`. |
+| COSEI e I | Seis escalones, dos jardineras y bandera en `Plaza_COSEI_detalle`. Conservar esculturas, letras, Caracol, jardines, alumbrado y la capa `Entorno_observado`. |
+| Marca | El GLB marcado suma 34 nodos frente al limpio. Un grupo `Marca_copyright_modelo` contiene 33 paneles alineados con el norte calibrado. Las herramientas de edición de rutas quedan fuera de ambos. |
 
----
+## 6. Exportación y pruebas
 
-## 6. Protocolo paso a paso para exportar y verificar cambios
+**Si solo registras evidencia**, deja intactos el modelo y sus exportaciones. Para cambios de red sigue [RUTAS.md](RUTAS.md) y reconstruye el visor sin regenerar las maquetas. Para cambios de geometría usa el flujo siguiente desde la raíz.
 
-Cada vez que modifiques `campus/app.js`, `campus/model-data.js`, `campus/campus_editado.json` o `campus/index.html`, ejecuta este flujo completo:
+1. Guarda una referencia del estado anterior y comprueba los cambios ajenos. Ejecuta `node --check campus/app.js`, `node campus/build.mjs` y `node campus/server.mjs`. Abre la dirección local que indique el servidor con WebGL disponible.
+2. Verifica el estado cargado, las ediciones pendientes y `showCopyright: true`. Pulsa **Guardar cambios**. Espera la confirmación de campus, rutas y las dos variantes de PNG y GLB. El servidor también escribe `rutas.json`. Compara los archivos resultantes con la referencia y conserva la red original si no era objeto de la edición.
+3. Reconstruye el visor con `node campus/build.mjs`. Verifica tamaños, alfa, esquinas, identificadores y geometría con y sin marca. Si el renderizador cambia píxeles ajenos al ajuste, reproduce antes y después con el mismo motor y documenta cómo se aisló la diferencia. No descartes ediciones de terceros para limpiar el estado de Git.
+4. Ejecuta los controles pertinentes y documenta cualquier diferencia respecto al estado previo. Para usar los controles en Python consulta las [dependencias](../docs/revision-2500/requirements.txt).
 
-### Paso 1: Comprobar sintaxis y construir el visor autónomo preliminar
-```powershell
-node --check campus/app.js
-node campus/build.mjs
+```sh
+node campus/validacion/verificar_contrato_actual.mjs campus
+node verificar-rutas.mjs
+node auditar-rutas.mjs
+node campus/verificar-estacionamientos-runtime.mjs
+node campus/verificar-exclusion-estacionamientos.mjs
+python -B campus/validacion/auditar_pasajes_glb.py campus --height 1.8 --summary
+node verificar-alumbrado-uam.mjs
+node verificar-entorno-uam.mjs
+node sitio-web/verificar.mjs
 ```
 
-### Paso 2: Exportar GLB y PNG sincronizados desde el visor real (WebGL + `server.mjs`)
-El visor utiliza `THREE.GLTFExporter` y un `THREE.WebGLRenderer` ortográfico en el navegador para generar los archivos `UAM_Azcapotzalco.glb`, `plano_2d.png` y sus variantes `_sin_marca` y enviarlos por `POST /guardar/*` a `campus/server.mjs`.
-- Asegúrate de que `showCopyright` esté en `true` al pulsar `#saveChanges` (`Guardar cambios`).
-- Si necesitas tomar capturas limpias de fachadas sin los paneles flotantes de copyright, desmarca `#copyrightToggle` **después** de haber guardado los archivos, toma las capturas y ejecuta `#editUndo` para regresar a `Sin cambios pendientes.`.
+Repite la prueba de pasajes a 1 y 2,2 unidades de altura. Las sondas contra cajas del edificio tienen alcance limitado. Revisa aparte las curvas, los objetos decorativos y los laterales. Completa el cierre visual y móvil descrito al inicio, con los [comandos de compilación de la guía de entrada](../README_PARA_IAS.md). Para la regresión de rutas, Puerta 2 → T da 945 m y 14 min tras el ajuste de T, L y J. Ejecuta también `python -B docs/revision-2500/azc/verificar_edificios.py` y `python -B docs/revision-2500/azc/comprobar-calzada.py`.
 
-### Paso 3: Reconstruir `Visor_UAM_autonomo.html` y preservar saltos de línea CRLF en rutas
-```powershell
-node campus/build.mjs
-# Conservar rutas.json sin cambios; build.mjs conserva route-data.js si sólo difieren saltos de línea.
-```
-No restaurar archivos con Git para limpiar diferencias: podría borrar cambios ajenos. Comparar contra el respaldo y conservar los bytes originales sólo cuando la red no haya cambiado.
-
-### Paso 4: Ejecutar la batería de verificadores
-```powershell
-node campus/verificar-compartido.mjs
-node campus/verificar.mjs
-```
-- **Nota sobre `verificar-rutas.mjs` y `campus/verificar-esculturas.mjs`:**
-  - `verificar-rutas.mjs` incluye en la línea 13 una comparación histórica (`git show cefdd81:campus/campus_editado.json`) que falla siempre que `campus_editado.json` tenga cambios posteriores al commit `cefdd81`. No borres esa línea para ocultarlo; verifica que todas las demás aserciones del archivo (`routeIssues === []`, 115 nodos, 120 aristas, 31 destinos, pruebas negativas, Dijkstra y diferencia de 34 nodos de copyright) pasen sin error.
-
+[Procedimiento técnico anterior al piloto](https://github.com/gabrielhuav/navegacion-uam-equipo-00/blob/21e52d085a879b480bf2cb16cea0b938433b6e32/campus/METODOLOGIA_MEJORA_IA.md). Los recuentos y guiones históricos describen el estado de su revisión.
 
 ## Revisión Codex · 17 noviembre 2026
 

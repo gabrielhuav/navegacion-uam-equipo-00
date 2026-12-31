@@ -16,6 +16,22 @@ export function gPassage(depth){
  const step=(depth-2)/7,z0=-depth/2+1+3*step,z1=-depth/2+1+4*step;
  return {step,z0,z1,zCenter:(z0+z1)/2};
 }
+// Paso transversal de E entre Plaza Roja y el estacionamiento. El croquis de
+// Gabriel fija el eje en la maqueta original. El vano se mueve con el edificio.
+export const ejePasoE=-148.60;
+export const galeriaBPx=8;
+// El testero oeste abre la primera crujía hasta el borde del andador.
+// El eje en la fila 482 queda a 12 px de la fachada.
+export const semianchoSalidaBPx=9;
+export const vestibuloBPx={ancho:13,fondo:12+semianchoSalidaBPx};
+export function ePassage(centerX,width){
+ // El corredor de 3 m desemboca en un vestíbulo más ancho. Estimación
+ // según las tres filas de luminarias y la cartelera de la foto hacia la plaza.
+ const x=ejePasoE-centerX,half=3.15;
+ // La ventana de PB se retranquea medio metro en cada extremo.
+ if(Math.abs(x)+half>=width/2-.5)return null;
+ return {x0:x-half,x1:x+half};
+}
 export function obstacles(data){
  const s=data.metersPerPixel,out=[];
  for(const b of data.buildings)for(const [i,r]of b.rects.entries()){
@@ -23,8 +39,13 @@ export function obstacles(data){
   const gallery=b.openGallery||b.galleryParts?.includes(i),gap=gallery?Math.min(2.8,d*.32):0,yaw=b.diamond?(b.facadeYaw??Math.PI/4):0;
   const ranges=[[-d/2,d/2-gap]];
   if(b.id==='G'){const {z0,z1}=gPassage(d);ranges.splice(0,1,[-d/2,z0],[z1,d/2]);}
-  for(const [start,end]of ranges){
-   const poly=[[-w/2,start],[w/2,start],[w/2,end],[-w/2,end]].map(([x,z])=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)}));
+  const pasoE=gallery&&b.id==='E'&&i===0&&ePassage(cx-(b.offsetX||0),w);
+  const columnas=pasoE?[[-w/2,pasoE.x0],[pasoE.x1,w/2]]:[[-w/2,w/2]];
+  const cuerpos=b.id==='B'&&i===0
+   ? [[-w/2,-w/2+vestibuloBPx.ancho*s,-d/2+vestibuloBPx.fondo*s,d/2],[-w/2+vestibuloBPx.ancho*s,w/2,-d/2+galeriaBPx*s,d/2]]
+   : ranges.flatMap(([start,end])=>columnas.map(([left,right])=>[left,right,start,end]));
+  for(const [left,right,start,end]of cuerpos){
+   const poly=[[left,start],[right,start],[right,end],[left,end]].map(([x,z])=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)}));
    out.push({id:b.id,poly});
   }
  }
@@ -48,7 +69,8 @@ export function routeIssues(net,data,geo,{complete=true}={}){
   if(n){const shapes=blocks.filter(o=>o.id===d.id);if(shapes.length){let distance=Infinity;for(const shape of shapes)for(let i=0;i<shape.poly.length;i++){const a=shape.poly[i],b=shape.poly[(i+1)%shape.poly.length],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((n.x-a.x)*dx+(n.z-a.z)*dz)/(dx*dx+dz*dz)));distance=Math.min(distance,Math.hypot(n.x-a.x-t*dx,n.z-a.z-t*dz));}if(distance>5)errors.push('Entrada alejada de su edificio: '+d.id);}
    const accesoMixto=d.id==='ACCESO_PUERTA_2';
    const gate=data.gates.find(g=>accesoMixto ? g.id==='V1' : 'ACCESO_'+g.id===d.id);
-   if(gate&&Math.hypot(n.x-(gate.x-895)*s,n.z-(gate.y-390)*s)>(accesoMixto?4:3))errors.push('Nodo alejado del acceso: '+d.id);
+   // El eje del paso de peatones de Puerta 2 queda 20 px al costado del portón.
+   if(gate&&Math.hypot(n.x-(gate.x-895)*s,n.z-(gate.y+(accesoMixto?20:0)-390)*s)>(accesoMixto?4:3))errors.push('Nodo alejado del acceso: '+d.id);
    if(net.perimetro&&(accesoMixto||gate?.type==='pedestrian')&&n.tipo!=='acceso')errors.push('Acceso peatonal sin tipo de nodo de acceso: '+d.id);
    const plaza=data.plazas.find(p=>(p.name==='Plaza COSEI'?'COSEI':p.name==='Plaza Roja'?'PLAZA_ROJA':'')===d.id);if(plaza){const r=plaza.rect;if(n.x<(r[0]-895)*s||n.x>(r[2]-895)*s||n.z<(r[1]-390)*s||n.z>(r[3]-390)*s)errors.push('Destino fuera de su plaza: '+d.id);}
   }

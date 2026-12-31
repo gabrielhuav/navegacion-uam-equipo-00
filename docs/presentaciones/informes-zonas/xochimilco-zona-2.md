@@ -1,0 +1,4 @@
+XOC zona 2 (láminas 3A, 3B) — 1 claro, 10 suelos.
+Discrepancias: (1) edificio faltante al oriente de C, adosado: x 87…101, z −89…−48 (huella). (2) Carpas blancas al sur de ALMACEN: x −126…−116, z −62…−25. (3) ALMACEN: huella llega a z≈−53 pero el techo rojo termina en z≈−62. (4) Plaza del modelo al norte de C (x 42…79, z −110…−97) no se ve: hay arbolado y tierra; caseta gris x 80…88, z −102…−94 no modelada. (5) Vialidad interna oriente desplazada: imagen x≈100…115 (z −110…−40), modelo x≈112…126. (6) Jardines H–M y G–B: retícula regular en el modelo; real irregular con andadores curvos y glorieta (centro ≈ −40, −95). (7) Borde poniente de H: contorno 3–5 m al oriente del techo real (z −110…−60), en el límite de precisión. (8) Paneles solares en B (z≈65…117).
+Coinciden bien: A, C, K, M, G, WBIS, estacionamiento central.
+Dudas: media glorieta en el borde con zona 1; filas únicas de autos (giro 90) junto a H y al oriente de K; etiquetas de rejilla de 3B con ±3–4 m.

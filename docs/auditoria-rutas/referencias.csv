@@ -1,0 +1,501 @@
+unidad,referencia,nombre,zona,distancia_antes_m,distancia_despues_m,evidencia
+Azcapotzalco,AZC-001,"Puerta 2, pórtico",C1,2.66,7.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-001
+Azcapotzalco,AZC-002,"Puerta 2, caseta",C1,4.65,5.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-002
+Azcapotzalco,AZC-003,"Puerta 2, estacionamientos",C1,2.37,4.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-003
+Azcapotzalco,AZC-004,Puerta 4,G1,0.89,0.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-004
+Azcapotzalco,AZC-005,Puerta 5,I1,2.88,2.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-005
+Azcapotzalco,AZC-006,"CICTE, planta baja",E1,15.6,44.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-006
+Azcapotzalco,AZC-007,"CICTE, azotea",E2,25.39,39.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-007
+Azcapotzalco,AZC-008,"B, galería",G3,5.98,0.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-008
+Azcapotzalco,AZC-009,"Jardín B–D, sendero curvo",E3,12.76,12.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-009
+Azcapotzalco,AZC-010,"Jardín B–D, mesas",F2,14.62,21.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-010
+Azcapotzalco,AZC-011,"D, llegada",D3,13.29,13.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-011
+Azcapotzalco,AZC-012,"C, corredor cultural",F3,0.66,0.66,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-012
+Azcapotzalco,AZC-013,"E, galería",F4,0.8,0.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-013
+Azcapotzalco,AZC-014,"Plaza Roja, banda central",G3,11.08,11.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-014
+Azcapotzalco,AZC-015,"F, galería",H4,15.13,15.13,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-015
+Azcapotzalco,AZC-016,"F, arriates",H3,21.31,21.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-016
+Azcapotzalco,AZC-017,"G, pasadizo",H4,1.77,1.77,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-017
+Azcapotzalco,AZC-018,"HO, ventanales curvos",E5,10.19,10.19,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-018
+Azcapotzalco,AZC-019,"HO, pavimento de ajedrez",E5,2.22,2.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-019
+Azcapotzalco,AZC-020,"HO, gradas de Egresados",D5,9.31,9.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-020
+Azcapotzalco,AZC-021,"H, corredor cubierto",F5,0.88,0.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-021
+Azcapotzalco,AZC-022,"H, alcorque del patio",E5,27.92,25.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-022
+Azcapotzalco,AZC-023,"H-HP, sendero del estacionamiento",C6,0,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-023
+Azcapotzalco,AZC-024,"HP, bases de Las tres Gracias",D6,9.3,19.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-024
+Azcapotzalco,AZC-025,"HP, asientos de ajedrez",E6,9.78,5.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-025
+Azcapotzalco,AZC-026,"I, cancel de ingreso",I5,2.82,2.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-026
+Azcapotzalco,AZC-027,"COSEI, escalinata de la terraza",G5,7.98,7.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-027
+Azcapotzalco,AZC-028,"COSEI, alcorques de palmas",H5,5.26,5.26,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-028
+Azcapotzalco,AZC-029,"J, bancas curvas de la plazuela",G6,3.1,11.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-029
+Azcapotzalco,AZC-030,"J, solado de la galería del comedor",G6,4.87,8.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-030
+Azcapotzalco,AZC-031,"K, franja junto al adoquín",F6,3.99,0.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-031
+Azcapotzalco,AZC-032,"T, ventanillas de Sistemas Escolares",I6,5.36,5.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-032
+Azcapotzalco,AZC-033,"L, cubierta de CyAD",G7,33.23,21.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-033
+Azcapotzalco,AZC-034,"M, canceles hacia el gimnasio exterior",I8,5.85,5.85,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-034
+Azcapotzalco,AZC-035,Puerta 6 y banqueta de Eje 5,,2.8,2.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-035
+Azcapotzalco,AZC-036,Jardines interiores del Sendero 4,J8,6.2,6.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-036
+Azcapotzalco,AZC-037,"W, solado del pórtico",D8,23.93,23.93,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-037
+Azcapotzalco,AZC-038,"W, cubierta del atrio",D8,23.22,23.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-038
+Azcapotzalco,AZC-039,"O, P y P1, conexión de talleres",H7,11.96,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-039
+Azcapotzalco,AZC-040,"P2, portones de taller",G8,31.55,31.55,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-040
+Azcapotzalco,AZC-041,"P2, invernadero",G8,19.86,19.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-041
+Azcapotzalco,AZC-042,"P3, anexo bajo",G9,17.37,17.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-042
+Azcapotzalco,AZC-043,"P4, patio cubierto",G8,28.06,28.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-043
+Azcapotzalco,AZC-044,"S, galería de talleres",H8,2.59,2.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-044
+Azcapotzalco,AZC-045,"R, exterior de la duela",D9,37.66,36.52,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-045
+Azcapotzalco,AZC-046,"Q, frente al campo natural",H10,11.76,11.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-046
+Azcapotzalco,AZC-047,Multicanchas,G10,1.55,1.55,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-047
+Azcapotzalco,AZC-048,Campo natural,H9,11.96,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-048
+Azcapotzalco,AZC-049,Ferrocarriles y Puerta 7,C10,54.11,54.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-049
+Azcapotzalco,AZC-050,Fútbol 7 y gradas,J10,73.11,73.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-050
+Azcapotzalco,AZC-051,Jardín de Habitaciones de Luz,H2,21.79,20.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-051
+Azcapotzalco,AZC-052,Jardín de Dos Soluciones,H1,17.28,6.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-052
+Azcapotzalco,AZC-053,Jardín de Posgrados,C3,6.65,6.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-053
+Azcapotzalco,AZC-054,"Auditorio Incalli, platea",,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-054
+Azcapotzalco,AZC-055,Escalera interior de C,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-055
+Azcapotzalco,AZC-056,Área de cajas de Librería,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-056
+Azcapotzalco,AZC-057,Sala Galería del Tiempo,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-057
+Azcapotzalco,AZC-058,Aula de Posgrados D-102,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-058
+Azcapotzalco,AZC-059,Aula de Microelectrónica F302,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-059
+Azcapotzalco,AZC-060,Jardín de Primavera junto a E,G4,9.75,9.75,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-060
+Azcapotzalco,AZC-061,Aula de Redes G302-A,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-061
+Azcapotzalco,AZC-062,Paso elevado de G hacia H,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-062
+Azcapotzalco,AZC-063,Plazoleta de Serpentina II,C5,2.22,4.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-063
+Azcapotzalco,AZC-064,Vestíbulo de HO,E5,7.06,7.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-064
+Azcapotzalco,AZC-065,Galerías altas de H,F5,1.33,1.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-065
+Azcapotzalco,AZC-066,Camellones arbolados H–HP,D6,1.33,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-066
+Azcapotzalco,AZC-067,Sala de lectura COSEI,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-067
+Azcapotzalco,AZC-068,Jardín de Universitas,D4,17.32,17.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-068
+Azcapotzalco,AZC-069,Jardín de Casa Abierta al Tiempo,D4,13.53,13.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-069
+Azcapotzalco,AZC-070,Área de filas del comedor J,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-070
+Azcapotzalco,AZC-071,Patio académico entre pabellones,I6,13.69,15.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-071
+Azcapotzalco,AZC-072,Jardín entre J y K,F6,7.98,2.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-072
+Azcapotzalco,AZC-073,Plazoleta La Piel del Mar,E7,17.72,1.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-073
+Azcapotzalco,AZC-074,Frente de K al estacionamiento,E7,13.29,2.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-074
+Azcapotzalco,AZC-075,Patio de Uróboros,I6,13.02,14.49,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-075
+Azcapotzalco,AZC-076,Galería alta de T,I6,1.29,1.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-076
+Azcapotzalco,AZC-077,Vestíbulo principal de CyAD,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-077
+Azcapotzalco,AZC-078,Zona de casilleros de L,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-078
+Azcapotzalco,AZC-079,Gimnasio exterior frente a M,I8,1.11,1.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-079
+Azcapotzalco,AZC-080,"Acceso escultórico de W, Primera Letra",E8,26.58,12.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-080
+Azcapotzalco,AZC-081,Escalera monumental de W,D8,23.93,23.93,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-081
+Azcapotzalco,AZC-082,Puentes al fondo del atrio W,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-082
+Azcapotzalco,AZC-083,Laboratorio de Plasma Frío,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-083
+Azcapotzalco,AZC-084,"Laboratorios de O, llegada exterior",F8,1.77,1.77,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-084
+Azcapotzalco,AZC-085,Laboratorio y Talleres CyAD P1,F8,0,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-085
+Azcapotzalco,AZC-086,Llegada exterior del anexo P3,F9,13.57,13.57,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-086
+Azcapotzalco,AZC-087,Entrada de P4 junto al patio,G8,16.37,16.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-087
+Azcapotzalco,AZC-088,Azotea de Q,H10,33.99,33.99,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-088
+Azcapotzalco,AZC-089,Sala de pesas Q,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-089
+Azcapotzalco,AZC-090,Duela de R,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-090
+Azcapotzalco,AZC-091,Grada lateral interior de R,,,,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-091
+Azcapotzalco,AZC-092,Andador entre campos deportivos,G10,3.32,3.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-092
+Azcapotzalco,AZC-093,Área de mesas del borde deportivo,H9,11.96,11.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-093
+Azcapotzalco,AZC-094,Barda de Eje 5 frente a T,J6,10.19,10.19,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-094
+Azcapotzalco,AZC-095,Vano vehicular de San Pablo V2,I1,8.42,8.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-095
+Azcapotzalco,AZC-096,Bicicletero cubierto de B,G3,5.98,0.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-096
+Azcapotzalco,AZC-097,Aparcamiento frente a las fachadas curvas,D7,15.51,15.51,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-097
+Azcapotzalco,AZC-098,Estacionamiento poniente del jardín H–HP,C5,6.65,6.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-098
+Azcapotzalco,AZC-099,Núcleo de escalera acristalado de F,H4,15.13,15.13,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-099
+Azcapotzalco,AZC-100,"Frente de Incalli, doble puerta",F3,0.66,0.66,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#AZC-100
+Cuajimalpa,CUA-001,Aproximación de la avenida,A5,,21.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-001
+Cuajimalpa,CUA-002,Umbral rodado de Vasco,A4,,18.57,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-002
+Cuajimalpa,CUA-003,Reja del frente,B6,,33.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-003
+Cuajimalpa,CUA-004,Aleta de acceso,,,24.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-004
+Cuajimalpa,CUA-005,Plataforma de portería,A7,,5.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-005
+Cuajimalpa,CUA-006,Tótem,A9,,12.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-006
+Cuajimalpa,CUA-007,Filtro peatonal,A7,,12.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-007
+Cuajimalpa,CUA-008,Caseta,A5,,13.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-008
+Cuajimalpa,CUA-009,Andador de llegada a canchas,B2,,2.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-009
+Cuajimalpa,CUA-010,Ramal del auxiliar,B4,,0.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-010
+Cuajimalpa,CUA-011,Vialidad poniente,D2,,8.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-011
+Cuajimalpa,CUA-012,Muro de contención poniente,D1,,17,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-012
+Cuajimalpa,CUA-013,Patio de autos norte,B4,,5.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-013
+Cuajimalpa,CUA-014,Encuentro patio-calzada,A4,,6.12,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-014
+Cuajimalpa,CUA-015,Paño este del patio,B5,,12.12,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-015
+Cuajimalpa,CUA-016,Pie sur del auxiliar,B5,,8.44,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-016
+Cuajimalpa,CUA-017,Fútbol rápido,D4,,3.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-017
+Cuajimalpa,CUA-018,Franja entre canchas,C4,,0.07,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-018
+Cuajimalpa,CUA-019,"Fútbol grande, cabecera de fondo",C6,,16.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-019
+Cuajimalpa,CUA-020,"Fútbol grande, cabecera de explanada",D6,,19.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-020
+Cuajimalpa,CUA-021,Cancha de básquetbol,B6,,16.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-021
+Cuajimalpa,CUA-022,Frontón,D6,,20.63,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-022
+Cuajimalpa,CUA-023,Banda de cabecera deportiva,D5,,11.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-023
+Cuajimalpa,CUA-024,Paño de reunión,D4,,0.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-024
+Cuajimalpa,CUA-025,Paño reticulado claro,D5,,11.61,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-025
+Cuajimalpa,CUA-026,Encuentro explanada–vialidad,D4,,0.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-026
+Cuajimalpa,CUA-027,Hombro del retorno,E6,,15.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-027
+Cuajimalpa,CUA-028,Pie del montecito,E6,,16.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-028
+Cuajimalpa,CUA-029,Descanso bajo de la escalera,C7,,0.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-029
+Cuajimalpa,CUA-030,Descanso alto de la escalera,C8,,0.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-030
+Cuajimalpa,CUA-031,Andador de la meseta,D8,,0.35,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-031
+Cuajimalpa,CUA-032,Límite oriental,F10,,30.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-032
+Cuajimalpa,CUA-033,Banqueta de Torre III,E4,,0.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-033
+Cuajimalpa,CUA-034,Atrio exterior,E5,,0.43,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-034
+Cuajimalpa,CUA-035,Pie de la cancelería,E4,,4.58,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-035
+Cuajimalpa,CUA-036,Galerías bajas del frente,E4,,4.12,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-036
+Cuajimalpa,CUA-037,Frente superior acristalado,E4,,5.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-037
+Cuajimalpa,CUA-038,Costado poniente de Torre III,F2,,48.16,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-038
+Cuajimalpa,CUA-039,Azotea de Torre III,F3,,41.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-039
+Cuajimalpa,CUA-040,Andador lateral de la sede,H9,,1.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-040
+Cuajimalpa,CUA-041,Llegada lateral a la plaza,I7,,0.01,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-041
+Cuajimalpa,CUA-042,Celosía de la plaza,H5,,5.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-042
+Cuajimalpa,CUA-043,Plaza de las letras,H5,,2.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-043
+Cuajimalpa,CUA-044,Zona de jardineras circulares,G3,,13.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-044
+Cuajimalpa,CUA-045,Andador sur de la plaza,H5,,3.73,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-045
+Cuajimalpa,CUA-046,Costado de setos y mesas,G7,,6.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-046
+Cuajimalpa,CUA-047,Foro del ágora,H4,,15.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-047
+Cuajimalpa,CUA-048,Gradas del ágora,H3,,19.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-048
+Cuajimalpa,CUA-049,Terraza del ágora,H3,,29.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-049
+Cuajimalpa,CUA-050,Escalera lateral del ágora,H4,,20.48,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-050
+Cuajimalpa,CUA-051,Paño gris a un lado del tótem,A9,,14.14,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-051
+Cuajimalpa,CUA-052,Paño gris opuesto del tótem,A9,,10.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-052
+Cuajimalpa,CUA-053,Marquesina alta de la portada,A8,,6.44,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-053
+Cuajimalpa,CUA-054,Volumen auxiliar al norte de las canchas,B5,,16.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-054
+Cuajimalpa,CUA-055,Galería cubierta al poniente de fútbol rápido,C3,,0.99,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-055
+Cuajimalpa,CUA-056,Corredor cubierto de la cabecera norte,B3,,1.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-056
+Cuajimalpa,CUA-057,Banca techada del andador central,C4,,1.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-057
+Cuajimalpa,CUA-058,Jardinera del andador entre campos,C5,,1.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-058
+Cuajimalpa,CUA-059,Paso transversal al sur del campo pequeño,D3,,0.17,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-059
+Cuajimalpa,CUA-060,Medio campo del campo grande,C5,,19.51,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-060
+Cuajimalpa,CUA-061,"Portería de fútbol grande, extremo hacia básquetbol",C6,,17.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-061
+Cuajimalpa,CUA-062,Graderío lateral del campo grande,C7,,10.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-062
+Cuajimalpa,CUA-063,Círculo central de fútbol rápido,C3,,13.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-063
+Cuajimalpa,CUA-064,Sector de voleibol en la losa multiusos,B6,,20.43,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-064
+Cuajimalpa,CUA-065,Primer tablero de la losa multiusos,B7,,27.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-065
+Cuajimalpa,CUA-066,Tablero opuesto de la losa multiusos,C7,,8.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-066
+Cuajimalpa,CUA-067,Esquina de iluminación de la losa multiusos,B6,,31.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-067
+Cuajimalpa,CUA-068,Lucerna de extremo sobre la techumbre deportiva,D6,,20.35,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-068
+Cuajimalpa,CUA-069,Paño de anclajes frente al campo grande,D7,,10.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-069
+Cuajimalpa,CUA-070,Ladera contigua al lateral de Torre III,H9,,12.78,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-070
+Cuajimalpa,CUA-071,Jardinera larga frente a la torre,D3,,12.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-071
+Cuajimalpa,CUA-072,Cabecera ajardinada del retorno,E5,,4.44,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-072
+Cuajimalpa,CUA-073,Cuneta del retorno,E4,,5.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-073
+Cuajimalpa,CUA-074,Frente de banqueta a la calzada,E5,,1.23,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-074
+Cuajimalpa,CUA-075,Visera de la llegada principal,E4,,3.41,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-075
+Cuajimalpa,CUA-076,Columna amarilla del frente,E4,,5.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-076
+Cuajimalpa,CUA-077,Sector bajo de diagonales estructurales,E3,,9.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-077
+Cuajimalpa,CUA-078,Ventanas de la esquina terracota,G2,,27.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-078
+Cuajimalpa,CUA-079,Primer remate de escalera exterior del costado,F7,,12.93,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-079
+Cuajimalpa,CUA-080,Segundo remate de escalera exterior del costado,H7,,9.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-080
+Cuajimalpa,CUA-081,Banda de parasoles en la fachada lateral,G7,,13.4,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-081
+Cuajimalpa,CUA-082,Tramo central de la escalera del montecito,C7,,0.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-082
+Cuajimalpa,CUA-083,Banco lineal a un costado de las letras,H4,,6.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-083
+Cuajimalpa,CUA-084,Arriate lineal bajo la celosía,G3,,10.87,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-084
+Cuajimalpa,CUA-085,Franja ajardinada de la orilla sur de la plaza,H5,,1.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-085
+Cuajimalpa,CUA-086,Frente rotulado del basamento de las letras,H5,,1.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-086
+Cuajimalpa,CUA-087,Jardinera apartada frente al bloque lateral,H6,,3.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-087
+Cuajimalpa,CUA-088,Borde del andador sobre el talud de la plaza,H5,,5.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-088
+Cuajimalpa,CUA-089,Franja de concreto junto al costado,G7,,9.57,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-089
+Cuajimalpa,CUA-090,Franja al pie del cuerpo saliente oriental,G8,,6.48,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-090
+Cuajimalpa,CUA-091,Estancia de mesas del costado,H8,,9.95,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-091
+Cuajimalpa,CUA-092,Pradera en la franja de mesas,G7,,8.09,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-092
+Cuajimalpa,CUA-093,Malla entre las torres laterales de escalera,G7,,11.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-093
+Cuajimalpa,CUA-094,Arco frontal del foro,H4,,14.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-094
+Cuajimalpa,CUA-095,"Arco posterior, hacia la terraza",H3,,32.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-095
+Cuajimalpa,CUA-096,Cubierta tensada del Ágora,H3,,21.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-096
+Cuajimalpa,CUA-097,Borde entre el piso del foro y la gradería,G3,,21.81,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-097
+Cuajimalpa,CUA-098,Centro de la cubierta del foro,H3,,23.91,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-098
+Cuajimalpa,CUA-099,Área lateral de pantalla en el foro,H4,,9.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-099
+Cuajimalpa,CUA-100,Mesas de la terraza del Ágora,H2,,48.13,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#CUA-100
+Iztapalapa,IZT-001,D · Aulas,F8,,17.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-001
+Iztapalapa,IZT-002,C · Aulas,F7,,16.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-002
+Iztapalapa,IZT-003,B · Aulas,G7,,13.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-003
+Iztapalapa,IZT-004,L · Biblioteca,G4,,22.95,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-004
+Iztapalapa,IZT-005,M · Cafetería,E6,,26.45,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-005
+Iztapalapa,IZT-006,M · Servicios,D7,,13.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-006
+Iztapalapa,IZT-007,G · Sala Cuicacalli,F5,,14.26,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-007
+Iztapalapa,IZT-008,T · Carlos Graef · CBI,G3,,24.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-008
+Iztapalapa,IZT-009,AT · Anexo CBI,H3,,33.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-009
+Iztapalapa,IZT-010,AS · Anexo CBS,H8,,51.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-010
+Iztapalapa,IZT-011,W · Laboratorios,I3,,144.46,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-011
+Iztapalapa,IZT-012,I · Laboratorio central,F2,,17.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-012
+Iztapalapa,IZT-013,P · Posgrado,G3,,14.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-013
+Iztapalapa,IZT-014,A · Rectoría,G9,,27.43,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-014
+Iztapalapa,IZT-015,H · CSH (huella simplificada),F9,,24.87,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-015
+Iztapalapa,IZT-016,R · CBS/CBI,H8,,28.13,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-016
+Iztapalapa,IZT-017,E · Aulas,E5,,10.05,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-017
+Iztapalapa,IZT-018,F · CSH,F3,,19.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-018
+Iztapalapa,IZT-019,Campo norte,B6,,147.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-019
+Iztapalapa,IZT-020,Recinto deportivo intermedio,D5,,89.35,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-020
+Iztapalapa,IZT-021,Recinto deportivo sur del conjunto,D4,,95.46,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-021
+Iztapalapa,IZT-022,Acceso Michoacán,D10,,1.77,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-022
+Iztapalapa,IZT-023,Acceso de La Purísima,G10,,1.81,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-023
+Iztapalapa,IZT-024,Acceso San Rafael Atlixco,G1,,1.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-024
+Iztapalapa,IZT-025,Vado de El Gallito,C1,,234.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-025
+Iztapalapa,IZT-026,Andador desde Michoacán,E7,,0.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-026
+Iztapalapa,IZT-027,Andador desde NAO,G8,,0.07,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-027
+Iztapalapa,IZT-028,Andador de caseta 6,G4,,4.38,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-028
+Iztapalapa,IZT-029,Distribuidor vehicular,C2,,177,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-029
+Iztapalapa,IZT-030,Eje de explanadas,G6,,0.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-030
+Iztapalapa,IZT-031,Llegada a F,F4,,0.1,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-031
+Iztapalapa,IZT-032,Llegada a G,F5,,0.05,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-032
+Iztapalapa,IZT-033,Llegada a biblioteca,G4,,0.01,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-033
+Iztapalapa,IZT-034,Plaza anterior de F,F5,,4.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-034
+Iztapalapa,IZT-035,Plaza de Cuicacalli,F5,,2.81,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-035
+Iztapalapa,IZT-036,Distribuidor noreste de L,G6,,1.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-036
+Iztapalapa,IZT-037,Explanada sur de L,G5,,2.49,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-037
+Iztapalapa,IZT-038,Cabecera norte,A9,,254.55,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-038
+Iztapalapa,IZT-039,Reja de Michoacán,E9,,39.4,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-039
+Iztapalapa,IZT-040,Reja de La Purísima,G10,,22.44,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-040
+Iztapalapa,IZT-041,Lindero sur,J9,,126.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-041
+Iztapalapa,IZT-042,Reja San Rafael Atlixco,D1,,170.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-042
+Iztapalapa,IZT-043,Calzada de Michoacán,E9,,27.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-043
+Iztapalapa,IZT-044,Calzada de La Purísima,F10,,45.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-044
+Iztapalapa,IZT-045,Calzada de San Rafael Atlixco,,,145.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-045
+Iztapalapa,IZT-046,Teatro del Fuego Nuevo,F6,,5.46,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-046
+Iztapalapa,IZT-047,Frente mural poniente,E4,,30.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-047
+Iztapalapa,IZT-048,Jardín frente a T,G4,,3.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-048
+Iztapalapa,IZT-049,Plataforma de las letras,G4,,1.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-049
+Iztapalapa,IZT-050,Plazuela de la escultura naranja,F5,,5.09,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-050
+Iztapalapa,IZT-051,D · Esquina del rótulo,F7,,10.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-051
+Iztapalapa,IZT-052,D · Banqueta de galería,F8,,5.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-052
+Iztapalapa,IZT-053,B · Escalera exterior metálica,F5,,0.35,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-053
+Iztapalapa,IZT-054,B · Remate naranja de galería,F6,,4.68,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-054
+Iztapalapa,IZT-055,B · Paño mural del norte,F6,,6.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-055
+Iztapalapa,IZT-056,B · Retorno mural del poniente,F5,,2.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-056
+Iztapalapa,IZT-057,B · Puerta lateral del teatro,F6,,2.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-057
+Iztapalapa,IZT-058,B · Ventanal del testero de aulas,F5,,2.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-058
+Iztapalapa,IZT-059,L · Plano acristalado del norte,F4,,2.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-059
+Iztapalapa,IZT-060,L · Retícula de la fachada histórica,G4,,13.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-060
+Iztapalapa,IZT-061,L · Retiro bajo el dintel,G5,,11.17,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-061
+Iztapalapa,IZT-062,L · Jardineras de la explanada,G3,,8.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-062
+Iztapalapa,IZT-063,L · Filas de bancos de la plaza,G3,,7.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-063
+Iztapalapa,IZT-064,L · Paño mural del frente principal,G5,,3.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-064
+Iztapalapa,IZT-065,M cafetería · Comedor acristalado,E6,,23.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-065
+Iztapalapa,IZT-066,M cafetería · Punta del alero,E6,,22.14,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-066
+Iztapalapa,IZT-067,M cafetería · Terraza de mesas,E5,,40.25,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-067
+Iztapalapa,IZT-068,M cafetería · Jardinera exterior,E5,,37.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-068
+Iztapalapa,IZT-069,M Servicios · Machón junto al rótulo,D7,,22.71,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-069
+Iztapalapa,IZT-070,M Servicios · Banqueta de la fachada,D7,,15.81,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-070
+Iztapalapa,IZT-071,G · Testero de la sala,F5,,1.48,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-071
+Iztapalapa,IZT-072,G · Paño lateral de parasoles,F5,,10.07,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-072
+Iztapalapa,IZT-073,G · Fondo acristalado del pórtico,F5,,4.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-073
+Iztapalapa,IZT-074,G · Apoyo de esquina del testero,F5,,10.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-074
+Iztapalapa,IZT-075,T · Fachada de acceso a CBI,G4,,3.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-075
+Iztapalapa,IZT-076,T · Testero opuesto al tramo 0,G3,,38.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-076
+Iztapalapa,IZT-077,T · Primer disco del jardín,G4,,2.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-077
+Iztapalapa,IZT-078,A · Paño de Archivo de la memoria,G8,,4.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-078
+Iztapalapa,IZT-079,A · Espejo de agua norte,G8,,10.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-079
+Iztapalapa,IZT-080,A · Espejo de agua sur,G8,,9.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-080
+Iztapalapa,IZT-081,A · Persiana del frente de Rectoría,G8,,11.52,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-081
+Iztapalapa,IZT-082,E · Paño mural alto del retranqueo,E5,,2.67,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-082
+Iztapalapa,IZT-083,E · Muro vertical dentro del entrante,E5,,3.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-083
+Iztapalapa,IZT-084,E · Descanso de la escalera naranja,E5,,13.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-084
+Iztapalapa,IZT-085,E · Testero de ventanas,F4,,16.26,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-085
+Iztapalapa,IZT-086,F · Cubierta del patio,F3,,23.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-086
+Iztapalapa,IZT-087,F · Galería al borde del vacío,F4,,23.66,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-087
+Iztapalapa,IZT-088,F · Cancel de la portada,F4,,3.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-088
+Iztapalapa,IZT-089,F · Escultura roja y basamento circular,F4,,5.15,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-089
+Iztapalapa,IZT-090,F · Pabellón lateral con ventanas,F3,,36.69,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-090
+Iztapalapa,IZT-091,Campo norte · Círculo de juego,B6,,143.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-091
+Iztapalapa,IZT-092,Campo norte · Área frente a portería,B6,,177.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-092
+Iztapalapa,IZT-093,Caseta 5 · Isla vehicular,C1,,232.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-093
+Iztapalapa,IZT-094,Michoacán · Acera exterior,C10,,103.75,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-094
+Iztapalapa,IZT-095,La Purísima · Acera exterior,H10,,84.51,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-095
+Iztapalapa,IZT-096,San Rafael · Banqueta del frente oeste,B1,,282.73,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-096
+Iztapalapa,IZT-097,C · Testero del primer lado,F8,,17.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-097
+Iztapalapa,IZT-098,AT · Paño exterior del segundo lado,H3,,39.12,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-098
+Iztapalapa,IZT-099,W · Frente del tercer lado,I3,,138.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-099
+Iztapalapa,IZT-100,P · Lado largo de Posgrado,G3,,8.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#IZT-100
+Lerma,LER-001,A1 · Aulas y espacios colaborativos,C1,,8.38,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-001
+Lerma,LER-002,A7 · Salón de usos múltiples,C2,,13.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-002
+Lerma,LER-003,A4 · Laboratorios CBS,C1,,1.77,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-003
+Lerma,LER-004,A6 · Laboratorios y servicios,C2,,4.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-004
+Lerma,LER-005,A3 · Aulas de tecnología,C1,,2.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-005
+Lerma,LER-006,CASETA · Vigilancia del acceso,B1,,8.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-006
+Lerma,LER-007,B6 · Comedor,C3,,1.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-007
+Lerma,LER-008,B5 · Laboratorios y Servicio Médico,C3,,4.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-008
+Lerma,LER-009,B4 · Servicios Auxiliares y laboratorios,C3,,3.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-009
+Lerma,LER-010,B3 · Centro de Cómputo,C2,,2.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-010
+Lerma,LER-011,B1 · Laboratorios CBI,C2,,2.4,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-011
+Lerma,LER-012,"B2 · Biblioteca, laboratorios y cultura",D2,,1.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-012
+Lerma,LER-013,B7 · Deportes y vestidores,D3,,1.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-013
+Lerma,LER-014,F · Cuerpos bajos · antes O,A6,,46.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-014
+Lerma,LER-015,G · Aulas y Rectoría · antes P,A8,,30.71,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-015
+Lerma,LER-016,A5 · Laboratorios de docencia,C2,,2.63,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-016
+Lerma,LER-017,"A2 · Laboratorios, bioterio y medios",D1,,21.45,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-017
+Lerma,LER-018,C · CIFE CBS · habilitación por confirmar,A4,,65.95,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-018
+Lerma,LER-019,D · CIFE CSH · habilitación por confirmar,A5,,52.16,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-019
+Lerma,LER-020,E · CIFE CBI · habilitación por confirmar,A5,,37.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-020
+Lerma,LER-021,Plataforma norte de aulas,C1,,1.82,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-021
+Lerma,LER-022,Plataforma sur de aulas,D1,,27.49,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-022
+Lerma,LER-023,Cruce transversal A-B,C2,,0.5,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-023
+Lerma,LER-024,Estacionamiento occidental,B2,,8.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-024
+Lerma,LER-025,Estacionamiento frente a F,B7,,1.08,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-025
+Lerma,LER-026,Estacionamiento oriental,B9,,69.38,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-026
+Lerma,LER-027,Cancha occidental,C3,,2.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-027
+Lerma,LER-028,Cancha oriental bajo cubierta,C4,,17.07,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-028
+Lerma,LER-029,Campo contiguo a vestidores,C4,,1.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-029
+Lerma,LER-030,SOY uam · explanada G,B9,,5.41,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-030
+Lerma,LER-031,Observatorio de aves · aprox.,J8,,415.18,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-031
+Lerma,LER-032,Espacio lúdico · aprox.,F6,,211.4,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-032
+Lerma,LER-033,Kiosco · aprox.,C2,,3.71,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-033
+Lerma,LER-034,Producción agrícola · aprox.,C5,,43.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-034
+Lerma,LER-035,Llegada vehicular de Las Garzas,B1,,5.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-035
+Lerma,LER-036,Curva del circuito al sur de E,B6,,10.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-036
+Lerma,LER-037,Terminal oriental del circuito,B10,,112.55,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-037
+Lerma,LER-038,Codo de la vialidad norte,A6,,75.69,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-038
+Lerma,LER-039,Quiebre del andador frente a F,B7,,3.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-039
+Lerma,LER-040,Extremo del andador frente a G,B9,,53.45,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-040
+Lerma,LER-041,Esquina noroeste del predio,A1,,91.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-041
+Lerma,LER-042,Esquina suroeste del sector académico,D1,,50.93,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-042
+Lerma,LER-043,Inicio de la linde natural,D7,,121.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-043
+Lerma,LER-044,Esquina suroeste de Los Capulines,,,421.42,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-044
+Lerma,LER-045,Esquina sureste de Los Capulines,J10,,477.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-045
+Lerma,LER-046,Curva nororiental del predio,A10,,146.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-046
+Lerma,LER-047,Cierre del sendero interpretativo,C8,,65.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-047
+Lerma,LER-048,Giro suroccidental del sendero,J4,,416.22,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-048
+Lerma,LER-049,Curva suroriental del sendero,J8,,433.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-049
+Lerma,LER-050,Retorno nororiental del sendero,D10,,155.84,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-050
+Lerma,LER-051,Paso peatonal de Las Garzas,C1,,0.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-051
+Lerma,LER-052,Plataforma frente al umbral de la caseta,B1,,1.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-052
+Lerma,LER-053,Paso de cebra frente a las aulas,B1,,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-053
+Lerma,LER-054,Desembarco del cruce hacia aulas,C1,,0.1,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-054
+Lerma,LER-055,Curva interior al inicio del estacionamiento,B1,,6.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-055
+Lerma,LER-056,Tramo recto del circuito ante los módulos,B3,,6.85,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-056
+Lerma,LER-057,Cambio de rumbo junto al retorno de F,C6,,25.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-057
+Lerma,LER-058,Frente vial al sur de la explanada,C8,,58.69,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-058
+Lerma,LER-059,Cabecera de la vía interior de servicio,A1,,80.49,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-059
+Lerma,LER-060,Remate del vial junto al costado de F,A6,,56.78,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-060
+Lerma,LER-061,Patio entre A1 y A3,C1,,0.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-061
+Lerma,LER-062,Patio entre A3 y A4,C1,,0.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-062
+Lerma,LER-063,Franja libre entre A5 y A6,C2,,0.1,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-063
+Lerma,LER-064,Patio al norte de la barra A2,D1,,0.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-064
+Lerma,LER-065,Cabecera sur del paso entre A7 y B1,D2,,1.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-065
+Lerma,LER-066,Patio entre B1 y B3,C2,,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-066
+Lerma,LER-067,Patio entre B3 y B4,C3,,0.4,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-067
+Lerma,LER-068,Patio entre B4 y B5,C3,,3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-068
+Lerma,LER-069,Paso exterior de B5 hacia el sector deportivo,C3,,1.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-069
+Lerma,LER-070,Franja entre las pistas y B7,D4,,0.1,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-070
+Lerma,LER-071,Cabecera norte de la cancha occidental,C3,,12.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-071
+Lerma,LER-072,Cabecera sur de la cancha occidental,D3,,2.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-072
+Lerma,LER-073,Cabecera norte de la cancha oriental,C4,,12.6,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-073
+Lerma,LER-074,Cabecera sur de la cancha oriental,D4,,2.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-074
+Lerma,LER-075,Portería norte del campo,C4,,25.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-075
+Lerma,LER-076,Portería sur del campo,D4,,30.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-076
+Lerma,LER-077,Jardín entre el pórtico y las letras,B9,,8.09,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-077
+Lerma,LER-078,Franja de pavimento del jardín poniente,B8,,5.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-078
+Lerma,LER-079,Banda del jardín oriental,B9,,41.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-079
+Lerma,LER-080,Borde curvo del solado frente al rótulo,B9,,5.57,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-080
+Lerma,LER-081,Galería cubierta occidental de G,A8,,12.78,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-081
+Lerma,LER-082,Atrio occidental frente a la explanada,A8,,7.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-082
+Lerma,LER-083,Galería cubierta oriental de G,A9,,59.15,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-083
+Lerma,LER-084,Retorno oriental del conjunto permanente,B10,,87.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-084
+Lerma,LER-085,Atrio oriental frente a la explanada,A9,,24.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-085
+Lerma,LER-086,Solado diagonal bajo el retorno de F,B7,,0.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-086
+Lerma,LER-087,Tramo intermedio del andador F–G,B7,,1.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-087
+Lerma,LER-088,Espacio abierto entre C y D,A5,,46.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-088
+Lerma,LER-089,Espacio abierto entre D y E,B5,,33.78,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-089
+Lerma,LER-090,Arranque poniente del camino al conjunto permanente,B4,,0.05,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-090
+Lerma,LER-091,"Frente sur del sector académico, tramo central",D3,,37.68,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-091
+Lerma,LER-092,Costado oriental del sector académico,,,151.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-092
+Lerma,LER-093,Giro noroeste interior del sendero,C8,,84.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-093
+Lerma,LER-094,Tramo largo occidental del sendero,G4,,252.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-094
+Lerma,LER-095,Recta sur del sendero,J6,,423.49,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-095
+Lerma,LER-096,Giro del sendero al pie del tramo oriental,H9,,359.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-096
+Lerma,LER-097,Recta oriental del sendero,F9,,248.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-097
+Lerma,LER-098,Hombro norte del sendero,C10,,97.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-098
+Lerma,LER-099,Interior del manchón de capulines,J3,,399.77,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-099
+Lerma,LER-100,Frente occidental de la reserva,G1,,274.53,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#LER-100
+Xochimilco,XOC-001,B,F6,,14.38,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-001
+Xochimilco,XOC-002,D,G5,,16.05,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-002
+Xochimilco,XOC-003,G,F2,,27.74,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-003
+Xochimilco,XOC-004,N · UIDIS,J2,,34.64,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-004
+Xochimilco,XOC-005,K · talleres,F8,,22.15,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-005
+Xochimilco,XOC-006,C · cafetería (PDF),E8,,32.17,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-006
+Xochimilco,XOC-007,E · barra norte del patio Zapata · por confirmar,D5,,35.25,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-007
+Xochimilco,XOC-008,H,E3,,32.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-008
+Xochimilco,XOC-009,R · talleres,I2,,21.23,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-009
+Xochimilco,XOC-010,J · conjunto del sector norte (PDF) · por confirmar,D8,,35.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-010
+Xochimilco,XOC-011,Z · gimnasio,C2,,33.55,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-011
+Xochimilco,XOC-012,BA / BB · conjunto por separar · por confirmar,D1,,27.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-012
+Xochimilco,XOC-013,T,D5,,15.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-013
+Xochimilco,XOC-014,I,G8,,16.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-014
+Xochimilco,XOC-015,V,G5,,14.88,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-015
+Xochimilco,XOC-016,F,H4,,16.72,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-016
+Xochimilco,XOC-017,Cuarto de máquinas,J2,,54.43,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-017
+Xochimilco,XOC-018,W (asignación por confirmar),H2,,53.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-018
+Xochimilco,XOC-019,Coordinación de Cómputo (por confirmar),H2,,29.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-019
+Xochimilco,XOC-020,Almacén y talleres,E1,,65.2,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-020
+Xochimilco,XOC-021,WBIS · Bioterio (asignación por confirmar),F1,,49.76,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-021
+Xochimilco,XOC-022,U (asignación por confirmar),G2,,23.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-022
+Xochimilco,XOC-023,AC · sector F (leyenda duplicada en PDF) · por confirmar,H5,,12.93,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-023
+Xochimilco,XOC-024,AP · ala 1,B7,,50.91,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-024
+Xochimilco,XOC-025,AP · ala 2,B8,,34.46,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-025
+Xochimilco,XOC-026,AP · ala 3,C8,,4.45,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-026
+Xochimilco,XOC-027,AP · ala 4,B9,,29.79,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-027
+Xochimilco,XOC-028,AP · ala 5,B9,,12.69,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-028
+Xochimilco,XOC-029,S · talleres,J4,,30.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-029
+Xochimilco,XOC-030,Centro Cultural · Velaria,C7,,19.26,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-030
+Xochimilco,XOC-031,Q · CyAD,I5,,16.36,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-031
+Xochimilco,XOC-032,P · CyAD,I5,,16.37,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-032
+Xochimilco,XOC-033,O · CyAD,I4,,18.3,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-033
+Xochimilco,XOC-034,A · biblioteca / edificio central (PDF),F4,,39.62,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-034
+Xochimilco,XOC-035,M · barra este del patio Zapata,E6,,17.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-035
+Xochimilco,XOC-036,AC · anexo sur (PDF) · por confirmar,I7,,16.83,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-036
+Xochimilco,XOC-037,AB · anexo sur (PDF) · por confirmar,I7,,29.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-037
+Xochimilco,XOC-038,"Hueso, umbral peatonal",J8,,0.05,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-038
+Xochimilco,XOC-039,"Hueso, ingreso vehicular",J9,,17.26,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-039
+Xochimilco,XOC-040,"Hueso, salida vehicular",J10,,25.9,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-040
+Xochimilco,XOC-041,"Bombas, umbral peatonal",B9,,0.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-041
+Xochimilco,XOC-042,"Bombas, ingreso vehicular",B10,,16.59,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-042
+Xochimilco,XOC-043,"Hacienda, servicio",G1,,41.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-043
+Xochimilco,XOC-044,Llegada al Jardín Picnic,J8,,3.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-044
+Xochimilco,XOC-045,Borde del estacionamiento sur,J6,,1.1,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-045
+Xochimilco,XOC-046,Explanada del Centro Cultural,C8,,2.65,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-046
+Xochimilco,XOC-047,Plaza de CyAD,H7,,3.41,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-047
+Xochimilco,XOC-048,Distribuidor deportivo,C6,,0.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-048
+Xochimilco,XOC-049,Desembarco hacia la biblioteca,D7,,0.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-049
+Xochimilco,XOC-050,Jardín Edén,F3,,0.21,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-050
+Xochimilco,XOC-051,Vía interior del costado oriental,G10,,25.28,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-051
+Xochimilco,XOC-052,Ramal a la playa norte,E10,,84.43,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-052
+Xochimilco,XOC-053,Ramal a la playa central,H9,,64.24,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-053
+Xochimilco,XOC-054,Ramal a la playa sur,J9,,6.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-054
+Xochimilco,XOC-055,Sendero de conexión a Picnic,J9,,0,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-055
+Xochimilco,XOC-056,Andador oriental hacia CyAD,I9,,25.31,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-056
+Xochimilco,XOC-057,Andador interior de CyAD,I6,,0.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-057
+Xochimilco,XOC-058,Conexión entre CyAD y el sector central,H8,,45.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-058
+Xochimilco,XOC-059,Andador hacia el borde de Edén,F5,,0.01,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-059
+Xochimilco,XOC-060,Enlace corto a la Ruta de la palabra,F6,,0.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-060
+Xochimilco,XOC-061,Andador del costado exterior de B,E7,,3.47,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-061
+Xochimilco,XOC-062,Andador exterior del Centro Cultural,C7,,0.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-062
+Xochimilco,XOC-063,Corredor largo entre J y C,D6,,0.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-063
+Xochimilco,XOC-064,Ramal entre biblioteca y patio,D8,,0.03,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-064
+Xochimilco,XOC-065,Andador transversal deportivo,C4,,38.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-065
+Xochimilco,XOC-066,Andador meridional junto a la playa,J6,,0.02,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-066
+Xochimilco,XOC-067,Playa de estacionamiento norte,F8,,32.11,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-067
+Xochimilco,XOC-068,Playa de estacionamiento central,H7,,26.15,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-068
+Xochimilco,XOC-069,Playa de estacionamiento sur,J6,,42.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-069
+Xochimilco,XOC-070,Cuarta playa del inventario,G8,,11.99,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-070
+Xochimilco,XOC-071,Jardín Zapata,E4,,4.71,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-071
+Xochimilco,XOC-072,"Campo de césped, círculo central",B5,,67.57,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-072
+Xochimilco,XOC-073,Lateral de la pista de trote,B4,,47.06,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-073
+Xochimilco,XOC-074,Primera cancha azul junto a Z,C2,,33.69,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-074
+Xochimilco,XOC-075,Segunda cancha azul junto a Z,C2,,14.89,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-075
+Xochimilco,XOC-076,"Cabecera del campo, primera portería",B5,,90.86,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-076
+Xochimilco,XOC-077,"Cabecera opuesta del campo, segunda portería",C5,,63.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-077
+Xochimilco,XOC-078,Superficie deportiva 3 del inventario,C3,,9.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-078
+Xochimilco,XOC-079,Superficie deportiva 4 del inventario,C4,,17.27,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-079
+Xochimilco,XOC-080,Superficie deportiva 5 del inventario,B4,,113.29,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-080
+Xochimilco,XOC-081,Plazoleta del Espacio Sonoro,H6,,3.8,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-081
+Xochimilco,XOC-082,Claro de la obra Día de campo,J10,,4.32,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-082
+Xochimilco,XOC-083,"Claustro entre O, P y Q",I4,,2.98,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-083
+Xochimilco,XOC-084,Galería de D que mira hacia Edén,G5,,21.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-084
+Xochimilco,XOC-085,Patio cubierto de la cafetería,D8,,0.45,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-085
+Xochimilco,XOC-086,"Fachada oriente de F, Árbol de peces",H6,,1.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-086
+Xochimilco,XOC-087,Pavimento de la Ruta de la palabra,F6,,7.91,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-087
+Xochimilco,XOC-088,Tramo techado del andador de Bombas,B10,,0.01,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-088
+Xochimilco,XOC-089,Rampa lateral del frente de biblioteca,D7,,13.56,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-089
+Xochimilco,XOC-090,Escalinata frontal de biblioteca,D8,,2.96,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-090
+Xochimilco,XOC-091,Voladizo sobre la llegada al gimnasio,C3,,5.33,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-091
+Xochimilco,XOC-092,Rampa de la marquesina deportiva,C3,,5.92,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-092
+Xochimilco,XOC-093,Primera estancia circular de Edén,F4,,6.97,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-093
+Xochimilco,XOC-094,Segunda estancia circular de Edén,F4,,21.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-094
+Xochimilco,XOC-095,Paseo longitudinal de Edén,F3,,0.04,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-095
+Xochimilco,XOC-096,Paseo transversal de Edén,G4,,10.15,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-096
+Xochimilco,XOC-097,Primera crujía cubierta de la nave de talleres,I4,,9.94,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-097
+Xochimilco,XOC-098,Lucernario del cuerpo central A,F4,,39.18,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-098
+Xochimilco,XOC-099,Alcorque del ensanche cultural,C8,,1.7,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-099
+Xochimilco,XOC-100,Apoyo del primer arco de la Velaria,C6,,40.54,https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/auditoria/#XOC-100

@@ -3,7 +3,7 @@ package ovh.gabrielhuav.salones
 import kotlin.math.sqrt
 
 /**
- * Experimento: reconocer con la cámara el edificio que se tiene enfrente, por ahora en la ESCOM y en UAM Azcapotzalco.
+ * Experimento: reconocer con la cámara el edificio que se tiene enfrente, por ahora en UAM Azcapotzalco.
  * El modelo (TFLite, en Android) convierte cada cuadro en un vector de 960 números; aquí se compara
  * con la galería de fotos de los alumnos de cada campus (sin fotos ni nombres) y se vota entre cuadros.
  * Reconocer una fachada no dice dónde está parado el teléfono: sólo sugiere un destino.
@@ -12,19 +12,15 @@ data class Reconocido(val clase: String, val destino: String, val puntaje: Float
 
 /**
  * Lo que reconoce un campus: el prefijo de sus archivos en assets/reconocimiento/ y el edificio que hace aparecer
- * la mascota. Cada campus tiene su propia galería: nunca se mezclan edificios de campus distintos.
+ * el indicador. Cada campus tiene su propia galería: nunca se mezclan edificios de campus distintos.
  */
 data class Reconocedor(val prefijo: String, val objetivo: String)
 
 /** El reconocedor de `sede`, o null mientras ese campus no tenga galería. */
 fun reconocedorDe(sede: Unidad): Reconocedor? = when (sede) {
-    Unidad.ESCOM -> Reconocedor("escom", "laboratorios")
     Unidad.AZCAPOTZALCO -> Reconocedor("uam_azcapotzalco", "T")
     else -> null
 }
-
-/** La mascota que aparece sobre la cámara: el burro blanco en el IPN; en la UAM, UAMito con la playera de su unidad. */
-fun mascotaDe(sede: Unidad): String = if (sede == Unidad.ESCOM) "burrito.png" else "uamito_${sede.carpeta}.png"
 
 /** Las fotos no se empaquetan: cada opción carga únicamente su galería numérica. */
 enum class CorpusReconocimiento(val id: String, val titulo: String) {
@@ -63,7 +59,7 @@ class TransformacionConsulta(private val media: FloatArray, private val escala: 
 
 /**
  * Prototipos normalizados por clase, el destino de rutas.json de cada clase y el umbral de «no sé».
- * [umbrales] permite un umbral propio por clase (p. ej. laboratorios, calibrado aparte con sus fotos).
+ * [umbrales] permite que una clase tenga su propio umbral calibrado.
  */
 class Galeria(
     val clases: List<String>,

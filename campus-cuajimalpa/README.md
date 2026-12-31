@@ -1,5 +1,11 @@
 # UAM Cuajimalpa · Croquis inicial de Práctica 3
 
+## Rutas peatonales · 26 de diciembre de 2026
+
+[Recorridos y límites de esta unidad](RUTAS.md) · [Probar en el navegador](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/cuajimalpa/) · [Antes y después de las 100 zonas](../docs/AUDITORIA_RUTAS.md)
+
+El planificador de la vista web y la aplicación en desarrollo comparten `rutas.json`. Los trazados son aproximados y requieren verificación en campo.
+
 ## Revisión por zonas de noviembre de 2026
 
 Desde Vasco de Quiroga se distingue el filtro de la portería, la franja roja que une las canchas con la explanada y el frente de vidrio que recibe al peatón. La cancha de básquetbol, el muro de contención y las dos cubiertas longitudinales tienen detalles nuevos referidos a sus propias huellas. [Comparativas, fuentes y pendientes de las seis zonas](REVISION_POR_ZONAS.md).
@@ -123,3 +129,36 @@ Todo esto sólo cambia la vista: el GLB y el plano 2D no dependen de la hora ni 
 - **Cielo físico y hora del día** (`efectos.js`, `efectos-solar.js`, `vendor/Sky.js`): sol calculado para Cuajimalpa el 22 de octubre; el control «Hora del día» (5:00–19:30) mueve sol, luces, niebla y exposición, y «Nublado» apaga el sol directo.
 - **Efectos** («Efectos (AO y brillo)», apagados por omisión): oclusión ambiental GTAO, brillo y suavizado SMAA (add-ons de three r160 en `vendor/`). Si la GPU no los soporta, el visor sigue con el render directo.
 - **Vegetación y vida** (`vegetacion.js`): árboles de seis especies (fresno, jacaranda, pino, cedro, arbusto, palmera), autos y personas colocados donde las fotos los muestran, y relieve en pasto, muro y asfalto con mapas de normales (`texturas/*_n.jpg`).
+
+## Revisión por zonas contra la imagen aérea · 16 diciembre 2026
+
+Capa de vista (no entra al plano 2D ni a `campus_editado.json`). **Desde el 16 de diciembre de 2026 el GLB lleva una versión ligera de su arbolado, suelo y construcciones observadas** para que la app los muestre (ver «Capa observada dentro del GLB» más abajo); el cielo, los acabados y los autos siguen siendo sólo del visor. La monta `../campus/vista-unidad.js` desde `app.js`. A diferencia de las demás unidades, aquí **no** toca cielo, materiales, azoteas ni autos: Cuajimalpa ya tiene los suyos (`efectos.js`, `detail()`, `vegetacion.js`). Sólo añade lo que la imagen aérea muestra y el modelo no traía:
+
+- **Arbolado observado**: 346 manchas de copa detectadas (barranca oriente, lindero poniente y franja sur). No se planta junto a los árboles que ya coloca el modelo ni sobre vialidades, canchas o estacionamientos. Cada árbol se apoya en el relieve (rayo vertical contra el modelo).
+- **Suelo observado** (`referencia-zona-1.js`, una sola zona): el estacionamiento sobre piso rojizo entre el techo en L y la cancha poniente, el andador serpenteante del jardín sur y 6 construcciones sin modelar como **volúmenes bajos de contexto** (planta y tono observados, altura supuesta de 3.6 m; sin ID, no se seleccionan; en el GLB viajan como contexto bajo `Entorno_observado`).
+- `referencia-aerea.js`: generado con `python campus/muestreo_aereo.py campus-cuajimalpa` (Esri World Imagery z19, consulta del 16 de diciembre de 2026). La imagen no se guarda en el repositorio.
+- Control nuevo: casilla «Autos estacionados» (apaga los autos de la capa); «Árboles» apaga también el arbolado observado.
+- Decisión de conjunto: se dejó un claro en la franja x −70…−25, z 76…104. Sus árboles son reales, pero tapaban la celosía, el Ágora y las letras «soy uam» desde la vista documentada «Fachada · celosía».
+
+### Discrepancias del modelo que quedan a decisión (no se movió nada)
+
+Coordenadas en metros del modelo (x al oriente, z al sur), precisión ±3 m.
+
+1. **AUX_N** es más grande que lo que se ve: la huella del modelo mide unos 30×16 m (x 39…73, z −124…−100) y el techo observado unos 21×10 m.
+2. **Conjunto del acceso norte** sin modelar: dos techos en x 30…47, z −142…−119, junto a la caseta.
+3. **Edificio de teja roja** en el lindero oriente (x 90…104, z −103…−87) sin modelar.
+4. **Estacionamiento** sobre piso rojizo en x 22…41, z −106…−90: el plano trae pasto.
+5. **Jardín sur** (x −75…−35, z 90…145): el modelo lo deja vacío; la imagen muestra un andador serpenteante, un arriate circular en (−50, 109), un techo en (−40, 118), dos construcciones en la punta sur y una caseta en (−13, 116).
+6. **Techo blanco** en el lindero oriente (x 40…62, z 13…40) y un posible techo junto a AUX_N: sin modelar y sin dibujar, porque no se distinguen con certeza.
+7. Coinciden con la imagen: Torre III, Ágora, canchas, techo en L e isleta de la calle frente a la sede.
+
+## Capa observada dentro del GLB · 16 diciembre 2026
+
+La app (KMP con Filament, Flutter con model-viewer) sólo empaqueta el GLB, así que «Guardar cambios» y «Guardar modelo .GLB» añaden al exportar una **versión ligera** de lo observado en la imagen aérea, bajo el grupo `Entorno_observado` al final del modelo: 256 árboles apoyados en el relieve, 3 superficies y 6 construcciones de contexto.
+
+- **Árboles**: mallas fusionadas por tono (`Troncos_observados`, `Copas_observadas_N`); por árbol, una copa de 20 caras y un fuste de 4 lados, con la misma posición, radio y altura que en el visor. glTF básico: sin instancias, texturas ni extensiones.
+- **Suelos**: láminas por tipo (`Suelo_observado_<tipo>`), apoyadas 2 cm sobre el suelo bajo del modelo, escalonadas 1.2 cm donde se enciman y nunca a menos de 1 cm de una superficie del modelo que pisen, porque glTF no tiene `polygonOffset` y dos caras a la misma altura parpadean.
+- **Construcciones sin modelar**: `Construccion_observada_N`, con la planta y el tono observados y la altura supuesta.
+- No viajan el cielo, los acabados, los tonos de azotea ni los autos. El plano 2D y `campus_editado.json` no cambian.
+- Aquí: 33 nodos y 7,256 triángulos más; el GLB pasa de 3.4 → 3.6 MB (+0.2 MB, igual en la variante sin marca). El resto del modelo queda idéntico nodo por nodo.
+- Son referencias visuales sin levantamiento (`extras.aproximado`): no tienen ID de edificio ni entran a rutas o búsquedas.

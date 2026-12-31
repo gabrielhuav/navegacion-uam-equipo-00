@@ -1,8 +1,121 @@
 # Campus UAM Azcapotzalco · modelo 2D/3D
 
+## Estacionamiento de K y salida hacia H · 30 de diciembre de 2026
+
+Abre [la cámara de K](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=estacionamiento-k) desde **Sectores del campus → Estacionamientos y llegadas**. Mirando desde W, a la izquierda se ven cuatro islas largas con cinco árboles cada una. Junto a K hay 13 autos en cordón y dos huecos que conectan las cebras con el andador. A la derecha del carril de 3,50 m quedan cinco islas dobles y una más corta. Las flechas apuntan hacia H y la salida. La vía junto a la barda y el tramo frente a H conservan ambos sentidos.
+
+Las filas laterales tienen 15 cajones en HP y 11 en [W](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=muro-w). La banqueta de HP se conserva y el nuevo paso detrás de la fila de W conecta la rampa y el pórtico. En el modelo quedan cinco pasillos de 4,60 m libres entre las filas. Los 198 cajones de `parking_2` incluyen ocho de H, 42 de las isletas cortas, 135 de las diez filas diagonales largas y 13 en cordón. El estacionamiento de la fachada de W hacia Hanói se cuenta aparte. Las medidas y capacidades son aproximadas. [Pruebas de geometría y ocupación](../README%20for%20IAS/README.md#estacionamiento-de-k-y-salida-hacia-h).
+
+En [K y W](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=cierre-k-w) la separación amarilla se une a la línea de W junto a la carretera y al bordillo frente al pórtico. Los autos y las motos del personal acceden únicamente por la [caseta frente a E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=caseta-eh). El paso a pie entre la quinta y la sexta isleta queda libre.
+
+## Pasillo de B y frente de HP · 30 de diciembre de 2026
+
+En **Sectores del campus → Edificio B y salida a San Pablo** las tres cámaras muestran [B desde C](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=b-desde-c), la vista [hacia San Pablo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=b-salida) y la [cubierta de Puerta 4](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=b-cubierta). Para comparar con las fotos elige **Noche**. El piso de llegada mide 7,98 m de ancho y la cubierta 8,30 × 32 m en la maqueta. El cruce a Puerta 5 queda fuera de la lámina.
+
+En [Puerta 2](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=integracion-puerta-2) la cuarta isleta desde San Pablo tiene nueve autos por lado y la quinta, diez por lado con la ocupación inicial. En [H y HP](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=integracion-h-hp) el paso interior se estrecha a 6,20 m frente a HP y gira después de la quinta isleta. [Inventario de los ocho paños](../docs/revision-2500/azcapotzalco.md#los-ocho-paños-de-estacionamiento) · [Pruebas y referencias](../README%20for%20IAS/README.md#comprobar-el-pasillo-de-b-y-las-dos-secuencias-de-isletas).
+
+## Andadores de H y B y estacionamiento de A · 30 de diciembre de 2026
+
+En [H y HP](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=integracion-h-hp) desactiva **Árboles** para seguir el andador terracota desde el costado de HO hasta el de HP. Se usa el material de Plaza COSEI tanto en la U como en la explanada de Serpentina II. Las isletas de H siguen la diagonal de las de D. El asfalto continúa entre los paños de H y HP hasta la franja de pasto que bordea la banqueta.
+
+Desde [Puerta 4](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=paso-san-pablo) los dos bordes del pasillo llegan rectos al vestíbulo de B. El ramal a Puerta 5 se mantiene. La separación amarilla de autos y motos junto a A es continua. Se suprimió el camino que atravesaba el estacionamiento y se retiró su conexión en la [red peatonal](RUTAS.md). [Decisiones y comprobaciones](../MEMORIA_COMPARTIDA_CAMPUS.md#30-de-diciembre-de-2026--andadores-de-h-y-b-y-estacionamiento-de-a).
+
+## Villa Miau, paso de E y HO · 30 de diciembre de 2026
+
+Desde **Sectores del campus** abre **Villa Miau y camino a Plaza Roja**. Los siete encuadres de este grupo se pueden abrir desde un enlace. Las opciones de recorrido y paseo mantienen su prioridad. [Gatos junto a la barda](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=villa-miau) · [Pasillo hacia B](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=paso-san-pablo) · [Caseta y doble sentido](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=caseta-eh) · [Hacia E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=pasillo-e) · [Bajo E](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=bajo-e) · [Al estacionamiento](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=regreso-e) · [HO](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4&sector=ho-desde-h)
+
+Usa la [memoria de decisiones](../MEMORIA_COMPARTIDA_CAMPUS.md#30-de-diciembre-de-2026--villa-miau-ho-y-las-500-zonas-en-dos-capas) y el [registro XYZ](../docs/revision-2500/azc/zonas-xyz.csv) para repetir el cotejo por zona. El visor web incluye las cámaras. La geometría se comparte a través de los GLB. Desde la raíz ejecuta `node campus/validacion/verificar_villa_miau.mjs` y `node campus/validacion/verificar_contrato_actual.mjs campus`.
+
+## Entrada y estacionamiento de San Pablo · 30 de diciembre de 2026
+
+En **Sectores del campus → Puerta 2 · Llegada desde San Pablo** se ven las flechas opuestas, la banqueta recta y los dos cruces que dan a los circuitos frente a A. Las cuatro isletas nuevas tienen 16 árboles y 63 espacios diagonales. Al otro lado del andador hay 60 posiciones frente a A. Son cifras de la maqueta. La capa de ocupación muestra 76 autos en el conjunto de A.
+
+En el paño de D hay 152 plazas diagonales y 34 posiciones en cordón junto al jardín de la barda. En esta fila los coches se orientan por los topes sin pintar cajones. Junto al andador quedan 23 posiciones. Las dos casetas se movieron una isleta hacia San Pablo y se retiraron 11 plazas de profesores en el tramo indicado. [Cotejo con XYZ](../README%20for%20IAS/README.md#cómo-situar-una-zona-de-azcapotzalco-con-xyz) · [Rutas y pruebas](RUTAS.md)
+
+## Jardín de C y D y paso de Plaza Roja al estacionamiento · 30 de diciembre de 2026
+
+En el [visor de Azcapotzalco](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4) selecciona **Sectores del campus → B, C y D · Jardín y sendero**. Desactiva **Árboles** para ver la diagonal completa. El piso de concreto llega al tabique frente al vestíbulo de D. En E la cubierta sigue continua porque el paso atraviesa la planta baja.
+
+- [Pavimentos y setos](sector-acceso-plaza.js) y [vestíbulo de D](detalles-maps-corredor-cultural.js). La posición sigue el croquis de Gabriel y el mobiliario interpreta el [video de 0:36 a 1:22](https://www.youtube.com/watch?v=rU-4eFuBX2g&t=36s).
+- [Cubierta de Puerta 4](caminos-de-puertas.js). Solo el extremo hacia Av. San Pablo lleva la lámina terracota. Se conservan sus 10 postes y 5 perfiles. La cubierta gris se retiró y el pasillo entra en la planta baja de B.
+- [Casetas y entrada de E](../docs/revision-2500/azc/estacionamientos.svg). La isleta central alberga un puesto independiente. Las dos plumas llegan a la caseta del lado de la acera.
+- Ejecuta `node campus/validacion/verificar_contrato_actual.mjs campus` desde la raíz para comprobar los dos modelos. El único paso al estacionamiento cruza la planta baja de E. Se distingue el adoquín del exterior, el terrazo bajo la cubierta y el tabique a la salida a Plaza Roja.
+
+## Andadores de Puerta 6 · 30 de diciembre de 2026
+
+En [la vista 2D y 3D](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/ios/azcapotzalco/?v=95d01a4) sigue la Puerta 6 junto a M. El andador principal recorre el frente de M, gira entre T y L y llega al andador de J y T. El paso más angosto junto a L llega a la galería de K. [Geometría y anchos aproximados](llegada-puerta6.js). Se conservan las rutas calculadas mientras se comprueba la continuación hacia Plaza Roja, fuera del recorte de Gabriel.
+
+## Recorrido virtual y jardín de D · 29 de diciembre de 2026
+
+En el [visor completo](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/azcapotzalco/?v=95d01a4) pulsa **Recorrido virtual** y elige una parada desde el contador. La [guía de las 31 paradas](RECORRIDO_VIRTUAL_AZC.md) contiene los enlaces directos a los trece interiores, las referencias de los cuatro videos y las pruebas de cámara. El [guion](recorrido-azc.json) es común a web, Android e iOS. Tras editarlo, reconstruye el HTML autónomo con `node campus/build.mjs` desde la raíz. Para cambiar una toma interior, edita `tomasInteriores` de [interiores-recorrido.js](interiores-recorrido.js) y ejecuta `node campus/build.mjs --sincronizar-salas`. El editor local exporta [interiores-azc.glb](interiores-azc.glb) además de los dos modelos exteriores al guardar cambios.
+
+En la maqueta toca la fachada o la etiqueta de C, D, E, F, G, I, J, L, R o W para entrar. En un corte del editor o una parada interior pulsa **Caminar**. El [visor del paseo](paseo-visor.js) y Android usan los mismos [pasillos y alturas](paseos-interiores.js), independientes del grafo de navegación. Si ajustas los pasillos, sincroniza las salas antes de generar la web y los paquetes móviles.
+
+La parada 2 muestra la franja de césped y la guarnición entre la barda y los autos. Las cuatro copas son una aproximación a la indicación de Gabriel. El recorte del asfalto se aplica al paño original de D y conserva los 34 cajones exteriores, 23 interiores y 152 oblicuos. La parada 10 muestra el mobiliario de Plaza Roja y la 22 la fachada de atención de T.
+
+## Patio de H · 29 de diciembre de 2026
+
+En **Sectores del campus → H · palmera en el arriate del patio** se ve el remate bajo con tierra al pie del tronco. Es independiente del alcorque de la vista 22. La [esfera de noviembre de 2016, SV736](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDq3bytkQE&heading=123.47) permite distinguir ambos. El radio exterior de 0,91 m es aproximado. Se conservan los ejes existentes y se excluye la pieza del plano y del cálculo del suelo para el arbolado. La imagen histórica no confirma la pintura actual de la torre ni las dimensiones de los escalones.
+
+## Estacionamientos frente a D, H, HP y W · 29 de diciembre de 2026
+
+En el visor selecciona **Estacionamientos · Eje norte** en **Sectores del campus**. Mira desde Puerta 2 hacia Puerta 7. Los autos junto al andador de D quedan uno detrás de otro, paralelos a la fachada. Gabriel marcó esa fila en rojo sobre la publicación `d9db794`. Corregimos los 79 cajones perpendiculares de esa versión a 35 en cordón de 6,10 × 2,55 m de maqueta. Al liberar el paso de E quedaron 34. Tras despejar el frente de profesores quedan 23. La raya larga queda junto a la banqueta, la boca hacia el pasillo y el eje corto de cada tope orienta el auto.
+
+En el centro hay 152 cajones oblicuos, 12 isletas transversales que se acortan hacia H, flechas alternadas y ocho luminarias redistribuidas. Las isletas faltaban en `4346aaa`. Se contrastaron en Edge con M008–M011 y las vistas de calle de CyADtv. Los pasillos de maniobra enlazan con la calzada junto a la barda. Las flechas son ilustrativas. Al cambiar el número de topes puede variar la distribución simulada de los coches en otros cajones.
+
+**Segunda fila de D y separación de W.** Gabriel confirmó otra fila junto a la barda. En **Sectores del campus → D · Fila junto a la barda en turquesa** se destacan los 23 autos ilustrativos de los 34 cajones nuevos. Al cambiar de vista se restauran los colores habituales. El resaltado queda fuera de la exportación. La calzada de doble sentido de 7,06 m en el modelo sigue libre entre los autos de la barda y las isletas. La apertura de E retira un auto de la fila interior. Se mantienen las demás posiciones.
+
+En **W · Dos filas y separación amarilla** se ven los 13 cajones junto a la carretera y otros siete en sentido contrario en los espacios libres de la fachada. La línea amarilla separa el estacionamiento de W de la calzada y deja libre el ramal de R. El paso entre filas mide 3,69 m en la maqueta con coches. En el frente de H y HP hay cinco isletas con 40 plazas diagonales. Con la ocupación inicial se ven cuatro autos a cada lado de cada isla. Las tres islas entre la caseta de E y H reúnen otros 24 autos, y la divisoria junto a la pluma conserva cinco por lado. En el costado de HP las guarniciones amarillas recorren los lados largos de las cuatro isletas y los pasos pintados quedan del lado de K. Las cantidades describen la geometría del modelo. No certifican aforo, accesibilidad ni sentidos de circulación vigentes.
+
+El control `node campus/verificar-estacionamientos-runtime.mjs` comprueba las huellas completas en el modelo y con elementos editados. Incluye las marcas, los camellones, las flechas, las luces y los pasos. Contrasta además los autos y los dos GLB como indica el [informe de Azcapotzalco](../docs/revision-2500/azcapotzalco.md).
+
+## Andador de HP a San Pablo · 29 de diciembre de 2026
+
+Desde el estacionamiento de HP, sigue a pie el andador que bordea los cajones hacia San Pablo. Los tramos de losa que faltaban ya enlazan el recorrido de los nodos n24, n28, n29 y n30. La calzada de doble sentido frente a W continúa por el lado de la barda. Se mantienen la guarnición amarilla de administrativos, el acceso al estacionamiento de W y la separación entre circulación de autos y peatones.
+
+El [registro de campo visual](../docs/revision-2500/maps-azc.md) distingue las referencias de Street View de las decisiones de modelado. Las seis cabeceras amarillas, los setos discontinuos, la cubierta de bicicletas, los globos sobre postes rojos y las papeleras son aproximaciones. La pintura turquesa no asigna plazas accesibles. En Puerta 2 se elevó la pintura sobre las losas existentes. Se preservaron el grafo, las dimensiones del plano y su georreferencia.
+
+Para repetir las verificaciones, ejecuta `py -3.12 -B docs/revision-2500/azc/verificar_detalles_sv.py` y `py -3.12 -B docs/revision-2500/azc/revisar.py --contrastar` desde la raíz con las dependencias de la auditoría.
+
+## Puerta 7, Cardio y conjunto T–L–J · 28 de diciembre de 2026
+
+La [última corrección](../docs/revision-2500/azcapotzalco.md) sitúa la calzada junto a la barda, deja los cajones de W entre el camino y la fachada y delimita administrativos con una guarnición amarilla transitable a pie. El octavo paño (`parking_7`) y el Gimnasio de Cardio son grupos del generador. Se conservan las siete entradas del arreglo `parking` y los 26 edificios catalogados. T tiene dos alas unidas en L sin invadir talleres. Se ajustaron las proporciones de L y J y [los andadores de los tres edificios](RUTAS.md). Las medidas y los cajones son aproximados.
+
+### Primera revisión del acceso de Puerta 7
+
+El [contraste de las 500 zonas en Edge](../docs/revision-2500/maps-azc.md) documenta la continuidad de la calzada que pasa por R y W hacia el estacionamiento y San Pablo. La sección recta frente a R pasa de 3.85 a 5.32 m de maqueta. En [Puerta 7](../docs/revision-2500/azc/puerta-7.png) dos portones rojos flanquean un paso central señalizado. V3 sigue sin ruta peatonal. Antes de habilitarla hay que verificar el servicio y la conexión con la red interior. El [control geométrico](../docs/revision-2500/azcapotzalco.md) distingue el ancho de calzada del paso por caseta. Se conservan IDs, red y georreferencia.
+
+## Red peatonal · 26 de diciembre de 2026
+
+Ahora hay 133 nodos, 140 tramos y 113 destinos. El plano y el modelo se conservan. La red añade cuatro referencias peatonales exteriores. [Detalle de las rutas](RUTAS.md) · [Comparación de las cinco unidades](../docs/AUDITORIA_RUTAS.md). Las cifras de entregas anteriores se conservan en sus apartados históricos.
+
+## Edificio A en su sitio real · 16 diciembre 2026
+
+La huella de A (CICTE) pasó de `[120,333,220,439]` a `[182,333,282,439]`: 27.5 m al poniente, donde la imagen aérea (Esri y Google Maps) muestra el edificio, al sur del extremo de B. La referencia histórica `paths[1]` se conserva para los índices del editor. Queda excluida del dibujo, la reserva del estacionamiento y el cálculo de rutas. Se llega a la obra desde B. Para mover un edificio conviene cambiar su rectángulo y no `offsetX`: el arbolado ambiental de `app.js` no suma desplazamientos. Detalle, evidencia y pendientes en `MEMORIA_COMPARTIDA_CAMPUS.md`.
+
+## Capa de vista · 16 diciembre 2026
+
+El visor añade una capa que sólo afecta cómo se ve el modelo en pantalla; **no entra al plano 2D ni a las rutas**. Del GLB sólo forma parte una versión ligera del arbolado observado (grupo `Entorno_observado`, ver «Capa observada dentro del GLB»):
+
+- `efectos.js`, `efectos-solar.js` y add-ons de three r160 (MIT) en `vendor/`: cielo, hora del día, nublado y efectos opcionales.
+- `fusion-vista.js`: junta las piezas quietas por sector para dibujar con pocas llamadas (antes `lotes-vista.js`, que se conserva sin uso).
+- `trafico-azc.js`, `red-vial-azc.js`, `flota-azc.js` y `trafico-azc-visor.js`: tráfico, estacionamiento y gente a pie; `AUTOS_DE_REFERENCIA.md` anota en qué vehículo real se inspira cada diseño. Prueba: `node campus/verificar-trafico-azc.mjs`.
+- `calidad-visor.js`: calidad gráfica Automática, Alta o Ligera; ninguna quita elementos.
+- `capturar-nodo.mjs`: capturas, mediciones y exportación sin navegador.
+- `acabado-vista.js`: grano, vidrio, intemperie, pasto seco y azoteas con el tono observado. Texturas CC0 de ambientCG en `texturas/` (ver `texturas/LICENCIA.txt`).
+- `fachadas-vista.js`: remates y equipos de azotea observados; `gente-vista.js`: personas decorativas. Autos y personas tienen casilla propia en «Capas».
+- `vista-unidad.js`: capa de vista común de las otras cuatro unidades (cielo, acabados, azoteas, arbolado, autos y suelo observado); no entra al plano; al exportar, `exportable()` añade al GLB la versión ligera de arbolado, suelo y construcciones observadas.
+- `muestreo_aereo.py`: genera `referencia-aerea.js` de cualquier unidad sin navegador y, con `--laminas`, los pares «aérea | plano» por zona para la revisión (siempre fuera del repositorio).
+- `referencia-zona-1/2/3.js`: vegetación observada a mano por franja (hileras, árboles, claros y setos); `referencia-aerea.js` las reúne.
+- `vida-vista.js` + `referencia-aerea.js`: arbolado y autos decorativos. Los datos de `referencia-aerea.js` se estiman con `muestreo-aereo.html` a partir de Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG); la imagen sólo se consulta, no se guarda ni se redistribuye.
+
+Regla para ampliarla: colgar de `scene` (nunca de `world`) o inyectar por sombreador, y comprobar que una exportación completa sale idéntica a la del código anterior. Detalle y evidencia en `MEMORIA_COMPARTIDA_CAMPUS.md`.
+
 ## Estacionamientos y llegadas
 
 El conjunto usa paños de pavimento enrasados, con los andadores y jardines como bordes visibles. La entrada desde San Pablo, el entorno de H y HP, los paños del sur y el vado de Puerta 7 se pueden recorrer desde **Sectores del campus → Estacionamientos y llegadas**. [Comparativas de cámara fija y alcance](../docs/INTEGRACION_DEL_SUELO_UAM_2026-11-28.md).
+
+La [revisión de Puerta 5 y los estacionamientos](../docs/REVISION_ESTACIONAMIENTOS_AZC.md) documenta el vado a San Pablo, la corrección de la bahía de motos y los cinco postes nuevos junto a los colectores.
 
 ## Perímetro y llegadas
 
@@ -19,7 +132,7 @@ El selector **Sectores del campus** ofrece diez detalles nuevos de poniente, cen
 
 ## Detalles del recorrido de 360° · 22 de noviembre de 2026
 
-**Interiores** incluye los cortes de la escalera y galería alta de C y del paso alto de G hacia H. También se detallaron Incalli, los pasillos de CyAD y W, y los exteriores de Plaza Roja, H, J, T y K. [Minutos revisados, comparativas y decisiones](RECORRIDO_360_AZC_2026-11-22.md).
+**Interiores** incluye los cortes de la escalera y galería alta de C y del puente del primer piso de E hacia H. También se detallaron Incalli, los pasillos de CyAD y W, y los exteriores de Plaza Roja, H, J, T y K. [Minutos revisados, comparativas y decisiones](RECORRIDO_360_AZC_2026-11-22.md).
 
 ## Recorrido de 50 zonas · 22 de noviembre de 2026
 
@@ -117,7 +230,7 @@ Ejecutar `node campus/build.mjs` después de modificar código o datos: el port�
 
 ## Red peatonal editable · P3 Rutas
 
-`rutas.json` sustituye la red provisional: 115 nodos, 120 tramos no dirigidos, 31 destinos y un componente. La capa «Red peatonal · PB» permite ver/editar nodos, tramos y destinos, deshacer/rehacer e importar una red. Guardar cambios valida y exporta rutas.json, además de las versiones del campus con/sin marca. La red no se hornea en los assets visuales. [Contrato, coordenadas, uso, pruebas y límites de la red](RUTAS.md).
+En la primera versión de `rutas.json` había 115 nodos, 120 tramos no dirigidos y 31 destinos en un componente. La capa «Red peatonal · PB» permite ver/editar nodos, tramos y destinos, deshacer/rehacer e importar una red. Guardar cambios valida y exporta rutas.json, además de las versiones del campus con/sin marca. La red no se hornea en los assets visuales. [Contrato, coordenadas, uso, pruebas y límites de la red](RUTAS.md).
 
 Vista previa de esta entrega: http://127.0.0.1:8780/Visor_UAM_autonomo.html. El inicio normal sigue usando 8768, pero un servidor anterior ya abierto necesita reiniciarse para admitir los nuevos guardados. No se cambia la georreferencia ni el tamaño del plano. También se orientó el texto del copyright al norte calibrado, manteniendo encuadre y colores.
 
@@ -175,3 +288,14 @@ Para Claude: las apps pueden usar el GLB con el grupo integrado o regenerarlo co
 ## Marca de agua repetida · cinco unidades
 
 El checkpoint del 18 octubre 2026 combina tres bandas grandes con repeticiones distribuidas por la maqueta, en el color oficial de esta unidad y con opacidad 0,84. Se conserva la casilla `showCopyright`; Guardar cambios actualiza GLB, PNG y JSON. Configuración en `copyrightStyle`; distribución en `copyright-layout.js`. Detalles, colores, pruebas e instrucciones para móvil en `../COPYRIGHT_CAMPUS.md`. No cambia la georreferencia, escala ni encuadre del plano.
+
+## Capa observada dentro del GLB · 16 diciembre 2026
+
+La app (KMP con Filament, Flutter con model-viewer) sólo empaqueta el GLB, así que «Guardar cambios» y «Guardar modelo .GLB» añaden al exportar una **versión ligera** de lo observado en la imagen aérea, bajo el grupo `Entorno_observado` al final del modelo: 1,178 árboles (sin suelos ni construcciones: aquí no hay `SUELOS`).
+
+- **Árboles**: mallas fusionadas por tono (`Troncos_observados`, `Copas_observadas_N`); por árbol, una copa de 20 caras y un fuste de 4 lados, con la misma posición, radio y altura que en el visor. glTF básico: sin instancias, texturas ni extensiones.
+- **Suelos**: láminas por tipo (`Suelo_observado_<tipo>`), apoyadas 2 cm sobre el suelo bajo del modelo, escalonadas 1.2 cm donde se enciman y nunca a menos de 1 cm de una superficie del modelo que pisen, porque glTF no tiene `polygonOffset` y dos caras a la misma altura parpadean.
+- **Construcciones sin modelar**: `Construccion_observada_N`, con la planta y el tono observados y la altura supuesta.
+- No viajan el cielo, los acabados, los tonos de azotea ni los autos. El plano 2D y `campus_editado.json` no cambian.
+- Aquí: 29 nodos y 33,144 triángulos más; el GLB pasa de 11.5 → 12.3 MB (+0.8 MB, igual en la variante sin marca). El resto del modelo queda idéntico nodo por nodo.
+- Son referencias visuales sin levantamiento (`extras.aproximado`): no tienen ID de edificio ni entran a rutas o búsquedas.

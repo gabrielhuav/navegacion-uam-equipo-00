@@ -1,5 +1,5 @@
 # Integración continua de las apps, el entrenamiento y los mapas UAM.
-# Corre en cada Pull Request y en cada push a main. Si un trabajo falla, el PR no está listo.
+# Corre en cada Pull Request y al actualizar main. Si un trabajo falla, el PR no está listo.
 name: CI
 
 on:
@@ -40,6 +40,8 @@ jobs:
           node campus/verificar-compartido.mjs
           node campus/verificar.mjs
           node campus/validacion/verificar_contrato_actual.mjs campus
+      - name: Comprobar los mil diseños de carros y su vehículo de referencia
+        run: node carros/verificar.mjs
       - name: Probar exclusión y transformaciones de estacionamientos
         run: |
           node campus/verificar-exclusion-estacionamientos.mjs
@@ -67,6 +69,8 @@ jobs:
           node campus-iztapalapa/verificar-perimetro.mjs
           node campus-lerma/verificar-perimetro.mjs
           node campus-xochimilco/verificar-perimetro.mjs
+      - name: Comprobar las rutas y el encuadre de Azcapotzalco
+        run: node verificar-rutas.mjs
       - name: Comprobar el alumbrado en los cinco visores y sus modelos publicados
         run: node verificar-alumbrado-uam.mjs
 
@@ -86,6 +90,7 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      - run: python3 ../verificar-apk-uam.py flutter build/app/outputs/flutter-apk/app-debug.apk
 
   kmp:
     name: KMP · pruebas y APK de Android
@@ -106,6 +111,8 @@ jobs:
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
       - if: github.event_name == 'pull_request'
         run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug -PsalonesPrueba=true
+      - run: ./gradlew :androidApp:lintRelease
+      - run: python3 ../verificar-apk-uam.py kmp androidApp/build/outputs/apk/debug/androidApp-debug.apk
       - name: Preparar el APK que se instala junto a la app de Google Play
         if: github.event_name == 'pull_request'
         run: |
