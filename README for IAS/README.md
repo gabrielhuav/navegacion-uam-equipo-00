@@ -78,15 +78,15 @@ Se quedan `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `trabajo/carros` (
 
 Gabriel quiere llevarlo a otros proyectos, así que desde el 31 de diciembre de 2026 vive en su propia carpeta: [`carros/`](../carros/README.md). No depende de ningún campus y **es la misma carpeta en Salones UAM y en Salones IPN**: se cambia en uno, se copia completa al otro y `node carros/verificar.mjs ../otro-repo/carros` avisa si dejaron de ser iguales.
 
-Hay **1000 diseños** (811 autos y camionetas, 64 trolebuses, autobuses y micros, 61 motos, 44 camiones y 20 tráileres), además de 24 taxis y peseras de varias épocas que son libreas y no se cuentan. Cada uno parte de un vehículo real distinto, con peso en los clásicos de la Ciudad de México. El vehículo original (marca, modelo, versión y años) va como comentario en cada renglón, en [`carros/AUTOS_DE_REFERENCIA.md`](../carros/AUTOS_DE_REFERENCIA.md) y en las láminas, **nunca en el mapa**. Lo que no se pudo confirmar dice «probable». La prueba falla si falta una referencia, si dos diseños son casi iguales, si cambia alguno de los 250 primeros o si aparece una marca fuera de los comentarios.
+Hay **994 diseños** (805 autos y camionetas, 64 trolebuses, autobuses y micros, 61 motos, 44 camiones y 20 tráileres), además de 24 taxis y peseras de varias épocas que son libreas y no se cuentan. Cada uno parte de un vehículo real distinto. **Fase 1 de 10**: las listas de Gabriel con los 400 autos más vistos en México van en 208 de 399 renglones (el lugar 100 no venía); la tabla de qué diseño cubre cada lugar está en [`carros/AUTOS_DE_REFERENCIA.md`](../carros/AUTOS_DE_REFERENCIA.md#los-más-vistos-en-méxico-qué-diseño-cubre-cada-lugar-208-de-399) y ese orden manda en el tráfico: nueve de cada diez autos son del 2004 en adelante. 28 diseños se hicieron mirando fotos reales, que sólo se miran: no se calcan ni se guardan aquí. Se quitaron 34 clásicos casi iguales a otro. El vehículo original (marca, modelo, versión y años) va como comentario en cada renglón, en [`carros/AUTOS_DE_REFERENCIA.md`](../carros/AUTOS_DE_REFERENCIA.md) y en las láminas, **nunca en el mapa**. Lo que no se pudo confirmar dice «probable». La prueba falla si falta una referencia, si dos diseños son casi iguales, si cambia alguno de los 250 primeros o si aparece una marca fuera de los comentarios.
 
-Cada visita usa un grupo de unos 180 diseños y sólo ésos se dibujan. Por eso mil no pesan más que 250. Para agregar uno, sigue los pasos de [`carros/README.md`](../carros/README.md).
+Cada visita usa un grupo de unos 180 diseños y sólo ésos se dibujan. Por eso más de mil no pesan más que 250. Para agregar uno, sigue los pasos de [`carros/README.md`](../carros/README.md).
 
 **Para la app móvil** (la cambia Gabriel): nada de esto toca `app-kmp`, `app-flutter` ni `mapas/ios`. Si la app copiaba `campus/catalogo-carros.js`, `campus/catalogo-vehiculos.js`, `campus/carros-dibujo.js` o `campus/vehiculos-dibujo.js`, ahora están en `carros/`.
 
 | Parte | Archivos | ¿Sirve en otro proyecto? |
 | --- | --- | --- |
-| Catálogo y dibujo de los mil diseños | `carros/` completa | Sí, sólo necesita `three` |
+| Catálogo y dibujo de todos los diseños | `carros/` completa | Sí, sólo necesita `three` |
 | Carriles y vueltas | `campus/red-vial-base.js` | Sí, sin dependencias externas |
 | Simulación y su dibujo | `campus/trafico-azc.js`, `campus/trafico-azc-visor.js`, `campus/flota-azc.js` | Con cambios: esperan un módulo `red-vial` con los carriles del lugar |
 | Datos de cada unidad | `campus/red-vial-azc.js`, `campus-<unidad>/red-vial.js`, `campus-<unidad>/cotas-trafico.js` | No, cada lugar traza los suyos |
