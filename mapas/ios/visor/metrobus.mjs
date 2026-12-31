@@ -22,7 +22,7 @@ export const ESTACION_METROBUS_AZC = {lat: 19.5039318, lon: -99.1837294}; // Ope
 const CARRIL = 3.2;
 const ANDEN = 3.64;
 const MEDIO_CORREDOR = 2 * CARRIL + ANDEN / 2;
-const COTA_VIAL = .16;
+export const COTA_VIAL = .16;
 const X_SAN_PABLO = (35 - 895) * ESCALA_AZC;
 const Z_INICIO_SAN_PABLO = (70 - 390) * ESCALA_AZC;
 const LIMITE_SAN_PABLO = (48 - 895) * ESCALA_AZC;
@@ -605,7 +605,7 @@ function distanciaEnRuta(ruta, eje, valor, desde = 0) {
   return Infinity;
 }
 
-function trayectosDeAutos() {
+export function trayectosDeAutos() {
   const zVilla = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoVilla;
   const zRosario = CENTRO_ORIENTE + DESPLAZAMIENTOS_EJE_5.autoRosario;
   const villa = [X_EXTREMO_EJE, zVilla], rosario = [X_EXTREMO_EJE, zRosario];
@@ -723,7 +723,33 @@ const ROJO_PEATONAL = 12;
 const FIN_VERDE_SAN_PABLO = 24;
 const INICIO_VERDE_EJE = 28;
 
-function prepararTrafico(corredor, autobuses, aperturaPlumas) {
+/** Fase de cada cruce en el segundo dado: 0 rojo, 1 amarillo, 2 verde. `peatones` y `peatonesFerrocarriles` son los segundos que les quedan para cruzar. */
+export function fasesDeCruces(segundos) {
+  const momento = segundos % CICLO_CRUCES, momentoFerrocarriles = (segundos + 7) % CICLO_CRUCES;
+  // Despeje entre tres fases separadas: peatones, San Pablo y Eje 5.
+  return {
+    eje: momento >= CICLO_CRUCES - 2 ? 1 : momento >= INICIO_VERDE_EJE ? 2 : 0,
+    sanPablo: momento >= ROJO_PEATONAL && momento < FIN_VERDE_SAN_PABLO ? 2
+      : momento >= FIN_VERDE_SAN_PABLO && momento < FIN_VERDE_SAN_PABLO + 2 ? 1 : 0,
+    ferrocarriles: momentoFerrocarriles < ROJO_PEATONAL ? 0 : momentoFerrocarriles >= CICLO_CRUCES - 2 ? 1 : 2,
+    peatones: ROJO_PEATONAL - momento, peatonesFerrocarriles: ROJO_PEATONAL - momentoFerrocarriles,
+  };
+}
+
+/**
+ * Reparto para la simulación con más autos (trafico-azc.js): cada brazo de San Pablo tiene su propio verde, así nadie da vuelta
+ * a la izquierda contra quien viene de frente. Mismos segundos para los peatones. Es ilustrativo, como el anterior.
+ */
+export function fasesConMasAutos(segundos) {
+  const m = segundos % 62, f = (segundos + 7) % CICLO_CRUCES, verde = (desde, hasta) => m >= desde && m < hasta ? 2 : m >= hasta && m < hasta + 2 ? 1 : 0;
+  return {
+    sanPablo: verde(12, 23), exterior: verde(26, 36), eje: verde(39, 60),
+    ferrocarriles: f < ROJO_PEATONAL ? 0 : f >= CICLO_CRUCES - 2 ? 1 : 2,
+    peatones: ROJO_PEATONAL - m, peatonesFerrocarriles: ROJO_PEATONAL - f,
+  };
+}
+
+function prepararTrafico(corredor, autobuses, aperturaPlumas, autosPropios) {
   const focos = cruces.map(foco => dibujarCruce(corredor, foco));
   const focosSanPablo = dibujarSanPablo(corredor);
   conectarAnden(corredor, cruces[0], FOCO_METROBUS_AZC, -1);
@@ -735,7 +761,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   const limitesSalida = {villa: ['x', -393.3], rosario: ['x', -365.4],
     campus: ['z', 127.2], exterior: ['z', 166]};
   const colores = ['#e4e7e6', '#49717f', '#bf874d', '#377d70', '#724767', '#dbddd5'];
-  const grupos = trayectosDeAutos().map(({origen, alto, caminos}, indice) => {
+  const grupos = !autosPropios ? [] : trayectosDeAutos().map(({origen, alto, caminos}, indice) => {
     const esEje = origen.startsWith('Eje_');
     const planes = caminos.map(([destino, camino]) => {
       const ruta = rutaDeCarril(camino, COTA_VIAL);
@@ -858,6 +884,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
   function animarTrafico(tiempo, nivel = 'bajo', {
     motos = true, peatones: conPeatones = true, nivelPeatones = 'bajo',
     puerta5 = true, puerta6 = true, vigilancia = 'auto', maniobras = true, semaforos = true,
+    externo = null, // {enCruce, enVado, fases}: autos de otra simulación que ocupan el cruce o el vado V2, y su reparto de semáforos
   } = {}) {
     if (!corredor.visible) {
       if (ultimoTiempo !== null) peatones.limpiarPasajeros?.();
@@ -881,19 +908,15 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     const dt = ultimoTiempo === null ? 0 : THREE.MathUtils.clamp((tiempo - ultimoTiempo) / 1000, 0, .12);
     ultimoTiempo = tiempo;
     const segundos = tiempo / 1000;
-    const momento = segundos % CICLO_CRUCES, momentoFerrocarriles = (segundos + 7) % CICLO_CRUCES;
-    // Despeje entre tres fases separadas: peatones, San Pablo y Eje 5.
-    const faseEje = momento >= CICLO_CRUCES - 2 ? 1 : momento >= INICIO_VERDE_EJE ? 2 : 0;
-    const faseSanPablo = momento >= ROJO_PEATONAL && momento < FIN_VERDE_SAN_PABLO ? 2
-      : momento >= FIN_VERDE_SAN_PABLO && momento < FIN_VERDE_SAN_PABLO + 2 ? 1 : 0;
-    const faseFerrocarriles = momentoFerrocarriles < ROJO_PEATONAL ? 0 : momentoFerrocarriles >= CICLO_CRUCES - 2 ? 1 : 2;
+    const {eje: faseEje, sanPablo: faseSanPablo, ferrocarriles: faseFerrocarriles, peatones: restaPeatones, peatonesFerrocarriles, exterior = faseSanPablo} = externo?.fases ?? fasesDeCruces(segundos);
     iluminar(focos[0], faseEje, semaforos);
     iluminar(focos[1], faseFerrocarriles, semaforos);
-    iluminar(focosSanPablo, faseSanPablo, semaforos);
+    iluminar(focosSanPablo.slice(0, 1), faseSanPablo, semaforos);
+    iluminar(focosSanPablo.slice(1), exterior, semaforos);
     if (conPeatones) peatones.actualizar(segundos, indice => {
-      if (busCerca(cruces[indice].x, 80) || (indice === 0 && vehiculoEnCruce)) return 0;
-      return Math.max(0, ROJO_PEATONAL - (indice === 0 ? momento : momentoFerrocarriles));
-    }, nivelPeatones, () => !visitaActiva, estacion => estacion === 'uam' ? puerta5 : puerta6);
+      if (busCerca(cruces[indice].x, 80) || (indice === 0 && (vehiculoEnCruce || externo?.enCruce))) return 0;
+      return Math.max(0, indice === 0 ? restaPeatones : peatonesFerrocarriles);
+    }, nivelPeatones, () => !visitaActiva && !externo?.enVado, estacion => estacion === 'uam' ? puerta5 : puerta6);
     peatones.animarVigilancia(segundos);
     accesos.actualizar({
       puerta5: puerta5 || peatones.ocupaAcceso('uam'),
@@ -975,7 +998,7 @@ function prepararTrafico(corredor, autobuses, aperturaPlumas) {
     }
     return true;
   }
-  return {animarTrafico, ocupaCarrilMetrobus: peatones.ocupaCarrilMetrobus,
+  return {animarTrafico, ocupaVado: () => !!peatones.ocupaVado?.(), ocupaCarrilMetrobus: peatones.ocupaCarrilMetrobus,
     configurarRed: peatones.configurarRed, bajarPasajeros: peatones.bajarPasajeros};
 }
 
@@ -998,7 +1021,8 @@ function horarioDeParadas(ruta) {
   return {movimiento, paradas};
 }
 
-export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarEstacion = true}) {
+/** autosPropios: false cuando los autos del corredor los mueve otra simulación (trafico-azc.js). */
+export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarEstacion = true, autosPropios = true}) {
   const capa = new THREE.Group();
   capa.name = 'Simulacion_Metrobus_L6';
   scene.add(capa);
@@ -1014,8 +1038,8 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
   dibujarCorredor(corredor);
   const autobuses = {};
   const aperturaPlumas = [0, 0];
-  const {animarTrafico, ocupaCarrilMetrobus, bajarPasajeros, configurarRed} =
-    prepararTrafico(corredor, autobuses, aperturaPlumas);
+  const {animarTrafico, ocupaVado, ocupaCarrilMetrobus, bajarPasajeros, configurarRed} =
+    prepararTrafico(corredor, autobuses, aperturaPlumas, autosPropios);
   scene.add(corredor);
   const direcciones = ['aVilla', 'aRosario'];
   const rutas = {}, horarios = {}, ultimaParada = {};
@@ -1032,7 +1056,7 @@ export function crearCapaMetrobus({scene, caminos = caminosCorredorAzc, mostrarE
     autobuses[direccion] = bus;
   }
   return {
-    capa, estacion, corredor, autobuses, animarTrafico, aperturaPlumas, configurarRed,
+    capa, estacion, corredor, autobuses, animarTrafico, ocupaVado, aperturaPlumas, configurarRed,
     inicioDemo(estacion) {
       const parada = horarios.aRosario.paradas.find(item => item.estacion === estacion);
       return Math.max(0, (parada?.llegada ?? .12) - 6 / DURACION_PASO_METROBUS);

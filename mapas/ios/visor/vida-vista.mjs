@@ -46,13 +46,14 @@ function leerCaja(objeto, centro, ejeX, ejeZ) {
 }
 
 /** Copa irregular: icosaedro con los vértices desplazados (misma geometría para todas las copas; cada una gira y se escala distinto). */
-function geometriaCopa() {
-  const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, v = new THREE.Vector3(), azar = azarDe(4711), bultos = new Map();
+/** detalle 1: 80 caras; 0: 20 caras sobre los mismos doce vértices principales, para los árboles lejanos. */
+function geometriaCopa(detalle = 1, bultos = new Map()) {
+  const geo = new THREE.IcosahedronGeometry(1, detalle), p = geo.attributes.position, v = new THREE.Vector3(), azar = azarDe(4711);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
     const clave = v.x.toFixed(3) + ',' + v.y.toFixed(3) + ',' + v.z.toFixed(3);
     if (!bultos.has(clave)) bultos.set(clave, .8 + azar() * .42);
-    v.multiplyScalar(bultos.get(clave)); if (v.y < 0) v.y *= .72;
+    v.multiplyScalar(bultos.get(clave) * (detalle ? 1 : 1.1)); if (v.y < 0) v.y *= .72;
     p.setXYZ(i, v.x, v.y, v.z);
   }
   geo.computeVertexNormals();
@@ -97,11 +98,15 @@ const ICO = (() => { const t = (1 + Math.sqrt(5)) / 2, n = Math.hypot(1, t);
   return {v: [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(p => p.map(c => c / n)),
     i: [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]}; })();
 
-export function crearVida({scene, vestir = null}) {
+/**
+ * dibujaAutos: false cuando otra capa pinta los autos a partir de `lugares`; así se conservan sus obstáculos y la serie aleatoria.
+ * celda: lado en metros de las celdas en que se reparte el arbolado; las que quedan fuera de cuadro no se dibujan (0 = una sola malla).
+ */
+export function crearVida({scene, vestir = null, dibujaAutos = true, celda = 0}) {
   const grupo = new THREE.Group(); grupo.name = 'Vida_del_visor'; scene.add(grupo);
   const arboles = new THREE.Group(); arboles.name = 'Arbolado_observado'; grupo.add(arboles);
   const autos = new THREE.Group(); autos.name = 'Autos_decorativos'; grupo.add(autos);
-  const copa = geometriaCopa(), tronco = new THREE.CylinderGeometry(.75, 1, 1, 6), caja = new THREE.BoxGeometry(1, 1, 1);
+  const bultos = new Map(), copa = geometriaCopa(1, bultos), copaLejos = celda ? geometriaCopa(0, bultos) : null, tronco = new THREE.CylinderGeometry(.75, 1, 1, 6), caja = new THREE.BoxGeometry(1, 1, 1);
   const matCopa = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: .95, metalness: 0});
   const matTronco = new THREE.MeshStandardMaterial({color: '#5b4a3a', roughness: .97, metalness: 0});
   const matCarro = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: .38, metalness: .35});
@@ -109,6 +114,7 @@ export function crearVida({scene, vestir = null}) {
   const matBajo = new THREE.MeshStandardMaterial({color: '#17181a', roughness: .9, metalness: 0});
   vestir?.(matCopa, 'copa');
   let cuenta = {arboles: 0, autos: 0};
+  let motosQuietas = [], lugares = [];   // todos los cajones con tope, ocupados o libres, en el orden de la última llamada a `estacionar`
   let plantado = {lista: [], piezas: [], cota: () => 0};   // lo último que plantó `plantar`, para `exportable`
 
   function vaciar(g) { for (const m of g.children) m.dispose?.(); g.clear(); }
@@ -118,9 +124,12 @@ export function crearVida({scene, vestir = null}) {
    * evitar: [[x, z, distancia]…] (árboles del modelo, autos…) para no encimar troncos.
    * fijos: [[x, z, radio]…] en metros, observados a mano: se plantan tal cual (sólo se omiten si chocan con `evitar`).
    * claros: [[x0, z0, x1, z1]…] donde no se plantan puntos automáticos. setos: [[x0, z0, x1, z1, ancho, alto]…].
+   * vedado(x, z, r): true donde ningún tronco puede ir (bajo azoteas, canchas) o donde una copa de radio r taparía una cancha.
+   *   Una copa que no cabe se hace más chica (como mínimo, al 42 %); un tronco vedado se omite, y si es de los fijos antes se busca el verde más próximo (4.5 m).
+   * camaras: [[x, y, z]…] ojos de las vistas fijas del visor: se omite el árbol cuya copa encerraría la cámara.
    * altura(x, z): cota del terreno en ese punto, para los campus con relieve.
    */
-  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null} = {}) {
+  function plantar(puntos, esVerde, evitar = [], {fijos = [], claros = [], setos = [], altura = null, vedado = null, camaras = []} = {}) {
     const cota = (x, z) => altura ? altura(x, z) || 0 : 0;                                          // relieve (Cuajimalpa); 0 en los campus planos
     vaciar(arboles);
     const azar = azarDe(20261216), lista = [];
@@ -131,9 +140,22 @@ export function crearVida({scene, vestir = null}) {
       return false; };
     const registrar = (x, z, d) => { const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, d]); };
     const enClaro = (x, z) => claros.some(c => x >= Math.min(c[0], c[2]) && x <= Math.max(c[0], c[2]) && z >= Math.min(c[1], c[3]) && z <= Math.max(c[1], c[3]));
-    for (const [x, z, radio] of fijos) {
+    // Junto a una cancha la copa se hace más chica y, si el tronco queda pegado a ella, se aparta hasta metro y medio dentro del verde.
+    // Sólo se omite el árbol cuyo tronco cae en lugar vedado. Devuelve [x, z, radio] o null.
+    const acomodar = (x, z, r) => {
+      if (!vedado) return [x, z, r];
+      if (vedado(x, z, 0)) return null;
+      for (const k of [1, .85, .7, .55]) if (!vedado(x, z, r * k)) return [x, z, r * k];
+      if (!vedado(x, z, .45)) return [x, z, r * .42];
+      for (const d of [.7, 1.1, 1.5]) for (let k = 0; k < 8; k++) { const u = x + Math.cos(k * .785) * d, w = z + Math.sin(k * .785) * d; if (esVerde(u, w) && !vedado(u, w, .45)) return [u, w, r * .42]; }
+      return null; };
+    for (const [x0, z0, radio] of fijos) {
+      let q = acomodar(x0, z0, radio * .9);
+      if (!q) { const c = esVerde.cercano?.(x0, z0, 4.5); q = c && acomodar(c[0], c[1], radio * .9); }
+      if (!q) { azar(); azar(); azar(); azar(); continue; }   // misma serie de azar para los demás árboles
+      const [x, z, r] = q;
       if (ocupado(x, z)) continue;
-      lista.push({x, z, r: radio * .9, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
+      lista.push({x, z, r, a: [azar(), azar(), azar(), azar()]}); registrar(x, z, Math.max(2.4, radio * .75));   // los automáticos no se enciman
     }
     for (let i = 0; i < puntos.length; i += 3) {
       let x = puntos[i] / 10, z = puntos[i + 1] / 10;
@@ -146,7 +168,12 @@ export function crearVida({scene, vestir = null}) {
         if (ocupado(x, z)) continue;
         const k = clave(x, z); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push([x, z, 3.4]);   // no encimar los que se acercan al mismo camellón
       } else if (ocupado(x, z)) continue;
-      lista.push({x, z, r, a});
+      const q = acomodar(x, z, r); if (q) lista.push({x: q[0], z: q[1], r: q[2], a});
+    }
+    // Vistas fijas: fuera el árbol cuya copa (mismas medidas que abajo) envolvería el ojo de la cámara.
+    for (let i = lista.length - 1; i >= 0 && camaras.length; i--) {
+      const t = lista[i], alto = 3.7 + t.r * .5 + t.a[0] * 2.2, y0 = cota(t.x, t.z);
+      if (camaras.some(([cx, cy, cz]) => Math.hypot(cx - t.x, cz - t.z) < t.r * 1.2 && cy > y0 + alto - .5 && cy < y0 + alto + t.r * 1.9)) lista.splice(i, 1);
     }
     const M = 5, nCopas = lista.length * M, mTroncos = new THREE.InstancedMesh(tronco, matTronco, lista.length), mCopas = new THREE.InstancedMesh(copa, matCopa, nCopas);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
@@ -164,8 +191,9 @@ export function crearVida({scene, vestir = null}) {
         mCopas.setColorAt(i * M + k, c.set(base).multiplyScalar(.8 + ((u * 7.3 + k * .37) % 1) * .38));
       }
     });
-    for (const malla of [mTroncos, mCopas]) { malla.castShadow = true; malla.receiveShadow = true; malla.frustumCulled = false; malla.instanceMatrix.needsUpdate = true; arboles.add(malla); }
     mTroncos.name = 'Troncos_observados'; mCopas.name = 'Copas_observadas';
+    const mallas = celda && lista.length ? repartirEnCeldas(lista, [[mTroncos, 1], [mCopas, M]]) : [mTroncos, mCopas];
+    for (const malla of mallas) { malla.castShadow = true; malla.receiveShadow = true; malla.frustumCulled = mallas.length > 2; malla.instanceMatrix.needsUpdate = true; arboles.add(malla); }
     if (mCopas.instanceColor) mCopas.instanceColor.needsUpdate = true;
     cuenta.arboles = lista.length;
     // Setos bajos: una fila de manchas de follaje achatadas a lo largo de cada trazo.
@@ -188,6 +216,26 @@ export function crearVida({scene, vestir = null}) {
     cuenta.setos = piezas.length;
     plantado = {lista, piezas, cota};
     return lista.length;
+  }
+
+  /** Separa mallas instanciadas en otras más chicas, una por celda del terreno, con las mismas matrices y colores. */
+  function repartirEnCeldas(puntos, mallas) {
+    const celdas = new Map(), m = new THREE.Matrix4(), c = new THREE.Color(), salida = [];
+    puntos.forEach((t, i) => { const k = Math.floor(t.x / celda) + ',' + Math.floor(t.z / celda); if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(i); });
+    for (const indices of celdas.values()) for (const [origen, veces] of mallas) {
+      const parte = new THREE.InstancedMesh(origen.geometry, origen.material, indices.length * veces);
+      parte.name = origen.name; let n = 0;
+      for (const i of indices) for (let k = 0; k < veces; k++, n++) {
+        origen.getMatrixAt(i * veces + k, m); parte.setMatrixAt(n, m);
+        if (origen.instanceColor) { origen.getColorAt(i * veces + k, c); parte.setColorAt(n, c); }
+      }
+      parte.computeBoundingSphere(); salida.push(parte);
+      if (origen.geometry !== copa) continue;
+      // La misma copa con menos caras para cuando la celda está lejos; comparte posiciones y colores.
+      const lejos = new THREE.InstancedMesh(copaLejos, origen.material, parte.count); lejos.name = 'Copas_observadas_lejos'; lejos.instanceMatrix = parte.instanceMatrix; lejos.instanceColor = parte.instanceColor; lejos.boundingSphere = parte.boundingSphere; lejos.visible = false; parte.userData.lejos = lejos; salida.push(lejos);
+    }
+    for (const [origen] of mallas) origen.dispose();
+    return salida;
   }
 
   /**
@@ -233,7 +281,7 @@ export function crearVida({scene, vestir = null}) {
 
   /** Coloca un auto por cada tope de cajón del modelo (nodos `Tope_cajon` y líneas `Cajón`), con ocupación parcial y determinista. */
   function estacionar(mundo, ocupacion = .68, {altura = null, admiteAuto = null} = {}) {
-    vaciar(autos); cuenta.autos = 0;
+    vaciar(autos); cuenta.autos = 0; lugares = [];
     if (!mundo) return [];
     mundo.updateMatrixWorld(true);
     const topes = [], lineas = [], rayas = [], nuevos = [], yaContados = new Set();
@@ -284,9 +332,15 @@ export function crearVida({scene, vestir = null}) {
       // las plazas ocupadas sigue incluyendo cada tope del modelo.
       const factor = ocupacion < 1 ? (tope.userData?.ocupacionRelativa ?? 1) : 1;
       const ladoFijo = tope.userData?.ladoAuto;
-      if ((!cerca && !ladoFijo) || a[0] > ocupacion * factor) continue;
+      if (!cerca && !ladoFijo) continue;
       const lado = ladoFijo || Math.sign((cerca.x - t.x) * u.x + (cerca.z - t.z) * u.z) || 1;
-      lista.push({x: t.x + u.x * lado * 2.25, z: t.z + u.z * lado * 2.25, giro: Math.atan2(u.x * lado, u.z * lado), a});
+      const lugar = {x: t.x + u.x * lado * 2.25, z: t.z + u.z * lado * 2.25, giro: Math.atan2(u.x * lado, u.z * lado), a, ocupado: a[0] <= ocupacion * factor};
+      lugares.push(lugar);
+      if (lugar.ocupado) lista.push(lugar);
+    }
+    if (!dibujaAutos) {
+      cuenta.autos = lista.length;
+      return lista.map(a => [a.x, a.z, 3.2]);
     }
     const mBajo = new THREE.InstancedMesh(caja, matBajo, lista.length), mCarro = new THREE.InstancedMesh(caja, matCarro, lista.length), mCabina = new THREE.InstancedMesh(caja, matCabina, lista.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
@@ -363,6 +417,7 @@ export function crearVida({scene, vestir = null}) {
    * Autobús: {x, z, giro, largo, alto, color, franja, techo, moderno}; moto: {x, z, giro, tono}. El largo corre sobre el eje local z.
    */
   function estacionarEspeciales({autobuses = [], motos = []} = {}) {
+    motosQuietas = motos; if (!dibujaAutos) motos = [];
     for (const viejo of autos.children.filter(n => n.userData.especial)) { viejo.dispose?.(); autos.remove(viejo); }
     const color = [], vidrio = [], bajo = [];
     const pieza = (lista, v, dl, y, ancho, alto, largo, tono) => lista.push([v.x + Math.sin(v.giro) * dl, y, v.z + Math.cos(v.giro) * dl, v.giro, ancho, alto, largo, tono]);
@@ -396,9 +451,14 @@ export function crearVida({scene, vestir = null}) {
       if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
       autos.add(malla);
     }
-    cuenta.autobuses = autobuses.length; cuenta.motos = motos.length;
+    cuenta.autobuses = autobuses.length; cuenta.motos = motosQuietas.length;
     return autobuses.map(b => [b.x, b.z, b.largo / 2 + .6]);
   }
 
-  return {grupo, arboles, autos, plantar, exportable, estacionar, autosEn, estacionarEspeciales, get cuenta() { return {...cuenta}; }};
+  /** Copas de 80 caras cerca y de 20 a partir de `distancia` metros de la cámara. Ningún árbol deja de dibujarse. */
+  function detallar(camara, distancia) {
+    for (const o of arboles.children) { const l = o.userData.lejos; if (!l) continue; const b = o.boundingSphere, d = camara.isPerspectiveCamera ? camara.position.distanceTo(b.center) - b.radius : Infinity, lejos = d > distancia; o.visible = !lejos; l.visible = lejos; }
+  }
+
+  return {grupo, arboles, autos, plantar, detallar, exportable, estacionar, autosEn, estacionarEspeciales, get lugares() { return lugares; }, get motos() { return motosQuietas; }, get cuenta() { return {...cuenta}; }};
 }
