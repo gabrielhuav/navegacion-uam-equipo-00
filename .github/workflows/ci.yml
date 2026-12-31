@@ -40,6 +40,8 @@ jobs:
           node campus/verificar-compartido.mjs
           node campus/verificar.mjs
           node campus/validacion/verificar_contrato_actual.mjs campus
+      - name: Comprobar los mil diseños de carros y su vehículo de referencia
+        run: node carros/verificar.mjs
       - name: Probar exclusión y transformaciones de estacionamientos
         run: |
           node campus/verificar-exclusion-estacionamientos.mjs

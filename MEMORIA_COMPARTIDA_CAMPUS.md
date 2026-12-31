@@ -1287,7 +1287,7 @@ Pedido de Gabriel: los carros de ESCOM también en la UAM, varios colores en los
 
 **Archivos nuevos en `campus/`.**
 
-- `catalogo-carros.js`, `catalogo-vehiculos.js`, `carros-dibujo.js` y `vehiculos-dibujo.js`: los 220 autos, 5 taxis y 30 micros, autobuses, motos, camiones y tráileres de Salones IPN. `AUTOS_DE_REFERENCIA.md` dice en qué vehículo real se inspira cada uno; en el mapa no hay marcas.
+- `catalogo-carros.js`, `catalogo-vehiculos.js`, `carros-dibujo.js` y `vehiculos-dibujo.js` (desde el 31 de diciembre en `carros/`): los 220 autos, 5 taxis y 30 micros, autobuses, motos, camiones y tráileres de Salones IPN. `AUTOS_DE_REFERENCIA.md` dice en qué vehículo real se inspira cada uno; en el mapa no hay marcas.
 - `flota-azc.js`: une el catálogo con los cuatro modelos de siempre (`u01` a `u04`), que ahora salen en 30 colores.
 - `red-vial-azc.js`: carriles, vueltas, plumas y paradas, trazados sobre las flechas pintadas. No mueve cajones, islas, casetas ni andadores.
 - `trafico-azc.js`: la simulación, sin dependencias de dibujo. `crearSimulacion({lugares, rutas, ...flota})`, `avanzar(dt, {fases, bus, vadoAPie})`, `vehiculos`, `gente`, `quietos`, `plumas`, `pose` y `posePieza`.
@@ -1373,3 +1373,13 @@ Pedido de Gabriel: que las cinco unidades tengan todos los carros, tráfico y op
 **Intacto.** El plano 2D sale idéntico en las cuatro y no se regeneraron PNG ni GLB. En el visor se quitaron los árboles observados y los cajones que quedaban sobre un carril, y en Cuajimalpa los autos y personas fijos que estaban en la calzada; el plano y el GLB los conservan.
 
 **Pendiente.** Verlo en un teléfono y en una computadora con tarjeta gráfica: aquí se dibujó por software. `app-kmp`, `app-flutter` y `mapas/ios` no se tocaron. Para regresar: `4d7f14f` en esta rama y `3afc597` en `gh-pages`.
+
+## 31 de diciembre de 2026 · Mil diseños de carros en su propia carpeta
+
+Pedido de Gabriel: que los 250 diseños lleguen a mil, con carros clásicos de la Ciudad de México, y que cada uno conserve el nombre original del carro en que se basa.
+
+- La carpeta [`carros/`](carros/README.md) reúne catálogo, dibujo, láminas y pruebas. Es idéntica en Salones IPN. Los cinco visores la incrustan con `carros/empaquetar.mjs`, que quita los nombres de los vehículos reales.
+- 1000 diseños de vehículos reales distintos, 519 de los 811 autos son clásicos. Los 250 anteriores no cambiaron: `carros/ORIGINALES.json` guarda su huella.
+- Los trolebuses, articulados, foráneos y lo pesado salen sólo por el Eje 5 Norte. Uno de cada tres autos es clásico.
+- Medido en Azcapotzalco, nivel alto, contra `14e3c0f`: mismas llamadas de dibujo (818 y 820) y triángulos (887 mil y 889 mil). En diez minutos de tráfico se arman 328 mallas en vez de 434 y ocupan 26 MB en vez de 33. El HTML crece 66 KB comprimido.
+- Para regresar: `14e3c0f` en la rama y `ce62536` en `gh-pages`.

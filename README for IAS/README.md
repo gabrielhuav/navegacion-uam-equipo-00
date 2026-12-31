@@ -2,7 +2,7 @@
 
 ## Estado de los PR y reparto del trabajo
 
-**Actualizado el 30 de diciembre de 2026.** Queda un solo PR abierto, el [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), en la rama `revision/xyz-cuatro-unidades` y hacia `main`. **Gabriel decidió dejarlo abierto y al día: no lo fusiones sin que lo pida.** Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades. De esa rama sale la única versión publicada en Pages.
+**Actualizado el 31 de diciembre de 2026.** Queda un solo PR abierto, el [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28), en la rama `revision/xyz-cuatro-unidades` y hacia `main`. **Gabriel decidió dejarlo abierto y al día: no lo fusiones sin que lo pida.** Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades. De esa rama sale la única versión publicada en Pages.
 
 | PR | Estado | Motivo |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Las dos ramas salen de `revision/xyz-cuatro-unidades` y regresan a ella.
 | Rama | Quién | Carpetas |
 | --- | --- | --- |
 | `trabajo/app` | Gabriel, desde su computadora | `app-kmp/`, `app-flutter/` y las fichas de App Store y Google Play |
-| `trabajo/carros` | Claude | Carros y tráfico en `campus/` y `campus-<unidad>/` |
+| `trabajo/carros` | Claude | `carros/`, y el tráfico en `campus/` y `campus-<unidad>/` |
 
 ### Ramas que ya se pueden borrar
 
@@ -72,19 +72,24 @@ Para recuperar una: `git fetch origin <commit>` y `git branch <nombre> <commit>`
 | `docs/tiendas-y-rutas-uam` | `ca4468e7e9954183652cf23d58611594d9b4ffb6` | PR 28, en versión posterior (PR 27) |
 | `feature/revision-zonas-2` | `2fae40474cd53dd1f4ea8b60e50942398ae64ce2` | PR 28, pasado a mano (PR 25) |
 
-Se quedan `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `Edificio-T` (trabajo de un compañero) y `feature/p4-buscar-salon-borrador`, que nunca se fusionó.
+Se quedan `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `trabajo/carros` (su contenido ya está en la del PR 28; ahí sigue lo que se haga de los carros), `Edificio-T` (trabajo de un compañero) y `feature/p4-buscar-salon-borrador`, que nunca se fusionó.
 
 ### Dónde está el código de los carros
 
-Gabriel quiere llevarlo a otros proyectos. Todavía vive dentro de `campus/`; el primer paso en `trabajo/carros` es pasarlo a una carpeta propia.
+Gabriel quiere llevarlo a otros proyectos, así que desde el 31 de diciembre de 2026 vive en su propia carpeta: [`carros/`](../carros/README.md). No depende de ningún campus y **es la misma carpeta en Salones UAM y en Salones IPN**: se cambia en uno, se copia completa al otro y `node carros/verificar.mjs ../otro-repo/carros` avisa si dejaron de ser iguales.
 
-| Parte | Archivos de `campus/` | ¿Sirve en otro proyecto? |
+Hay **1000 diseños** (811 autos y camionetas, 64 trolebuses, autobuses y micros, 61 motos, 44 camiones y 20 tráileres), además de 24 taxis y peseras de varias épocas que son libreas y no se cuentan. Cada uno parte de un vehículo real distinto, con peso en los clásicos de la Ciudad de México. El vehículo original (marca, modelo, versión y años) va como comentario en cada renglón, en [`carros/AUTOS_DE_REFERENCIA.md`](../carros/AUTOS_DE_REFERENCIA.md) y en las láminas, **nunca en el mapa**. Lo que no se pudo confirmar dice «probable». La prueba falla si falta una referencia, si dos diseños son casi iguales, si cambia alguno de los 250 primeros o si aparece una marca fuera de los comentarios.
+
+Cada visita usa un grupo de unos 180 diseños y sólo ésos se dibujan. Por eso mil no pesan más que 250. Para agregar uno, sigue los pasos de [`carros/README.md`](../carros/README.md).
+
+**Para la app móvil** (la cambia Gabriel): nada de esto toca `app-kmp`, `app-flutter` ni `mapas/ios`. Si la app copiaba `campus/catalogo-carros.js`, `campus/catalogo-vehiculos.js`, `campus/carros-dibujo.js` o `campus/vehiculos-dibujo.js`, ahora están en `carros/`.
+
+| Parte | Archivos | ¿Sirve en otro proyecto? |
 | --- | --- | --- |
-| Catálogo de 250 diseños | `catalogo-carros.js`, `catalogo-vehiculos.js`, `AUTOS_DE_REFERENCIA.md` | Sí, sin dependencias externas |
-| Dibujo | `carros-dibujo.js`, `vehiculos-dibujo.js` | Sí, sólo necesita `three` |
-| Carriles y vueltas | `red-vial-base.js` | Sí, sin dependencias externas |
-| Simulación y su dibujo | `trafico-azc.js`, `trafico-azc-visor.js`, `flota-azc.js` | Con cambios: esperan un módulo `red-vial` con los carriles del lugar |
-| Datos de cada unidad | `red-vial-azc.js`, `campus-<unidad>/red-vial.js`, `campus-<unidad>/cotas-trafico.js` | No, cada lugar traza los suyos |
+| Catálogo y dibujo de los mil diseños | `carros/` completa | Sí, sólo necesita `three` |
+| Carriles y vueltas | `campus/red-vial-base.js` | Sí, sin dependencias externas |
+| Simulación y su dibujo | `campus/trafico-azc.js`, `campus/trafico-azc-visor.js`, `campus/flota-azc.js` | Con cambios: esperan un módulo `red-vial` con los carriles del lugar |
+| Datos de cada unidad | `campus/red-vial-azc.js`, `campus-<unidad>/red-vial.js`, `campus-<unidad>/cotas-trafico.js` | No, cada lugar traza los suyos |
 
 ## Revisar las 500 zonas de Azcapotzalco en Edge
 
@@ -246,7 +251,7 @@ Estas pasadas se hicieron a zoom 18 a 20, menos cerca que el 21 de Azcapotzalco.
 
 ## Tráfico y carros de Azcapotzalco
 
-Los diseños salen de `campus/catalogo-carros.js` y `campus/catalogo-vehiculos.js`; el vehículo real en que se inspira cada uno está en `campus/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.
+Los diseños salen de la carpeta [`carros/`](../carros/README.md); el vehículo real en que se inspira cada uno está en `carros/AUTOS_DE_REFERENCIA.md` y en el código, nunca en el mapa. No pongas marcas ni logotipos. Los carriles están en `campus/red-vial-azc.js`: si mueves una isla, una pluma o una fila de cajones, revisa el carril que pasa por ahí y ejecuta `node campus/verificar-trafico-azc.mjs 240 1,5`. Para comparar imagen y costo con otra versión usa `campus/capturar-nodo.mjs` con `UAM_APP`.
 
 ## Tráfico en Cuajimalpa, Iztapalapa, Lerma y Xochimilco
 

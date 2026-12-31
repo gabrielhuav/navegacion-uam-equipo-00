@@ -9,8 +9,8 @@ registerHooks({resolve: (n, c, sig) => mapa[n] ? {url: new URL(mapa[n], aqui).hr
 const {crearSimulacion} = await import('./trafico-azc.js'), flota = await import('./flota-azc.js'), {fasesConMasAutos} = await import('./metrobus-azc.js');
 
 // ── Flota ──
-const tipos = flota.todosLosTipos(), nota = fs.readFileSync(new URL('AUTOS_DE_REFERENCIA.md', aqui), 'utf8');
-assert.ok(tipos.length >= 254, 'Deben estar los 250 diseños del catálogo y los cuatro de siempre');
+const tipos = flota.todosLosTipos(), nota = fs.readFileSync(new URL('../carros/AUTOS_DE_REFERENCIA.md', aqui), 'utf8');
+assert.ok(tipos.length >= 1004, 'Deben estar los mil diseños del catálogo y los cuatro de siempre');
 for (const t of tipos) { assert.ok(flota.largoDe(t) > 1 && flota.anchoDe(t) > .4, 'Medidas de ' + t); if (!t.startsWith('u0')) assert.ok(nota.includes(t), 'Falta la nota del modelo real de ' + t); }
 for (const t of ['u01', 'u02', 'u03', 'u04']) assert.ok(new Set(Array.from({length: 400}, (_, i) => String(flota.pintura(t, i / 400)))).size >= 20, t + ' debe salir en muchos colores');
 
