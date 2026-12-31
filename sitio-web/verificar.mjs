@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { UNIDADES, construir } from './construir.mjs';
+import { paqueteCompleto } from '../carros/empaquetar.mjs';
 import { ALTO_PIE, leerPlano } from './auditoria-png.mjs';
 import { verificarRecorrido } from '../app-kmp/iosApp/visor3d/verificar-recorrido.mjs';
 
@@ -117,6 +118,7 @@ try {
     const app = await leer(raiz, carpeta, 'app.js');
     const fuente = await leer(raiz, carpeta, 'index.html');
     const pagina = await leer(salida, slug, 'index.html');
+    paqueteCompleto(pagina, slug);
     const donde = `${slug}: `;
 
     // En local se conserva la casilla; en la copia publicada no existe.
