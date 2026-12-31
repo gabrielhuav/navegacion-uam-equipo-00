@@ -40,9 +40,15 @@ Las dos ramas salen de `revision/xyz-cuatro-unidades` y regresan a ella.
 | `trabajo/app` | Gabriel, desde su computadora | `app-kmp/`, `app-flutter/` y las fichas de App Store y Google Play |
 | `trabajo/carros` | Claude | Carros y tráfico en `campus/` y `campus-<unidad>/` |
 
-### Ramas borradas
+### Ramas que ya se pueden borrar
 
-Se borraron el 30 de diciembre de 2026 después de comprobar que su contenido está en `main`, en `gh-pages` o en el PR 28. Para recuperar una: `git fetch origin <commit>` y `git branch <nombre> <commit>`.
+El 30 de diciembre de 2026 se comprobó una por una que su contenido está en `main`, en `gh-pages` o en el PR 28. Gabriel pidió borrarlas, pero GitHub rechazó el borrado desde la sesión de Claude (error 403). Este comando las borra desde su computadora:
+
+```bash
+git push origin --delete feature/azc-realismo feature/p1-ubicacion feature/uam-revision-campus feature/web-github-pages release/0.6.1 fix/ios-campus-0.6.1-15 trabajo/android-0.6.2 trabajo/revision-2500-zonas feature/p2-campus feature/p2-temas feature/p2-p3-unidades-rutas feature/10-esculturas feature/p2-p3-escom feature/p4-reconocer-escom claude/peaceful-brahmagupta-glqwpo deploy/uam-500-zonas chore/separar-salones-ipn docs/tiendas-y-rutas-uam feature/revision-zonas-2
+```
+
+Para recuperar una: `git fetch origin <commit>` y `git branch <nombre> <commit>`.
 
 | Rama | Último commit | Dónde quedó |
 | --- | --- | --- |
@@ -66,7 +72,7 @@ Se borraron el 30 de diciembre de 2026 después de comprobar que su contenido es
 | `docs/tiendas-y-rutas-uam` | `ca4468e7e9954183652cf23d58611594d9b4ffb6` | PR 28, en versión posterior (PR 27) |
 | `feature/revision-zonas-2` | `2fae40474cd53dd1f4ea8b60e50942398ae64ce2` | PR 28, pasado a mano (PR 25) |
 
-Siguen en el repositorio `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `Edificio-T` (trabajo de un compañero) y `feature/p4-buscar-salon-borrador`, que nunca se fusionó.
+Se quedan `main`, `gh-pages`, `revision/xyz-cuatro-unidades`, `Edificio-T` (trabajo de un compañero) y `feature/p4-buscar-salon-borrador`, que nunca se fusionó.
 
 ### Dónde está el código de los carros
 
