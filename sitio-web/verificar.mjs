@@ -277,7 +277,7 @@ try {
   // Los enlaces relativos de la portada existen dentro del sitio.
   const portada = await leer(salida, 'index.html');
   const enlaces = [...portada.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !/^(https?:|mailto:|\.\.\/)/.test(h));
-  assert.deepEqual(enlaces.sort(), [...UNIDADES.map(u => 'ios/' + u.slug + '/'), 'auditoria/', 'rutas/'].sort(), 'La portada debe enlazar el visor compartido de las cinco unidades y su auditoría');
+  assert.deepEqual(enlaces.sort(), [...UNIDADES.flatMap(u => [u.slug + '/', 'ios/' + u.slug + '/']), 'auditoria/', 'rutas/'].sort(), 'La portada debe enlazar el mapa completo y la vista de rutas de las cinco unidades, y su auditoría');
   for (const enlace of enlaces) await fs.access(path.join(salida, enlace, 'index.html'));
   assert.ok(portada.includes('copyright @gabrielhuav'), 'La portada muestra el aviso');
   await verificarAuditoria();

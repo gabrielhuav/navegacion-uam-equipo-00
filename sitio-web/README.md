@@ -4,7 +4,7 @@ En cada unidad pulsa **Ruta**, selecciona origen y destino y elige **Trazar**. E
 
 El [comparador de rutas](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/rutas/) lee `docs/auditoria-rutas/`. Si cambia una red, regenera sus datos con `node auditar-rutas.mjs --escribir` antes de construir. [Auditoría y reproducción](../docs/AUDITORIA_RUTAS.md)
 
-La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el visor 2D y 3D de Salones UAM. Cada unidad comparte con iPhone la georreferencia, la red peatonal y el entorno de la misma revisión. Pages muestra el plano y el GLB de campus con marca. Las apps móviles usan sus variantes sin marca repetida. El enlace **Visor completo** lleva a la maqueta interactiva con las cámaras e interiores disponibles en esa unidad.
+La portada de [Mapas de la UAM](https://gabrielhuav.github.io/navegacion-uam-equipo-00/mapas/) abre el mapa completo de cada unidad, con tráfico, cámaras e interiores. **Buscar una ruta** lleva a la vista 2D y 3D de Salones UAM, que comparte con iPhone la georreferencia, la red peatonal y el entorno de la misma revisión. Pages muestra el plano y el GLB de campus con marca. Las apps móviles usan sus variantes sin marca repetida. Desde esa vista, **Visor completo** regresa al mapa de la unidad.
 
 | Unidad | Visor 2D y 3D compartido | Visor completo |
 |---|---|---|
