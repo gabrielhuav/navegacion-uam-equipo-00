@@ -17,8 +17,8 @@ for (const t of ['u01', 'u02', 'u03', 'u04']) assert.ok(new Set(Array.from({leng
 // ── Simulación ──
 let serie = 20261230; const azar = () => (serie = (serie * 1664525 + 1013904223) >>> 0) / 4294967296;
 const lugares = JSON.parse(fs.readFileSync(new URL('validacion/fixtures/cajones-azc.json', aqui))).map(([x, z, giro, o]) => ({x, z, giro, ocupado: !!o, a: [azar(), azar(), azar(), azar()]}));
-const rutas = JSON.parse(fs.readFileSync(new URL('rutas.json', aqui))), segundos = +process.argv[2] || 90, semillas = (process.argv[3] || '1,2,3,5').split(',').map(Number);
-// Cuántos se estacionan en 90 s cambia con los autos que toquen: se pide en el promedio de las semillas y al menos uno en cada una. Los roces y atorones deben ser cero en todas.
+const rutas = JSON.parse(fs.readFileSync(new URL('rutas.json', aqui))), segundos = +process.argv[2] || 90, semillas = (process.argv[3] || '1,2,3,5,7,8,9,11').split(',').map(Number);
+// Cuántos se estacionan en 90 s cambia con los autos que toquen: se pide en el promedio de ocho semillas (con cuatro, el promedio brincaba de 2.5 a 5 sólo por el azar) y al menos uno en cada una. Los roces y atorones deben ser cero en todas.
 const suma = [0, 0, 0];
 for (const semilla of semillas) {
   const s = crearSimulacion({lugares, rutas, ...flota, semilla}), previo = new Map(), quieto = new Map(), roces = new Set(); s.ajustar({nivel: process.argv[4] || 'medio', nivelPeatones: 'medio'});
