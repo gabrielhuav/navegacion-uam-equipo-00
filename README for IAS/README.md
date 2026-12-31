@@ -1,5 +1,54 @@
 # Salones UAM · continuidad del trabajo
 
+## Estado de los PR y reparto del trabajo
+
+**Actualizado el 30 de diciembre de 2026.** Gabriel quiere uno o dos PR abiertos como máximo. Fusionar y borrar ramas espera su palabra. Las ramas de los PR cerrados se conservan.
+
+| PR | Estado | Motivo |
+| --- | --- | --- |
+| [28](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/28) · `revision/xyz-cuatro-unidades` | Abierto, es el principal | Contiene todo `main`, la app 0.6.2 (14) y las cinco unidades publicadas en Pages. |
+| [25](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/25) · `feature/revision-zonas-2` | Abierto hasta pasar sus arreglos | Le faltan al 28 los puntos de la lista siguiente. No lo fusiones: tiene 20 conflictos y sus GLB y visores son anteriores. |
+| [24](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/24) · `chore/separar-salones-ipn` | Cerrado sin fusionar | El 28 ya trae la separación del IPN, la red de Iztapalapa y los arreglos de Android en una versión posterior (`b30699d`, `84a7c48`, `d468011`). Sólo difieren textos de las tiendas. |
+| [27](https://github.com/gabrielhuav/navegacion-uam-equipo-00/pull/27) · `docs/tiendas-y-rutas-uam` | Cerrado sin fusionar | Sus textos describen la 0.6.1 y enlazan ramas anteriores. El 28 tiene la versión posterior. |
+
+### Qué falta pasar del PR 25
+
+Aplícalo a mano sobre el código actual y regenera los GLB y los visores. No copies los binarios de esa rama.
+
+- [ ] **Árboles sobre canchas:** en el 28 quedan 6 troncos en Azcapotzalco (5 en `Campo_futbol`, 1 en `Cancha_futbol_7_sintetica`) y 1 en Xochimilco (`Cancha_aproximada_0`). El PR 25 los evita con `vedado` en `vida.plantar()`.
+- [ ] **Árboles bajo cubiertas o azoteas:** el conteo da 15 en Xochimilco, 13 de ellos bajo cubiertas curvas translúcidas, y unos pocos en Azcapotzalco e Iztapalapa. Revisa cada caso con una captura antes de quitarlo.
+- [ ] **Cámaras de Azcapotzalco:** quitar el árbol cuya copa envuelve una vista fija (`camaras` en `vida.plantar()`).
+- [ ] **Tonos de azotea:** `tonoAzotea()` en `campus/acabado-vista.js`, para que edificios iguales no salgan de colores distintos.
+- [ ] **Aviso de copyright** de Gabriel también en las vistas de detalle de Azcapotzalco.
+- [ ] **Piezas sin apoyo:** postes del barandal de la rampa de W, soportes de la tubería de P3 y soporte del panel solar de las luminarias de Lerma.
+
+### Cómo entra el PR 28 a `main`
+
+1. Cambia su base de `trabajo/revision-2500-zonas` a `main`. Al 30 de diciembre no hay conflictos.
+2. `main` exige la aprobación de otra persona, también cuando el PR es del dueño del repositorio.
+3. Sólo admite *squash*: sus más de 110 commits quedan como uno. Crea las ramas nuevas desde `main` después de fusionar; si salen antes, pueden chocar.
+4. Al entrar a `main`, `.github/workflows/pages.yml` publica `mapas/` en `gh-pages`. Las cinco unidades quedan iguales a lo publicado en `46a4aa1`. Cambia la vista web de la app, `mapas/ios/`: revísala antes de fusionar.
+5. La única prueba en rojo es la [ruta de G a A](#para-la-app-prueba-de-la-ruta-g-a-a), que se corrige en la app.
+
+### Quién trabaja en qué
+
+| Rama, desde `main` ya fusionado | Quién | Carpetas |
+| --- | --- | --- |
+| `trabajo/app` | Gabriel, desde su computadora | `app-kmp/`, `app-flutter/` y las fichas de App Store y Google Play |
+| `trabajo/carros` | Claude | Carros y tráfico en `campus/` y `campus-<unidad>/`, y lo que falta del PR 25 |
+
+### Dónde está el código de los carros
+
+Gabriel quiere llevarlo a otros proyectos. Todavía vive dentro de `campus/`; el primer paso en `trabajo/carros` es pasarlo a una carpeta propia.
+
+| Parte | Archivos de `campus/` | ¿Sirve en otro proyecto? |
+| --- | --- | --- |
+| Catálogo de 250 diseños | `catalogo-carros.js`, `catalogo-vehiculos.js`, `AUTOS_DE_REFERENCIA.md` | Sí, sin dependencias externas |
+| Dibujo | `carros-dibujo.js`, `vehiculos-dibujo.js` | Sí, sólo necesita `three` |
+| Carriles y vueltas | `red-vial-base.js` | Sí, sin dependencias externas |
+| Simulación y su dibujo | `trafico-azc.js`, `trafico-azc-visor.js`, `flota-azc.js` | Con cambios: esperan un módulo `red-vial` con los carriles del lugar |
+| Datos de cada unidad | `red-vial-azc.js`, `campus-<unidad>/red-vial.js`, `campus-<unidad>/cotas-trafico.js` | No, cada lugar traza los suyos |
+
 ## Revisar las 500 zonas de Azcapotzalco en Edge
 
 **Cotejo del 30 de diciembre de 2026.** Google Maps en Edge, primero Mapa y después Satélite, con el norte arriba y zoom máximo 21. Los [112 encuadres observados](../docs/revision-2500/azc/encuadres-xyz.csv) abarcan las [500 zonas en ambas capas](../docs/revision-2500/azc/zonas-xyz.csv). En cada fila de zona figuran las vistas que la cubren y la de mayor superficie en cada capa. Lee las notas de las vistas antes de concluir qué se distingue bajo árboles o cubiertas. La cuenta de Street View se mantiene aparte.
